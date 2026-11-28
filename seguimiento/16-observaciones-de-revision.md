@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 04.00 |
+| Versión | 05.00 |
 | Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
@@ -14,6 +14,7 @@
 | 02.00 | 24/11/2026 | Se agregan OBS-013 a OBS-016, de la revisión del PR #189 (DOC, sprint S2). El registro sigue siendo parcial: la auditoría de los PR anteriores es el issue #190. |
 | 03.00 | 28/11/2026 | Se agregan OBS-017 y OBS-018, de la revisión del PR #199 (DOC, issue #107): trazabilidad de pruebas nuevas y convenciones de rama y commit. El registro sigue siendo parcial; la auditoría del issue #190 no se ha realizado. |
 | 04.00 | 28/11/2026 | Se agregan OBS-019 y OBS-020, de la revisión del PR #200 (ALV, issue #109): evidencia pendiente en el cuerpo del PR y cobertura del traslado de avisos al contexto de interfaz. Se conservan las entradas vigentes de main. El registro sigue siendo parcial; la auditoría #190 no se ha realizado. |
+| 05.00 | 28/11/2026 | Se agregan OBS-021 y OBS-022 de la revisión del PR #201 (REA, issue #110): coherencia del estado documental en trazabilidad y actualización de los casos del plan 09. Se conservan las entradas anteriores y el carácter parcial del registro; la auditoría #190 sigue pendiente. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -79,6 +80,8 @@ No sustituye a otros documentos:
 | OBS-018 | La rama del PR #199 no incluye el número del issue y su único commit no sigue Conventional Commits ni incluye `Refs #107`. Es una desviación de forma del plan §8 y CONTRIBUTING; el PR sí contiene `Closes #107` y pasa `issue-link`. | DOC | Calidad | Baja | Nuevo | #199 | #107, plan de implementación §8, CONTRIBUTING | |
 | OBS-019 | El cuerpo del PR #200 conserva «indicar resultado» y todas las comprobaciones sin marcar, aunque la revisión del SHA 43fde785 confirma build sin advertencias y 648 pruebas correctas (7 de RNF-0010). Debe completar la evidencia y distinguir lo ejecutado de UI/SQL pendiente; es un ajuste documental y no un fallo del proceso. | ALV | Documento | Baja | Nuevo | #200 | #109, plan de implementación §8 | |
 | OBS-020 | La prueba `ElAvisoSeRecibeDesdeElEventoYPermiteNavegarALaConsulta` publica desde el contexto del propio test y no comprueba la rama `SynchronizationContext.Post`. Falta un caso con contexto emisor distinto que verifique que los cambios de propiedades ocurran al procesar la cola de interfaz; el código actual sí deriva el aviso al contexto configurado. | ALV, GEN | Cobertura | Baja | Nuevo | #200 | RNF-0010, DEC-021 | |
+| OBS-021 | El PR #201 marca ILA/ESP-0045 a 0048 como `Concluido`, pero las cuatro filas del módulo 12 en la matriz 04 siguen `Pendiente`. Tras resolver los bloqueos de alcance, alinear el estado documental de ambos artefactos; esta diferencia de seguimiento no demuestra que la implementación esté terminada. | REA | Documento | Baja | Nuevo | #201 | #110, catálogo 04, ILA/ESP-0045 a 0048 | |
+| OBS-022 | El plan 09 de REA enumera filtros de prioridad y origen, pero no la búsqueda parcial por nombre ni la cantidad sugerida calculada y de solo lectura que incorpora el PR #201. Alinear los casos documentales con el contrato que se implementará en #119; el PR actual no cambia código ejecutable. | REA | Documento | Baja | Nuevo | #201 | ESP-0045 a 0047, #119, PEN-033 | |
 
 ## 5. Observaciones cerradas
 
@@ -93,6 +96,8 @@ OBS-001 a OBS-012 salen de la revisión que R1 (Leyni) pidió, con ayuda de un a
 OBS-017 y OBS-018 salen de la revisión del PR #199 (DOC, issue #107), el 28/11/2026. Los bloqueos de esa revisión se mantienen en el informe de cambios solicitados y no se archivan como OBS.
 
 OBS-019 y OBS-020 salen de la revisión del PR #200 (ALV, issue #109), el 28/11/2026. La corrección de OBS-011 incluida en ese PR se señala en el informe por requerir su propio issue según AGENTS §7; no se cierra aquí antes de una fusión.
+
+OBS-021 y OBS-022 salen de la revisión del PR #201 (REA, issue #110), el 28/11/2026. Los bloqueos de C2/C3 y del acceso a datos se documentaron en el informe de cambios solicitados. La subsanación del mismo PR retira los contadores sin respaldo, corrige el HTML y explicita las lecturas autorizadas; OBS-021 y OBS-022 permanecen abiertas para su propio seguimiento.
 
 ## 7. Cobertura de este documento y auditoría pendiente
 
