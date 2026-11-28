@@ -256,6 +256,23 @@
 
 - El mockup ya usa `REP-BTN-LEER-REPORTE`, nombre recomendado en la guía §7.2.
 
+### Resolución de discrepancias REP — issue #108 (28/11/2026)
+
+| Discrepancia del informe | Criterio aplicado | Resolución documental |
+| --- | --- | --- |
+| `REP-TBL-REPORTES` rotulaba la vista previa y el historial | C2 | `REP-TBL-REPORTES` queda reservado al historial; la vista previa usa `REP-PNL-VISTA-PREVIA` y su tabla `REP-TBL-DETALLE-REPORTE`. |
+| Dos botones «Generar» compartían `REP-BTN-GENERAR-REPORTE` | C2 | Se conserva una sola acción `REP-BTN-GENERAR-REPORTE` en la barra superior; se retira la acción duplicada del panel de historial. |
+| El campo «Código o tipo…» tenía el ID de un botón | C2 | El campo usa `REP-SRH-REPORTE`; `REP-BTN-LEER-REPORTE` queda reservado al botón «Filtrar Historial». |
+| La búsqueda por código o tipo no estaba descrita | C3 | ILA-0022 y ESP-0022 incorporan filtros opcionales por `id_reporte` o `tipo_reporte`, sin agregar columnas. |
+| El dominio de `tipo_reporte` no estaba cerrado | PEN-001 | Se mantiene sin resolver y a cargo de la dueña. Los textos de ejemplo del mockup no se convierten en valores aprobados. |
+| La vista previa muestra desglose por producto no fijado en ESP-0021 | C3 / PEN-001 | No se fija un nuevo contrato de desglose por producto; el tipo de agrupación y el detalle correspondiente quedan sujetos a PEN-001. |
+| La vista previa no muestra el personal responsable | C4 | ILA-0021 y ESP-0021 conservan el responsable en el archivo, obtenido por `TBL_REGISTRO_VENTAS.id_usuario` unido a `TBL_USUARIOS`; no se crea una columna `usuario_responsable`. |
+| El historial no muestra identificador, intervalo y total recaudado | C4 | ILA-0022 y ESP-0022 conservan `id_reporte`, `fecha_inicio`, `fecha_fin` y `total_recaudado` en `REP-TBL-REPORTES`. |
+| Las tarjetas «Reportes Recientes» no tienen especificación propia | C3 | No se implementan como una funcionalidad independiente ni se les asigna una operación propia. La consulta oficial permanece en `REP-TBL-REPORTES`. |
+| Se citaban mockups `ART-MKP-REP-0002` y `ART-MKP-REP-0003` inexistentes | C1 | ILA-0021 a ILA-0024 y ESP-0021 a ESP-0024 citan únicamente `ART-MKP-REP-0001`; actualización y eliminación se modelan como modos/operaciones de esa pantalla. |
+
+**Resultado:** las discrepancias que podían resolverse mediante C1–C4 se reflejan en ILA-0021 a ILA-0024, ESP-0021 a ESP-0024, la guía de nomenclatura y la fuente HTML del mockup. `PEN-001` permanece abierto en `seguimiento/11-registro-pendientes.md` hasta que la dueña confirme el dominio de `tipo_reporte`. No se modifica el diccionario de datos porque no se incorpora ningún campo nuevo.
+
 ---
 
 ## Módulo 7 — Devoluciones a proveedores (DEV)

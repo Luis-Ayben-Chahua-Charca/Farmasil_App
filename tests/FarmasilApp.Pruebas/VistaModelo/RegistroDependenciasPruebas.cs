@@ -6,10 +6,12 @@ using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Pruebas.INV;
 using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
+using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
 using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
@@ -19,6 +21,7 @@ using FarmasilApp.VistaModelo.LOT;
 using FarmasilApp.VistaModelo.Principal;
 using FarmasilApp.VistaModelo.PAG;
 using FarmasilApp.VistaModelo.PRV;
+using FarmasilApp.VistaModelo.RES;
 using FarmasilApp.VistaModelo.USR;
 using FarmasilApp.VistaModelo.VEN;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,6 +48,7 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();
 
         servicios.AddSingleton<IMetodosPagoRepositorio, RepositorioDeMetodosPagoFalso>();
+        servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
         // La Vista registra el servicio real de mensajes al arrancar (App.xaml.cs); aquí basta uno de prueba.
         servicios.AddSingleton<IMensajeServicio, MensajeServicioFalso>();
         // La Vista registra el servicio real de PDF al arrancar (App.xaml.cs); aquí basta uno de prueba.
@@ -67,6 +71,7 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<InventarioViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<LotesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<MetodosPagoViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<RestriccionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<ProveedoresViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<DevolucionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<UsuariosViewModel>());
@@ -89,9 +94,10 @@ public class RegistroDependenciasPruebas
     "Lotes",
     "Alertas de vencimiento",
     "Métodos de pago",
-      "Usuarios",
-      "Proveedores",
-      "Devoluciones a proveedores"
+    "Restricciones de venta",
+    "Usuarios",
+    "Proveedores",
+    "Devoluciones a proveedores"
     },
     modulos);
     }

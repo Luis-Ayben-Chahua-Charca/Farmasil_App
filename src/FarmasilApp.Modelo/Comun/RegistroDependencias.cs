@@ -36,6 +36,7 @@ public static class RegistroDependencias
         servicios.AddTransient<LotesServicio>();
         servicios.AddTransient<MetodosPagoServicio>();
         servicios.AddTransient<ProveedoresServicio>();
+        servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
         servicios.AddTransient<VentaServicio>();
 
@@ -51,7 +52,7 @@ public static class RegistroDependencias
         servicios.AddSingleton<ISesion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IAutenticacion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IPagos, MetodosPagoServicio>();
-        servicios.AddSingleton<IRestricciones, RestriccionesSimulado>();
+        servicios.AddSingleton<IRestricciones, RestriccionesServicio>();
         servicios.AddSingleton<IProveedores, ProveedoresContrato>();
         servicios.AddSingleton<IInventario, InventarioContrato>();
         // ILotes real (LotesSql) vive en Persistencia, que el Modelo no ve: la reemplaza AgregarLotesSql (#101).
