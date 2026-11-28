@@ -16,7 +16,6 @@ public sealed class RestriccionesRepositorio : IRestriccionesRepositorio
     }
 
     public IReadOnlyList<RestriccionConsulta> Consultar(
-        string? busqueda,
         string? tipo,
         string? estado)
     {
@@ -24,31 +23,19 @@ public sealed class RestriccionesRepositorio : IRestriccionesRepositorio
             SELECT
                 r.id_restriccion,
                 r.id_producto,
-                p.nombre AS nombre_medicamento,
                 r.condicion_cliente,
                 r.tipo_restriccion,
                 r.motivo_advertencia,
                 r.estado_alerta
             FROM dbo.TBL_RESTRICCIONES_VENTA AS r
-            INNER JOIN dbo.TBL_PRODUCTOS AS p
-                ON p.id_producto = r.id_producto
-            WHERE
-                (
-                    @busqueda IS NULL
-                    OR p.nombre LIKE N'%' + @busqueda + N'%' ESCAPE '\'
-                )
-                AND (@tipo IS NULL OR r.tipo_restriccion = @tipo)
+            WHERE (@tipo IS NULL OR r.tipo_restriccion = @tipo)
                 AND (@estado IS NULL OR r.estado_alerta = @estado)
-            ORDER BY p.nombre, r.id_restriccion;
+            ORDER BY r.id_restriccion;
             """;
 
         var restricciones = new List<RestriccionConsulta>();
         using var conexion = Abrir();
         using var comando = new SqlCommand(sql, conexion);
-        comando.Parameters.Add(new SqlParameter("@busqueda", SqlDbType.NVarChar, -1)
-        {
-            Value = busqueda is null ? DBNull.Value : EscaparLike(busqueda),
-        });
         comando.Parameters.Add(new SqlParameter("@tipo", SqlDbType.NVarChar, 25)
         {
             Value = (object?)tipo ?? DBNull.Value,
@@ -65,7 +52,6 @@ public sealed class RestriccionesRepositorio : IRestriccionesRepositorio
             {
                 IdRestriccion = lector.GetInt32(lector.GetOrdinal("id_restriccion")),
                 IdProducto = lector.GetInt32(lector.GetOrdinal("id_producto")),
-                NombreMedicamento = lector.GetString(lector.GetOrdinal("nombre_medicamento")),
                 CondicionCliente = lector.GetString(lector.GetOrdinal("condicion_cliente")),
                 Tipo = LeerTipo(lector.GetString(lector.GetOrdinal("tipo_restriccion"))),
                 MotivoAdvertencia = lector.GetString(lector.GetOrdinal("motivo_advertencia")),
@@ -208,13 +194,6 @@ public sealed class RestriccionesRepositorio : IRestriccionesRepositorio
             Value = restriccion.Estado,
         });
     }
-
-    private static string EscaparLike(string valor) =>
-        valor
-            .Replace(@"\", @"\\")
-            .Replace("%", @"\%")
-            .Replace("_", @"\_")
-            .Replace("[", @"\[");
 
     private static TipoRestriccion LeerTipo(string valor) =>
         Enum.TryParse<TipoRestriccion>(valor, ignoreCase: false, out var tipo)

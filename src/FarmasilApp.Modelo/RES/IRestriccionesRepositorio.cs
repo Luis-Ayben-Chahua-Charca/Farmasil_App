@@ -2,8 +2,8 @@ namespace FarmasilApp.Modelo.RES;
 
 public interface IRestriccionesRepositorio
 {
+    /// <summary>Lee los datos propios de RES; el servicio incorpora el nombre mediante IInventario.</summary>
     IReadOnlyList<RestriccionConsulta> Consultar(
-        string? busqueda,
         string? tipo,
         string? estado);
 

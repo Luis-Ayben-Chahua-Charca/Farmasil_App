@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
 
@@ -56,9 +57,142 @@ public class RestriccionesServicioPruebas
         var (servicio, repositorio, _) = Crear(Rol.Tecnico);
         repositorio.Agregar(Restriccion(1, TipoRestriccion.Bloqueante, "Activo", "Advertencia"));
 
-        servicio.Consultar("  Amoxi ", "Bloqueante", "Activo");
+        var resultado = servicio.Consultar("  Amoxi ", "Bloqueante", "Activo");
 
-        Assert.Equal(("Amoxi", "Bloqueante", "Activo"), repositorio.UltimaConsulta);
+        Assert.Equal(("Bloqueante", "Activo"), repositorio.UltimaConsulta);
+        Assert.Equal("Amoxicilina", Assert.Single(resultado).NombreMedicamento);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-002")]
+    public void ConsultarObtieneElNombreActualDelInventario()
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        repositorio.Agregar(Restriccion(4, TipoRestriccion.Bloqueante, "Activo", "Advertencia"));
+        inventario.Productos[0] = new MedicamentoDto
+        {
+            IdProducto = 1,
+            Nombre = "Medicamento actualizado",
+        };
+
+        var resultado = Assert.Single(servicio.Consultar("actualizado", null, null));
+
+        Assert.Equal("Medicamento actualizado", resultado.NombreMedicamento);
+        Assert.Equal(4, resultado.IdRestriccion);
+        Assert.Equal(1, resultado.IdProducto);
+        Assert.Equal("Condición libre", resultado.CondicionCliente);
+        Assert.Equal(TipoRestriccion.Bloqueante, resultado.Tipo);
+        Assert.Equal("Advertencia", resultado.MotivoAdvertencia);
+        Assert.Equal("Activo", resultado.Estado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    public void ConsultarCombinaNombreTipoYEstadoSinIncluirOtrosProductos()
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        inventario.Productos.Add(new MedicamentoDto { IdProducto = 2, Nombre = "Diclofenaco" });
+        repositorio.Agregar(Restriccion(1, TipoRestriccion.Bloqueante, "Activo", "Coincide"));
+        repositorio.Agregar(Restriccion(2, TipoRestriccion.Informativa, "Activo", "Otro tipo"));
+        repositorio.Agregar(Restriccion(3, TipoRestriccion.Bloqueante, "Inactivo", "Otro estado"));
+        repositorio.Agregar(Restriccion(4, TipoRestriccion.Bloqueante, "Activo", "Otro producto", 2));
+
+        var resultado = servicio.Consultar("  aMoXi  ", "  Bloqueante  ", "  Activo  ");
+
+        Assert.Equal(1, Assert.Single(resultado).IdRestriccion);
+        Assert.Equal(("Bloqueante", "Activo"), repositorio.UltimaConsulta);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ConsultarSinFiltrosIncluyeAmbosEstadosYMedicamentosDescontinuados(string? busqueda)
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        inventario.Productos.Add(new MedicamentoDto
+        {
+            IdProducto = 2,
+            Nombre = "Diclofenaco",
+            Estado = EstadoProducto.Descontinuado,
+        });
+        repositorio.Agregar(Restriccion(1, TipoRestriccion.Bloqueante, "Activo", "Advertencia"));
+        repositorio.Agregar(Restriccion(2, TipoRestriccion.Informativa, "Inactivo", "Historial", 2));
+
+        var resultado = servicio.Consultar(busqueda, " ", " ");
+
+        Assert.Equal(new[] { 1, 2 }, resultado.Select(restriccion => restriccion.IdRestriccion));
+        Assert.Equal(new[] { "Amoxicilina", "Diclofenaco" }, resultado.Select(restriccion => restriccion.NombreMedicamento));
+        Assert.Equal(((string?)null, (string?)null), repositorio.UltimaConsulta);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("%")]
+    [InlineData("_")]
+    [InlineData("[")]
+    [InlineData("]")]
+    [InlineData("\\")]
+    public void ConsultarTrataLosCaracteresDeBusquedaComoTextoLiteral(string busqueda)
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        inventario.Productos[0] = new MedicamentoDto { IdProducto = 1, Nombre = $"Medicamento {busqueda}" };
+        inventario.Productos.Add(new MedicamentoDto { IdProducto = 2, Nombre = "Medicamento normal" });
+        repositorio.Agregar(Restriccion(1, TipoRestriccion.Bloqueante, "Activo", "Coincide"));
+        repositorio.Agregar(Restriccion(2, TipoRestriccion.Bloqueante, "Activo", "No coincide", 2));
+
+        var resultado = servicio.Consultar(busqueda, null, null);
+
+        Assert.Equal(1, Assert.Single(resultado).IdRestriccion);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("ÁCIDO", true)]
+    [InlineData("acido", false)]
+    public void ConsultarIgnoraMayusculasYConservaLaDistincionDeTildes(string busqueda, bool coincide)
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        inventario.Productos[0] = new MedicamentoDto { IdProducto = 1, Nombre = "Ácido fólico" };
+        repositorio.Agregar(Restriccion(1, TipoRestriccion.Informativa, "Activo", "Advertencia"));
+
+        var resultado = servicio.Consultar(busqueda, null, null);
+
+        Assert.Equal(coincide ? 1 : 0, resultado.Count);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-002")]
+    public void ConsultarOrdenaPorNombreDelInventarioYDespuesPorIdentificador()
+    {
+        var (servicio, repositorio, inventario) = Crear();
+        inventario.Productos[0] = new MedicamentoDto { IdProducto = 1, Nombre = "Zinc" };
+        inventario.Productos.Add(new MedicamentoDto { IdProducto = 2, Nombre = "Ácido fólico" });
+        repositorio.Agregar(Restriccion(2, TipoRestriccion.Informativa, "Activo", "Zinc"));
+        repositorio.Agregar(Restriccion(8, TipoRestriccion.Informativa, "Activo", "Segundo ácido", 2));
+        repositorio.Agregar(Restriccion(3, TipoRestriccion.Bloqueante, "Activo", "Primer ácido", 2));
+
+        var resultado = servicio.Consultar(null, null, null);
+
+        Assert.Equal(new[] { 3, 8, 2 }, resultado.Select(restriccion => restriccion.IdRestriccion));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    public void ConsultarDevuelveListaVaciaSiElNombreNoCoincide()
+    {
+        var (servicio, repositorio, _) = Crear();
+        repositorio.Agregar(Restriccion(1, TipoRestriccion.Bloqueante, "Activo", "Advertencia"));
+
+        Assert.Empty(servicio.Consultar("Inexistente", null, null));
     }
 
     [Theory]
@@ -260,11 +394,6 @@ public class RestriccionesServicioPruebas
     {
         var repositorio = new RepositorioDeRestriccionesFalso();
         var inventario = InventarioPrueba.Crear();
-        foreach (var producto in inventario.Productos)
-        {
-            repositorio.NombresMedicamentos.Add(producto.IdProducto, producto.Nombre);
-        }
-
         var sesion = new SesionSimulada(rol);
         return (new RestriccionesServicio(repositorio, inventario, sesion), repositorio, inventario);
     }
@@ -273,12 +402,12 @@ public class RestriccionesServicioPruebas
         int id,
         TipoRestriccion tipo,
         string estado,
-        string motivo) =>
+        string motivo,
+        int idProducto = 1) =>
         new()
         {
             IdRestriccion = id,
-            IdProducto = 1,
-            NombreMedicamento = "Amoxicilina",
+            IdProducto = idProducto,
             CondicionCliente = "Condición libre",
             Tipo = tipo,
             MotivoAdvertencia = motivo,

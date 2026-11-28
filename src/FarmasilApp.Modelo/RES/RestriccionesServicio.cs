@@ -1,3 +1,4 @@
+using System.Globalization;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.Seguridad;
@@ -35,10 +36,35 @@ public sealed class RestriccionesServicio : IRestricciones
     {
         ExigirRolDeConsulta();
 
-        return _repositorio.Consultar(
-            Normalizar(busqueda),
-            Normalizar(tipo),
-            Normalizar(estado));
+        var busquedaNormalizada = Normalizar(busqueda);
+        var cultura = CultureInfo.GetCultureInfo("es-ES");
+        var medicamentos = _inventario.Medicamentos();
+
+        return _repositorio.Consultar(Normalizar(tipo), Normalizar(estado))
+            .Join(
+                medicamentos,
+                restriccion => restriccion.IdProducto,
+                medicamento => medicamento.IdProducto,
+                (restriccion, medicamento) => new RestriccionConsulta
+                {
+                    IdRestriccion = restriccion.IdRestriccion,
+                    IdProducto = restriccion.IdProducto,
+                    NombreMedicamento = medicamento.Nombre,
+                    CondicionCliente = restriccion.CondicionCliente,
+                    Tipo = restriccion.Tipo,
+                    MotivoAdvertencia = restriccion.MotivoAdvertencia,
+                    Estado = restriccion.Estado,
+                })
+            .Where(restriccion => busquedaNormalizada is null
+                || cultura.CompareInfo.IndexOf(
+                    restriccion.NombreMedicamento,
+                    busquedaNormalizada,
+                    CompareOptions.IgnoreCase) >= 0)
+            .OrderBy(
+                restriccion => restriccion.NombreMedicamento,
+                StringComparer.Create(cultura, ignoreCase: true))
+            .ThenBy(restriccion => restriccion.IdRestriccion)
+            .ToArray();
     }
 
     public IReadOnlyList<MedicamentoDto> Medicamentos()

@@ -10,9 +10,7 @@ internal sealed class RepositorioDeRestriccionesFalso : IRestriccionesRepositori
 
     public List<RestriccionConsulta> Resultados { get; } = new();
 
-    public Dictionary<int, string> NombresMedicamentos { get; } = new();
-
-    public (string? Busqueda, string? Tipo, string? Estado)? UltimaConsulta { get; private set; }
+    public (string? Tipo, string? Estado)? UltimaConsulta { get; private set; }
 
     public RestriccionEscritura? UltimaCreacion { get; private set; }
 
@@ -26,12 +24,10 @@ internal sealed class RepositorioDeRestriccionesFalso : IRestriccionesRepositori
         _siguienteId = Math.Max(_siguienteId, restriccion.IdRestriccion + 1);
     }
 
-    public IReadOnlyList<RestriccionConsulta> Consultar(string? busqueda, string? tipo, string? estado)
+    public IReadOnlyList<RestriccionConsulta> Consultar(string? tipo, string? estado)
     {
-        UltimaConsulta = (busqueda, tipo, estado);
+        UltimaConsulta = (tipo, estado);
         return Resultados
-            .Where(restriccion => busqueda is null
-                || restriccion.NombreMedicamento.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
             .Where(restriccion => tipo is null || restriccion.Tipo.ToString() == tipo)
             .Where(restriccion => estado is null || restriccion.Estado == estado)
             .OrderBy(restriccion => restriccion.IdRestriccion)
@@ -60,7 +56,6 @@ internal sealed class RepositorioDeRestriccionesFalso : IRestriccionesRepositori
         {
             IdRestriccion = id,
             IdProducto = restriccion.IdProducto,
-            NombreMedicamento = NombresMedicamentos[restriccion.IdProducto],
             CondicionCliente = restriccion.CondicionCliente,
             Tipo = restriccion.Tipo,
             MotivoAdvertencia = restriccion.MotivoAdvertencia,
@@ -82,7 +77,6 @@ internal sealed class RepositorioDeRestriccionesFalso : IRestriccionesRepositori
         {
             IdRestriccion = idRestriccion,
             IdProducto = restriccion.IdProducto,
-            NombreMedicamento = NombresMedicamentos[restriccion.IdProducto],
             CondicionCliente = restriccion.CondicionCliente,
             Tipo = restriccion.Tipo,
             MotivoAdvertencia = restriccion.MotivoAdvertencia,
@@ -104,7 +98,6 @@ internal sealed class RepositorioDeRestriccionesFalso : IRestriccionesRepositori
         {
             IdRestriccion = actual.IdRestriccion,
             IdProducto = actual.IdProducto,
-            NombreMedicamento = actual.NombreMedicamento,
             CondicionCliente = actual.CondicionCliente,
             Tipo = actual.Tipo,
             MotivoAdvertencia = actual.MotivoAdvertencia,

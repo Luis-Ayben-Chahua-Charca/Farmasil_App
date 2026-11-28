@@ -21,7 +21,7 @@ public class RestriccionesViewModelPruebas
 
         await vistaModelo.BuscarCommand.ExecuteAsync();
 
-        Assert.Equal(("Amoxi", "Bloqueante", "Activo"), repositorio.UltimaConsulta);
+        Assert.Equal(("Bloqueante", "Activo"), repositorio.UltimaConsulta);
         Assert.Equal("Amoxicilina", Assert.Single(vistaModelo.Restricciones).NombreMedicamento);
         Assert.Null(vistaModelo.Seleccionada);
     }
@@ -152,11 +152,6 @@ public class RestriccionesViewModelPruebas
     {
         var repositorio = new RepositorioDeRestriccionesFalso();
         var inventario = InventarioPrueba.Crear();
-        foreach (var producto in inventario.Productos)
-        {
-            repositorio.NombresMedicamentos.Add(producto.IdProducto, producto.Nombre);
-        }
-
         var sesion = new SesionSimulada(rol);
         var servicio = new RestriccionesServicio(repositorio, inventario, sesion);
         var mensajes = new MensajeServicioFalso { RespuestaConfirmacion = respuestaConfirmacion };
@@ -168,7 +163,6 @@ public class RestriccionesViewModelPruebas
         {
             IdRestriccion = id,
             IdProducto = 1,
-            NombreMedicamento = "Amoxicilina",
             CondicionCliente = "Texto libre",
             Tipo = TipoRestriccion.Bloqueante,
             MotivoAdvertencia = "Advertencia",
