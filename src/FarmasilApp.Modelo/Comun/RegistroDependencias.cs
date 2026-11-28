@@ -31,6 +31,7 @@ public static class RegistroDependencias
         servicios.AddTransient<EvaluacionVencimientosServicio>();
         servicios.AddSingleton<ProcesoDiarioVencimientos>();
         servicios.AddTransient<ComprobanteServicio>();
+        servicios.AddTransient<DevolucionesServicio>();
         servicios.AddTransient<InventarioServicio>();
         servicios.AddTransient<LotesServicio>();
         servicios.AddTransient<MetodosPagoServicio>();

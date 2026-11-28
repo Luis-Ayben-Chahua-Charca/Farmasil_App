@@ -5,6 +5,7 @@ using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.ALV;
+using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.LOT;
 using FarmasilApp.Vista.Principal;
 using FarmasilApp.VistaModelo.Comun;
@@ -39,6 +40,7 @@ public partial class App : Application
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
         servicios.AgregarLotesSql();
+        servicios.AgregarDevolucionesSql();
         servicios.AgregarConsultaAlertasSql();
         servicios.AgregarVistaModelo();
         servicios.AddSingleton<IMensajeServicio, MensajeServicio>();

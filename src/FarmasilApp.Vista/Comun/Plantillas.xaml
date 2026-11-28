@@ -3,6 +3,8 @@
                     xmlns:vm="clr-namespace:FarmasilApp.VistaModelo.Principal;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmAlv="clr-namespace:FarmasilApp.VistaModelo.ALV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaAlv="clr-namespace:FarmasilApp.Vista.ALV"
+                    xmlns:vmDev="clr-namespace:FarmasilApp.VistaModelo.DEV;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaDev="clr-namespace:FarmasilApp.Vista.DEV"
                     xmlns:vmInv="clr-namespace:FarmasilApp.VistaModelo.INV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmLot="clr-namespace:FarmasilApp.VistaModelo.LOT;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmDoc="clr-namespace:FarmasilApp.VistaModelo.DOC;assembly=FarmasilApp.VistaModelo"
@@ -37,6 +39,11 @@
     <DataTemplate DataType="{x:Type vmInv:InventarioViewModel}">
         <vistaInv:InventarioView />
     </DataTemplate>
+    <!-- Devoluciones a proveedores (ESP-0025 a ESP-0028). -->
+    <DataTemplate DataType="{x:Type vmDev:DevolucionesViewModel}">
+        <vistaDev:DevolucionesView />
+    </DataTemplate>
+
     <!-- Gestión de remesas (ESP-0041 a ESP-0044). -->
     <DataTemplate DataType="{x:Type vmLot:LotesViewModel}">
         <vistaLot:LotesView />

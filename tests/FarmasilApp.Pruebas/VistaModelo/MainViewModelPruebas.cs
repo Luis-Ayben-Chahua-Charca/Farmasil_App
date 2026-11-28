@@ -35,7 +35,8 @@ public class MainViewModelPruebas
         "Alertas de vencimiento",
         "Métodos de pago",
         "Usuarios",
-        "Proveedores"
+        "Proveedores",
+        "Devoluciones a proveedores"
     };
 
     [Fact]
