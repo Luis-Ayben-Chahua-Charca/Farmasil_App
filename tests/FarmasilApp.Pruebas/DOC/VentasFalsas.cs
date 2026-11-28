@@ -8,10 +8,19 @@ internal sealed class VentasFalsas : IVentas
     private readonly Dictionary<int, VentaDto> _ventas = new();
 
     public List<int> IdsConsultados { get; } = new();
+    public bool FallarAlConsultar { get; set; }
 
     public void Agregar(VentaDto venta) => _ventas[venta.IdVenta] = venta;
 
-    public IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro) => _ventas.Values.OrderBy(v => v.IdVenta).ToArray();
+    public IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro)
+    {
+        if (FallarAlConsultar)
+        {
+            throw new InvalidOperationException("Falla simulada al consultar ventas.");
+        }
+
+        return _ventas.Values.OrderBy(v => v.IdVenta).ToArray();
+    }
 
     public VentaDto? ObtenerVenta(int idVenta)
     {

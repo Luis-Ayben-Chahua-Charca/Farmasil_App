@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 02.00 |
-| Fecha | 24/11/2026 |
+| Versión | 03.00 |
+| Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 24/11/2026 | Se crea el documento y se registra su convención (DEC-085). Primeras observaciones, OBS-001 a OBS-012, tomadas de la revisión de los PR #182, #184, #185, #186 y #187 (sprint S2). El registro es parcial: queda pendiente una auditoría de los PR anteriores (sección 7). |
 | 02.00 | 24/11/2026 | Se agregan OBS-013 a OBS-016, de la revisión del PR #189 (DOC, sprint S2). El registro sigue siendo parcial: la auditoría de los PR anteriores es el issue #190. |
+| 03.00 | 28/11/2026 | Se agregan OBS-017 y OBS-018, de la revisión del PR #199 (DOC, issue #107): trazabilidad de pruebas nuevas y convenciones de rama y commit. El registro sigue siendo parcial; la auditoría del issue #190 no se ha realizado. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -73,6 +74,8 @@ No sustituye a otros documentos:
 | OBS-014 | DOC muestra el éxito y los errores en una etiqueta (`Mensaje`) en lugar de `IMensajeServicio`, como hacen los demás módulos. Viene de la consulta (#169). | DOC | Calidad | Baja | Nuevo | #189, #169 | DEC-072 | |
 | OBS-015 | `MensajesComprobantes.AccesoDenegado` dice «no permite consultar comprobantes» y también se usa al registrar. | DOC | Calidad | Baja | Nuevo | #189 | ESP-0009 | |
 | OBS-016 | La guía de nomenclatura no define identificador para tres controles de la pantalla de DOC: «Limpiar filtros» de las ventas, el código de venta de la ficha y la tabla de detalle de la previsualización. En el #189 se quitaron los identificadores inventados; si esos controles deben tener ID, hay que registrarlos en la guía (DEC-060). | DOC | Documento | Baja | Nuevo | #189 | DEC-060, DEC-077 | |
+| OBS-017 | Las ocho pruebas nuevas de DOC del PR #199 carecen de `Trait("Tecnica", ...)`; las dos de previsualización/PDF usan el ID de un control como `Especificacion` en vez de ESP-0009. La omisión dificulta filtrar la cobertura exigida por DEC-070, aunque las pruebas se ejecutan y pasan. | DOC | Calidad | Baja | Nuevo | #199 | DEC-070, ESP-0009, ESP-0011, ESP-0012 | |
+| OBS-018 | La rama del PR #199 no incluye el número del issue y su único commit no sigue Conventional Commits ni incluye `Refs #107`. Es una desviación de forma del plan §8 y CONTRIBUTING; el PR sí contiene `Closes #107` y pasa `issue-link`. | DOC | Calidad | Baja | Nuevo | #199 | #107, plan de implementación §8, CONTRIBUTING | |
 
 ## 5. Observaciones cerradas
 
@@ -84,9 +87,11 @@ No sustituye a otros documentos:
 
 OBS-001 a OBS-012 salen de la revisión que R1 (Leyni) pidió, con ayuda de un agente de IA, de los PR #182 (INV), #184 (PRV), #185 (RES), #186 (PAG) y #187 (ALV) del sprint S2, entre el 23 y el 24/11/2026. OBS-013 a OBS-016 salen de la revisión del PR #189 (DOC), el 24/11/2026. La atomicidad entre ALV y LOT, que también salió de la revisión del #187, ya está registrada como `PEN-039` y no se repite aquí.
 
+OBS-017 y OBS-018 salen de la revisión del PR #199 (DOC, issue #107), el 28/11/2026. Los bloqueos de esa revisión se mantienen en el informe de cambios solicitados y no se archivan como OBS.
+
 ## 7. Cobertura de este documento y auditoría pendiente
 
-**Este documento no recoge todas las observaciones del proyecto.** Solo contiene las de los cinco PR citados en la sección 6, que son las que estaban a mano al crearlo. Quedan fuera:
+**Este documento no recoge todas las observaciones del proyecto.** Solo contiene las observaciones de los PR citados en la sección 6, registradas al crearlo y en las revisiones posteriores indicadas. Quedan fuera:
 
 - Las observaciones de los demás PR revisados o fusionados desde el sprint S1 (por ejemplo, #167, #168, #169, #174, #176, #181 y #183), cuyo detalle solo quedó en los comentarios de cada PR o en mensajes de revisión que no se conservaron.
 - Cualquier observación de un PR de S1 que se fusionó sin revisión formal.
