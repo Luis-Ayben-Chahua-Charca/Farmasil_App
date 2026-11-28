@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 06.00 |
+| Versión | 07.00 |
 | Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
@@ -16,6 +16,7 @@
 | 04.00 | 28/11/2026 | Se agregan OBS-019 y OBS-020, de la revisión del PR #200 (ALV, issue #109): evidencia pendiente en el cuerpo del PR y cobertura del traslado de avisos al contexto de interfaz. Se conservan las entradas vigentes de main. El registro sigue siendo parcial; la auditoría #190 no se ha realizado. |
 | 05.00 | 28/11/2026 | Se agregan OBS-021 y OBS-022 de la revisión del PR #201 (REA, issue #110): coherencia del estado documental en trazabilidad y actualización de los casos del plan 09. Se conservan las entradas anteriores y el carácter parcial del registro; la auditoría #190 sigue pendiente. |
 | 06.00 | 28/11/2026 | Se agrega OBS-023 de la revisión del PR #204 (RES, issue #102): falta de estructura y evidencia de pruebas en el cuerpo del PR. Se conservan las observaciones anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
+| 07.00 | 28/11/2026 | Se agregan OBS-024 y OBS-025 de la revisión del PR #205 (REP, issue #108): casos de prueba para los nuevos filtros y referencia del issue en el commit documental. Se conservan OBS-001 a OBS-023 de main y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -84,6 +85,8 @@ No sustituye a otros documentos:
 | OBS-021 | El PR #201 marca ILA/ESP-0045 a 0048 como `Concluido`, pero las cuatro filas del módulo 12 en la matriz 04 siguen `Pendiente`. Tras resolver los bloqueos de alcance, alinear el estado documental de ambos artefactos; esta diferencia de seguimiento no demuestra que la implementación esté terminada. | REA | Documento | Baja | Nuevo | #201 | #110, catálogo 04, ILA/ESP-0045 a 0048 | |
 | OBS-022 | El plan 09 de REA enumera filtros de prioridad y origen, pero no la búsqueda parcial por nombre ni la cantidad sugerida calculada y de solo lectura que incorpora el PR #201. Alinear los casos documentales con el contrato que se implementará en #119; el PR actual no cambia código ejecutable. | REA | Documento | Baja | Nuevo | #201 | ESP-0045 a 0047, #119, PEN-033 | |
 | OBS-023 | El cuerpo del PR #204 solo enlaza #102 y enumera ESP-0029 a ESP-0032: omite las secciones Qué cambia, Cómo se probó y el checklist de la plantilla. La revisión del SHA 9c288479 confirma build sin advertencias y 696 pruebas correctas, incluidas 37 de RES; documentar esa evidencia y distinguirla de SQL y recorrido manual pendientes. Es una omisión documental, no un fallo de las pruebas ejecutadas. | RES | Documento | Baja | Nuevo | #204 | #102, plan de implementación §8, plantilla de PR | |
+| OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | REP | Documento | Baja | Nuevo | #205 | ESP-0022, #108, #118, plan 09 | |
+| OBS-025 | El commit documental e65c2e9f del PR #205 no contiene Refs #108. El cuerpo del PR sí incluye Closes #108, por lo que se conserva el vínculo de cierre; falta la referencia exigida por CONTRIBUTING y el plan §8 en el historial. OBS-018 conserva el antecedente del commit DOC y de la rama reutilizada, sin duplicarlo aquí. | REP | Calidad | Baja | Nuevo | #205 | #108, CONTRIBUTING, plan de implementación §8, OBS-018 | |
 
 ## 5. Observaciones cerradas
 
@@ -102,6 +105,8 @@ OBS-019 y OBS-020 salen de la revisión del PR #200 (ALV, issue #109), el 28/11/
 OBS-021 y OBS-022 salen de la revisión del PR #201 (REA, issue #110), el 28/11/2026. Los bloqueos de C2/C3 y del acceso a datos se documentaron en el informe de cambios solicitados. La subsanación del mismo PR retira los contadores sin respaldo, corrige el HTML y explicita las lecturas autorizadas; OBS-021 y OBS-022 permanecen abiertas para su propio seguimiento.
 
 OBS-023 sale de la revisión del PR #204 (RES, issue #102), el 28/11/2026. El bloqueo de arquitectura por la lectura de TBL_PRODUCTOS fuera de las excepciones de DEC-055 se documenta en el informe de cambios solicitados y no se archiva como OBS. No se ejecutó la aplicación ni se crearon hallazgos de uso.
+
+OBS-024 y OBS-025 salen de la revisión del PR #205 (REP, issue #108), cabeza e65c2e9f, el 28/11/2026. Se revisó una copia temporal del SHA remoto porque el checkout local conservaba 9286c41f. Los bloqueos de alcance y de preservación de las correcciones DOC del PR #199 se documentan en el informe de cambios solicitados; no se archivan como OBS. La subsanación del mismo PR conserva las correcciones DOC ya fusionadas en #199 y se prepara en un worktree aislado de la cabeza remota; OBS-024 y OBS-025 mantienen su seguimiento propio. No se ejecutó la aplicación ni se crearon hallazgos de uso.
 
 ## 7. Cobertura de este documento y auditoría pendiente
 

@@ -2,7 +2,7 @@
 
 | Artefacto | Registro de pendientes y decisiones |
 | --- | --- |
-| Versión | 34.00 |
+| Versión | 35.00 |
 | Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
@@ -37,6 +37,7 @@
 | 32.00 | 27/11/2026 | Issue #52: se incorpora DEC-088: paquete B de seis diagramas de GUIs, sus fuentes PlantUML, imágenes y artefacto Word; se conserva la propuesta v00.01. |
 | 33.00 | 27/11/2026 | Issue #54: se incorpora DEC-089, que fija el enfoque heterogéneo de la arquitectura centrada en el flujo de datos y su alcance de cinco diagramas (AFD-01 a AFD-05). |
 | 34.00 | 28/11/2026 | Subsanación del PR #199 / issue #107: DEC-090 documenta la descarga del borrador PDF autorizada para completar DOC y actualiza el punto 8 de DEC-077. Se conservan DEC-088 y DEC-089 vigentes en main. |
+| 35.00 | 28/11/2026 | Issue #108: PEN-001 amplía su alcance para incluir la decisión sobre el nivel de detalle/agrupación de REP, incluido el desglose por producto, sin cerrar el dominio antes de la respuesta de la dueña. |
 
 ## 1. Para qué existe y por qué tiene esta forma
 
@@ -75,7 +76,7 @@ No se duplica el backlog ni los riesgos: un pendiente que se convierte en trabaj
 
 | Código | Pendiente | Tipo | Responsable | Bloquea | Prioridad | Estado | Criterio de cierre | Origen | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PEN-001 | Dominio cerrado de `tipo_reporte`: qué criterios de agrupación de ventas ofrece el módulo de reportes. Sin cambio tras la auditoría de mockups (P-10): sigue abierto. | Cliente | Dueña | ESP-0021 e ILA-0021 en estado Pendiente; combo REP-CMB-TIPO-REPORTE | Alta | En espera del cliente | Valores enumerados en `VALIDAR tipoReporte` de ESP-0021 y en el Diccionario de Datos | ILA-0021-R01, ESP-0021 v04.00, P-10 de la auditoría de mockups (#142) | — |
+| PEN-001 | Dominio cerrado de `tipo_reporte` y nivel de detalle/agrupación de cada tipo de reporte, incluido si se admite desglose por producto. Los textos del mockup son ejemplos y no constituyen valores aprobados. | Cliente | Dueña | ESP-0021 e ILA-0021 en estado Pendiente; combo REP-CMB-TIPO-REPORTE y estructura del contenido de REP-PNL-VISTA-PREVIA | Alta | En espera del cliente | Valores enumerados en `VALIDAR tipoReporte` de ESP-0021 y reglas de agrupación/detalle documentadas; actualizar el Diccionario de Datos solo si se aprueba un nuevo dominio o campo | ILA-0021-R01, ESP-0021 v04.00, P-10 de la auditoría de mockups (#142), revisión REP issue #108 | — |
 | PEN-002 | Qué ítems entran en el CSV de cada proveedor (los que cotizó o solo aquellos donde ofrece el menor precio) y con qué columnas. | Cliente | Dueña | ESP-0050; mockup ART-MKP-COT-0002 | Media | En espera del cliente | Criterio y columnas escritos en ESP-0050 e ILA-0050 | ILA-0050-R01, Anexo C.5 de `02-ilaciones.md` | — |
 | PEN-003 | Si existe un estado "declarado ante SUNAT" para los comprobantes, que impida modificarlos o anularlos. También queda pendiente el alcance tributario de la vista previa: datos del cliente, desglose del IGV y envío a SUNAT/OSE. Provisional: la vista previa muestra tipo, número, fecha, venta, detalle de la venta (producto, lote, cantidad, precio unitario y subtotal) y monto total; sin datos del cliente, sin IGV y sin envío o declaración a SUNAT/OSE. | Cliente | Dueña | ESP-0011, ESP-0012 y alcance definitivo de la vista previa en ESP-0009 | Media | En espera del cliente | Estado incorporado al dominio de `estado_documento` o decisión explícita de no hacerlo; alcance de la vista previa confirmado | ILA-0011-R01, ILA-0012-R02, P-09 de la auditoría de mockups (AUD-MKP-gpt-134, AUD-MKP-gpt-137) | — |
 | PEN-004 | Criterio de aceptación de la facilidad de uso: qué se considera aprobado al observar a una técnica sin capacitación. | Cliente | Dueña | Prueba de RNF-0002 | Baja | En espera del cliente | Umbral medible (por ejemplo, tiempo máximo por venta) escrito en RNF-0002 y en `09-pruebas-software.md` | Pendiente 3 de `09-pruebas-software.md` | — |
