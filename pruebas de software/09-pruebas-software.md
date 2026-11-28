@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 15.00 |
-| Fecha | 18/11/2026 |
+| Versión | 16.00 |
+| Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 16.00.** Subsanación del PR #199 / issue #107 (DEC-090): se precisa la descarga del borrador PDF desde la previsualización, sin registro implícito, y la comunicación de errores de recarga tras actualizar o anular. No se añaden filas: siguen siendo 276 casos definidos, distintos de las ejecuciones unitarias.
+>
 > **Versión 15.00.** Subsanación del PR #176 / issue #80: se precisan la independencia de las guardas de ESP-0035, el contrato sin credenciales de ESP-0034 y la confirmación negativa de ESP-0036 en VistaModelo. Se corrige el resumen a 276 casos definidos; no se añaden filas al plan ni se confunde ese total con las ejecuciones unitarias.
 >
 > **Versión 14.00.** Agregar caso de prueba unitario para la regla DEC-073 en el Módulo 9 (USR). Cambia el número de pruebas a 276.
@@ -144,7 +146,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
-| ESP-0009 | Registro de comprobante tributario (Crear) | Camino básico: seleccionar venta sin documentar, elegir tipo, registrar número y fecha, y confirmar con estado 'Emitido'. | T-002 |
+| ESP-0009 | Registro de comprobante tributario (Crear) | Camino básico: seleccionar venta sin documentar, elegir tipo, registrar número y fecha, revisar la previsualización y descargar su borrador PDF con producto, lote, cantidad, precio, subtotal y total; descargar o cancelar no registra. Confirmar registra con estado 'Emitido'. | T-002 |
 |  |  | Verificar que el combo de ventas liste únicamente las que no tienen un comprobante 'Emitido'. | T-004 |
 |  |  | Intentar registrar un número de comprobante ya existente y verificar el rechazo. | T-001 |
 |  |  | Verificar que el monto se recupere de la venta y no sea editable, de modo que comprobante y venta no puedan declarar importes distintos. | T-006 |
@@ -155,10 +157,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | ESP-0010 | Consulta de comprobantes tributarios (Leer) | Camino básico: aplicar filtros de fecha, tipo y número y desplegar el resultado. | T-002 |
 |  |  | Partición sobre los filtros, incluyendo búsqueda sin resultados. | T-001 |
 |  |  | Verificar que los comprobantes anulados permanezcan visibles con su estado, requisito de auditoría tributaria. | T-006 |
-| ESP-0011 | Actualización de comprobante tributario (Actualizar) | Camino básico: seleccionar comprobante 'Emitido', corregir tipo, número y fecha, y confirmar. | T-002 |
+| ESP-0011 | Actualización de comprobante tributario (Actualizar) | Camino básico: seleccionar comprobante 'Emitido', corregir tipo, número y fecha, y confirmar. Si la recarga posterior falla, informar que la actualización terminó y conservar el error de consulta. | T-002 |
 |  |  | Intentar actualizar un comprobante 'Anulado' y verificar que la operación se cancele. | T-001 |
 |  |  | Verificar que la venta asociada esté en solo lectura y que la venta conserve a lo sumo un comprobante 'Emitido'. | T-004 |
-| ESP-0012 | Anulación de comprobante tributario (Eliminar) | Camino básico: seleccionar comprobante, confirmar y verificar el cambio a estado 'Anulado'. | T-002 |
+| ESP-0012 | Anulación de comprobante tributario (Eliminar) | Camino básico: seleccionar comprobante, confirmar y verificar el cambio a estado 'Anulado'. Si falla la recarga de comprobantes o ventas pendientes, conservar el resultado de la anulación y mostrar el error de recarga. | T-002 |
 |  |  | Verificar que el registro se conserve físicamente y siga siendo consultable para auditoría. | T-006 |
 |  |  | Anular un comprobante y verificar que la venta asociada quede nuevamente habilitada para modificación y eliminación. | T-007 |
 |  |  | Verificar que no exista ninguna ruta de código que elimine físicamente un comprobante emitido. | T-002 |

@@ -72,8 +72,7 @@
                                 Content="Limpiar filtros"
                                 Command="{Binding LimpiarFiltrosVentasCommand}"
                                 Height="36"
-                                Padding="12,0"
-                                AutomationProperties.AutomationId="DOC-BTN-LIMPIAR-FILTROS-VENTA" />
+                                Padding="12,0" />
                         </Grid>
 
                         <Grid Height="36">
@@ -129,8 +128,7 @@
                                             Foreground="{StaticResource PincelSecundario}" />
                                         <TextBlock Text="{Binding CodigoVentaSeleccionada}"
                                             FontWeight="SemiBold"
-                                            Foreground="{StaticResource PincelTextoPrincipal}"
-                                            AutomationProperties.AutomationId="DOC-LBL-CODIGO-VENTA" />
+                                            Foreground="{StaticResource PincelTextoPrincipal}" />
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Margin="0,0,8,0">
@@ -260,23 +258,6 @@
                                     Foreground="{StaticResource PincelSuperficie}"
                                     FontWeight="Bold"
                                     AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-ACTUALIZACION">
-                                    <Button.Style>
-                                        <Style TargetType="{x:Type Button}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <Button Content="Cancelar edición"
-                                    Command="{Binding CancelarEdicionCommand}"
-                                    MinWidth="135"
-                                    Height="32"
-                                    Padding="10,0"
-                                    AutomationProperties.AutomationId="DOC-BTN-CANCELAR-ACTUALIZACION">
                                     <Button.Style>
                                         <Style TargetType="{x:Type Button}">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -436,12 +417,16 @@
                             Margin="0,10,0,0">
                             <Button Content="Actualizar"
                                 Command="{Binding ActualizarComprobanteCommand}"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
                                 MinWidth="120"
                                 Height="34"
                                 Margin="0,0,8,0"
                                 AutomationProperties.AutomationId="DOC-BTN-ACTUALIZAR-COMPROBANTE" />
                             <Button Content="Anular"
                                 Command="{Binding AnularComprobanteCommand}"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
                                 MinWidth="100"
                                 Height="34"
                                 AutomationProperties.AutomationId="DOC-BTN-ELIMINAR-COMPROBANTE" />
@@ -540,8 +525,7 @@
                             HeadersVisibility="Column"
                             GridLinesVisibility="Horizontal"
                             Height="170"
-                            Margin="0,0,0,14"
-                            AutomationProperties.AutomationId="DOC-TBL-DETALLE-PREVISUALIZACION">
+                            Margin="0,0,0,14">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Producto"
                                     Binding="{Binding NombreProducto}"

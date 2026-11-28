@@ -15,6 +15,8 @@ public static class MensajesComprobantes
     public const string CantidadEncontrada = "Se encontraron {0} comprobante(s).";
     public const string ErrorConsulta = "No se pudo realizar la consulta. Verifique la conexión con DB_FARMASIL.";
 
+    public const string ErrorConsultaVentasPendientes = "No se pudieron cargar las ventas pendientes. Verifique la conexión con DB_FARMASIL.";
+
     // Registro (ESP-0009).
     public const string VentaYaEmitida = "La venta seleccionada ya tiene un comprobante emitido.";
     public const string VentaNoEncontrada = "La venta seleccionada no existe.";
