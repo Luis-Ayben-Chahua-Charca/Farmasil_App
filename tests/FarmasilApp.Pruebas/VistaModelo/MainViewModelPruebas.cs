@@ -34,6 +34,7 @@ public class MainViewModelPruebas
         "Lotes",
         "Alertas de vencimiento",
         "Métodos de pago",
+        "Restricciones de venta",
         "Usuarios",
         "Proveedores"
     };
@@ -124,7 +125,8 @@ public class MainViewModelPruebas
                 "Inventario",
                 "Lotes",
                 "Alertas de vencimiento",
-                "Métodos de pago"
+                "Métodos de pago",
+                "Restricciones de venta"
             },
             principal.Modulos
                 .Where(modulo => modulo.Habilitado)
