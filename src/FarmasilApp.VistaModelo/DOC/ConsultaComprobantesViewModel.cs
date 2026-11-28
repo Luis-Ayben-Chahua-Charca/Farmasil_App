@@ -60,8 +60,8 @@ public sealed class ComprobantesViewModel : ViewModelBase
         Comprobantes = new ObservableCollection<ComprobanteTributario>();
         VentasPendientes = new ObservableCollection<VentaPendienteItem>();
 
-        ConsultarCommand = new RelayCommand(Consultar, () => !Consultando && !Registrando);
-        CargarVentasPendientesCommand = new RelayCommand(CargarVentasPendientes, () => !Consultando && !Registrando);
+        ConsultarCommand = new RelayCommand(() => Consultar(), () => !Consultando && !Registrando);
+        CargarVentasPendientesCommand = new RelayCommand(() => CargarVentasPendientes(), () => !Consultando && !Registrando);
         CrearComprobanteCommand = new RelayCommand(
             CrearComprobante,
             () => !Registrando && !EditandoComprobante && VentaSeleccionada is not null);
@@ -82,9 +82,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
         ConfirmarActualizacionCommand = new RelayCommand(
             ConfirmarActualizacion,
             () => PuedeAdministrar && EditandoComprobante && ComprobanteEnEdicion is not null && !Registrando);
-        CancelarEdicionCommand = new RelayCommand(
-            CancelarEdicion,
-            () => EditandoComprobante && !Registrando);
         AnularComprobanteCommand = new RelayCommand(
             SolicitarAnulacion,
             () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Registrando && !EditandoComprobante);
@@ -112,12 +109,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public RelayCommand LimpiarFiltrosVentasCommand { get; }
     public RelayCommand ActualizarComprobanteCommand { get; }
     public RelayCommand ConfirmarActualizacionCommand { get; }
-    public RelayCommand CancelarEdicionCommand { get; }
     public RelayCommand AnularComprobanteCommand { get; }
     public RelayCommand ConfirmarAnulacionCommand { get; }
     public RelayCommand CancelarAnulacionCommand { get; }
 
     public bool PuedeAdministrar { get; }
+    public string? MotivoAccionesAdministrador =>
+        PuedeAdministrar ? null : MensajesComprobantes.AccesoAdministracionDenegado;
     public bool PuedeSeleccionarVenta => !EditandoComprobante;
     public string VentaIdEnEdicion
     {
@@ -261,8 +259,14 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public string CodigoVentaPrevisualizada => VentaPrevisualizada?.CodigoVenta ?? string.Empty;
     public decimal? MontoTotalPrevisualizado => VentaPrevisualizada?.MontoTotal;
     public DateTime? FechaVentaPrevisualizada => VentaPrevisualizada?.FechaHora;
-    public IReadOnlyList<DetalleVentaDto> DetalleVentaPrevisualizada =>
-        VentaPrevisualizada?.Venta.Detalle ?? Array.Empty<DetalleVentaDto>();
+    public IReadOnlyList<DetalleComprobantePdf> DetalleVentaPrevisualizada =>
+        VentaPrevisualizada?.Venta.Detalle.Select(linea => new DetalleComprobantePdf
+        {
+            NombreProducto = linea.NombreProducto,
+            NumeroLote = linea.NumeroLote,
+            Cantidad = linea.Cantidad,
+            PrecioUnitario = linea.PrecioUnitario
+        }).ToArray() ?? Array.Empty<DetalleComprobantePdf>();
 
     public bool PrevisualizacionVisible
     {
@@ -314,7 +318,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
                 Notificar(nameof(PuedeSeleccionarVenta));
                 ActualizarComprobanteCommand.NotificarPuedeEjecutar();
                 ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-                CancelarEdicionCommand.NotificarPuedeEjecutar();
                 CrearComprobanteCommand.NotificarPuedeEjecutar();
             }
         }
@@ -374,17 +377,16 @@ public sealed class ComprobantesViewModel : ViewModelBase
         DescargarPdfCommand.NotificarPuedeEjecutar();
         ActualizarComprobanteCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-        CancelarEdicionCommand.NotificarPuedeEjecutar();
         AnularComprobanteCommand.NotificarPuedeEjecutar();
         ConfirmarAnulacionCommand.NotificarPuedeEjecutar();
         CancelarAnulacionCommand.NotificarPuedeEjecutar();
     }
 
-    private void Consultar()
+    private bool Consultar()
     {
         if (Consultando || Registrando)
         {
-            return;
+            return false;
         }
 
         try
@@ -405,17 +407,20 @@ public sealed class ComprobantesViewModel : ViewModelBase
             Mensaje = resultados.Count == 0
                 ? MensajesComprobantes.SinResultados
                 : string.Format(CultureInfo.CurrentCulture, MensajesComprobantes.CantidadEncontrada, resultados.Count);
+            return true;
         }
         catch (ReglaDeNegocioException ex)
         {
             Mensaje = ex.Message;
             Comprobantes.Clear();
+            return false;
         }
         catch (Exception ex)
         {
             Trace.TraceError("[DOC] Consulta de comprobantes: {0}", ex);
             Mensaje = MensajesComprobantes.ErrorConsulta;
             Comprobantes.Clear();
+            return false;
         }
         finally
         {
@@ -423,11 +428,11 @@ public sealed class ComprobantesViewModel : ViewModelBase
         }
     }
 
-    private void CargarVentasPendientes()
+    private bool CargarVentasPendientes()
     {
         if (Consultando || Registrando)
         {
-            return;
+            return false;
         }
 
         try
@@ -444,14 +449,16 @@ public sealed class ComprobantesViewModel : ViewModelBase
             Mensaje = resultados.Count == 0
                 ? "No hay ventas pendientes de comprobante."
                 : $"Se encontraron {resultados.Count} venta(s) pendiente(s).";
+            return true;
         }
         catch (Exception ex)
         {
             Trace.TraceError("[DOC] Carga de ventas pendientes: {0}", ex);
-            Mensaje = "No se pudieron cargar las ventas pendientes. Verifique la conexión con DB_FARMASIL.";
+            Mensaje = MensajesComprobantes.ErrorConsultaVentasPendientes;
             _todasLasVentas.Clear();
             VentasPendientes.Clear();
             VentaSeleccionada = null;
+            return false;
         }
         finally
         {
@@ -556,13 +563,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
                 CodigoVenta = VentaPrevisualizada.CodigoVenta,
                 FechaVenta = VentaPrevisualizada.FechaHora,
                 MontoTotal = venta.MontoTotal,
-                Detalle = venta.Detalle.Select(linea => new DetalleComprobantePdf
-                {
-                    NombreProducto = linea.NombreProducto,
-                    NumeroLote = linea.NumeroLote,
-                    Cantidad = linea.Cantidad,
-                    PrecioUnitario = linea.PrecioUnitario
-                }).ToArray()
+                Detalle = DetalleVentaPrevisualizada
             };
 
             var ruta = _pdfServicio.GenerarComprobanteBorrador(datos);
@@ -706,20 +707,8 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
         if (!EditandoComprobante)
         {
-            Consultar();
-            Mensaje = MensajesComprobantes.ActualizacionCorrecta;
+            RefrescarTrasGuardar(MensajesComprobantes.ActualizacionCorrecta, recargarVentas: false);
         }
-    }
-
-    private void CancelarEdicion()
-    {
-        if (Registrando)
-        {
-            return;
-        }
-
-        FinalizarEdicion();
-        Mensaje = "Se canceló la actualización del comprobante.";
     }
 
     private void FinalizarEdicion()
@@ -785,10 +774,20 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
         if (!AnulacionVisible && Mensaje == MensajesComprobantes.AnulacionCorrecta)
         {
-            Consultar();
-            CargarVentasPendientes();
-            Mensaje = MensajesComprobantes.AnulacionCorrecta;
+            RefrescarTrasGuardar(MensajesComprobantes.AnulacionCorrecta, recargarVentas: true);
         }
+    }
+
+    private void RefrescarTrasGuardar(string mensajeExito, bool recargarVentas)
+    {
+        var errorRecarga = Consultar() ? null : Mensaje;
+        if (recargarVentas && !CargarVentasPendientes())
+        {
+            errorRecarga ??= Mensaje;
+        }
+
+        // La escritura ya terminó: informar su resultado y conservar cualquier error posterior.
+        Mensaje = errorRecarga is null ? mensajeExito : $"{mensajeExito} {errorRecarga}";
     }
 
     private void CancelarAnulacion()

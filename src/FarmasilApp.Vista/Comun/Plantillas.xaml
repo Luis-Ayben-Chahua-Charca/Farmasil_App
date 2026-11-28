@@ -14,6 +14,8 @@
                     xmlns:vistaPag="clr-namespace:FarmasilApp.Vista.PAG"
                     xmlns:vmPrv="clr-namespace:FarmasilApp.VistaModelo.PRV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaPrv="clr-namespace:FarmasilApp.Vista.PRV"
+                    xmlns:vmRes="clr-namespace:FarmasilApp.VistaModelo.RES;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaRes="clr-namespace:FarmasilApp.Vista.RES"
                     xmlns:vmUsr="clr-namespace:FarmasilApp.VistaModelo.USR;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaUsr="clr-namespace:FarmasilApp.Vista.USR"
                     xmlns:vmVen="clr-namespace:FarmasilApp.VistaModelo.VEN;assembly=FarmasilApp.VistaModelo"
@@ -50,6 +52,10 @@
     <!-- Consulta de Proveedores (ESP-0038). -->
     <DataTemplate DataType="{x:Type vmPrv:ProveedoresViewModel}">
         <vistaPrv:ProveedoresView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vmRes:RestriccionesViewModel}">
+        <vistaRes:RestriccionesView />
     </DataTemplate>
 
     <!-- Venta: carrito con contratos simulados (ESP-0001, Issue #89). -->

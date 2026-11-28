@@ -454,7 +454,9 @@
 | Estado | Concluido |
 | Comentario | Corresponde a la fase Eliminar del CRUD. La eliminación física se limita al archivo generado y su índice en **TBL_REPORTES_VENTAS**; las ventas de origen permanecen intactas. La confirmación se realiza con el modal y controles que ya contiene **ART-MKP-REP-0001**.<br>**Versión 03.00 (issue #108):** se unifica la referencia de la operación con la pantalla única **ART-MKP-REP-0001**, conforme a C1. |
 
----# Módulo 7 — Gestión de Devoluciones a Proveedores (EDU-0011)
+---
+
+# Módulo 7 — Gestión de Devoluciones a Proveedores (EDU-0011)
 
 | Código especificación | ESP-0025 |
 | --- | --- |

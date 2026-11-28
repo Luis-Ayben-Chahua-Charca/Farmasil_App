@@ -10,6 +10,8 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
     public FiltroConsultaComprobantes? UltimoFiltro { get; private set; }
     public int Consultas { get; private set; }
     public bool FallarAlConsultar { get; set; }
+    public Action? DespuesDeActualizar { get; set; }
+    public Action? DespuesDeAnular { get; set; }
     public string? UltimoNumeroComprobanteRegistrado { get; private set; }
     public string? UltimoTipoComprobanteRegistrado { get; private set; }
     public DateTime? UltimaFechaEmisionRegistrada { get; private set; }
@@ -66,6 +68,7 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
         Resultados = Resultados.Select(item => item.IdComprobante == idComprobante
             ? Clonar(item, numeroComprobante, tipoComprobante, fechaEmision, item.EstadoDocumento)
             : item).ToArray();
+        DespuesDeActualizar?.Invoke();
         return true;
     }
 
@@ -85,6 +88,7 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
             .Where(item => item.EstadoDocumento == "Emitido")
             .Select(item => item.IdVenta)
             .ToArray();
+        DespuesDeAnular?.Invoke();
         return true;
     }
 

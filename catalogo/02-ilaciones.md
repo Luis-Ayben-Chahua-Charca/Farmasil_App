@@ -475,7 +475,9 @@
 | Importancia | Vital |
 | Estado | Concluido |
 | Comentario | Corresponde a la fase Eliminar del CRUD. Solo elimina el reporte generado y su archivo, nunca las ventas de origen. La confirmación se representa mediante **REP-MDL-CONFIRMAR-ELIMINACION**, **REP-BTN-CONFIRMAR-SI** y **REP-BTN-CONFIRMAR-NO** dentro de la pantalla única.<br>**Versión 03.00 (issue #108):** se unifica la referencia de la operación con la pantalla única **ART-MKP-REP-0001**, conforme a C1. |
----# Módulo 7 — Gestión de devoluciones a proveedores (EDU-0011)
+---
+
+# Módulo 7 — Gestión de devoluciones a proveedores (EDU-0011)
 
 | Código ilación | ILA-0025 |
 | --- | --- |
