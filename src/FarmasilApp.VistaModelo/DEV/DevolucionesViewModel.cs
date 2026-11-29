@@ -27,6 +27,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
     private readonly ISesion _sesion;
 
     private bool _cargandoFicha;
+    private int _versionSeleccion;
+    private int _versionCargaRemesas;
+    private int? _idDevolucionEnEdicion;
     private ProveedorFiltroDevolucion? _proveedorFiltro;
     private string? _busqueda;
     private OrdenDevolucion? _ordenSeleccionada;
@@ -63,7 +66,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
             () => EsAdministrador && OrdenSeleccionada is not null);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(
             ConfirmarActualizacionAsync,
-            () => EsAdministrador && EnEdicion && OrdenSeleccionada is not null);
+            PuedeConfirmarActualizacion);
         EliminarCommand = new AsyncRelayCommand(
             EliminarAsync,
             () => EsAdministrador && OrdenSeleccionada is not null);
@@ -136,6 +139,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
                 return;
             }
 
+            _versionSeleccion++;
+            _versionCargaRemesas++;
+            _idDevolucionEnEdicion = null;
             EnEdicion = false;
             if (value is not null)
             {
@@ -337,8 +343,14 @@ public sealed class DevolucionesViewModel : ViewModelBase
                     throw new ReglaDeNegocioException(MensajesDevolucion.CantidadInvalida);
                 }
 
+                var versionSeleccion = _versionSeleccion;
+                var versionRemesas = _versionCargaRemesas;
                 var detalleActual = LineasDetalle.ToArray();
                 var linea = await Task.Run(() => _servicio.PrepararLinea(idProveedor, idLote, cantidad, detalleActual));
+                if (versionSeleccion != _versionSeleccion || versionRemesas != _versionCargaRemesas)
+                {
+                    return;
+                }
 
                 var indiceExistente = -1;
                 for (var i = 0; i < LineasDetalle.Count; i++)
@@ -404,8 +416,22 @@ public sealed class DevolucionesViewModel : ViewModelBase
                     return;
                 }
 
+                var versionSeleccion = _versionSeleccion;
+                _idDevolucionEnEdicion = null;
+                EnEdicion = false;
                 var orden = await Task.Run(() => _servicio.VerificarEdicion(seleccionada.IdDevolucion));
+                if (versionSeleccion != _versionSeleccion)
+                {
+                    return;
+                }
+
                 await CargarFichaAsync(orden);
+                if (versionSeleccion != _versionSeleccion)
+                {
+                    return;
+                }
+
+                _idDevolucionEnEdicion = orden.IdDevolucion;
                 EnEdicion = true;
             });
 
@@ -414,7 +440,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
             "Actualización de orden",
             async () =>
             {
-                if (OrdenSeleccionada is not { } seleccionada)
+                if (!PuedeConfirmarActualizacion() || _idDevolucionEnEdicion is not int idDevolucion)
                 {
                     return;
                 }
@@ -425,7 +451,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
                 var lineas = ObtenerLineasEscritura();
 
                 await Task.Run(() => _servicio.Actualizar(
-                    seleccionada.IdDevolucion,
+                    idDevolucion,
                     motivo,
                     comentario,
                     estadoNuevo,
@@ -536,16 +562,22 @@ public sealed class DevolucionesViewModel : ViewModelBase
 
     private async Task CargarRemesasDeProveedorAsync(int? idProveedor)
     {
+        var version = ++_versionCargaRemesas;
+        RemesasDisponibles.Clear();
+        RemesaFicha = null;
         if (idProveedor is null || idProveedor <= 0)
         {
-            RemesasDisponibles.Clear();
-            RemesaFicha = null;
             return;
         }
 
         try
         {
             var remesas = await Task.Run(() => _servicio.RemesasDevolvibles(idProveedor.Value));
+            if (version != _versionCargaRemesas)
+            {
+                return;
+            }
+
             RemesasDisponibles.Clear();
             foreach (var remesa in remesas)
             {
@@ -557,6 +589,11 @@ public sealed class DevolucionesViewModel : ViewModelBase
         catch (Exception ex)
         {
             RegistrarError("Carga de remesas devolvibles", ex);
+            if (version != _versionCargaRemesas)
+            {
+                return;
+            }
+
             RemesasDisponibles.Clear();
             RemesaFicha = null;
         }
@@ -580,6 +617,13 @@ public sealed class DevolucionesViewModel : ViewModelBase
 
     private void EstablecerCambioCodigoVisible() =>
         Notificar(nameof(CodigoVisibleFicha));
+
+    private bool PuedeConfirmarActualizacion() =>
+        EsAdministrador
+        && EnEdicion
+        && _idDevolucionEnEdicion is int idDevolucion
+        && OrdenSeleccionada?.IdDevolucion == idDevolucion
+        && IdDevolucionFicha == idDevolucion;
 
     private void NotificarComandosAccion()
     {

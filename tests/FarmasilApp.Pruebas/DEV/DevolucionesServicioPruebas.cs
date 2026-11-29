@@ -179,6 +179,83 @@ public sealed class DevolucionesServicioPruebas
         Assert.Equal(MensajesDevolucion.RemesaDuplicada, ex.Message);
     }
 
+    [Theory]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void PrepararLineaRechazaCantidadesNoPositivas(int cantidad)
+    {
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(new RepositorioDevolucionesFalso()).PrepararLinea(
+                1, 1, cantidad, Array.Empty<DetalleDevolucion>()));
+
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, ex.Message);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public void PrepararLineaAceptaLaCantidadAcumuladaIgualAlStock()
+    {
+        var detalle = new[] { new DetalleDevolucion { IdLote = 1, CantidadDevolver = 17 } };
+
+        var linea = Servicio(new RepositorioDevolucionesFalso()).PrepararLinea(1, 1, 3, detalle);
+
+        Assert.Equal(20, linea.CantidadDevolver);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void CrearRechazaCantidadesNoPositivasSinRegistrarLaOrden(int cantidad)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Crear(1, Hoy, OrdenDevolucion.MotivoPorVencimiento, null,
+                new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = cantidad } }));
+
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, ex.Message);
+        Assert.Empty(repositorio.Ordenes);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearAceptaUnaCantidadIgualAlStockSinDescontarlo()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+
+        var id = Servicio(repositorio, lotes).Crear(1, Hoy, OrdenDevolucion.MotivoPorVencimiento, null,
+            new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 20 } });
+
+        Assert.Equal(20, Assert.Single(repositorio.ObtenerPorId(id)!.Detalle).CantidadDevolver);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearRechazaUnaCantidadMayorAlStockSinRegistrarLaOrden()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Crear(1, Hoy, OrdenDevolucion.MotivoPorVencimiento, null,
+                new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 21 } }));
+
+        Assert.Equal(MensajesDevolucion.StockInsuficienteParaLinea("PAR-001", 20), ex.Message);
+        Assert.Empty(repositorio.Ordenes);
+        Assert.Empty(lotes.Descuentos);
+    }
+
     // =============================
     // ESP-0026: Consulta de orden
     // =============================
@@ -322,6 +399,117 @@ public sealed class DevolucionesServicioPruebas
         Assert.Empty(lotes.Descuentos);
     }
 
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void ActualizarRechazaCantidadesNoPositivasSinCambiarLaOrden(int cantidad)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (1, 3));
+        var anterior = repositorio.ObtenerPorId(1);
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Actualizar(
+                1, OrdenDevolucion.MotivoPorVencimiento, null, OrdenDevolucion.EstadoPendiente,
+                new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = cantidad } }));
+
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, ex.Message);
+        Assert.Same(anterior, repositorio.ObtenerPorId(1));
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ActualizarRechazaLaDepuracionSinComentarioSinCambiarLaOrden(string? comentario)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (1, 3));
+        var anterior = repositorio.ObtenerPorId(1);
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Actualizar(
+                1, OrdenDevolucion.MotivoPorDepuracionDeError, comentario, OrdenDevolucion.EstadoPendiente,
+                new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 3 } }));
+
+        Assert.Equal(MensajesDevolucion.ComentarioObligatorio, ex.Message);
+        Assert.Same(anterior, repositorio.ObtenerPorId(1));
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(OrdenDevolucion.EstadoPendiente)]
+    [InlineData(OrdenDevolucion.EstadoCompletada)]
+    public void ActualizarRechazaUnaRemesaDeOtroProveedorSinCambiarLaOrden(string estado)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (1, 3));
+        var anterior = repositorio.ObtenerPorId(1);
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Actualizar(
+                1, OrdenDevolucion.MotivoPorVencimiento, null, estado,
+                new[] { new LineaDevolucionEscritura { IdLote = 3, CantidadDevolver = 1 } }));
+
+        Assert.Equal(MensajesDevolucion.RemesaDeOtroProveedor, ex.Message);
+        Assert.Same(anterior, repositorio.ObtenerPorId(1));
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarRechazaLaOrdenCompletadaAunqueSeOmitaLaVerificacionPrevia()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoCompletada, Hoy, (1, 3));
+        var anterior = repositorio.ObtenerPorId(1);
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Actualizar(
+                1, OrdenDevolucion.MotivoPorVencimiento, null, OrdenDevolucion.EstadoPendiente,
+                new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 2 } }));
+
+        Assert.Equal(MensajesDevolucion.OrdenYaDespachada, ex.Message);
+        Assert.Same(anterior, repositorio.ObtenerPorId(1));
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    public void CompletarNoDescuentaNingunaRemesaSiLaUltimaNoTieneStockSuficiente()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (1, 3), (2, 8));
+        var anterior = repositorio.ObtenerPorId(1);
+        var lotes = new LotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            Servicio(repositorio, lotes).Actualizar(
+                1, OrdenDevolucion.MotivoPorVencimiento, null, OrdenDevolucion.EstadoCompletada,
+                new[]
+                {
+                    new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 3 },
+                    new LineaDevolucionEscritura { IdLote = 2, CantidadDevolver = 8 },
+                }));
+
+        Assert.Equal(MensajesDevolucion.StockInsuficienteParaCompletar("PAR-002"), ex.Message);
+        Assert.Same(anterior, repositorio.ObtenerPorId(1));
+        Assert.Empty(lotes.Descuentos);
+    }
+
     // =============================
     // ESP-0028: Eliminación
     // =============================
@@ -381,10 +569,12 @@ public sealed class DevolucionesServicioPruebas
         Assert.Throws<AccesoDenegadoException>(() => servicio.Eliminar(1));
     }
 
-    private sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
+    internal sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
     {
         private int _siguienteId = 1;
         public Dictionary<int, OrdenDevolucionRegistro> Ordenes { get; } = new();
+
+        public Action<int>? AntesDeObtener { get; set; }
 
         public void SembrarOrden(
             int idDevolucion,
@@ -424,8 +614,11 @@ public sealed class DevolucionesServicioPruebas
                 .ThenByDescending(o => o.IdDevolucion)
                 .ToArray();
 
-        public OrdenDevolucionRegistro? ObtenerPorId(int idDevolucion) =>
-            Ordenes.TryGetValue(idDevolucion, out var orden) ? orden : null;
+        public OrdenDevolucionRegistro? ObtenerPorId(int idDevolucion)
+        {
+            AntesDeObtener?.Invoke(idDevolucion);
+            return Ordenes.TryGetValue(idDevolucion, out var orden) ? orden : null;
+        }
 
         public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion) =>
             operacion(new UnidadFalsa(this));
@@ -502,7 +695,7 @@ public sealed class DevolucionesServicioPruebas
         }
     }
 
-    private sealed class ProveedoresFalso : IProveedores
+    internal sealed class ProveedoresFalso : IProveedores
     {
         private readonly ProveedorDto[] _proveedores =
         [
@@ -516,7 +709,7 @@ public sealed class DevolucionesServicioPruebas
             _proveedores.FirstOrDefault(p => p.IdProveedor == idProveedor);
     }
 
-    private sealed class LotesFalso : ILotes
+    internal sealed class LotesFalso : ILotes
     {
         private readonly DatosRemesaDto[] _remesas =
         [
@@ -528,20 +721,30 @@ public sealed class DevolucionesServicioPruebas
 
         public List<(int IdLote, int Cantidad)> Descuentos { get; } = new();
 
+        public Action<int>? AntesDeConsultarRemesas { get; set; }
+
+        public Action? AntesDeObtenerDatosRemesas { get; set; }
+
         public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => Array.Empty<MedicamentoVendibleDto>();
 
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => Array.Empty<RemesaVendibleDto>();
 
-        public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote) =>
-            _remesas.Where(r => idsLote.Contains(r.IdLote)).ToArray();
+        public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote)
+        {
+            AntesDeObtenerDatosRemesas?.Invoke();
+            return _remesas.Where(r => idsLote.Contains(r.IdLote)).ToArray();
+        }
 
-        public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) =>
-            _remesas
+        public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor)
+        {
+            AntesDeConsultarRemesas?.Invoke(idProveedor);
+            return _remesas
                 .Where(r => r.IdProveedor == idProveedor
                     && r.StockActual > 0
                     && r.EstadoLote is EstadoLote.Disponible or EstadoLote.BloqueadoPorDevolucion)
                 .OrderBy(r => r.FechaVencimiento)
                 .ToArray();
+        }
 
         public IReadOnlyList<DatosRemesaDto> RemesasPorVencer(DateOnly fechaLimite) => Array.Empty<DatosRemesaDto>();
 

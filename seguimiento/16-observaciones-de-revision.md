@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 07.00 |
+| Versión | 08.00 |
 | Fecha | 28/11/2026 |
 | Responsable | AUT-0001 |
 
@@ -17,6 +17,7 @@
 | 05.00 | 28/11/2026 | Se agregan OBS-021 y OBS-022 de la revisión del PR #201 (REA, issue #110): coherencia del estado documental en trazabilidad y actualización de los casos del plan 09. Se conservan las entradas anteriores y el carácter parcial del registro; la auditoría #190 sigue pendiente. |
 | 06.00 | 28/11/2026 | Se agrega OBS-023 de la revisión del PR #204 (RES, issue #102): falta de estructura y evidencia de pruebas en el cuerpo del PR. Se conservan las observaciones anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 07.00 | 28/11/2026 | Se agregan OBS-024 y OBS-025 de la revisión del PR #205 (REP, issue #108): casos de prueba para los nuevos filtros y referencia del issue en el commit documental. Se conservan OBS-001 a OBS-023 de main y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
+| 08.00 | 28/11/2026 | Se agregan OBS-026 a OBS-028 de la revisión del PR #206 (DEV, issue #105): trazabilidad de pruebas nuevas, evidencia del cuerpo del PR y referencia de lista retirada en VP-07. Se documenta la subsanación local de los dos bloqueos con 757 pruebas. Se conservan las entradas anteriores y el alcance parcial; la auditoría #190 sigue pendiente. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -87,6 +88,9 @@ No sustituye a otros documentos:
 | OBS-023 | El cuerpo del PR #204 solo enlaza #102 y enumera ESP-0029 a ESP-0032: omite las secciones Qué cambia, Cómo se probó y el checklist de la plantilla. La revisión del SHA 9c288479 confirma build sin advertencias y 696 pruebas correctas, incluidas 37 de RES; documentar esa evidencia y distinguirla de SQL y recorrido manual pendientes. Es una omisión documental, no un fallo de las pruebas ejecutadas. | RES | Documento | Baja | Nuevo | #204 | #102, plan de implementación §8, plantilla de PR | |
 | OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | REP | Documento | Baja | Nuevo | #205 | ESP-0022, #108, #118, plan 09 | |
 | OBS-025 | El commit documental e65c2e9f del PR #205 no contiene Refs #108. El cuerpo del PR sí incluye Closes #108, por lo que se conserva el vínculo de cierre; falta la referencia exigida por CONTRIBUTING y el plan §8 en el historial. OBS-018 conserva el antecedente del commit DOC y de la rama reutilizada, sin duplicarlo aquí. | REP | Calidad | Baja | Nuevo | #205 | #108, CONTRIBUTING, plan de implementación §8, OBS-018 | |
+| OBS-026 | Las tres pruebas nuevas de RegistroDevolucionesSqlPruebas y AgregarPersistenciaRegistraDevolucionesRepositorio carecen de Trait de Especificacion y Tecnica (cuatro métodos, cinco casos). Se ejecutan y pasan, pero no pueden filtrarse por la trazabilidad exigida desde #79; no se pide etiquetar las pruebas antiguas modificadas. | DEV | Calidad | Baja | Nuevo | #206 | DEC-070, plan 09, #105 | |
+| OBS-027 | El cuerpo del PR #206 conserva 689 pruebas y la casilla de CI pendiente. La cabeza ffbe3f3c pasa build-and-test e issue-link; tanto CI como la revisión local confirman 735 pruebas y compilación sin advertencias. Actualizar la evidencia y separar las pruebas automáticas de SQL y recorrido manual no verificados. Es un ajuste documental, no un fallo de CI. | DEV | Documento | Baja | Nuevo | #206 | #105, plantilla de PR, plan de implementación §8 | |
+| OBS-028 | VP-07_OrdenDevolucion.puml todavía indica actualizar DEV-TBL-ORDENES-DEVOLUCION (línea 148), identificador retirado por DEC-083 en favor de DEV-PNL-ORDENES. Es preexistente al PR #206 y su XAML sí usa el panel correcto; alinear la fuente y regenerar su PNG en el issue de seguimiento. No bloquea la implementación. | DEV | Documento | Baja | Nuevo | #206 | DEC-083, ESP-0026, VP-07, #96 | |
 
 ## 5. Observaciones cerradas
 
@@ -107,6 +111,10 @@ OBS-021 y OBS-022 salen de la revisión del PR #201 (REA, issue #110), el 28/11/
 OBS-023 sale de la revisión del PR #204 (RES, issue #102), el 28/11/2026. El bloqueo de arquitectura por la lectura de TBL_PRODUCTOS fuera de las excepciones de DEC-055 se documenta en el informe de cambios solicitados y no se archiva como OBS. No se ejecutó la aplicación ni se crearon hallazgos de uso.
 
 OBS-024 y OBS-025 salen de la revisión del PR #205 (REP, issue #108), cabeza e65c2e9f, el 28/11/2026. Se revisó una copia temporal del SHA remoto porque el checkout local conservaba 9286c41f. Los bloqueos de alcance y de preservación de las correcciones DOC del PR #199 se documentan en el informe de cambios solicitados; no se archivan como OBS. La subsanación del mismo PR conserva las correcciones DOC ya fusionadas en #199 y se prepara en un worktree aislado de la cabeza remota; OBS-024 y OBS-025 mantienen su seguimiento propio. No se ejecutó la aplicación ni se crearon hallazgos de uso.
+
+OBS-026 a OBS-028 salen de la revisión del PR #206 (DEV, issue #105), cabeza ffbe3f3c, el 28/11/2026. Se revisó y ejecutó build/test exclusivamente en C:/dev/ProyectoFarmasil, coincidente con la cabeza remota: 735 pruebas, sin errores ni advertencias. Los bloqueos de identidad de la orden durante la carga asíncrona de edición y de cobertura unitaria del plan 09 quedan en el informe de cambios solicitados; no se archivan como OBS. No se ejecutó la aplicación; SQL quedó sin verificar porque la instancia local no respondió. No se crearon HAL ni se realizó la auditoría #190.
+
+La subsanación autorizada del PR #206 corrige la identidad de la orden al cargar y guardar la edición, descarta las remesas y líneas de selecciones anteriores y completa los casos unitarios de cantidades, proveedor, comentario y stock. Se verificó exclusivamente en el repositorio principal: compilación Release sin errores ni advertencias y 757 pruebas aprobadas (22 casos adicionales, incluidos seis de la regresión de selección). OBS-026 y OBS-028 conservan su propio seguimiento; el cuerpo corregido del PR queda como borrador para publicación por Leyni (OBS-027). Las tres siguen en estado Nuevo; la preparación local no es una fusión.
 
 ## 7. Cobertura de este documento y auditoría pendiente
 
