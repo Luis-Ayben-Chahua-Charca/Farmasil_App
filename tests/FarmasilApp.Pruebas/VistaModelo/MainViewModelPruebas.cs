@@ -36,7 +36,8 @@ public class MainViewModelPruebas
         "Métodos de pago",
         "Restricciones de venta",
         "Usuarios",
-        "Proveedores"
+        "Proveedores",
+        "Devoluciones a proveedores"
     };
 
     [Fact]

@@ -1,5 +1,6 @@
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Pruebas.ALV;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
@@ -14,6 +15,7 @@ using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
 using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
+using FarmasilApp.VistaModelo.DEV;
 using FarmasilApp.VistaModelo.INV;
 using FarmasilApp.VistaModelo.LOT;
 using FarmasilApp.VistaModelo.Principal;
@@ -40,6 +42,7 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IAlertasRepositorio, AlertasRepositorioFalso>();
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<ILotesRepositorio, RepositorioLotesFalso>();
+        servicios.AddSingleton<IDevolucionesRepositorio, RepositorioDevolucionesFalso>();
 
         // Repositorio falso del módulo DOC.
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();
@@ -70,6 +73,7 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<MetodosPagoViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<RestriccionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<ProveedoresViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<DevolucionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<UsuariosViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<VentaViewModel>());
     }
@@ -92,7 +96,8 @@ public class RegistroDependenciasPruebas
     "Métodos de pago",
     "Restricciones de venta",
     "Usuarios",
-    "Proveedores"
+    "Proveedores",
+    "Devoluciones a proveedores"
     },
     modulos);
     }
@@ -167,5 +172,16 @@ public class RegistroDependenciasPruebas
 
         public ResultadoBajaRemesa DarDeBaja(int idLote)
             => ResultadoBajaRemesa.Eliminada;
+    }
+
+    private sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
+    {
+        public IReadOnlyList<OrdenDevolucionRegistro> Consultar(int? idProveedor) =>
+            Array.Empty<OrdenDevolucionRegistro>();
+
+        public OrdenDevolucionRegistro? ObtenerPorId(int idDevolucion) => null;
+
+        public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion) =>
+            throw new NotSupportedException();
     }
 }

@@ -196,6 +196,7 @@ public class RegistroDependenciasPruebas
             using var proveedor = servicios.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             proveedor.GetRequiredService<InventarioServicio>();
             proveedor.GetRequiredService<ProveedoresServicio>();
+            proveedor.GetRequiredService<DevolucionesServicio>();
             proveedor.GetRequiredService<RestriccionesServicio>();
             proveedor.GetRequiredService<IRestricciones>();
         });

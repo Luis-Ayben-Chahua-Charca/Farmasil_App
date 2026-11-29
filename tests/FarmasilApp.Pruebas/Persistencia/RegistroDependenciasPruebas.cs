@@ -1,9 +1,11 @@
+using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Persistencia;
+using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.INV;
 using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
@@ -161,6 +163,21 @@ public class RegistroDependenciasPruebas
             servicio => servicio.ServiceType == typeof(IUsuariosRepositorio));
 
         Assert.Equal(typeof(UsuariosRepositorio), registro.ImplementationType);
+        Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
+    [Fact]
+    public void AgregarPersistenciaRegistraDevolucionesRepositorio()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarPersistencia(Configuracion("Server=prueba"));
+
+        var registro = Assert.Single(
+            servicios,
+            servicio => servicio.ServiceType == typeof(IDevolucionesRepositorio));
+
+        Assert.Equal(typeof(DevolucionesRepositorio), registro.ImplementationType);
         Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
     }
 }
