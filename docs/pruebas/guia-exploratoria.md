@@ -171,8 +171,6 @@ Al arrancar, la ventana muestra el formulario de inicio de sesión. Después de 
 
 ![Resultado de baja de producto](evidencias-pdf/INV-05-baja-resultado.png)
 
-![Permisos de Técnico en Inventario](evidencias-pdf/INV-06-permisos-tecnico.jpeg)
-
 </details>
 
 Fuentes: [ESP-0005 a ESP-0008](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Inventario](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Inventario](../../riesgos/10-gestion-riesgos.md), [InventarioView.xaml](../../src/FarmasilApp.Vista/INV/InventarioView.xaml), [InventarioViewModel.cs](../../src/FarmasilApp.VistaModelo/INV/InventarioViewModel.cs), [InventarioServicio.cs](../../src/FarmasilApp.Modelo/INV/InventarioServicio.cs), [InventarioRepositorio.cs](../../src/FarmasilApp.Persistencia/INV/InventarioRepositorio.cs), [pruebas del servicio](../../tests/FarmasilApp.Pruebas/INV/InventarioServicioPruebas.cs) y [pruebas del VistaModelo](../../tests/FarmasilApp.Pruebas/VistaModelo/InventarioViewModelPruebas.cs).
