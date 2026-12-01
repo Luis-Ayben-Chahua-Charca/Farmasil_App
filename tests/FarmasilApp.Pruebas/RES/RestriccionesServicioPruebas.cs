@@ -389,6 +389,316 @@ public class RestriccionesServicioPruebas
         Assert.Null(repositorio.UltimaDesactivacion);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Tecnica", "T-002")]
+    public void RegistrarRestriccionCaminoBasicoCreaRegistroExitosamente()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+
+        if (inventario.ObtenerMedicamento(1) is null)
+        {
+            inventario.Productos.Add(new MedicamentoDto
+            {
+                IdProducto = 1,
+                Nombre = "Paracetamol 500 mg",
+                AccionTerapeutica = "Analgésico y antipirético",
+                PrecioVenta = 2.50m,
+                Estado = EstadoProducto.Disponible,
+                IdProveedor = 1,
+                StockMinimo = 10,
+            });
+        }
+
+        var idRestriccion = servicio.Crear(
+            idProducto: 1,
+            tipo: "Bloqueante",
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: "Requiere validación previa en caja.",
+            estado: "Activo");
+
+        Assert.Equal(1, idRestriccion);
+        Assert.NotNull(repositorio.UltimaCreacion);
+        Assert.Equal(1, repositorio.UltimaCreacion!.IdProducto);
+        Assert.Equal(TipoRestriccion.Bloqueante, repositorio.UltimaCreacion.Tipo);
+        Assert.Equal("Mayor de edad", repositorio.UltimaCreacion.CondicionCliente);
+        Assert.Equal("Requiere validación previa en caja.", repositorio.UltimaCreacion.MotivoAdvertencia);
+        Assert.Equal("Activo", repositorio.UltimaCreacion.Estado);
+    }
+
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("Informativa", TipoRestriccion.Informativa)]
+    [InlineData("Bloqueante", TipoRestriccion.Bloqueante)]
+    public void CrearConTipoValidoRegistraRestriccionConTipoEsperado(
+    string tipoEntrada,
+    TipoRestriccion tipoEsperado)
+    {
+        var (servicio, repositorio, _) = Crear(Rol.Administrador);
+
+        var idRestriccion = servicio.Crear(
+            idProducto: 1,
+            tipo: tipoEntrada,
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: "Validar condición del cliente.",
+            estado: "Activo");
+
+        Assert.True(idRestriccion > 0);
+        Assert.NotNull(repositorio.UltimaCreacion);
+        Assert.Equal(tipoEsperado, repositorio.UltimaCreacion!.Tipo);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("Critica")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void CrearConTipoFueraDeDominioLanzaReglaDeNegocioException(string? tipoInvalido)
+    {
+        var (servicio, repositorio, _) = Crear(Rol.Administrador);
+
+        Assert.Throws<ReglaDeNegocioException>(() => servicio.Crear(
+            idProducto: 1,
+            tipo: tipoInvalido,
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: "Validar condición del cliente.",
+            estado: "Activo"));
+
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-002")]
+    public void ConsultarPorMedicamentoDevuelveRestriccionesAsociadas()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+
+        var medicamento = inventario.Productos.First();
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Bloqueante,
+            estado: "Activo",
+            motivo: "Requiere receta retenida.",
+            idProducto: medicamento.IdProducto));
+        repositorio.Agregar(Restriccion(
+            id: 2,
+            tipo: TipoRestriccion.Informativa,
+            estado: "Activo",
+            motivo: "Evitar consumo con alcohol.",
+            idProducto: medicamento.IdProducto));
+        repositorio.Agregar(Restriccion(
+            id: 3,
+            tipo: TipoRestriccion.Bloqueante,
+            estado: "Activo",
+            motivo: "Otro medicamento.",
+            idProducto: medicamento.IdProducto + 99));
+
+        var resultado = servicio.Consultar(
+            busqueda: medicamento.Nombre,
+            tipo: null,
+            estado: null);
+
+        Assert.Equal(2, resultado.Count);
+        Assert.All(resultado, item =>
+        {
+            Assert.Equal(medicamento.IdProducto, item.IdProducto);
+            Assert.Equal(medicamento.Nombre, item.NombreMedicamento);
+        });
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    public void ConsultarMedicamentoSinRestriccionesDevuelveColeccionVacia()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+
+        var medicamento = inventario.Productos.First();
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Bloqueante,
+            estado: "Activo",
+            motivo: "Restricción de otro medicamento.",
+            idProducto: medicamento.IdProducto + 99));
+
+        var resultado = servicio.Consultar(
+            busqueda: medicamento.Nombre,
+            tipo: null,
+            estado: null);
+
+        Assert.NotNull(resultado);
+        Assert.Empty(resultado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarRestriccionCaminoBasicoModificaCamposCorrectamente()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+
+        var medicamento = inventario.Productos.First();
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Informativa,
+            estado: "Activo",
+            motivo: "Motivo inicial.",
+            idProducto: medicamento.IdProducto));
+
+        servicio.Actualizar(
+            idRestriccion: 1,
+            idProducto: medicamento.IdProducto,
+            tipo: "Bloqueante",
+            condicionCliente: "Menor de edad",
+            motivoAdvertencia: "Prohibida su venta a menores.",
+            estado: "Inactivo");
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        Assert.Equal(1, repositorio.UltimaActualizacion!.Value.IdRestriccion);
+
+        var escritura = repositorio.UltimaActualizacion.Value.Escritura;
+        Assert.Equal(medicamento.IdProducto, escritura.IdProducto);
+        Assert.Equal(TipoRestriccion.Bloqueante, escritura.Tipo);
+        Assert.Equal("Menor de edad", escritura.CondicionCliente);
+        Assert.Equal("Prohibida su venta a menores.", escritura.MotivoAdvertencia);
+        Assert.Equal("Inactivo", escritura.Estado);
+    }
+
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void ActualizarConMotivoVacioLanzaReglaDeNegocioException(string? motivoInvalido)
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+        var medicamento = inventario.Productos.First();
+
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Informativa,
+            estado: "Activo",
+            motivo: "Motivo previo.",
+            idProducto: medicamento.IdProducto));
+
+        Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idRestriccion: 1,
+            idProducto: medicamento.IdProducto,
+            tipo: "Bloqueante",
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: motivoInvalido,
+            estado: "Activo"));
+
+        Assert.Null(repositorio.UltimaActualizacion);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData("Receta retenida")]
+    [InlineData("Advertencia detallada sobre contraindicaciones, interacciones medicamentosas y validacion farmaceutica obligatoria antes de completar la dispensacion en mostrador.")]
+    public void ActualizarConMotivoBreveOExtensoGuardaMotivoNormalizado(string motivoEntrada)
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+        var medicamento = inventario.Productos.First();
+
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Informativa,
+            estado: "Activo",
+            motivo: "Motivo previo.",
+            idProducto: medicamento.IdProducto));
+
+        servicio.Actualizar(
+            idRestriccion: 1,
+            idProducto: medicamento.IdProducto,
+            tipo: "Bloqueante",
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: $"  {motivoEntrada}  ",
+            estado: "Activo");
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        Assert.Equal(motivoEntrada, repositorio.UltimaActualizacion!.Value.Escritura.MotivoAdvertencia);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0032")]
+    [Trait("Tecnica", "T-002")]
+    public void DesactivarRestriccionCaminoBasicoCambiaEstadoAInactivo()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Administrador);
+        var medicamento = inventario.Productos.First();
+
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Bloqueante,
+            estado: "Activo",
+            motivo: "Restricción activa inicial.",
+            idProducto: medicamento.IdProducto));
+
+        servicio.Desactivar(1);
+
+        Assert.Equal(1, repositorio.UltimaDesactivacion);
+        var actualizada = Assert.Single(repositorio.Resultados);
+        Assert.Equal("Inactivo", actualizada.Estado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoPermiteSoloConsultaYEchazaEscrituras()
+    {
+        var (servicio, repositorio, inventario) = Crear(Rol.Tecnico);
+        var medicamento = inventario.Productos.First();
+
+        repositorio.Agregar(Restriccion(
+            id: 1,
+            tipo: TipoRestriccion.Informativa,
+            estado: "Activo",
+            motivo: "Consulta permitida a técnico.",
+            idProducto: medicamento.IdProducto));
+
+        // ESP-0030 (Consulta): permitida para Rol.Tecnico
+        var consulta = servicio.Consultar(
+            busqueda: medicamento.Nombre,
+            tipo: null,
+            estado: null);
+        Assert.Single(consulta);
+
+        // ESP-0029 (Crear): rechazada para Rol.Tecnico
+        Assert.ThrowsAny<Exception>(() => servicio.Crear(
+            idProducto: medicamento.IdProducto,
+            tipo: "Bloqueante",
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: "No permitido para técnico.",
+            estado: "Activo"));
+        Assert.Null(repositorio.UltimaCreacion);
+
+        // ESP-0031 (Actualizar): rechazada para Rol.Tecnico
+        Assert.ThrowsAny<Exception>(() => servicio.Actualizar(
+            idRestriccion: 1,
+            idProducto: medicamento.IdProducto,
+            tipo: "Bloqueante",
+            condicionCliente: "Mayor de edad",
+            motivoAdvertencia: "No permitido para técnico.",
+            estado: "Activo"));
+        Assert.Null(repositorio.UltimaActualizacion);
+
+        // ESP-0032 (Desactivar): rechazada para Rol.Tecnico
+        Assert.ThrowsAny<Exception>(() => servicio.Desactivar(1));
+        Assert.Null(repositorio.UltimaDesactivacion);
+    }
+
     private static (RestriccionesServicio Servicio, RepositorioDeRestriccionesFalso Repositorio, InventarioDeRestriccionesFalso Inventario) Crear(
         Rol rol = Rol.Administrador)
     {
