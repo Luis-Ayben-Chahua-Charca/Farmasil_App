@@ -824,7 +824,7 @@
 | `ART-MKP-USR-0001` a `ART-MKP-USR-0004` | Módulo completo, prefijo **USR** | Atendido: pantalla única publicada y catálogo adecuado en el issue #66 (DEC-042, DEC-068). Gestión de usuarios (EDU-0013). |
 | `ART-MKP-PRV-0001` | Módulo completo, prefijo **PRV** | Atendido: pantalla única publicada y catálogo adecuado en el issue #81 (DEC-042). Gestión de proveedores (EDU-0014). |
 | `ART-MKP-REA-0001` a `ART-MKP-REA-0004` | Módulo completo, prefijo **REA** | Mockups aún no diseñados. Gestión de reabastecimiento (EDU-0016). |
-| `ART-MKP-COT-0001` a `ART-MKP-COT-0004` | Módulo completo, prefijo **COT** | Mockups aún no diseñados. Gestión de comparación de precios de proveedores (EDU-0017). |
+| `ART-MKP-COT-0001` | Módulo completo, prefijo **COT** | Atendido: pantalla única publicada y catálogo adecuado en el issue #106 (DEC-042, DEC-091). Gestión de comparación de precios de proveedores (EDU-0017). |
 
 Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura de Mockups antes de trasladarse a las especificaciones.
 
@@ -836,7 +836,7 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 2. **Catálogo de fuentes.** Siete ilaciones citan el Registro de Entrevista 1 sin código FUE, porque no existe un catálogo de fuentes en el proyecto. Los códigos FUE-0001 a FUE-0005 se usan sin que ningún documento defina a qué corresponden.
 3. ~~**Catálogo de actores.**~~ **Resuelto** con `diseno/07-matriz-permisos.md`, que define ACT-0001 y ACT-0002. Texto original: ACT-0001 y ACT-0002 se usan en las tres etapas sin estar definidos en ninguna parte. La corrección del actor en las ilaciones del módulo 7 se hizo por coherencia con su educción, no contra un catálogo.
 4. ~~**Generación automática de la lista de reabastecimiento.**~~ **Resuelto el 13/10/2026** con RNF-0010, que documenta en un solo requisito ambos procesos programados. Texto original: no existía todavía un requisito no funcional formal que documente el proceso periódico (cada ~15 días) que compara `TBL_PRODUCTOS.stock_minimo` contra el stock consolidado y genera los ítems automáticos en `TBL_LISTA_REABASTECIMIENTO`. Es la misma situación, ya conocida, de la generación automática de alertas de vencimiento que documenta ILA-0013 sin que exista el RNF correspondiente (ver huecos abiertos de `04-trazabilidad.md`, punto 7). Se recomienda resolver ambos casos juntos en un mismo requisito no funcional de "procesos programados del sistema".
-5. **Formato exacto del archivo CSV de exportación por proveedor.** Esta revisión define su contenido (medicamento, cantidad, precio) pero no las columnas exactas ni el formato de archivo; debe definirse al diseñar el mockup `ART-MKP-COT-0002`.
+5. **Formato exacto del archivo CSV de exportación por proveedor.** Esta revisión define su contenido general (medicamento, cantidad sugerida que REA calcula según PEN-033 y entrega por `IReabastecimiento`, precio), pero las reglas exactas de selección e ítems/columnas siguen pendientes de confirmación con la dueña (PEN-002) en la pantalla única `ART-MKP-COT-0001`.
 
 ---
 
@@ -1005,8 +1005,8 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código ilación | ILA-0049 |
 | --- | --- |
 | Nombre | Registro de cotización de proveedor |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
@@ -1014,69 +1014,69 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0049 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_PROVEEDORES** tiene al menos un proveedor con `estado` = 'Activo'.<br>5. La tabla **DB_FARMASIL.TBL_PRODUCTOS** tiene entradas válidas.<br>6. Se carga el mockup **ART-MKP-COT-0001**. |
-| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a cotizar en **COT-CMB-PRODUCTO**.<br>3. La dueña selecciona el proveedor que ofreció el precio en **COT-CMB-PROVEEDOR**.<br>4. La dueña ingresa el precio cotizado en **COT-NUM-PRECIO-COTIZADO**.<br>5. La dueña registra la fecha en que obtuvo la cotización en **COT-FEC-FECHA-COTIZACION**.<br>6. La dueña registra, de ser el caso, condiciones de promoción o descuento en **COT-TXA-PROMOCION**, campo opcional.<br>7. La dueña presiona **COT-BTN-CREAR-COTIZACION**.<br>8. El sistema valida que el precio cotizado sea un valor decimal no negativo y que la fecha no sea posterior a la fecha actual.<br>9. El sistema registra la cotización en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**, asociada al usuario de la sesión activa.<br>10. El sistema actualiza **COT-TBL-COTIZACIONES**. |
+| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a cotizar en **COT-CMB-PRODUCTO**.<br>3. La dueña selecciona el proveedor que ofreció el precio en **COT-CMB-PROVEEDOR**.<br>4. La dueña ingresa el precio cotizado en **COT-NUM-PRECIO-COTIZADO**.<br>5. La dueña registra la fecha en que obtuvo la cotización en **COT-FEC-FECHA-COTIZACION**.<br>6. La dueña registra, de ser el caso, condiciones de promoción o descuento en **COT-TXA-PROMOCION**, campo opcional.<br>7. La dueña presiona **COT-BTN-CREAR-COTIZACION**.<br>8. El sistema valida que el precio cotizado sea un valor decimal no negativo y que la fecha no sea posterior a la fecha actual.<br>9. El sistema registra la cotización en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**, asociada al usuario de la sesión activa.<br>10. El sistema actualiza el historial **COT-TBL-COTIZACIONES** y la matriz comparativa **COT-TBL-COMPARATIVA-PRECIOS**. |
 | Postcondición | 1. La cotización queda almacenada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** como una fila nueva, sin sobrescribir cotizaciones anteriores del mismo medicamento y proveedor.<br>2. La cotización aparece en **COT-TBL-COTIZACIONES**.<br>3. La cotización queda disponible para la comparación según ILA-0050, como la cotización vigente de ese proveedor para ese medicamento (la de fecha más reciente). |
 | Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | Derivada de la Entrevista 3, donde la dueña confirmó que la obtención de precios es manual (por teléfono, visita presencial o catálogo en PDF/CSV) y que desea conservar el historial completo de cotizaciones, no solo el precio vigente. Cada registro es una fila nueva; nunca se sobrescribe una cotización anterior.<br>Queda Pendiente porque el mockup **ART-MKP-COT-0001** aún no ha sido diseñado. |
+| Estado | Concluido |
+| Comentario | Derivada de la Entrevista 3, donde la dueña confirmó que la obtención de precios es manual (por teléfono, visita presencial o catálogo en PDF/CSV) y que desea conservar el historial completo de cotizaciones, no solo el precio vigente. Cada registro es una fila nueva; nunca se sobrescribe una cotización anterior.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se integra en la pantalla única **ART-MKP-COT-0001**; se conserva **COT-NUM-PRECIO-COTIZADO** frente al rótulo visual «Precio Ofrecido (S/)» y **COT-TXA-PROMOCION** como campo opcional de la ficha (C4); «Tiempo de Entrega (días)» queda fuera de alcance (C3, PEN-034). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 | Código ilación | ILA-0050 |
 | --- | --- |
 | Nombre | Consulta comparativa de precios y exportación por proveedor |
-| Versión | 02.00 |
-| Fecha | 08/11/2026 |
+| Versión | 03.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0050 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0002**. |
-| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a comparar en **COT-CMB-FILTRO-PRODUCTO**, o deja el filtro vacío para partir de la lista de reabastecimiento completa (ILA-0046).<br>3. La dueña presiona **COT-BTN-LEER-COTIZACION**.<br>4. El sistema consulta **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** y, por cada combinación de medicamento y proveedor, resuelve la cotización vigente como la de `fecha_cotizacion` más reciente; si hay dos del mismo día, la de mayor `id_cotizacion`.<br>5. El sistema muestra la comparativa en **COT-TBL-COMPARATIVA-PRECIOS**, con una columna por proveedor y su precio vigente, destacando el precio más bajo de cada fila.<br>6. La dueña selecciona, para cada medicamento, el proveedor al que decide comprarle.<br>7. La dueña selecciona el proveedor destinatario del archivo en **COT-CMB-PROVEEDOR-EXPORTAR**.<br>8. La dueña presiona **COT-BTN-EXPORTAR-PROVEEDOR**.<br>9. El sistema genera un archivo CSV que contiene únicamente los medicamentos seleccionados para ese proveedor, con su nombre, la cantidad pendiente en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** y el precio cotizado.<br>10. El sistema pone a disposición el archivo para su descarga o impresión. |
-| Postcondición | 1. La comparativa se muestra en **COT-TBL-COMPARATIVA-PRECIOS** con el precio vigente de cada proveedor.<br>2. El archivo CSV generado contiene únicamente los medicamentos y cantidades correspondientes al proveedor seleccionado.<br>3. Ningún dato se modifica en **DB_FARMASIL**: ni la comparación ni la exportación persisten registro alguno. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0002 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores en **ART-MKP-COT-0001**.<br>2. La dueña selecciona opcionalmente el medicamento en **COT-CMB-FILTRO-PRODUCTO** o escribe un criterio textual en **COT-SRH-PRODUCTO**, o deja ambos vacíos para consultar todos.<br>3. La dueña presiona **COT-BTN-LEER-COTIZACION**.<br>4. El sistema consulta **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** (resolviendo los datos del medicamento y proveedor por `IInventario` e `IProveedores`), carga el historial en **COT-TBL-COTIZACIONES** y, por cada combinación de medicamento y proveedor, resuelve la cotización vigente como la de `fecha_cotizacion` más reciente; si hay dos del mismo día, la de mayor `id_cotizacion` (DEC-039).<br>5. El sistema muestra la comparativa en **COT-TBL-COMPARATIVA-PRECIOS**, con una columna por proveedor y su precio vigente, destacando el precio más bajo de cada fila (incluida la columna visual «Mejor Precio»).<br>6. La dueña selecciona de forma efímera, para cada medicamento de la comparativa, el proveedor al que decide comprarle mediante **COT-CMB-PROVEEDOR-SELECCIONADO**.<br>7. La dueña selecciona el proveedor destinatario del archivo en **COT-CMB-PROVEEDOR-EXPORTAR**.<br>8. La dueña presiona **COT-BTN-EXPORTAR-PROVEEDOR**.<br>9. El sistema genera un archivo CSV efímero (sin persistencia) a partir de los ítems de reabastecimiento (`IReabastecimiento.ListaReabastecimiento()`, cuya `CantidadSugerida` calcula REA según PEN-033) y las cotizaciones seleccionadas para ese proveedor, conforme a las reglas vigentes de PEN-002.<br>10. El sistema pone a disposición el archivo para su descarga o impresión. |
+| Postcondición | 1. La comparativa se muestra en **COT-TBL-COMPARATIVA-PRECIOS** con el precio vigente de cada proveedor y el historial en **COT-TBL-COTIZACIONES**.<br>2. El archivo CSV generado contiene únicamente los medicamentos y cantidades correspondientes al proveedor seleccionado.<br>3. Ningún dato se modifica en **DB_FARMASIL**: ni la comparación, ni la selección por fila ni la exportación persisten registro alguno. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
 | Estado | Pendiente |
-| Comentario | Reúne dos capacidades que la dueña describió en la Entrevista 3 como parte de un mismo flujo: comparar el precio de cada proveedor lado a lado, y luego generar un archivo por proveedor para pedirle (o confirmarle) únicamente esos productos. La exportación es efímera y sin historial, por decisión confirmada con la dueña: no genera ninguna fila en la base de datos, a diferencia de EDU-0010, cuyos reportes sí se indexan en **TBL_REPORTES_VENTAS**.<br>Queda Pendiente porque el mockup **ART-MKP-COT-0002** aún no ha sido diseñado.<br>**Versión 02.00:** alinea la ilación con ESP-0050 v02.00 (AUD-claude-022, AUD-gpt-013; DEC-039, PEN-023). |
+| Comentario | Reúne dos capacidades que la dueña describió en la Entrevista 3 como parte de un mismo flujo: comparar el precio de cada proveedor lado a lado, y luego generar un archivo por proveedor para pedirle (o confirmarle) únicamente esos productos. La exportación es efímera y sin historial, por decisión confirmada con la dueña: no genera ninguna fila en la base de datos, a diferencia de EDU-0010, cuyos reportes sí se indexan en **TBL_REPORTES_VENTAS**.<br>**Versión 02.00:** alinea la ilación con ESP-0050 v02.00 (AUD-claude-022, AUD-gpt-013; DEC-039, PEN-023).<br>**Versión 03.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se consolida en **ART-MKP-COT-0001** retirando `ART-MKP-COT-0002` (C1); se separa **COT-SRH-PRODUCTO** / **COT-CMB-FILTRO-PRODUCTO** de **COT-BTN-LEER-COTIZACION** (C2); se unifican **COT-TBL-COMPARATIVA-PRECIOS**, **COT-CMB-PROVEEDOR-SELECCIONADO**, **COT-CMB-PROVEEDOR-EXPORTAR**, **COT-BTN-EXPORTAR-PROVEEDOR** y el historial **COT-TBL-COTIZACIONES** (C4). La columna visual «Mejor Precio» destaca el mínimo sin automatizar la elección de compra. La exportación respeta PEN-033 (cantidad sugerida calculada sin columna persistida en REA). Permanece Pendiente únicamente por PEN-002. |
 
 | Código ilación | ILA-0051 |
 | --- | --- |
 | Nombre | Actualización de cotización |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0051 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0003**. |
-| Procedimiento | 1. La dueña selecciona una cotización en **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ACTUALIZAR-COTIZACION**.<br>3. El sistema carga el mockup **ART-MKP-COT-0003** con la información vigente de la cotización.<br>4. La dueña corrige el precio en **COT-NUM-PRECIO-COTIZADO**, la fecha en **COT-FEC-FECHA-COTIZACION** o la nota en **COT-TXA-PROMOCION**. El medicamento y el proveedor, mostrados de solo lectura, no se modifican.<br>5. La dueña presiona **COT-BTN-CONFIRMAR-ACTUALIZACION**.<br>6. El sistema valida la información con los mismos criterios de la creación.<br>7. El sistema actualiza el registro en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>8. El sistema actualiza **COT-TBL-COTIZACIONES**. |
-| Postcondición | 1. La cotización queda actualizada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. El medicamento y el proveedor permanecen inalterados.<br>3. Los cambios se reflejan en **COT-TBL-COTIZACIONES**. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0003 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña selecciona una cotización en el historial **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ACTUALIZAR-COTIZACION**.<br>3. El sistema habilita la edición en **ART-MKP-COT-0001** con la información vigente de la cotización.<br>4. La dueña corrige el precio en **COT-NUM-PRECIO-COTIZADO**, la fecha en **COT-FEC-FECHA-COTIZACION** o la nota en **COT-TXA-PROMOCION**. El medicamento (**COT-CMB-PRODUCTO**) y el proveedor (**COT-CMB-PROVEEDOR**), mostrados en modo de solo lectura, no se modifican.<br>5. La dueña presiona **COT-BTN-CONFIRMAR-ACTUALIZACION** («Guardar cambios»).<br>6. El sistema valida la información con los mismos criterios de la creación.<br>7. El sistema actualiza el registro en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>8. El sistema actualiza **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Postcondición | 1. La cotización queda actualizada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. El medicamento y el proveedor permanecen inalterados.<br>3. Los cambios se reflejan en **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Media |
-| Estado | Pendiente |
-| Comentario | Corrige un error de digitación en una cotización ya registrada (por ejemplo, un precio mal tecleado); no sustituye al registro de una cotización nueva, que siempre se hace mediante ILA-0049 para preservar el historial. El medicamento y el proveedor se declaran de solo lectura por el mismo criterio que en el resto del catálogo.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-COT-0003**. |
+| Estado | Concluido |
+| Comentario | Corrige un error de digitación en una cotización ya registrada; no sustituye al registro de una cotización nueva, que siempre se hace mediante ILA-0049 para preservar el historial. El medicamento y el proveedor se declaran de solo lectura por el mismo criterio que en el resto del catálogo.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se consolida en **ART-MKP-COT-0001** retirando `ART-MKP-COT-0003` (C1); conserva la confirmación explícita en dos pasos con **COT-BTN-CONFIRMAR-ACTUALIZACION** (DEC-046), **COT-TXA-PROMOCION**, la selección desde **COT-TBL-COTIZACIONES** y el modo solo lectura de medicamento y proveedor (C4). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 | Código ilación | ILA-0052 |
 | --- | --- |
 | Nombre | Eliminación de cotización |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0052 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0004**. |
-| Procedimiento | 1. La dueña selecciona una cotización en **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ELIMINAR-COTIZACION**.<br>3. El sistema muestra el modal **COT-MDL-CONFIRMAR-ELIMINACION** con el mensaje **COT-TXT-MSJ**: "¿Está seguro de eliminar esta cotización? Se perderá del historial de precios de este proveedor."<br>4. Si la dueña presiona **COT-BTN-CONFIRMAR-SI**, el sistema elimina el registro de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>5. Si la dueña presiona **COT-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin realizar cambios.<br>6. El sistema actualiza **COT-TBL-COTIZACIONES**. |
-| Postcondición | 1. La cotización queda eliminada de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. La cotización deja de mostrarse en **COT-TBL-COTIZACIONES**.<br>3. Si era la cotización vigente de ese proveedor, la comparativa pasa a mostrar la cotización inmediatamente anterior del mismo proveedor, si existe. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0004 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña selecciona una cotización en el historial **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ELIMINAR-COTIZACION**.<br>3. El sistema muestra el modal **COT-MDL-CONFIRMAR-ELIMINACION** sobre **ART-MKP-COT-0001** con el mensaje **COT-TXT-MSJ**: "¿Está seguro de eliminar esta cotización? Se perderá del historial de precios de este proveedor."<br>4. Si la dueña presiona **COT-BTN-CONFIRMAR-SI**, el sistema elimina el registro de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>5. Si la dueña presiona **COT-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin realizar cambios.<br>6. El sistema actualiza **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Postcondición | 1. La cotización queda eliminada de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. La cotización deja de mostrarse en **COT-TBL-COTIZACIONES**.<br>3. Si era la cotización vigente de ese proveedor, la comparativa en **COT-TBL-COMPARATIVA-PRECIOS** pasa a mostrar la cotización inmediatamente anterior del mismo proveedor, si existe. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | La eliminación es física porque una cotización incorrecta (por ejemplo, cargada para el proveedor equivocado) no debe conservarse como historial legítimo. Se distingue de ILA-0051 en que aquí el registro entero es erróneo, no solo uno de sus campos.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-COT-0004**. |
+| Estado | Concluido |
+| Comentario | La eliminación es física porque una cotización incorrecta (por ejemplo, cargada para el proveedor equivocado) no debe conservarse como historial legítimo. Se distingue de ILA-0051 en que aquí el registro entero es erróneo, no solo uno de sus campos.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** el modal de confirmación se integra en la pantalla única **ART-MKP-COT-0001** retirando `ART-MKP-COT-0004` (C1) y conserva el texto exacto de **ESP-0052** (C4). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 
 
@@ -1120,9 +1120,11 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 
 > **Adecuación del 24/11/2026 (issue #96, DEV).** Se aplican los criterios C1–C4 de DEC-042 a las ilaciones de Devoluciones a proveedores. Todas las operaciones se integran en la pantalla única `ART-MKP-DEV-0001` (ILA-0025 a ILA-0028); se separan los identificadores de búsqueda (`DEV-CMB-FILTRO-PROVEEDOR`, `DEV-SRH-ORDEN`) de los de captura (`DEV-CMB-PROVEEDOR`); se incorporan las vistas `DEV-PNL-ORDENES` y `DEV-CRD-ORDEN`; se adoptan `DEV-BTN-AGREGAR-LINEA` y `DEV-BTN-QUITAR-LINEA` para el detalle de la orden; `DEV-CMB-ESTADO-ORDEN` para la selección del estado; `DEV-BTN-CONFIRMAR-ACTUALIZACION` («Guardar cambios», DEC-046); y el modal de baja lógica `DEV-MDL-CONFIRMAR-ELIMINACION` con `DEV-TXT-MSJ`. ILA-0025 e ILA-0027 pasan a Concluido al resolverse los componentes del Anexo B.
 
+> **Adecuación del 29/11/2026 (issue #106, COT).** Se aplican los criterios C1–C4 de DEC-042 a las ilaciones de Comparación de precios de proveedores (ILA-0049 a ILA-0052). Todas las operaciones se integran en la pantalla única `ART-MKP-COT-0001` (retirando `0002` a `0004`); se separan `COT-SRH-PRODUCTO` y `COT-CMB-FILTRO-PRODUCTO` de `COT-BTN-LEER-COTIZACION`; se conservan `COT-NUM-PRECIO-COTIZADO`, `COT-TXA-PROMOCION`, `COT-TBL-COTIZACIONES`, `COT-TBL-COMPARATIVA-PRECIOS`, `COT-CMB-PROVEEDOR-SELECCIONADO`, `COT-CMB-PROVEEDOR-EXPORTAR`, `COT-BTN-EXPORTAR-PROVEEDOR`, `COT-BTN-CONFIRMAR-ACTUALIZACION` y el modal `COT-MDL-CONFIRMAR-ELIMINACION` con `COT-TXT-MSJ`. «Tiempo de Entrega (días)» queda fuera de alcance (`PEN-034`). ILA-0049, ILA-0051 e ILA-0052 pasan a Concluido; ILA-0050 permanece Pendiente únicamente por `PEN-002`.
+
 ## Convenciones aplicadas
 
-- Componentes de interfaz: guion y prefijo de módulo (`VEN-BTN-CREAR-VENTA`). Prefijos vigentes: `VEN`, `INV`, `DOC`, `ALV`, `PAG`, `REP`, `DEV`, `RES`.
+- Componentes de interfaz: guion y prefijo de módulo (`VEN-BTN-CREAR-VENTA`). Prefijos vigentes: `VEN`, `INV`, `DOC`, `ALV`, `PAG`, `REP`, `DEV`, `RES`, `USR`, `PRV`, `LOT`, `REA`, `COT`.
 - Tablas y campos de base de datos: guion bajo, siempre con el punto entre base de datos y tabla (`DB_FARMASIL.TBL_PRODUCTOS`).
 - Versión `DD.DD`, fecha `dd/mm/aaaa`, ningún campo vacío (`Ninguno` cuando no aplica).
 - Cada educción se descompone en cuatro ilaciones que representan las fases del CRUD: Crear, Leer, Actualizar y Eliminar.
