@@ -569,6 +569,765 @@ public sealed class DevolucionesServicioPruebas
         Assert.Throws<AccesoDenegadoException>(() => servicio.Eliminar(1));
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-002")]
+    public void CrearOrdenDevolucionCaminoBasicoRegistraOrdenPendienteSinDescontarStock()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var proveedores = new ProveedoresFalso();
+        var servicio = Servicio(repositorio, lotes, proveedores, Rol.Administrador);
+
+        var fecha = servicio.FechaActual();
+        var lineaPreparada = servicio.PrepararLinea(
+            idProveedor: 1,
+            idLote: 1,
+            cantidad: 5,
+            detalleActual: Array.Empty<DetalleDevolucion>());
+
+        var idOrden = servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: fecha,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: "Lote próximo a vencer.",
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura
+            {
+                IdLote = lineaPreparada.IdLote,
+                CantidadDevolver = lineaPreparada.CantidadDevolver,
+            },
+            });
+
+        Assert.True(idOrden > 0);
+        var registro = Assert.Contains(idOrden, repositorio.Ordenes);
+        Assert.Equal(Hoy, registro.FechaCreacion);
+        Assert.Equal(1, registro.IdProveedor);
+        Assert.Equal(OrdenDevolucion.MotivoPorVencimiento, registro.MotivoDevolucion);
+        Assert.Equal("Lote próximo a vencer.", registro.Comentario);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, registro.EstadoOrden);
+
+        var lineaGuardada = Assert.Single(registro.Detalle);
+        Assert.Equal(1, lineaGuardada.IdLote);
+        Assert.Equal(5, lineaGuardada.CantidadDevolver);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-004")]
+    public void RemesasDevolviblesFiltraPorProveedorEstadoConExistenciasYOrdenaPorVencimiento()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        var resultado = servicio.RemesasDevolvibles(idProveedor: 1);
+
+        Assert.Collection(
+            resultado,
+            primera =>
+            {
+                Assert.Equal(2, primera.IdLote);
+                Assert.Equal("PAR-002", primera.NumeroLote);
+                Assert.Equal(EstadoLote.BloqueadoPorDevolucion, primera.EstadoLote);
+                Assert.Equal(5, primera.StockActual);
+            },
+            segunda =>
+            {
+                Assert.Equal(1, segunda.IdLote);
+                Assert.Equal("PAR-001", segunda.NumeroLote);
+                Assert.Equal(EstadoLote.Disponible, segunda.EstadoLote);
+                Assert.Equal(20, segunda.StockActual);
+            });
+    }
+
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void PrepararLineaYCrearConCantidadMenorOIgualAlStockAceptanCantidad(int cantidad)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        var linea = servicio.PrepararLinea(
+            idProveedor: 1,
+            idLote: 2,
+            cantidad: cantidad,
+            detalleActual: Array.Empty<DetalleDevolucion>());
+
+        Assert.Equal(2, linea.IdLote);
+        Assert.Equal(cantidad, linea.CantidadDevolver);
+
+        var idOrden = servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: servicio.FechaActual(),
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura
+            {
+                IdLote = linea.IdLote,
+                CantidadDevolver = linea.CantidadDevolver,
+            },
+            });
+
+        var guardada = Assert.Single(repositorio.Ordenes[idOrden].Detalle);
+        Assert.Equal(cantidad, guardada.CantidadDevolver);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void PrepararLineaYCrearConCantidadCeroONegativaLanzanReglaDeNegocioException(int cantidadInvalida)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        var exPreparar = Assert.Throws<ReglaDeNegocioException>(() => servicio.PrepararLinea(
+            idProveedor: 1,
+            idLote: 2,
+            cantidad: cantidadInvalida,
+            detalleActual: Array.Empty<DetalleDevolucion>()));
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, exPreparar.Message);
+
+        var exCrear = Assert.Throws<ReglaDeNegocioException>(() => servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: servicio.FechaActual(),
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura
+            {
+                IdLote = 2,
+                CantidadDevolver = cantidadInvalida,
+            },
+            }));
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, exCrear.Message);
+        Assert.Empty(repositorio.Ordenes);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public void PrepararLineaYCrearConCantidadMayorAlStockLanzanReglaDeNegocioException()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        var mensajeEsperado = MensajesDevolucion.StockInsuficienteParaLinea("PAR-002", 5);
+
+        var exPreparar = Assert.Throws<ReglaDeNegocioException>(() => servicio.PrepararLinea(
+            idProveedor: 1,
+            idLote: 2,
+            cantidad: 6,
+            detalleActual: Array.Empty<DetalleDevolucion>()));
+        Assert.Equal(mensajeEsperado, exPreparar.Message);
+
+        var exCrear = Assert.Throws<ReglaDeNegocioException>(() => servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: servicio.FechaActual(),
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura
+            {
+                IdLote = 2,
+                CantidadDevolver = 6,
+            },
+            }));
+        Assert.Equal(mensajeEsperado, exCrear.Message);
+        Assert.Empty(repositorio.Ordenes);
+    }
+
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CrearConMotivoPorDepuracionDeErrorYComentarioVacioLanzaReglaDeNegocioException(string? comentarioInvalido)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        var lineas = new[]
+        {
+        new LineaDevolucionEscritura
+        {
+            IdLote = 1,
+            CantidadDevolver = 2,
+        },
+    };
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: servicio.FechaActual(),
+            motivo: OrdenDevolucion.MotivoPorDepuracionDeError,
+            comentario: comentarioInvalido,
+            lineas: lineas));
+
+        Assert.Equal(MensajesDevolucion.ComentarioObligatorio, excepcion.Message);
+        Assert.Empty(repositorio.Ordenes);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0026")]
+    [Trait("Tecnica", "T-002")]
+    public void ConsultarYObtenerOrdenRetornanCabeceraYDetalleHidratados()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var proveedores = new ProveedoresFalso();
+        var servicio = Servicio(repositorio, lotes, proveedores, Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 10,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy,
+            (IdLote: 1, Cantidad: 4),
+            (IdLote: 2, Cantidad: 2));
+
+        var listado = servicio.Consultar(idProveedor: null, busqueda: null);
+        var resumen = Assert.Single(listado);
+        Assert.Equal(10, resumen.IdDevolucion);
+
+        var orden = servicio.Obtener(resumen.IdDevolucion);
+        Assert.Equal(10, orden.IdDevolucion);
+        Assert.Equal(1, orden.IdProveedor);
+        Assert.Equal(Hoy, orden.FechaCreacion);
+        Assert.Equal(OrdenDevolucion.MotivoPorVencimiento, orden.MotivoDevolucion);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, orden.EstadoOrden);
+        Assert.Equal(1, orden.IdUsuario);
+        Assert.False(string.IsNullOrWhiteSpace(orden.CodigoVisible));
+
+        Assert.Collection(
+            orden.Detalle,
+            linea1 =>
+            {
+                Assert.Equal(1, linea1.IdLote);
+                Assert.Equal("PAR-001", linea1.NumeroLote);
+                Assert.Equal("Paracetamol 500 mg", linea1.NombreMedicamento);
+                Assert.Equal(4, linea1.CantidadDevolver);
+            },
+            linea2 =>
+            {
+                Assert.Equal(2, linea2.IdLote);
+                Assert.Equal("PAR-002", linea2.NumeroLote);
+                Assert.Equal("Paracetamol 500 mg", linea2.NombreMedicamento);
+                Assert.Equal(2, linea2.CantidadDevolver);
+            });
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0026")]
+    [Trait("Tecnica", "T-001")]
+    public void ConsultarYObtenerFiltranOrdenEliminadaYRetornanPendienteYCompletada()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 1,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-2),
+            (IdLote: 1, Cantidad: 2));
+
+        repositorio.SembrarOrden(
+            idDevolucion: 2,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoCompletada,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 2, Cantidad: 3));
+
+        repositorio.SembrarOrden(
+            idDevolucion: 3,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoEliminada,
+            fecha: Hoy,
+            (IdLote: 1, Cantidad: 1));
+
+        var listado = servicio.Consultar(idProveedor: null, busqueda: null);
+
+        var idsVisibles = listado.Select(o => o.IdDevolucion).ToArray();
+        Assert.DoesNotContain(3, idsVisibles);
+        Assert.Equal(2, listado.Count);
+        Assert.Contains(listado, o => o.IdDevolucion == 1 && o.EstadoOrden == OrdenDevolucion.EstadoPendiente);
+        Assert.Contains(listado, o => o.IdDevolucion == 2 && o.EstadoOrden == OrdenDevolucion.EstadoCompletada);
+
+        var ordenPendiente = servicio.Obtener(1);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, ordenPendiente.EstadoOrden);
+
+        var ordenCompletada = servicio.Obtener(2);
+        Assert.Equal(OrdenDevolucion.EstadoCompletada, ordenCompletada.EstadoOrden);
+
+        var exEliminada = Assert.Throws<ReglaDeNegocioException>(() => servicio.Obtener(3));
+        Assert.Equal(MensajesDevolucion.OrdenObligatoria, exEliminada.Message);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarOrdenPendienteModificaCabeceraYLineasSinDescontarStock()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 5,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        var ordenAntes = servicio.VerificarEdicion(5);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, ordenAntes.EstadoOrden);
+
+        var nuevasLineas = new[]
+        {
+        new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 4 },
+        new LineaDevolucionEscritura { IdLote = 2, CantidadDevolver = 3 },
+    };
+
+        servicio.Actualizar(
+            idDevolucion: 5,
+            motivo: OrdenDevolucion.MotivoPorDepuracionDeError,
+            comentario: "Corrección de cantidades y lote adicional.",
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: nuevasLineas);
+
+        var registro = Assert.Contains(5, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.MotivoPorDepuracionDeError, registro.MotivoDevolucion);
+        Assert.Equal("Corrección de cantidades y lote adicional.", registro.Comentario);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, registro.EstadoOrden);
+        Assert.Collection(
+            registro.Detalle,
+            l1 =>
+            {
+                Assert.Equal(1, l1.IdLote);
+                Assert.Equal(4, l1.CantidadDevolver);
+            },
+            l2 =>
+            {
+                Assert.Equal(2, l2.IdLote);
+                Assert.Equal(3, l2.CantidadDevolver);
+            });
+        Assert.Empty(lotes.Descuentos);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-003")]
+    public void VerificarEdicionYActualizarConOrdenCompletadaLanzanReglaDeNegocioException()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 20,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoCompletada,
+            fecha: Hoy.AddDays(-3),
+            (IdLote: 1, Cantidad: 2));
+
+        var exEdicion = Assert.Throws<ReglaDeNegocioException>(() => servicio.VerificarEdicion(20));
+        Assert.Equal(MensajesDevolucion.OrdenYaDespachada, exEdicion.Message);
+
+        var exActualizar = Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idDevolucion: 20,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            estadoNuevo: OrdenDevolucion.EstadoCompletada,
+            lineas: new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 2 } }));
+        Assert.Equal(MensajesDevolucion.OrdenYaDespachada, exActualizar.Message);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-003")]
+    public void ActualizarCambiandoEstadoACompletadaDescuentaStockDeCadaLinea()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 21,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 2, Cantidad: 3),
+            (IdLote: 1, Cantidad: 4));
+
+        servicio.Actualizar(
+            idDevolucion: 21,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: "Despachada al proveedor.",
+            estadoNuevo: OrdenDevolucion.EstadoCompletada,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 2, CantidadDevolver = 3 },
+            new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 4 },
+            });
+
+        var registro = Assert.Contains(21, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoCompletada, registro.EstadoOrden);
+        Assert.Equal(
+            new[] { (IdLote: 2, Cantidad: 3), (IdLote: 1, Cantidad: 4) },
+            lotes.Descuentos.ToArray());
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-003")]
+    public void ActualizarSinCambiarEstadoPendienteConservaEstadoYNoDescuentaStock()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 22,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        servicio.Actualizar(
+            idDevolucion: 22,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: "Ajuste menor en borrador.",
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 5 } });
+
+        var registro = Assert.Contains(22, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, registro.EstadoOrden);
+        Assert.Equal("Ajuste menor en borrador.", registro.Comentario);
+        Assert.Equal(5, Assert.Single(registro.Detalle).CantidadDevolver);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    public void IntentarModificarOrdenCompletadaCancelaOperacionYLanzaReglaDeNegocioException()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 30,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoCompletada,
+            fecha: Hoy.AddDays(-2),
+            (IdLote: 1, Cantidad: 2));
+
+        var exVerificar = Assert.Throws<ReglaDeNegocioException>(() => servicio.VerificarEdicion(30));
+        Assert.Equal(MensajesDevolucion.OrdenYaDespachada, exVerificar.Message);
+
+        var exActualizar = Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idDevolucion: 30,
+            motivo: OrdenDevolucion.MotivoPorDepuracionDeError,
+            comentario: "Intento de modificación tardía.",
+            estadoNuevo: OrdenDevolucion.EstadoCompletada,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 4 },
+            }));
+        Assert.Equal(MensajesDevolucion.OrdenYaDespachada, exActualizar.Message);
+
+        var registro = Assert.Contains(30, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoCompletada, registro.EstadoOrden);
+        Assert.Equal(OrdenDevolucion.MotivoPorVencimiento, registro.MotivoDevolucion);
+        Assert.Null(registro.Comentario);
+        Assert.Equal(2, Assert.Single(registro.Detalle).CantidadDevolver);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarConservaProveedorOriginalDeLaOrdenEnSoloLectura()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 50,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        servicio.Actualizar(
+            idDevolucion: 50,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: "Modificación de detalle.",
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 3 },
+            });
+
+        var ordenActualizada = repositorio.Ordenes[50];
+        Assert.Equal(1, ordenActualizada.IdProveedor);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ActualizarConMotivoPorDepuracionYComentarioVacioLanzaReglaDeNegocioException(string? comentarioInvalido)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 51,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idDevolucion: 51,
+            motivo: OrdenDevolucion.MotivoPorDepuracionDeError,
+            comentario: comentarioInvalido,
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 2 },
+            }));
+
+        Assert.Equal(MensajesDevolucion.ComentarioObligatorio, ex.Message);
+        Assert.Equal(OrdenDevolucion.MotivoPorVencimiento, repositorio.Ordenes[51].MotivoDevolucion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarConLineaDeOtroProveedorLanzaReglaDeNegocioException()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 52,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        // Lote 3 en LotesFalso pertenece a IdProveedor = 3 (Diclofenaco 50 mg)
+        var ex = Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idDevolucion: 52,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 3, CantidadDevolver = 1 },
+            }));
+
+        Assert.Equal(MensajesDevolucion.RemesaDeOtroProveedor, ex.Message);
+        Assert.Equal(1, Assert.Single(repositorio.Ordenes[52].Detalle).IdLote);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(0)]
+    [InlineData(-2)]
+    public void ActualizarConLineaDeCantidadCeroONegativaLanzaReglaDeNegocioException(int cantidadInvalida)
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 53,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() => servicio.Actualizar(
+            idDevolucion: 53,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: new[]
+            {
+            new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = cantidadInvalida },
+            }));
+
+        Assert.Equal(MensajesDevolucion.CantidadInvalida, ex.Message);
+        Assert.Equal(2, Assert.Single(repositorio.Ordenes[53].Detalle).CantidadDevolver);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0028")]
+    [Trait("Tecnica", "T-002")]
+    public void EliminarOrdenPendienteCambiaEstadoAEliminada()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 60,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, repositorio.Ordenes[60].EstadoOrden);
+        servicio.VerificarEliminacion(60);
+
+        servicio.Eliminar(60);
+
+        var ordenDespues = Assert.Contains(60, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoEliminada, ordenDespues.EstadoOrden);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0028")]
+    [Trait("Tecnica", "T-001")]
+    public void IntentarEliminarOrdenCompletadaRechazaOperacionYLanzaReglaDeNegocioException()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 61,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoCompletada,
+            fecha: Hoy.AddDays(-2),
+            (IdLote: 1, Cantidad: 3));
+
+        var exVerificar = Assert.Throws<ReglaDeNegocioException>(() => servicio.VerificarEliminacion(61));
+        Assert.Equal(MensajesDevolucion.OrdenCompletadaNoEliminable, exVerificar.Message);
+
+        var exEliminar = Assert.Throws<ReglaDeNegocioException>(() => servicio.Eliminar(61));
+        Assert.Equal(MensajesDevolucion.OrdenCompletadaNoEliminable, exEliminar.Message);
+
+        var ordenConservada = Assert.Contains(61, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoCompletada, ordenConservada.EstadoOrden);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0028")]
+    [Trait("Tecnica", "T-007")]
+    public void EliminarOrdenConservaCabeceraParaAuditoriaYRemueveLineasDeDetalle()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Administrador);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 62,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2),
+            (IdLote: 2, Cantidad: 4));
+
+        servicio.Eliminar(62);
+
+        var cabeceraAuditada = Assert.Contains(62, repositorio.Ordenes);
+        Assert.Equal(62, cabeceraAuditada.IdDevolucion);
+        Assert.Equal(1, cabeceraAuditada.IdProveedor);
+        Assert.Equal(Hoy.AddDays(-1), cabeceraAuditada.FechaCreacion);
+        Assert.Equal(OrdenDevolucion.EstadoEliminada, cabeceraAuditada.EstadoOrden);
+        Assert.Empty(cabeceraAuditada.Detalle);
+        Assert.Empty(repositorio.Ordenes.Values.SelectMany(o => o.Detalle).Where(d => d.IdDevolucion == 62));
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Modulo", "Modulo 7")]
+    [Trait("Especificacion", "DEV-CONTROL-ACCESO")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoRechazaLasCuatroOperacionesDelModuloDEV()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var lotes = new LotesFalso();
+        var servicio = Servicio(repositorio, lotes, rol: Rol.Tecnico);
+
+        repositorio.SembrarOrden(
+            idDevolucion: 70,
+            idProveedor: 1,
+            estado: OrdenDevolucion.EstadoPendiente,
+            fecha: Hoy.AddDays(-1),
+            (IdLote: 1, Cantidad: 2));
+
+        var nuevasLineas = new[]
+        {
+        new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 2 }
+    };
+
+        // 1. Crear
+        Assert.ThrowsAny<Exception>(() => servicio.Crear(
+            idProveedor: 1,
+            fechaCreacion: Hoy,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: nuevasLineas));
+
+        // 2. Consultar / Leer
+        Assert.ThrowsAny<Exception>(() => servicio.Consultar(idProveedor: null, busqueda: null));
+        Assert.ThrowsAny<Exception>(() => servicio.Obtener(70));
+
+        // 3. Actualizar
+        Assert.ThrowsAny<Exception>(() => servicio.Actualizar(
+            idDevolucion: 70,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: "Intento por técnico",
+            estadoNuevo: OrdenDevolucion.EstadoPendiente,
+            lineas: nuevasLineas));
+
+        // 4. Eliminar
+        Assert.ThrowsAny<Exception>(() => servicio.Eliminar(70));
+
+        // Verificación de estado inalterado
+        var ordenInalterada = Assert.Contains(70, repositorio.Ordenes);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, ordenInalterada.EstadoOrden);
+        Assert.Empty(lotes.Descuentos);
+    }
+
     internal sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
     {
         private int _siguienteId = 1;

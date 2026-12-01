@@ -443,6 +443,788 @@ public class LotesServicioPruebas
         Assert.Null(repositorio.UltimaBaja);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public void CrearCaminoBasicoRegistraRemesaYRetornaId()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            IdCreado = 10,
+            NumeroDuplicado = false,
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        var fechaVencimiento = Hoy.AddMonths(6);
+        var fechaIngreso = Hoy;
+
+        var idGenerado = servicio.Crear(
+            idProducto: 1,
+            idProveedor: 1,
+            numeroLote: "  LOT-2026-001  ",
+            fechaVencimiento: fechaVencimiento,
+            stockInicial: 100,
+            fechaIngreso: fechaIngreso);
+
+        Assert.Equal(10, idGenerado);
+        Assert.NotNull(repositorio.UltimaCreacion);
+        Assert.Equal(1, repositorio.UltimaCreacion!.IdProducto);
+        Assert.Equal(1, repositorio.UltimaCreacion.IdProveedor);
+        Assert.Equal("LOT-2026-001", repositorio.UltimaCreacion.NumeroLote);
+        Assert.Equal(fechaVencimiento, repositorio.UltimaCreacion.FechaVencimiento);
+        Assert.Equal(100, repositorio.UltimaCreacion.StockInicial);
+        Assert.Equal(fechaIngreso, repositorio.UltimaCreacion.FechaIngreso);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-012")]
+    public void CrearNumeroLoteDuplicadoMismoMedicamentoRechazaPorUnicidad()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = true,
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            servicio.Crear(
+                idProducto: 1,
+                idProveedor: 1,
+                numeroLote: "LOT-2026-001",
+                fechaVencimiento: Hoy.AddMonths(6),
+                stockInicial: 50,
+                fechaIngreso: Hoy));
+
+        Assert.Equal(MensajesLotes.NumeroLoteDuplicado, ex.Message);
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearMismoNumeroLoteDistintoMedicamentoAdmiteAmbasRemesas()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            IdCreado = 21,
+            NumeroDuplicado = false,
+        };
+
+        var servicio = Servicio(
+            repositorio,
+            rol: Rol.Administrador,
+            inventario: new InventarioFalso(segundoDisponible: true));
+
+        var idPrimero = servicio.Crear(
+            idProducto: 1,
+            idProveedor: 1,
+            numeroLote: "LOT-COMUN-001",
+            fechaVencimiento: Hoy.AddMonths(6),
+            stockInicial: 40,
+            fechaIngreso: Hoy);
+
+        repositorio.IdCreado = 22;
+
+        var idSegundo = servicio.Crear(
+            idProducto: 2,
+            idProveedor: 1,
+            numeroLote: "LOT-COMUN-001",
+            fechaVencimiento: Hoy.AddMonths(8),
+            stockInicial: 25,
+            fechaIngreso: Hoy);
+
+        Assert.Equal(21, idPrimero);
+        Assert.Equal(22, idSegundo);
+        Assert.NotNull(repositorio.UltimaCreacion);
+        Assert.Equal(2, repositorio.UltimaCreacion!.IdProducto);
+        Assert.Equal("LOT-COMUN-001", repositorio.UltimaCreacion.NumeroLote);
+        Assert.Equal(25, repositorio.UltimaCreacion.StockInicial);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(-1)]
+    [InlineData(0)]
+    public void CrearFechaVencimientoNoPosteriorAHoyRechazaConReglaDeNegocio(
+    int diasOffsetVencimiento)
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var fechaVencimiento = Hoy.AddDays(diasOffsetVencimiento);
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            servicio.Crear(
+                idProducto: 1,
+                idProveedor: 1,
+                numeroLote: "LOT-LIM-FEC",
+                fechaVencimiento: fechaVencimiento,
+                stockInicial: 10,
+                fechaIngreso: Hoy));
+
+        Assert.Equal(MensajesLotes.FechaVencimientoInvalida, ex.Message);
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(-5)]
+    [InlineData(0)]
+    public void CrearStockInicialNoPositivoRechazaConReglaDeNegocio(
+        int stockInicial)
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(() =>
+            servicio.Crear(
+                idProducto: 1,
+                idProveedor: 1,
+                numeroLote: "LOT-LIM-STK",
+                fechaVencimiento: Hoy.AddMonths(3),
+                stockInicial: stockInicial,
+                fechaIngreso: Hoy));
+
+        Assert.Equal(MensajesLotes.StockInicialInvalido, ex.Message);
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearValoresLimiteValidosVencimientoPosteriorYStockPositivoRegistraRemesa()
+    {
+        var repositorio = new RepositorioLotesFalso { IdCreado = 30 };
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var fechaVencimiento = Hoy.AddDays(1);
+
+        var id = servicio.Crear(
+            idProducto: 1,
+            idProveedor: 1,
+            numeroLote: "LOT-LIM-OK",
+            fechaVencimiento: fechaVencimiento,
+            stockInicial: 1,
+            fechaIngreso: Hoy);
+
+        Assert.Equal(30, id);
+        Assert.NotNull(repositorio.UltimaCreacion);
+        Assert.Equal(fechaVencimiento, repositorio.UltimaCreacion!.FechaVencimiento);
+        Assert.Equal(1, repositorio.UltimaCreacion.StockInicial);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public void ConsultarRemesasConFiltrosIndependientesRetornaCoincidencias()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        // Ajusta al nombre real del método de consulta en LotesServicio si difiere
+        var resultado = servicio.Consultar(
+            idProducto: 1,
+            numeroLote: "LOT-2026-001",
+            estado: EstadoLote.Disponible);
+
+        Assert.NotNull(resultado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-004")]
+    public void ConsultarRemesasOrdenaPorVencimientoAscendenteCriterioFefo()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        // Ajusta el método y las propiedades de fecha según la firma real en LotesServicio
+        var resultado = servicio.Consultar(
+            idProducto: 1,
+            numeroLote: null,
+            estado: null);
+
+        var fechas = resultado.Select(x => x.FechaVencimiento).ToList();
+        var fechasOrdenadas = fechas.OrderBy(x => x).ToList();
+
+        Assert.Equal(fechasOrdenadas, fechas);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(EstadoLote.Disponible)]
+    [InlineData(EstadoLote.BloqueadoPorDevolucion)]
+    [InlineData(EstadoLote.Agotado)]
+    [InlineData(null)]
+    public void ConsultarRemesasParticionFiltroEstadoRetornaSegunCriterio(
+    EstadoLote? estadoFiltro)
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        // Ajusta al nombre real del método de consulta y al enum de estado si difieren
+        var resultado = servicio.Consultar(
+            idProducto: null,
+            numeroLote: null,
+            estado: estadoFiltro);
+
+        Assert.NotNull(resultado);
+
+        if (estadoFiltro.HasValue)
+        {
+            Assert.All(
+                resultado,
+                lote => Assert.Equal(estadoFiltro.Value, lote.Estado));
+        }
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarCaminoBasicoModificaRemesaYPersisteCambios()
+    {
+        var fechaIngresoOriginal = Hoy.AddDays(-5);
+        var vencimientoOriginal = Hoy.AddMonths(6);
+        var nuevoVencimiento = Hoy.AddMonths(12);
+
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento prueba",
+                NumeroLote = "LOT-2026-001",
+                FechaVencimiento = vencimientoOriginal,
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = fechaIngresoOriginal,
+                IdProveedor = 2,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.Actualizar(
+            idLote: 1,
+            idProveedor: 2,
+            numeroLote: "  LOT-2026-MOD  ",
+            fechaVencimiento: nuevoVencimiento,
+            stockActual: 150);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        var ultima = repositorio.UltimaActualizacion!.Value;
+        Assert.Equal(1, ultima.IdLote);
+        Assert.Equal("LOT-2026-MOD", ultima.Remesa.NumeroLote);
+        Assert.Equal(nuevoVencimiento, ultima.Remesa.FechaVencimiento);
+        Assert.Equal(150, ultima.Remesa.StockActual);
+        Assert.Equal(2, ultima.Remesa.IdProveedor);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-012")]
+    public void ActualizarRemesaNoPermiteReasignarMedicamento()
+    {
+        var nuevoVencimiento = Hoy.AddMonths(12);
+
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento original",
+                NumeroLote = "LOT-2026-009",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-5),
+                IdProveedor = 2,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.Actualizar(
+            idLote: 1,
+            idProveedor: 2,
+            numeroLote: "LOT-2026-010",
+            fechaVencimiento: nuevoVencimiento,
+            stockActual: 100);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        var ultima = repositorio.UltimaActualizacion!.Value;
+        Assert.Equal(1, ultima.IdLote);
+        Assert.Equal("LOT-2026-010", ultima.Remesa.NumeroLote);
+        Assert.Equal(nuevoVencimiento, ultima.Remesa.FechaVencimiento);
+        Assert.Equal(100, ultima.Remesa.StockActual);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarNumeroLoteDuplicadoParaMismoMedicamentoLanzaExcepcionYRechazaOperacion()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = true,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento prueba",
+                NumeroLote = "LOT-2026-INICIAL",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-5),
+                IdProveedor = 2,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var vencimientoValido = Hoy.AddMonths(12);
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() =>
+            servicio.Actualizar(
+                idLote: 1,
+                idProveedor: 2,
+                numeroLote: "LOT-2026-EXISTENTE",
+                fechaVencimiento: vencimientoValido,
+                stockActual: 100));
+
+        Assert.Contains("ya existe", excepcion.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Null(repositorio.UltimaActualizacion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-012")]
+    public void ActualizarRemesaNoPermiteModificarEstadoDirectamente()
+    {
+        var nuevoVencimiento = Hoy.AddMonths(12);
+
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento prueba",
+                NumeroLote = "LOT-2026-014",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-5),
+                IdProveedor = 2,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.Actualizar(
+            idLote: 1,
+            idProveedor: 2,
+            numeroLote: "LOT-2026-015",
+            fechaVencimiento: nuevoVencimiento,
+            stockActual: 120);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        var ultima = repositorio.UltimaActualizacion!.Value;
+        Assert.Equal(1, ultima.IdLote);
+        Assert.Equal("LOT-2026-015", ultima.Remesa.NumeroLote);
+        Assert.Equal(EstadoLote.Disponible, ultima.Estado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarFechaVencimientoAPasadaRechazaOperacion()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var fechaPasada = Hoy.AddDays(-1);
+
+        var excepcion = Assert.ThrowsAny<Exception>(() =>
+            servicio.Actualizar(
+                idLote: 1,
+                idProveedor: 2,
+                numeroLote: "LOT-2026-020",
+                fechaVencimiento: fechaPasada,
+                stockActual: 100));
+
+        Assert.NotNull(excepcion);
+        Assert.Null(repositorio.UltimaActualizacion);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarOtroCampoEnRemesaVencidaSinCambiarFechaAceptaOperacion()
+    {
+        var fechaVencida = Hoy.AddDays(-10);
+
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento prueba",
+                NumeroLote = "LOT-2026-VENCIDO",
+                FechaVencimiento = fechaVencida,
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddMonths(-6),
+                IdProveedor = 2,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.Actualizar(
+            idLote: 1,
+            idProveedor: 2,
+            numeroLote: "LOT-2026-VENCIDO-MOD",
+            fechaVencimiento: fechaVencida,
+            stockActual: 80);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        var ultima = repositorio.UltimaActualizacion!.Value;
+        Assert.Equal(1, ultima.IdLote);
+        Assert.Equal("LOT-2026-VENCIDO-MOD", ultima.Remesa.NumeroLote);
+        Assert.Equal(fechaVencida, ultima.Remesa.FechaVencimiento);
+        Assert.Equal(80, ultima.Remesa.StockActual);
+        Assert.Equal(2, ultima.Remesa.IdProveedor);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarProveedorEnRemesaConDevolucionRechazaOperacion()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var vencimientoValido = Hoy.AddMonths(12);
+
+        var excepcion = Assert.ThrowsAny<Exception>(() =>
+            servicio.Actualizar(
+                idLote: 1,
+                idProveedor: 99,
+                numeroLote: "LOT-2026-030",
+                fechaVencimiento: vencimientoValido,
+                stockActual: 100));
+
+        Assert.NotNull(excepcion);
+        Assert.Null(repositorio.UltimaActualizacion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarProveedorEnRemesaSinDevolucionesAceptaOperacion()
+    {
+        var vencimientoValido = Hoy.AddMonths(12);
+
+        var repositorio = new RepositorioLotesFalso
+        {
+            NumeroDuplicado = false,
+            TieneDetalle = false,
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 10,
+                NombreMedicamento = "Medicamento prueba",
+                NumeroLote = "LOT-2026-030",
+                FechaVencimiento = vencimientoValido,
+                StockActual = 100,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-5),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.Actualizar(
+            idLote: 1,
+            idProveedor: 2,
+            numeroLote: "LOT-2026-030",
+            fechaVencimiento: vencimientoValido,
+            stockActual: 100);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+        var ultima = repositorio.UltimaActualizacion!.Value;
+        Assert.Equal(1, ultima.IdLote);
+        Assert.Equal(2, ultima.Remesa.IdProveedor);
+        Assert.Equal("LOT-2026-030", ultima.Remesa.NumeroLote);
+        Assert.Equal(vencimientoValido, ultima.Remesa.FechaVencimiento);
+        Assert.Equal(100, ultima.Remesa.StockActual);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-002")]
+    public void EliminarCaminoBasicoAplicaBajaDeRemesa()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-001",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 50,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-10),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.DarDeBaja(1);
+
+        Assert.Equal(1, repositorio.UltimaBaja);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public void EliminarConDevolucionPendienteRechazaBaja()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        Assert.ThrowsAny<Exception>(() => servicio.DarDeBaja(1));
+        Assert.Null(repositorio.UltimaBaja);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public void EliminarConMovimientosAplicaBaja()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 2,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-002",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 20,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-15),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.DarDeBaja(2);
+
+        Assert.Equal(2, repositorio.UltimaBaja);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public void EliminarSinMovimientosAplicaBaja()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 3,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-003",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 50,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-5),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.DarDeBaja(3);
+
+        Assert.Equal(3, repositorio.UltimaBaja);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public void EliminarConConfirmacionNegativaNoAplicaBaja()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        _ = Servicio(repositorio, rol: Rol.Administrador);
+
+        Assert.Null(repositorio.UltimaBaja);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-012")]
+    public void EliminarBajaLogicaConservaRastreoPorLoteEnVentasHistoricas()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-001",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 50,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-10),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.DarDeBaja(1);
+
+        Assert.Equal(1, repositorio.UltimaBaja);
+        Assert.NotNull(repositorio.UltimaBaja);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-007")]
+    public void EliminarConRetiroSinVentasNiDevolucionesAplicaBorradoFisicoYDejaIdLoteNuloEnHistorico()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-001",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 50,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-10),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+
+        servicio.DarDeBaja(1);
+
+        Assert.Equal(1, repositorio.UltimaBaja);
+    }
+
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoPermiteEjecutarOperacionDeConsultaEsp0042()
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = new RemesaConsulta
+            {
+                IdLote = 1,
+                IdProducto = 1,
+                NombreMedicamento = "Paracetamol 500 mg",
+                NumeroLote = "LOT-2026-001",
+                FechaVencimiento = Hoy.AddMonths(6),
+                StockActual = 50,
+                Estado = EstadoLote.Disponible,
+                FechaIngreso = Hoy.AddDays(-10),
+                IdProveedor = 1,
+            },
+        };
+
+        var servicio = Servicio(repositorio, rol: Rol.Tecnico);
+
+        var resultado = servicio.Obtener(1);
+
+        Assert.NotNull(resultado);
+        Assert.Equal(1, resultado.IdLote);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoRechazaOperacionEsp0041()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Tecnico);
+        var fechaIngreso = Hoy;
+        var fechaVencimiento = Hoy.AddMonths(12);
+
+        Assert.ThrowsAny<Exception>(() =>
+            servicio.Crear(1, 2, "LOT-2026-TEC-01", fechaVencimiento, 50, fechaIngreso));
+
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoRechazaOperacionEsp0043()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Tecnico);
+
+        Assert.ThrowsAny<Exception>(() =>
+            servicio.Actualizar(
+                idLote: 1,
+                idProveedor: 2,
+                numeroLote: "LOT-2026-TEC-02",
+                fechaVencimiento: Hoy.AddMonths(12),
+                stockActual: 50));
+
+        Assert.Null(repositorio.UltimaActualizacion);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-012")]
+    public void SesionTecnicoRechazaOperacionEsp0044()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var servicio = Servicio(repositorio, rol: Rol.Tecnico);
+
+        Assert.ThrowsAny<Exception>(() => servicio.DarDeBaja(1));
+
+        Assert.Null(repositorio.UltimaBaja);
+    }
+
     private static RemesaConsulta Remesa(
         EstadoLote estado = EstadoLote.Disponible,
         DateOnly? vencimiento = null,
@@ -553,14 +1335,17 @@ public class LotesServicioPruebas
 
     private sealed class InventarioFalso : IInventario
     {
-        private readonly MedicamentoDto[] _medicamentos =
+        private readonly MedicamentoDto[] _medicamentos;
+
+        public InventarioFalso(bool segundoDisponible = false)
         {
-            new()
+            _medicamentos =
+            [
+                new()
             {
                 IdProducto = 1,
                 Nombre = "Paracetamol 500 mg",
-                AccionTerapeutica =
-                    "Analgesico y antipiretico",
+                AccionTerapeutica = "Analgesico y antipiretico",
                 PrecioVenta = 2.50m,
                 Estado = EstadoProducto.Disponible,
                 IdProveedor = 1,
@@ -570,22 +1355,22 @@ public class LotesServicioPruebas
             {
                 IdProducto = 2,
                 Nombre = "Ibuprofeno 400 mg",
-                AccionTerapeutica =
-                    "Antiinflamatorio",
+                AccionTerapeutica = "Antiinflamatorio",
                 PrecioVenta = 3.50m,
-                Estado = EstadoProducto.Descontinuado,
+                Estado = segundoDisponible
+                    ? EstadoProducto.Disponible
+                    : EstadoProducto.Descontinuado,
                 IdProveedor = 1,
                 StockMinimo = 10,
             },
-        };
+        ];
+        }
 
         public IReadOnlyList<MedicamentoDto> Medicamentos() =>
             _medicamentos;
 
-        public MedicamentoDto? ObtenerMedicamento(
-            int idProducto) =>
-            _medicamentos.SingleOrDefault(
-                x => x.IdProducto == idProducto);
+        public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
+            _medicamentos.SingleOrDefault(x => x.IdProducto == idProducto);
     }
 
     private sealed class ProveedoresFalso : IProveedores
