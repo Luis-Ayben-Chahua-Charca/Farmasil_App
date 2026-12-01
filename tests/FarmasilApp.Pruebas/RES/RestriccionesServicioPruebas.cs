@@ -654,7 +654,7 @@ public class RestriccionesServicioPruebas
     }
 
     [Fact]
-    [Trait("Modulo", "Modulo 8")]
+    [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
     public void SesionTecnicoPermiteSoloConsultaYEchazaEscrituras()
     {

@@ -1,4 +1,3 @@
-
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
@@ -655,7 +654,7 @@ public class ComprobanteServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-005")]
+    [Trait("Tecnica", "T-001")]
     public void RegistrarComprobantePermiteEmitirBoletaYFacturaEnVentasDistintas()
     {
         var repositorio = new ComprobanteRepositorioFalso();

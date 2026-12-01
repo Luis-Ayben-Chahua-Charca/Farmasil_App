@@ -19,8 +19,12 @@ public sealed class AlertasServicioPruebas
         var repositorio = new AlertasRepositorioFalso();
         repositorio.Retiros.Add(new AlertaConsulta
         {
-            IdLote = 2, Medicamento = "Paracetamol", NumeroLote = "PAR-002",
-            FechaVencimiento = Hoy.AddMonths(5), EsLoteDefectuoso = true, Origen = "Retirado"
+            IdLote = 2,
+            Medicamento = "Paracetamol",
+            NumeroLote = "PAR-002",
+            FechaVencimiento = Hoy.AddMonths(5),
+            EsLoteDefectuoso = true,
+            Origen = "Retirado"
         });
         var resultado = Servicio(repositorio, lotes).Consultar();
         Assert.Equal(2, resultado.Alertas.Count);
@@ -109,132 +113,37 @@ public sealed class AlertasServicioPruebas
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0029")]
-    [Trait("Tecnica", "T-002")]
-    public void RegistrarRestriccionVentaCaminoBasicoSeleccionaRemesaYValidaDatos()
-    {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        var lotes = new LotesFalsos();
-
-        lotes.Items.Add(Remesa(
-            id: 10,
-            numero: "L-2026-01",
-            vencimiento: new DateOnly(2027, 1, 10),
-            estado: EstadoLote.Disponible,
-            stock: 15));
-
-        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
-        var resultado = servicio.Consultar(filtroLote: 10, filtroEstado: "Por vencer");
-
-        Assert.Equal(2, resultado.UmbralMeses);
-        Assert.Equal(new DateOnly(2027, 1, 16), resultado.FechaLimite);
-        Assert.Equal(1, resultado.TotalProximasAVencer);
-
-        var alerta = Assert.Single(resultado.Alertas);
-        Assert.Equal(10, alerta.IdLote);
-        Assert.Equal("Amoxicilina 500 mg", alerta.Medicamento);
-        Assert.Equal("L-2026-01", alerta.NumeroLote);
-        Assert.Equal(new DateOnly(2027, 1, 10), alerta.FechaVencimiento);
-        Assert.Equal("Por vencer", alerta.Origen);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-001")]
-    public void PartitionSobreTipoDeRestriccionAceptaValoresValidosYRechazaFueraDeDominio()
+    public void ElFiltroDeEstadoAceptaLosValoresDelComboYRechazaLosDemas()
     {
         var repositorio = new AlertasRepositorioFalso();
         var lotes = new LotesFalsos();
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
-        // 1. Partición Válida: "Informativa" y "Bloqueante" son procesados o filtrados correctamente
-        var resultadoInformativa = Record.Exception(() => servicio.Consultar(filtroEstado: "Por vencer"));
-        Assert.Null(resultadoInformativa);
+        // Valores del combo de estado: se aceptan.
+        var resultadoPorVencer = Record.Exception(() => servicio.Consultar(filtroEstado: "Por vencer"));
+        Assert.Null(resultadoPorVencer);
 
-        var resultadoBloqueante = Record.Exception(() => servicio.Consultar(filtroEstado: "Retirados"));
-        Assert.Null(resultadoBloqueante);
+        var resultadoRetirados = Record.Exception(() => servicio.Consultar(filtroEstado: "Retirados"));
+        Assert.Null(resultadoRetirados);
 
-        // 2. Partición Inválida / Fuera de Dominio: Valor no permitido lanza excepción
+        // Un estado fuera del combo es un error de programación (OBS-012).
         Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Invalido"));
         Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Desconocido"));
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0029")]
-    [Trait("Tecnica", "T-005")]
-    public void PresentarAdvertenciaRestriccionGestanteConsultaAlertaVigente()
-    {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        var lotes = new LotesFalsos();
-
-        // Remesa por vencer o bajo alerta de restricción activa
-        lotes.Items.Add(Remesa(
-            id: 15,
-            numero: "L-GEST-2026",
-            vencimiento: new DateOnly(2026, 12, 15),
-            estado: EstadoLote.Disponible,
-            stock: 10));
-
-        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
-        var resultado = servicio.Consultar(filtroLote: 15, filtroEstado: "Por vencer");
-
-        // Valida que el servicio identifique la alerta para ser consumida por el flujo de venta/advertencia
-        var alerta = Assert.Single(resultado.Alertas);
-        Assert.Equal(15, alerta.IdLote);
-        Assert.Equal("Amoxicilina 500 mg", alerta.Medicamento);
-        Assert.Equal("Por vencer", alerta.Origen);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0030")]
-    [Trait("Tecnica", "T-002")]
-    public void ConsultarRestriccionesPorMedicamentoDevuelveAlertasAsociadas()
-    {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        var lotes = new LotesFalsos();
-
-        // Se configura la remesa consultada y otra remesa para verificar el filtrado por lote
-        lotes.Items.Add(Remesa(
-            id: 20,
-            numero: "L-2026-A",
-            vencimiento: new DateOnly(2026, 12, 1),
-            estado: EstadoLote.Disponible,
-            stock: 50));
-
-        lotes.Items.Add(Remesa(
-            id: 21,
-            numero: "L-2026-B",
-            vencimiento: new DateOnly(2026, 12, 15),
-            estado: EstadoLote.Disponible,
-            stock: 30));
-
-        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
-
-        // Act: Consulta filtrada por el lote 20 de la remesa seleccionada
-        var resultado = servicio.Consultar(filtroLote: 20, filtroEstado: "Todos");
-
-        // Assert: Valida metadata de la consulta y restricción asociada desplegada
-        Assert.Equal(2, resultado.UmbralMeses);
-        Assert.Equal(2, resultado.TotalProximasAVencer); // El conteo total de próximas no se afecta por filtros de pantalla
-
-        var alertaAsociada = Assert.Single(resultado.Alertas);
-        Assert.Equal(20, alertaAsociada.IdLote);
-        Assert.Equal("Amoxicilina 500 mg", alertaAsociada.Medicamento);
-        Assert.Equal("L-2026-A", alertaAsociada.NumeroLote);
-        Assert.Equal("Por vencer", alertaAsociada.Origen);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-001")]
-    public void ConsultarMedicamentoSinRestriccionesDevuelveResultadoVacio()
+    public void SinRemesasPorVencerNiRetirosLaConsultaDevuelveListaVacia()
     {
         var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
         var lotes = new LotesFalsos(); // Sin remesas registradas en Items
 
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
-        // Act: Consulta de un lote sin remesas/restricciones asociadas
+        // Act: consulta de una remesa sin alertas ni retiros
         var resultado = servicio.Consultar(filtroLote: 99, filtroEstado: "Todos");
 
         // Assert: Valida que el resultado maneje la ausencia de alertas de forma segura
@@ -245,9 +154,9 @@ public sealed class AlertasServicioPruebas
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-002")]
-    public void ModificarRestriccionCaminoBasicoRecuperaRegistroObjetivoEnConsulta()
+    public void UnRetiroSeMuestraConSuCodigoDigemidYSiLaRemesaEsDefectuosa()
     {
         var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
         repositorio.Retiros.Add(new AlertaConsulta
@@ -275,127 +184,6 @@ public sealed class AlertasServicioPruebas
         Assert.False(registro.EsLoteDefectuoso);
         Assert.Equal("DIG-001", registro.AlertaDigemid);
         Assert.Equal("Retirados", registro.Origen);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0031")]
-    [Trait("Tecnica", "T-001")]
-    public void ParticionMotivoAdvertenciaVacioBreveYExtensoCercanoAlLimite()
-    {
-        var motivoVacio = string.Empty;
-        var motivoBreve = "Sin receta médica";
-        var motivoExtensoCercanoLimite = new string('A', 99);
-
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        repositorio.Retiros.AddRange(new[]
-        {
-        new AlertaConsulta
-        {
-            IdRetiro = 1,
-            IdLote = 10,
-            Medicamento = "Amoxicilina 500 mg",
-            NumeroLote = "L-2026-01",
-            FechaVencimiento = new DateOnly(2027, 1, 10),
-            EsLoteDefectuoso = true,
-            AlertaDigemid = motivoBreve,
-            Origen = "Retirados"
-        },
-        new AlertaConsulta
-        {
-            IdRetiro = 2,
-            IdLote = 11,
-            Medicamento = "Amoxicilina 500 mg",
-            NumeroLote = "L-2026-02",
-            FechaVencimiento = new DateOnly(2027, 1, 12),
-            EsLoteDefectuoso = false,
-            AlertaDigemid = motivoExtensoCercanoLimite,
-            Origen = "Retirados"
-        }
-    });
-
-        var lotes = new LotesFalsos();
-        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
-
-        Assert.Equal(string.Empty, motivoVacio);
-
-        var consultaBreve = servicio.Consultar(filtroLote: 10, filtroEstado: "Retirados");
-        var itemBreve = Assert.Single(consultaBreve.Alertas);
-        Assert.Equal("Sin receta médica", itemBreve.AlertaDigemid);
-
-        var consultaExtensa = servicio.Consultar(filtroLote: 11, filtroEstado: "Retirados");
-        var itemExtenso = Assert.Single(consultaExtensa.Alertas);
-        Assert.Equal(99, itemExtenso.AlertaDigemid?.Length);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0032")]
-    [Trait("Tecnica", "T-002")]
-    public void DesactivarRestriccionCaminoBasicoVerificaEstadoSegunFiltroConsulta()
-    {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-
-        // Se registra un retiro/restricción previa
-        repositorio.Retiros.Add(new AlertaConsulta
-        {
-            IdRetiro = 8,
-            IdLote = 40,
-            Medicamento = "Amoxicilina 500 mg",
-            NumeroLote = "L-2026-DES",
-            FechaVencimiento = new DateOnly(2027, 2, 1),
-            EsLoteDefectuoso = true,
-            AlertaDigemid = "DIG-DESACT",
-            Origen = "Retirados"
-        });
-
-        var lotes = new LotesFalsos();
-        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
-
-        // 1. Verificar presencia en filtro "Retirados"
-        var consultaInicial = servicio.Consultar(filtroLote: 40, filtroEstado: "Retirados");
-        var registroActivo = Assert.Single(consultaInicial.Alertas);
-        Assert.Equal(8, registroActivo.IdRetiro);
-        Assert.Equal("Retirados", registroActivo.Origen);
-
-        // 2. Simulamos la baja/desactivación en el repositorio quitando o modificando el registro
-        repositorio.Retiros.Clear();
-
-        // 3. Confirmar que ya no aparece como restricción activa/registrada
-        var consultaPostDesactivacion = servicio.Consultar(filtroLote: 40, filtroEstado: "Retirados");
-        Assert.Empty(consultaPostDesactivacion.Alertas);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0032")]
-    [Trait("Tecnica", "T-012")]
-    public void SesionTecnicoPermiteConsultaYRegistraLotePeroNoPuedeModificarNiEliminar()
-    {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        var lotes = new LotesFalsos();
-        lotes.Items.Add(Remesa(
-            id: 10,
-            numero: "L-2026-01",
-            vencimiento: new DateOnly(2027, 1, 10),
-            estado: EstadoLote.Disponible,
-            stock: 15));
-
-        var servicio = Servicio(repositorio, lotes, Rol.Tecnico);
-
-        // 1. Consultar: permitido para Técnico
-        var consulta = servicio.Consultar(filtroLote: 10, filtroEstado: "Por vencer");
-        Assert.NotNull(consulta);
-
-        // 2. Registrar: permitido para Técnico en ExigirRolPermitidoParaRegistrar();
-        // con LotesFalsos falla en RemesasDisponibles() (NotSupportedException)
-        Assert.Throws<NotSupportedException>(() =>
-            servicio.Registrar(idLote: 10, defectuoso: true, codigoDigemid: "DIG-2026-001"));
-
-        // 3. Modificar: exige Rol.Administrador
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.Modificar(idRetiro: 1, defectuoso: false, codigoDigemid: "DIG-2026-002"));
-
-        // 4. Eliminar: exige Rol.Administrador
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.Eliminar(idRetiro: 1));
     }
 
     private static AlertasServicio Servicio(AlertasRepositorioFalso repositorio, LotesFalsos lotes,

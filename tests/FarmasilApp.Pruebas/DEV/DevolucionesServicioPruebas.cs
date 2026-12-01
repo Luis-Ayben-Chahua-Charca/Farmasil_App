@@ -1273,13 +1273,12 @@ public sealed class DevolucionesServicioPruebas
         Assert.Equal(Hoy.AddDays(-1), cabeceraAuditada.FechaCreacion);
         Assert.Equal(OrdenDevolucion.EstadoEliminada, cabeceraAuditada.EstadoOrden);
         Assert.Empty(cabeceraAuditada.Detalle);
-        Assert.Empty(repositorio.Ordenes.Values.SelectMany(o => o.Detalle).Where(d => d.IdDevolucion == 62));
+        Assert.DoesNotContain(repositorio.Ordenes.Values.SelectMany(o => o.Detalle), d => d.IdDevolucion == 62);
         Assert.Empty(lotes.Descuentos);
     }
 
     [Fact]
-    [Trait("Modulo", "Modulo 7")]
-    [Trait("Especificacion", "DEV-CONTROL-ACCESO")]
+    [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
     public void SesionTecnicoRechazaLasCuatroOperacionesDelModuloDEV()
     {

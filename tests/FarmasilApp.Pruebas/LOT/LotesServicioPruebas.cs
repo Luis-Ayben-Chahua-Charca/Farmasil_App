@@ -309,6 +309,62 @@ public class LotesServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-006")]
+    public void ActualizarUnaRemesaDisponibleConStockCeroLaPasaAAgotado()
+    {
+        // Plan 09, ESP-0043 T-006 (DEC-034): con stock 0 la remesa deja de ofrecerse en ventas.
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(
+                estado: EstadoLote.Disponible,
+                stock: 5)
+        };
+
+        Servicio(repositorio).Actualizar(
+            idLote: 10,
+            idProveedor: 1,
+            numeroLote: "PAR-001",
+            fechaVencimiento: Hoy.AddMonths(6),
+            stockActual: 0);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+
+        Assert.Equal(
+            EstadoLote.Agotado,
+            repositorio.UltimaActualizacion.Value.Estado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    public void ActualizarNoReactivaUnaRemesaAgotadaYaVencidaAunqueRecupereStock()
+    {
+        // DEC-034: 'Agotado' pasa a 'Disponible' solo si tiene stock y no está vencida.
+        var vencida = Hoy.AddDays(-1);
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(
+                estado: EstadoLote.Agotado,
+                vencimiento: vencida,
+                stock: 0)
+        };
+
+        Servicio(repositorio).Actualizar(
+            idLote: 10,
+            idProveedor: 1,
+            numeroLote: "PAR-001",
+            fechaVencimiento: vencida,
+            stockActual: 4);
+
+        Assert.NotNull(repositorio.UltimaActualizacion);
+
+        Assert.Equal(
+            EstadoLote.Agotado,
+            repositorio.UltimaActualizacion.Value.Estado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
     [Trait("Tecnica", "T-002")]
     public void ActualizarMantieneBloqueadaUnaRemesaAunqueElStockQuedeEnCero()
     {

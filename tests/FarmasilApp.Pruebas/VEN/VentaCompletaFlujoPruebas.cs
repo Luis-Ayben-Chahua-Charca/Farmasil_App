@@ -1,4 +1,4 @@
-﻿using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
@@ -6,17 +6,22 @@ using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Pruebas.DOC;
-using Xunit;
 
 namespace FarmasilApp.Pruebas.VEN;
 
+/// <summary>
+/// Venta completa con datos de prueba (issue #104): carrito con remesa FEFO, aviso de restricción y método de pago,
+/// y emisión del comprobante en DOC. Mientras el registro de la venta no exista (#99), la venta se agrega a mano
+/// en el doble de IVentas; #99 debe ampliar esta prueba con el registro y el descuento de stock.
+/// </summary>
 public class VentaCompletaFlujoPruebas
 {
     private static readonly DateOnly Hoy = new(2026, 11, 14);
 
     [Fact]
-    [Trait("Issue", "104")]
-    [Trait("Flujo", "VentaCompleta")]
+    [Trait("Especificacion", "ESP-0001")]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-006")]
     public void FlujoCompleto_DeCarritoYRemesaFefoHastaEmisionDeComprobante_Exitoso()
     {
         // 1. Arrange: simuladores con datos de prueba (Hoy = 2026-11-14)
