@@ -2,8 +2,8 @@
 
 | Artefacto | Guía de pruebas exploratorias e índice del manual de usuario |
 | --- | --- |
-| Versión | 01.00 |
-| Fecha | 16/11/2026 |
+| Versión | 01.01 |
+| Fecha | 25/11/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -11,10 +11,11 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 16/11/2026 | Primera versión (issue #78): lista común de revisión por pantalla, misiones de exploración de Inventario, Proveedores y Usuarios, plantillas de sesión y de defectos, e índice del manual de usuario por módulo. |
+| 01.01 | 25/11/2026 | Actualiza el alcance al inicio de sesión y menú por rol, incorpora Métodos de pago y enlaza las capturas guardadas en `evidencias-pdf`. |
 
 ## Propósito
 
-Esta guía ayuda a revisar FARMASIL desde la perspectiva de quien usa sus pantallas. Tiene dos partes: una [lista común](#lista-comun-de-revision) de qué revisar en cualquier pantalla, que se aplica a cada módulo cuando se fusiona su pantalla, y las misiones de exploración de las pantallas que ya tienen una vista WPF y un VistaModelo en el repositorio, además de la pantalla inicial provisional. Las especificaciones y el plan de pruebas sirven para definir qué observar; los mockups solo ayudan a contrastar la apariencia y los rótulos. El alcance se contrastó con el [mapa del repositorio](../../architecture.md), el [contexto de arquitectura y módulos](../../docs/arquitectura/Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md) y las responsabilidades de R4 en el [plan, sección 3](../../docs/plan/plan-implementacion.md#3-roles-y-responsabilidades).
+Esta guía ayuda a revisar FARMASIL desde la perspectiva de quien usa sus pantallas. Incluye una [lista común](#lista-comun-de-revision), misiones para los módulos con capturas exploratorias guardadas y un índice para el futuro manual de usuario. Las especificaciones y el plan de pruebas definen qué observar; los mockups solo ayudan a contrastar la apariencia y los rótulos. El alcance se contrastó con el [mapa del repositorio](../../architecture.md), el [contexto de arquitectura y módulos](../../docs/arquitectura/Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md) y las responsabilidades de R4 en el [plan, sección 3](../../docs/plan/plan-implementacion.md#3-roles-y-responsabilidades).
 
 ## Cómo usar la guía
 
@@ -22,16 +23,18 @@ Esta guía ayuda a revisar FARMASIL desde la perspectiva de quien usa sus pantal
 2. Confirma los datos iniciales y el entorno antes de abrir una pantalla.
 3. Recorre la [lista común de revisión](#lista-comun-de-revision) y después la misión del módulo; registra tanto los resultados correctos como las diferencias.
 4. Si una pantalla no está disponible desde la aplicación, anota el bloqueo; no supongas navegación ni funciones que no estén implementadas.
-5. Informa los defectos con el formato de la sección [Reporte de defectos](#reporte-de-defectos).
+5. Guarda las capturas nuevas en `evidencias-pdf/` con nombres descriptivos y enlázalas en la sección correspondiente. Las imágenes existentes ilustran estados observados; no sustituyen el registro de pasos ni prueban por sí solas todo el flujo.
+6. Informa los defectos con el formato de la sección [Reporte de defectos](#reporte-de-defectos).
 
 ## Índice
 
 - [Alcance y evidencia](#alcance-y-evidencia)
 - [Entorno de pruebas](#entorno-de-pruebas)
 - [Lista común de revisión](#lista-comun-de-revision)
-- [Pantalla inicial provisional](#pantalla-inicial-provisional)
+- [Inicio de sesión y menú por rol](#inicio-de-sesion-y-menu-por-rol)
 - [Inventario (INV)](#inventario-inv)
   - [Consulta de productos](#consulta-de-productos-esp-0006)
+- [Métodos de pago (PAG)](#metodos-de-pago-pag)
 - [Proveedores (PRV)](#proveedores-prv)
   - [Consulta de proveedores](#consulta-de-proveedores-esp-0038)
 - [Usuarios (USR)](#usuarios-usr)
@@ -43,11 +46,9 @@ Esta guía ayuda a revisar FARMASIL desde la perspectiva de quien usa sus pantal
 
 ## Alcance y evidencia
 
-En la capa Vista están presentes `InicioView`, `InventarioView`, `ProveedoresView` y `UsuariosView`. Inventario y Proveedores muestran solo la consulta; no se incluyen sus altas, actualizaciones ni bajas, aunque esas operaciones aparezcan en especificaciones o mockups. Usuarios reúne sus cuatro operaciones (ESP-0033 a ESP-0036). Los nombres de las pantallas se confirman en [Plantillas.xaml](../../src/FarmasilApp.Vista/Comun/Plantillas.xaml) y su implementación en las vistas [InventarioView.xaml](../../src/FarmasilApp.Vista/INV/InventarioView.xaml), [ProveedoresView.xaml](../../src/FarmasilApp.Vista/PRV/ProveedoresView.xaml), [UsuariosView.xaml](../../src/FarmasilApp.Vista/USR/UsuariosView.xaml) e [InicioView.xaml](../../src/FarmasilApp.Vista/Principal/InicioView.xaml).
+La aplicación inicia en `InicioSesionView`; tras autenticar una cuenta muestra `InicioView` y el menú correspondiente a su rol. El menú está registrado en [RegistroDependencias.cs](../../src/FarmasilApp.VistaModelo/Comun/RegistroDependencias.cs), y la ventana principal gobierna la sesión en [MainViewModel.cs](../../src/FarmasilApp.VistaModelo/Principal/MainViewModel.cs). Esta edición documenta capturas de acceso y menú (COM), Inventario (INV), Métodos de pago (PAG), Proveedores (PRV) y Usuarios (USR). Las capturas disponibles están en [evidencias-pdf/](evidencias-pdf/).
 
-**Límites de acceso comprobados:** la aplicación inicia en `InicioView`, cuyo texto es provisional. No se encontró una pantalla de inicio de sesión ni un menú visible para abrir consultas; el menú por rol llega con la ventana principal (#74) y el inicio de sesión, con el #88. `ProveedoresViewModel` y `UsuariosViewModel` están registrados en [RegistroDependencias.cs](../../src/FarmasilApp.VistaModelo/Comun/RegistroDependencias.cs), pero no hay una ruta visible desde Inicio. `InventarioViewModel` todavía no figura en ese registro. Si no se puede llegar a una pantalla, registra el bloqueo como hallazgo y no des por disponible un flujo navegable.
-
-No se encontró una vista WPF para los otros módulos del catálogo (`VEN`, `DOC`, `ALV`, `PAG`, `REP`, `DEV`, `RES`, `LOT`, `REA` y `COT`). Sus mockups, especificaciones, servicios o simulaciones no bastan para afirmar que sus pantallas estén implementadas; por ello esta guía no describe sus flujos.
+Las imágenes respaldan únicamente el estado visible que muestran; no sustituyen el registro de los pasos, datos previos ni resultado de cada sesión. El menú también registra Ventas, Comprobantes tributarios y Alertas de vencimiento, pero esta guía no atribuye resultados exploratorios a esos módulos sin evidencia de sesión correspondiente.
 
 ## Entorno de pruebas
 
@@ -57,11 +58,26 @@ No se encontró una vista WPF para los otros módulos del catálogo (`VEN`, `DOC
 | Equipo | Windows 11; la aplicación y la instancia `SQLEXPRESS` se ejecutan en el mismo equipo. |
 | Base | Las sesiones exploratorias usan `DB_FARMASIL_PRUEBAS`, creada con `database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS`, que también carga los datos de prueba. Nunca se explora sobre una base con datos reales. |
 | Configuración de prueba | Para que la aplicación apunte a `DB_FARMASIL_PRUEBAS`, el README describe `src/FarmasilApp.Vista/appsettings.local.json`; ese archivo local no se versiona. |
-| Cuentas de prueba | `admin_prueba` ('Administrador') y `tecnico_prueba` ('Tecnico'), cargadas por `database/002_datos_prueba.sql`, donde está documentada su contraseña. Se usan cuando exista el inicio de sesión (#88). |
+| Cuentas de prueba | `admin_prueba` ('Administrador') y `tecnico_prueba` ('Tecnico'), cargadas por `database/002_datos_prueba.sql`. No incluyas contraseñas en las capturas ni en el registro de sesión. |
 | Herramientas | SDK de .NET 10 (10.0.100 o posterior de la serie 10.0) y Git. Visual Studio 2026 Community con «Desarrollo de escritorio de .NET» es recomendado; VS Code con C# Dev Kit o Rider son alternativas. |
 | Comprobaciones documentadas | `dotnet build FarmasilApp.slnx --configuration Release` y `dotnet test FarmasilApp.slnx --configuration Release --no-build`. |
 
-Referencias: [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) y [RNF-0008](../../catalogo/08-requisitos-no-funcionales.md). Usa una base de pruebas, no una base de operación. Las pruebas de servicio y VistaModelo de Inventario, Proveedores y Usuarios usan repositorios falsos; no confirman que las pantallas consulten una instancia preparada.
+Referencias: [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) y [RNF-0008](../../catalogo/08-requisitos-no-funcionales.md). Usa una base de pruebas, no una base de operación. Las pruebas automatizadas de servicio y VistaModelo usan repositorios falsos; las capturas de esta guía son evidencia manual separada. Registra la base y el entorno usados en cada sesión.
+
+### Evidencia técnica complementaria
+
+Estas capturas documentan compilación, ejecución y generación de PDF; no reemplazan la evidencia de los recorridos exploratorios de cada módulo.
+
+<details>
+<summary>Compilación, ejecución y PDF generado</summary>
+
+![Resumen de compilación](evidencias-pdf/01-resumen-compilacion.png)
+
+![Ejecución de FarmasilApp](evidencias-pdf/02-ejecucion-farmasilapp.png)
+
+![PDF generado](evidencias-pdf/03-pdf-generado.png)
+
+</details>
 
 <a id="lista-comun-de-revision"></a>
 ## Lista común de revisión
@@ -76,25 +92,39 @@ Se aplica a cualquier pantalla, antes de su misión. Cada punto sale de una regl
 | Actualización | La actualización tiene dos pasos: el botón que la inicia y `<MOD>-BTN-CONFIRMAR-ACTUALIZACION`, con el rótulo «Guardar cambios». | DEC-046 |
 | Baja | La baja pide confirmación en el modal `<MOD>-MDL-CONFIRMAR-ELIMINACION`, con el texto `<MOD>-TXT-MSJ` exacto de la especificación y los botones `<MOD>-BTN-CONFIRMAR-SI` («Sí, Confirmar Acción») y `<MOD>-BTN-CONFIRMAR-NO` («Cancelar»). Escape cancela y Enter no confirma. | DEC-047, [CONTRIBUTING](../../CONTRIBUTING.md) |
 | Mensajes | Los mensajes de éxito y de las reglas de negocio son los de la especificación, palabra por palabra. Cuando la especificación no fija el texto, el mensaje es claro y no muestra detalles técnicos (excepciones, trazas, nombres de tablas). | Especificación de la operación |
-| Permisos | Con una sesión 'Tecnico', las operaciones que la [matriz de permisos](../../diseno/07-matriz-permisos.md) reserva al Administrador se muestran deshabilitadas e indican el motivo al intentar activarlas; DEC-050 admite también ocultarlas. Anota cuál de los dos comportamientos se observa. | RNF-0006, condición 4; DEC-050 |
+| Permisos | Con una sesión Técnico, comprueba el menú por rol y las acciones reservadas al Administrador; las opciones no permitidas deben estar deshabilitadas e indicar el motivo. Contrasta con las capturas COM y la [matriz de permisos](../../diseno/07-matriz-permisos.md). | RNF-0006, condición 4; DEC-075 |
 | Datos | Una consulta no modifica datos. Un resultado vacío muestra un mensaje, no una pantalla en blanco. Si falla la conexión, la pantalla lo informa sin cerrarse. | Postcondiciones de cada especificación |
 | Acceso | La pantalla se abre desde el menú por rol. Si no se puede llegar a ella, se registra como bloqueo. | Plan, sección 3 (R4) |
 
-## Pantalla inicial provisional
+## Inicio de sesión y menú por rol
 
-La ventana principal presenta la vista seleccionada por `MainViewModel`; el estado inicial comprobable es `InicioView`, con el texto **«FARMASIL: esqueleto de la solución»**. No hay controles de usuario en esta vista. La misión se limita a registrar ese estado inicial y comprobar si la aplicación abre; no incluye acciones de acceso ni navegación que todavía no estén en la interfaz.
+Al arrancar, la ventana muestra el formulario de inicio de sesión. Después de una autenticación correcta, `MainViewModel` abre `InicioView` y arma el menú para el rol activo; las opciones no permitidas se muestran deshabilitadas. Explora ambos roles, comprueba qué módulos puede abrir cada uno y registra cualquier diferencia. No captures ni publiques contraseñas.
+
+<details>
+<summary>Capturas COM: inicio de sesión y menú de Administrador y Técnico</summary>
+
+![Inicio de sesión como Administrador](evidencias-pdf/COM-01-inicio-admin.png)
+
+![Menú de Administrador](evidencias-pdf/COM-02-menu-admin.png)
+
+![Inicio de sesión como Técnico](evidencias-pdf/COM-03-inicio-tecnico.png)
+
+![Menú de Técnico](evidencias-pdf/COM-04-menu-tecnico.png)
+
+</details>
 
 ## Inventario (INV)
 
-**Misión de exploración:** cuando se pueda abrir la consulta, buscar productos con los criterios disponibles, contrastar las tarjetas con la tabla y seleccionar un producto. Registrar el comportamiento del stock físico, los filtros, el mensaje mostrado y cualquier dificultad para llegar a la pantalla. Esta misión se apoya en `ESP-0006` y en las particiones `T-001`, `T-002`, `T-006` y `T-007` del plan de pruebas.
+**Misión de exploración:** con una cuenta de prueba, recorre la consulta, el alta, la actualización y la baja de productos (ESP-0005 a ESP-0008). Contrasta tarjetas y tabla, selecciona productos, revisa filtros y mensajes, y comprueba la confirmación de baja. Con el rol Técnico, verifica las restricciones de permisos. Usa solo datos de `DB_FARMASIL_PRUEBAS`. Para la consulta, usa también las particiones `T-001`, `T-002`, `T-006` y `T-007` del plan de pruebas.
 
 ### Consulta de productos (ESP-0006)
 
 | Estado o datos previos | Qué explorar y resultado documentado |
 | --- | --- |
-| La especificación requiere `DB_FARMASIL` disponible, conexión exitosa, sesión activa con rol `'Administrador'` o `'Tecnico'`, y `DB_FARMASIL.TBL_PRODUCTOS` no vacía. La aplicación actual inicia en la pantalla provisional y no ofrece inicio de sesión ni navegación visible; esas precondiciones no se pueden completar desde el flujo actual. | Buscar por identificador o nombre, aplicar opcionalmente proveedor y acción terapéutica, y ejecutar `Buscar`. El plan de pruebas considera identificador existente/inexistente, nombre parcial, cada filtro, combinación de filtros y filtros vacíos. |
+| Usa `DB_FARMASIL_PRUEBAS`, con conexión disponible y sesión iniciada como Administrador o Técnico. Para comprobar resultados, prepara productos existentes en `TBL_PRODUCTOS`. | Buscar por identificador o nombre, aplicar opcionalmente proveedor y acción terapéutica, y ejecutar `Buscar`. El plan de pruebas considera identificador existente/inexistente, nombre parcial, cada filtro, combinación de filtros y filtros vacíos. |
 | Para datos, usar productos existentes en la base de pruebas. La pantalla muestra `id_producto`, `nombre`, `accion_terapeutica`, `precio_venta`, `estado_producto` y `stock_fisico`. | Comparar el resultado de `INV-PNL-CATALOGO` con `INV-TBL-PRODUCTOS`. La especificación espera el mismo catálogo con stock físico; un producto sin remesas muestra 0. La consulta no debe modificar `TBL_PRODUCTOS`. |
 | Una consulta devuelve cero o más resultados. | Seleccionar una tarjeta o una fila y comprobar que la ficha muestre el producto elegido. El código enlaza también la selección de la tabla a la ficha. |
+| Para altas, actualizaciones y bajas, usa registros de prueba que puedan modificarse sin afectar otras sesiones. | Comprueba los controles de crear y actualizar; al actualizar, verifica el paso de confirmación «Guardar cambios». En la baja, observa el diálogo y registra por separado cancelar y confirmar. Contrasta los mensajes con ESP-0005, ESP-0007 y ESP-0008. |
 
 **Controles visibles en la vista WPF**
 
@@ -108,6 +138,7 @@ La ventana principal presenta la vista seleccionada por `MainViewModel`; el esta
 | `INV-CRD-PRODUCTO` | Tarjeta de producto. |
 | `INV-BTN-SELECCIONAR-PRODUCTO` | Botón «Seleccionar» de la tarjeta. |
 | `INV-TBL-PRODUCTOS` | Tabla con ID, Producto, Acción terapéutica, Precio (S/), Estado y Stock físico. |
+| `INV-BTN-CREAR-PRODUCTO`, `INV-BTN-ACTUALIZAR-PRODUCTO`, `INV-BTN-CONFIRMAR-ACTUALIZACION`, `INV-BTN-ELIMINAR-PRODUCTO` | Controles de alta, actualización, confirmación de cambios y baja. |
 | Sin identificador AutomationId en XAML | La ficha del producto y el texto de estado/mensaje no tienen un identificador AutomationId propio en la vista actual. |
 
 **Mensajes del VistaModelo**
@@ -127,17 +158,70 @@ La ventana principal presenta la vista seleccionada por `MainViewModel`; el esta
 | `ILA-0006-R02` | El riesgo propone un indicador visual de alertas de vencimiento; `ESP-0006` no lo define y la vista actual no lo muestra. Registra lo observado sin tratar ese indicador como resultado obligatorio. |
 | `ILA-0006-R03` | Riesgo pendiente por falta de un límite de registros/paginación documentado. Registrar problemas observables con catálogos grandes, sin asumir un límite esperado. |
 
-Fuentes: [ESP-0006](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Inventario](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Inventario](../../riesgos/10-gestion-riesgos.md), [InventarioViewModel.cs](../../src/FarmasilApp.VistaModelo/INV/InventarioViewModel.cs), [InventarioServicio.cs](../../src/FarmasilApp.Modelo/INV/InventarioServicio.cs), [InventarioRepositorio.cs](../../src/FarmasilApp.Persistencia/INV/InventarioRepositorio.cs), [pruebas del servicio](../../tests/FarmasilApp.Pruebas/INV/InventarioServicioPruebas.cs) y [pruebas del VistaModelo](../../tests/FarmasilApp.Pruebas/VistaModelo/InventarioViewModelPruebas.cs).
+<details>
+<summary>Capturas INV: consulta, alta, actualización, baja y permisos del Técnico</summary>
+
+![Consulta de Inventario](evidencias-pdf/INV-01-consulta-resultados.png)
+
+![Resultado del alta de producto](evidencias-pdf/INV-02-alta-resultado.png)
+
+![Resultado de la actualización de producto](evidencias-pdf/INV-03-actualizacion-resultado.png)
+
+![Confirmación de baja de producto](evidencias-pdf/INV-04-baja-confirmacion.png)
+
+![Resultado de baja de producto](evidencias-pdf/INV-05-baja-resultado.png)
+
+</details>
+
+Fuentes: [ESP-0005 a ESP-0008](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Inventario](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Inventario](../../riesgos/10-gestion-riesgos.md), [InventarioView.xaml](../../src/FarmasilApp.Vista/INV/InventarioView.xaml), [InventarioViewModel.cs](../../src/FarmasilApp.VistaModelo/INV/InventarioViewModel.cs), [InventarioServicio.cs](../../src/FarmasilApp.Modelo/INV/InventarioServicio.cs), [InventarioRepositorio.cs](../../src/FarmasilApp.Persistencia/INV/InventarioRepositorio.cs), [pruebas del servicio](../../tests/FarmasilApp.Pruebas/INV/InventarioServicioPruebas.cs) y [pruebas del VistaModelo](../../tests/FarmasilApp.Pruebas/VistaModelo/InventarioViewModelPruebas.cs).
+
+## Métodos de pago (PAG)
+
+**Misión de exploración:** como Administrador, consulta métodos de pago, crea uno, actualiza otro y observa el diálogo y resultado de la baja (ESP-0017 a ESP-0020). Repite la consulta con Técnico: el acceso de lectura está disponible, pero las acciones administrativas deben aparecer deshabilitadas. Comprueba los mensajes y que la lista y la tabla representen los mismos métodos.
+
+| Estado o datos previos | Qué explorar y resultado documentado |
+| --- | --- |
+| Usa `DB_FARMASIL_PRUEBAS` y una sesión iniciada. El menú permite abrir Métodos de pago a ambos roles. | Buscar por nombre y filtrar por «Todos», «Activo» o «Inactivo». Registrar resultados vacíos y coincidencias. |
+| Para las operaciones de escritura, inicia sesión como Administrador y usa datos de prueba. | Crear un método, seleccionar uno para modificarlo, guardar cambios y probar la baja con cancelar y confirmar. Contrasta reglas y mensajes con ESP-0017, ESP-0019 y ESP-0020. |
+| Para revisar permisos, inicia sesión como Técnico. | Consultar la lista; verificar que Crear, Modificar, Guardar cambios y Eliminar estén deshabilitados y que el motivo sea comprensible. |
+
+**Controles visibles en la vista WPF**
+
+| Nombre exacto | Rótulo o uso visible |
+| --- | --- |
+| `PAG-CMB-FILTRO-ESTADO`, `PAG-SRH-METODO`, `PAG-BTN-LEER-METODO` | Filtro de estado, búsqueda por nombre y consulta. |
+| `PAG-PNL-METODOS-PAGO`, `PAG-TBL-METODOS-PAGO` | Lista de tarjetas y tabla de resultados. |
+| `PAG-TXT-METODO-PAGO`, `PAG-CMB-ESTADO-METODO` | Ficha para crear o editar un método. |
+| `PAG-BTN-CREAR-METODO`, `PAG-BTN-ACTUALIZAR-METODO`, `PAG-BTN-CONFIRMAR-ACTUALIZACION`, `PAG-BTN-ELIMINAR-METODO` | Acciones administrativas; el botón de guardar confirma la actualización. |
+
+<details>
+<summary>Capturas PAG: consulta, alta, actualización, baja y permisos por rol</summary>
+
+![Consulta de métodos de pago como Administrador](evidencias-pdf/PAG-01-consulta-admin.png)
+
+![Consulta de métodos de pago como Técnico](evidencias-pdf/PAG-02-consulta-tecnico.png)
+
+![Resultado del alta de método de pago](evidencias-pdf/PAG-03-alta-resultado.png)
+
+![Resultado de la actualización de método de pago](evidencias-pdf/PAG-04-actualizacion-resultado.png)
+
+![Confirmación de baja de método de pago](evidencias-pdf/PAG-05-baja-confirmacion.png)
+
+![Resultado de baja de método de pago](evidencias-pdf/PAG-06-baja-resultado.png)
+
+</details>
+
+Fuentes: [ESP-0017 a ESP-0020](../../catalogo/03-especificaciones.md), [permisos](../../diseno/07-matriz-permisos.md), [MetodosPagoView.xaml](../../src/FarmasilApp.Vista/PAG/MetodosPagoView.xaml), [MetodosPagoViewModel.cs](../../src/FarmasilApp.VistaModelo/PAG/MetodosPagoViewModel.cs), [MetodosPagoServicio.cs](../../src/FarmasilApp.Modelo/PAG/MetodosPagoServicio.cs) y [MetodosPagoRepositorio.cs](../../src/FarmasilApp.Persistencia/PAG/MetodosPagoRepositorio.cs).
 
 ## Proveedores (PRV)
 
-**Misión de exploración:** cuando se pueda abrir la consulta como Administrador, localizar proveedores por RUC o razón social, aplicar el filtro de estado, comparar tarjetas y tabla, y seleccionar un resultado para revisar su ficha. Registrar los mensajes y cualquier bloqueo de acceso. La misión se limita a `ESP-0038` y a las pruebas existentes de servicio y VistaModelo.
+**Misión de exploración:** como Administrador, consulta proveedores por RUC o razón social, aplica el filtro de estado, compara tarjetas y tabla, y selecciona un resultado para revisar su ficha. Recorre también el alta, la actualización y la baja/desactivación (ESP-0037 a ESP-0040); registra mensajes y confirmaciones.
 
 ### Consulta de proveedores (ESP-0038)
 
 | Estado o datos previos | Qué explorar y resultado documentado |
 | --- | --- |
-| La especificación requiere `DB_FARMASIL` disponible, conexión exitosa, sesión activa con rol `'Administrador'` y `DB_FARMASIL.TBL_PROVEEDORES` no vacía. La pantalla de inicio actual no proporciona sesión ni ruta visible hasta Proveedores. | Buscar por RUC exacto o parte de la razón social. El filtro opcional acepta `Activo` o `Inactivo`; sin criterios, la especificación y el plan de pruebas esperan listar todos. |
+| Usa `DB_FARMASIL_PRUEBAS`, una conexión disponible y una sesión Administrador. Prepara proveedores de prueba para las consultas y operaciones. | Buscar por RUC exacto o parte de la razón social. El filtro opcional acepta `Activo` o `Inactivo`; sin criterios, la especificación y el plan de pruebas esperan listar todos. |
 | Usar proveedores existentes en la base de pruebas. El resultado contiene RUC, razón social, teléfono y estado; `id_proveedor` es una clave de selección no visible. | Comparar `PRV-PNL-PROVEEDORES` y `PRV-TBL-PROVEEDORES`: ambos deben representar el mismo resultado. El teléfono figura en la tabla. |
 | La vista permite seleccionar una tarjeta; la tabla también enlaza la selección. | Confirmar que la ficha muestre razón social, RUC, teléfono y estado del proveedor seleccionado. La selección vuelve a nulo después de una nueva consulta según las pruebas del VistaModelo. |
 
@@ -152,6 +236,7 @@ Fuentes: [ESP-0006](../../catalogo/03-especificaciones.md), [guía de nomenclatu
 | `PRV-CRD-PROVEEDOR` | Tarjeta con razón social, RUC y estado. |
 | `PRV-BTN-SELECCIONAR-PROVEEDOR` | Botón «Seleccionar» de la tarjeta. |
 | `PRV-TBL-PROVEEDORES` | Tabla con RUC, Razón social, Teléfono y Estado. |
+| `PRV-BTN-CREAR-PROVEEDOR`, `PRV-BTN-ACTUALIZAR-PROVEEDOR`, `PRV-BTN-CONFIRMAR-ACTUALIZACION`, `PRV-BTN-ELIMINAR-PROVEEDOR` | Controles de alta, actualización, confirmación de cambios y baja. |
 | Sin identificador AutomationId en XAML | La ficha del proveedor y el texto de estado/mensaje no tienen un identificador AutomationId propio en la vista actual. |
 
 **Mensajes del VistaModelo**
@@ -166,18 +251,33 @@ Fuentes: [ESP-0006](../../catalogo/03-especificaciones.md), [guía de nomenclatu
 
 `ILA-0038-R01` permanece pendiente y afirma que la consulta exige criterio y usa igualdad exacta. La versión vigente de `ESP-0038`, el plan de pruebas y el repositorio describen búsqueda parcial por razón social y consulta sin criterios. Registra lo observado sin resolver aquí la diferencia entre fuentes.
 
-Fuentes: [ESP-0038](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Proveedores](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Proveedores](../../riesgos/10-gestion-riesgos.md), [ProveedoresViewModel.cs](../../src/FarmasilApp.VistaModelo/PRV/ProveedoresViewModel.cs), [ProveedoresServicio.cs](../../src/FarmasilApp.Modelo/PRV/ProveedoresServicio.cs), [ProveedoresRepositorio.cs](../../src/FarmasilApp.Persistencia/PRV/ProveedoresRepositorio.cs), [pruebas del servicio](../../tests/FarmasilApp.Pruebas/PRV/ProveedoresServicioPruebas.cs) y [pruebas del VistaModelo](../../tests/FarmasilApp.Pruebas/VistaModelo/ProveedoresViewModelPruebas.cs).
+<details>
+<summary>Capturas PRV: consulta, alta, actualización y baja</summary>
+
+![Consulta de proveedores](evidencias-pdf/PRV-01-consulta-resultados.png)
+
+![Resultado del alta de proveedor](evidencias-pdf/PRV-02-alta-resultado.png)
+
+![Resultado de la actualización de proveedor](evidencias-pdf/PRV-03-actualizacion-resultado.png)
+
+![Confirmación de baja de proveedor](evidencias-pdf/PRV-04-baja-confirmacion.png)
+
+![Resultado de baja de proveedor](evidencias-pdf/PRV-05-baja-resultado.png)
+
+</details>
+
+Fuentes: [ESP-0037 a ESP-0040](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Proveedores](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Proveedores](../../riesgos/10-gestion-riesgos.md), [ProveedoresView.xaml](../../src/FarmasilApp.Vista/PRV/ProveedoresView.xaml), [ProveedoresViewModel.cs](../../src/FarmasilApp.VistaModelo/PRV/ProveedoresViewModel.cs), [ProveedoresServicio.cs](../../src/FarmasilApp.Modelo/PRV/ProveedoresServicio.cs), [ProveedoresRepositorio.cs](../../src/FarmasilApp.Persistencia/PRV/ProveedoresRepositorio.cs), [pruebas del servicio](../../tests/FarmasilApp.Pruebas/PRV/ProveedoresServicioPruebas.cs) y [pruebas del VistaModelo](../../tests/FarmasilApp.Pruebas/VistaModelo/ProveedoresViewModelPruebas.cs).
 
 ## Usuarios (USR)
 
-**Misión de exploración:** cuando se pueda abrir la pantalla como Administrador, buscar cuentas, crear una cuenta nueva, modificarla y darla de baja, y comprobar que las reglas de protección de la administración se cumplan: no quedarse sin una cuenta administradora activa y no alterar la cuenta con la que se está trabajando. Registrar cada mensaje y cualquier bloqueo de acceso. La misión se apoya en `ESP-0033` a `ESP-0036`, en el módulo 9 del plan de pruebas y en RNF-0006.
+**Misión de exploración:** como Administrador, busca cuentas, crea una cuenta nueva, modifica una cuenta y da de baja otra. Comprueba las reglas de protección: no quedarse sin una cuenta administradora activa y no alterar la cuenta con la que se está trabajando. Como Técnico, verifica que no se pueda abrir la gestión de usuarios. Registra cada mensaje. La misión se apoya en `ESP-0033` a `ESP-0036`, en el módulo 9 del plan de pruebas y en RNF-0006.
 
 <a id="gestion-de-cuentas-esp-0033-a-esp-0036"></a>
 ### Gestión de cuentas (ESP-0033 a ESP-0036)
 
 | Estado o datos previos | Qué explorar y resultado documentado |
 | --- | --- |
-| Las cuatro especificaciones exigen una sesión activa con rol `'Administrador'`. La pantalla está registrada, pero todavía no hay inicio de sesión (#88) ni menú (#74) para llegar a ella. | Con una sesión 'Tecnico', cualquier operación se rechaza con el mensaje de acceso denegado. |
+| Las cuatro especificaciones exigen una sesión activa con rol `'Administrador'`. La pantalla se abre desde el menú de ese rol. | Con una sesión Técnico, verifica que la opción de Usuarios esté deshabilitada y que las operaciones administrativas no se puedan ejecutar. |
 | Consulta (ESP-0034): cuentas de los datos de prueba. El resultado muestra nombre de usuario, rol y estado; `id_usuario` es una clave de selección no visible y la contraseña nunca aparece (DEC-068). | Buscar por nombre de usuario y filtrar por rol; comparar `USR-PNL-CUENTAS` con `USR-TBL-USUARIOS`. Un clic en una tarjeta o en una fila carga la ficha; las tarjetas no tienen botón. |
 | Creación (ESP-0033): ficha vacía. | Probar nombre vacío, nombre solo con espacios, nombre repetido escrito con otras mayúsculas, nombre de más de 50 caracteres, contraseña vacía, y rol o estado sin elegir (DEC-074). Comprobar que la contraseña se ve enmascarada. |
 | Actualización (ESP-0035): cuenta seleccionada. Al abrir la edición, el campo de contraseña queda vacío. | Guardar sin escribir contraseña conserva la vigente. Degradar o desactivar a la única cuenta administradora activa se cancela. La cuenta de la sesión no puede cambiar su propio rol ni su estado, pero sí su nombre y su contraseña (DEC-073). |
@@ -226,24 +326,39 @@ Fuentes: [ESP-0038](../../catalogo/03-especificaciones.md), [guía de nomenclatu
 | --- | --- |
 | `ILA-0033-R01` | No hay una política mínima de contraseña: la especificación solo exige que no esté vacía. Anota si una contraseña muy corta se acepta, sin tratarlo como defecto. |
 | `ILA-0034-R01` | Está pendiente definir si la búsqueda por nombre de usuario es exacta o parcial. Registra cuál se observa. |
-| `ILA-0035-R02` | No está definido si un cambio de rol o estado afecta a una sesión ya abierta de esa cuenta. Se podrá observar cuando exista el inicio de sesión (#88). |
+| `ILA-0035-R02` | No está definido si un cambio de rol o estado afecta a una sesión ya abierta de esa cuenta. Registra qué ocurre si se modifica una cuenta mientras su sesión está activa, sin asumir un resultado esperado. |
+
+<details>
+<summary>Capturas USR: consulta, alta, actualización y baja</summary>
+
+![Consulta de usuarios](evidencias-pdf/USR-01-consulta-resultados.png)
+
+![Resultado del alta de usuario](evidencias-pdf/USR-02-alta-resultado.png)
+
+![Resultado de la actualización de usuario](evidencias-pdf/USR-03-actualizacion-resultado.png)
+
+![Confirmación de baja de usuario](evidencias-pdf/USR-04-baja-confirmacion.png)
+
+![Resultado de baja de usuario](evidencias-pdf/USR-05-baja-resultado.png)
+
+</details>
 
 Fuentes: [ESP-0033 a ESP-0036](../../catalogo/03-especificaciones.md), [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md), [permisos](../../diseno/07-matriz-permisos.md), [pruebas de Usuarios](<../../pruebas de software/09-pruebas-software.md>), [riesgos de Usuarios](../../riesgos/10-gestion-riesgos.md), [UsuariosView.xaml](../../src/FarmasilApp.Vista/USR/UsuariosView.xaml), [UsuariosViewModel.cs](../../src/FarmasilApp.VistaModelo/USR/UsuariosViewModel.cs), [MensajesUsuarios.cs](../../src/FarmasilApp.Modelo/USR/MensajesUsuarios.cs), [UsuariosServicio.cs](../../src/FarmasilApp.Modelo/USR/UsuariosServicio.cs), [UsuariosRepositorio.cs](../../src/FarmasilApp.Persistencia/USR/UsuariosRepositorio.cs) y [pruebas del servicio](../../tests/FarmasilApp.Pruebas/USR/UsuariosServicioPruebas.cs).
 
 <a id="indice-del-manual-de-usuario"></a>
 ## Índice del manual de usuario
 
-El repositorio no contiene todavía un manual de usuario. Este índice fija su estructura: un capítulo por módulo, en el orden del catálogo, con las tareas de sus cuatro especificaciones y el rol que puede hacerlas según la [matriz de permisos](../../diseno/07-matriz-permisos.md). Cada tarea se redacta cuando su pantalla se fusiona y se explora; las marcadas con **(pantalla disponible)** ya tienen vista en el repositorio, aunque todavía no se llegue a ellas desde el menú (#74).
+El repositorio no contiene todavía un manual de usuario. Este índice fija su estructura: un capítulo por módulo, en el orden del catálogo, con las tareas de sus cuatro especificaciones y el rol que puede hacerlas según la [matriz de permisos](../../diseno/07-matriz-permisos.md). Las marcadas con **(pantalla disponible)** ya tienen vista y ruta de menú; las capturas exploratorias incluidas en esta guía muestran los recorridos disponibles para algunos de esos módulos.
 
 1. **Introducción**: qué es FARMASIL, los dos roles (Administrador y Técnico) y cómo se lee este manual.
-2. **Inicio y cierre de sesión** (RNF-0006): ingresar con usuario y contraseña, y qué pasa con una cuenta inactiva. Pendiente del #88.
-3. **Ventana principal y menú**: cómo abrir cada módulo y por qué algunas opciones se ven deshabilitadas para el Técnico. Pendiente del #74.
+2. **Inicio y cierre de sesión** (RNF-0006): ingresar con usuario y contraseña, qué pasa con una cuenta inactiva y cómo cerrar sesión. **(pantalla disponible; capturas COM)**
+3. **Ventana principal y menú**: cómo abrir cada módulo y por qué algunas opciones se ven deshabilitadas para el Técnico. **(capturas COM)**
 4. **Ventas (VEN)**
    - Registrar una venta (ESP-0001) — Administrador y Técnico.
    - Consultar ventas (ESP-0002) — Administrador y Técnico.
    - Modificar una venta (ESP-0003) — Administrador.
    - Eliminar una venta (ESP-0004) — Administrador.
-5. **Inventario (INV)**
+5. **Inventario (INV)**: **(pantalla disponible; capturas INV)**
    - Registrar un producto (ESP-0005) — Administrador.
    - Consultar el inventario (ESP-0006) — Administrador y Técnico. **(pantalla disponible)**
    - Actualizar un producto (ESP-0007) — Administrador.
@@ -258,7 +373,7 @@ El repositorio no contiene todavía un manual de usuario. Este índice fija su e
    - Registrar una alerta manualmente (ESP-0014) — Administrador y Técnico.
    - Modificar una alerta (ESP-0015) — Administrador.
    - Eliminar una alerta (ESP-0016) — Administrador.
-8. **Métodos de pago (PAG)**
+8. **Métodos de pago (PAG)**: Administrador y Técnico pueden consultar; solo Administrador puede cambiar datos. **(pantalla disponible; capturas PAG)**
    - Registrar un método de pago (ESP-0017) — Administrador.
    - Consultar los métodos de pago (ESP-0018) — Administrador y Técnico.
    - Actualizar un método de pago (ESP-0019) — Administrador.
@@ -278,12 +393,12 @@ El repositorio no contiene todavía un manual de usuario. Este índice fija su e
     - Consultar las restricciones (ESP-0030) — Administrador y Técnico.
     - Modificar una restricción (ESP-0031) — Administrador.
     - Desactivar una restricción (ESP-0032) — Administrador.
-12. **Usuarios (USR)**: solo Administrador. **(pantalla disponible)**
+12. **Usuarios (USR)**: solo Administrador. **(pantalla disponible; capturas USR)**
     - Crear una cuenta (ESP-0033).
     - Consultar las cuentas (ESP-0034).
     - Actualizar una cuenta (ESP-0035).
     - Dar de baja una cuenta (ESP-0036).
-13. **Proveedores (PRV)**: solo Administrador.
+13. **Proveedores (PRV)**: solo Administrador. **(pantalla disponible; capturas PRV)**
     - Registrar un proveedor (ESP-0037).
     - Consultar los proveedores (ESP-0038). **(pantalla disponible)**
     - Actualizar un proveedor (ESP-0039).
@@ -349,6 +464,6 @@ Describe pasos concretos y conserva los datos de prueba necesarios para repetir 
 ## Fuentes y diferencias por confirmar
 
 - [README.md](../../README.md) informa 257 pruebas; la versión actual del [plan de pruebas](<../../pruebas de software/09-pruebas-software.md>) informa 275. Se conserva la diferencia documental y esta guía no fija un total.
-- [CONTRIBUTING.md](../../CONTRIBUTING.md) describe que el esqueleto todavía no se conecta a SQL Server; en el código actual existen repositorios SQL para Inventario y Proveedores. La ejecución contra una base configurada sigue dependiendo del entorno de la sesión.
-- Los mockups de [Inventario](../../diseno/Mockups/fuente/ART-MKP-INV-0001.html) y [Proveedores](../../diseno/Mockups/fuente/ART-MKP-PRV-0001.html) muestran más controles y operaciones que las vistas WPF actuales. Para esta guía prevalecen las pantallas implementadas y las especificaciones vigentes, no los flujos que solo aparecen en HTML.
-- Los roles y permisos se documentan en la [matriz de permisos](../../diseno/07-matriz-permisos.md). Como la aplicación actual no permite iniciar sesión desde su interfaz, la autorización en ejecución queda **Por confirmar** en una exploración de usuario.
+- [CONTRIBUTING.md](../../CONTRIBUTING.md) conserva instrucciones del esqueleto inicial; contrasta cualquier diferencia con la configuración y persistencia actuales antes de cada sesión. La conexión efectiva depende del entorno local.
+- Los mockups de [Inventario](../../diseno/Mockups/fuente/ART-MKP-INV-0001.html) y [Proveedores](../../diseno/Mockups/fuente/ART-MKP-PRV-0001.html) pueden diferir de las vistas WPF. Para esta guía prevalecen las pantallas implementadas y las especificaciones vigentes, no los flujos que solo aparecen en HTML.
+- Los roles y permisos se documentan en la [matriz de permisos](../../diseno/07-matriz-permisos.md). La aplicación permite iniciar sesión y presenta el menú por rol; registra el comportamiento observado y compáralo con las capturas COM y las misiones de cada módulo.
