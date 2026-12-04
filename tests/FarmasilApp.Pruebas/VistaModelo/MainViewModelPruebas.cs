@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Pruebas.USR;
@@ -7,6 +8,7 @@ using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
 using FarmasilApp.VistaModelo.DOC;
 using FarmasilApp.VistaModelo.INV;
+using FarmasilApp.VistaModelo.LOT;
 using FarmasilApp.VistaModelo.PAG;
 using FarmasilApp.VistaModelo.Principal;
 using FarmasilApp.VistaModelo.PRV;
@@ -29,11 +31,42 @@ public class MainViewModelPruebas
         "Ventas",
         "Comprobantes tributarios",
         "Inventario",
+        "Lotes",
         "Alertas de vencimiento",
         "Métodos de pago",
+        "Restricciones de venta",
         "Usuarios",
-        "Proveedores"
+        "Proveedores",
+        "Devoluciones a proveedores"
     };
+
+    [Fact]
+    [Trait("Especificacion", "RNF-0010")]
+    [Trait("Tecnica", "T-001")]
+    public async Task ElAvisoSeRecibeDesdeElEventoYPermiteNavegarALaConsulta()
+    {
+        using var proveedor = CrearProveedor(out var navegacion,
+            servicios => servicios.AddSingleton<CanalAvisosVencimientos>());
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        var canal = proveedor.GetRequiredService<CanalAvisosVencimientos>();
+        var aviso = new AvisoVencimientos(3, new DateOnly(2027, 1, 26),
+            new DateTimeOffset(2026, 11, 26, 14, 0, 0, TimeSpan.Zero));
+
+        canal.Publicar(aviso); // la evaluación puede terminar antes de iniciar sesión
+        Assert.False(principal.HayAvisoVencimientos);
+        Assert.False(principal.AbrirAvisoVencimientosCommand.CanExecute(null));
+
+        await IniciarSesionAsync(principal, "tecnico");
+        Assert.True(principal.HayAvisoVencimientos);
+        Assert.Contains("3 remesas", principal.TextoAvisoVencimientos);
+        Assert.True(principal.AbrirAvisoVencimientosCommand.CanExecute(null));
+        principal.AbrirAvisoVencimientosCommand.Execute(null);
+        Assert.Equal(typeof(AlertasViewModel), navegacion.Destino);
+
+        principal.CerrarSesionCommand.Execute(null);
+        Assert.False(principal.HayAvisoVencimientos);
+        Assert.False(principal.AbrirAvisoVencimientosCommand.CanExecute(null));
+    }
 
     [Fact]
     [Trait("Especificacion", "RNF-0006")]
@@ -91,8 +124,10 @@ public class MainViewModelPruebas
                 "Ventas",
                 "Comprobantes tributarios",
                 "Inventario",
+                "Lotes",
                 "Alertas de vencimiento",
-                "Métodos de pago"
+                "Métodos de pago",
+                "Restricciones de venta"
             },
             principal.Modulos
                 .Where(modulo => modulo.Habilitado)
@@ -203,6 +238,7 @@ public class MainViewModelPruebas
     [InlineData("Comprobantes tributarios", typeof(ComprobantesViewModel))]
     [InlineData("Alertas de vencimiento", typeof(AlertasViewModel))]
     [InlineData("Inventario", typeof(InventarioViewModel))]
+    [InlineData("Lotes", typeof(LotesViewModel))]
     [InlineData("Métodos de pago", typeof(MetodosPagoViewModel))]
     [InlineData("Usuarios", typeof(UsuariosViewModel))]
     [InlineData("Proveedores", typeof(ProveedoresViewModel))]

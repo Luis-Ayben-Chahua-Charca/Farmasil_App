@@ -1,11 +1,15 @@
+using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Persistencia;
+using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.INV;
 using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
+using FarmasilApp.Persistencia.RES;
 using FarmasilApp.Persistencia.USR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -133,6 +137,21 @@ public class RegistroDependenciasPruebas
     }
 
     [Fact]
+    public void AgregarPersistenciaRegistraRestriccionesRepositorio()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarPersistencia(Configuracion("Server=prueba"));
+
+        var registro = Assert.Single(
+            servicios,
+            servicio => servicio.ServiceType == typeof(IRestriccionesRepositorio));
+
+        Assert.Equal(typeof(RestriccionesRepositorio), registro.ImplementationType);
+        Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
+    [Fact]
     public void AgregarPersistenciaRegistraUsuariosRepositorio()
     {
         var servicios = new ServiceCollection();
@@ -144,6 +163,21 @@ public class RegistroDependenciasPruebas
             servicio => servicio.ServiceType == typeof(IUsuariosRepositorio));
 
         Assert.Equal(typeof(UsuariosRepositorio), registro.ImplementationType);
+        Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
+    [Fact]
+    public void AgregarPersistenciaRegistraDevolucionesRepositorio()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarPersistencia(Configuracion("Server=prueba"));
+
+        var registro = Assert.Single(
+            servicios,
+            servicio => servicio.ServiceType == typeof(IDevolucionesRepositorio));
+
+        Assert.Equal(typeof(DevolucionesRepositorio), registro.ImplementationType);
         Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
     }
 }

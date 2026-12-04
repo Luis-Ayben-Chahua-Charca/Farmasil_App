@@ -1,0 +1,224 @@
+<UserControl x:Class="FarmasilApp.Vista.RES.RestriccionesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
+             MinWidth="1000"
+             MinHeight="540"
+             comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="Restricciones de venta" FontSize="28" FontWeight="Bold"/>
+            <TextBlock Text="Consulta y gestión de restricciones por medicamento"
+                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                <TextBlock Text="Medicamento"/>
+                <comun:BusquedaComun AutomationProperties.AutomationId="RES-SRH-MEDICAMENTO"
+                                     Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Buscar medicamento..."
+                                     Style="{StaticResource EstiloBusquedaComun}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                <TextBlock Text="Tipo"/>
+                <comun:FiltroComun AutomationProperties.AutomationId="RES-CMB-FILTRO-TIPO"
+                                   ItemsSource="{Binding TiposFiltro}"
+                                   SelectedItem="{Binding TipoFiltro}"
+                                   Style="{StaticResource EstiloFiltroComun}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                <TextBlock Text="Estado"/>
+                <comun:FiltroComun AutomationProperties.AutomationId="RES-CMB-FILTRO-ESTADO"
+                                   ItemsSource="{Binding EstadosFiltro}"
+                                   SelectedItem="{Binding EstadoFiltro}"
+                                   Style="{StaticResource EstiloFiltroComun}"/>
+            </StackPanel>
+
+            <Button Grid.Column="3"
+                    AutomationProperties.AutomationId="RES-BTN-LEER-RESTRICCION"
+                    Content="Buscar"
+                    Command="{Binding BuscarCommand}"
+                    Height="32"
+                    MinWidth="90"
+                    Margin="0,22,0,0"
+                    Padding="12,0"/>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="1.3*"/>
+                <ColumnDefinition Width="2.6*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" BorderBrush="#D0D0D0" BorderThickness="1"
+                    CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Restricciones" FontSize="16"
+                               FontWeight="Bold" Margin="0,0,0,8"/>
+                    <comun:ListaComun Grid.Row="1"
+                                      AutomationProperties.AutomationId="RES-PNL-RESTRICCIONES"
+                                      ItemsSource="{Binding Restricciones}"
+                                      SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
+                                      Style="{StaticResource EstiloListaComun}"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <comun:ListaComun.ItemContainerStyle>
+                            <Style TargetType="{x:Type ListBoxItem}">
+                                <Setter Property="AutomationProperties.AutomationId"
+                                        Value="RES-CRD-RESTRICCION"/>
+                            </Style>
+                        </comun:ListaComun.ItemContainerStyle>
+                        <comun:ListaComun.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#D0D0D0" BorderThickness="1"
+                                        CornerRadius="6" Padding="10" Margin="0,0,6,8"
+                                        Width="210">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding NombreMedicamento}"
+                                                   FontWeight="Bold" TextWrapping="Wrap"/>
+                                        <TextBlock Margin="0,4,0,0">
+                                            <Run Text="Tipo: "/>
+                                            <Run Text="{Binding Tipo}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding CondicionCliente}"
+                                                   Margin="0,3,0,0" Foreground="Gray"
+                                                   TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding MotivoAdvertencia}"
+                                                   Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Margin="0,3,0,0">
+                                            <Run Text="Estado: "/>
+                                            <Run Text="{Binding Estado}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </comun:ListaComun.ItemTemplate>
+                    </comun:ListaComun>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" BorderBrush="#D0D0D0" BorderThickness="1"
+                    CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="Ficha de restricción" FontSize="16"
+                               FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Medicamento"/>
+                    <ComboBox AutomationProperties.AutomationId="RES-CMB-MEDICAMENTO"
+                              ItemsSource="{Binding Medicamentos}"
+                              SelectedItem="{Binding MedicamentoFicha}"
+                              DisplayMemberPath="Nombre"
+                              IsEnabled="{Binding EsAdministrador}"
+                              Margin="0,5,0,12"/>
+
+                    <TextBlock Text="Tipo de restricción"/>
+                    <ComboBox AutomationProperties.AutomationId="RES-CMB-TIPO-RESTRICCION"
+                              ItemsSource="{Binding TiposFicha}"
+                              SelectedItem="{Binding TipoFicha}"
+                              IsEnabled="{Binding EsAdministrador}"
+                              Margin="0,5,0,12"/>
+
+                    <TextBlock Text="Condición del cliente"/>
+                    <TextBox AutomationProperties.AutomationId="RES-TXT-CONDICION-CLIENTE"
+                             Text="{Binding CondicionCliente, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding EsAdministrador}"
+                             Margin="0,5,0,12"/>
+
+                    <TextBlock Text="Motivo / advertencia"/>
+                    <TextBox AutomationProperties.AutomationId="RES-TXA-MOTIVO-ADVERTENCIA"
+                             Text="{Binding MotivoAdvertencia, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"
+                             VerticalScrollBarVisibility="Auto"
+                             IsEnabled="{Binding EsAdministrador}"
+                             Margin="0,5,0,12"/>
+
+                    <TextBlock Text="Estado"/>
+                    <ComboBox AutomationProperties.AutomationId="RES-CMB-ESTADO-ALERTA"
+                              ItemsSource="{Binding EstadosFichaDisponibles}"
+                              SelectedItem="{Binding EstadoFicha}"
+                              IsEnabled="{Binding EsAdministrador}"
+                              Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DataGrid Grid.Row="0"
+                          AutomationProperties.AutomationId="RES-TBL-RESTRICCIONES-VENTA"
+                          ItemsSource="{Binding Restricciones}"
+                          SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicamento"
+                                            Binding="{Binding NombreMedicamento}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Condición del cliente"
+                                            Binding="{Binding CondicionCliente}" Width="1.2*"/>
+                        <DataGridTextColumn Header="Tipo"
+                                            Binding="{Binding Tipo}" Width="100"/>
+                        <DataGridTextColumn Header="Motivo / advertencia"
+                                            Binding="{Binding MotivoAdvertencia}" Width="2*"/>
+                        <DataGridTextColumn Header="Estado"
+                                            Binding="{Binding Estado}" Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal"
+                            HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button AutomationProperties.AutomationId="RES-BTN-CREAR-RESTRICCION"
+                            Content="Crear" Command="{Binding CrearCommand}"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            MinWidth="78" Height="34" Margin="0,0,8,0"/>
+                    <Button AutomationProperties.AutomationId="RES-BTN-ACTUALIZAR-RESTRICCION"
+                            Content="Actualizar" Command="{Binding ActualizarCommand}"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            MinWidth="92" Height="34" Margin="0,0,8,0"/>
+                    <Button AutomationProperties.AutomationId="RES-BTN-CONFIRMAR-ACTUALIZACION"
+                            Content="Guardar cambios"
+                            Command="{Binding ConfirmarActualizacionCommand}"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            MinWidth="120" Height="34" Margin="0,0,8,0"/>
+                    <Button AutomationProperties.AutomationId="RES-BTN-ELIMINAR-RESTRICCION"
+                            Content="Desactivar" Command="{Binding EliminarCommand}"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            MinWidth="95" Height="34"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

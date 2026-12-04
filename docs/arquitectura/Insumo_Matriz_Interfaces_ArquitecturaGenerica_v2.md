@@ -129,7 +129,7 @@ Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del mó
 
 ### IReabastecimiento (provista por Reabastecimiento)
 - **Expone:** consulta de la lista de medicamentos pendientes de cotizar/reabastecer, con prioridad.
-- **Requerida por:** Comparación de Precios (ESP-0050: la exportación CSV por proveedor une `TBL_LISTA_REABASTECIMIENTO` con la comparativa de cotizaciones para incluir solo los medicamentos pendientes).
+- **Requerida por:** Comparación de Precios (ESP-0050: la exportación CSV por proveedor combina `ListaReabastecimiento()` con la comparativa de cotizaciones para incluir solo los medicamentos pendientes, con la cantidad sugerida que calcula REA; DEC-091).
 - **Confianza:** alta.
 
 ### ISesion (provista por Usuarios) — transversal
@@ -169,7 +169,7 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y tiene una implementació
 | `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive) e `IdProducto`, todos opcionales. | Documentación (ESP-0009) y Reportes (ESP-0021). |
 | `IVentas` | `ObtenerVenta(idVenta)` | `VentaDto` o nulo. | Documentación: recuperar `monto_total` de una venta. |
 | `IDevoluciones` (DEV) | `OrdenesPendientesDeRemesa(idLote)` | Lista de `OrdenPendienteDto`: `IdDevolucion`, `FechaCreacion`, `CantidadDevolver`. | Alertas impide eliminar una alerta si la remesa está en una orden pendiente (ESP-0016). |
-| `IReabastecimiento` (REA) | `ListaReabastecimiento()` | Lista de `ItemReabastecimientoDto`: `IdProducto`, `Origen` ('Automatico' o 'Manual'), `Prioridad` ('Normal' o 'Urgente'), `FechaInclusion`. | Comparación de precios: solo los medicamentos pendientes (ESP-0050). |
+| `IReabastecimiento` (REA) | `ListaReabastecimiento()` | Lista de `ItemReabastecimientoDto`: `IdProducto`, `Origen` ('Automatico' o 'Manual'), `Prioridad` ('Normal' o 'Urgente'), `FechaInclusion` y `CantidadSugerida` (`MAX(stock_minimo − stock vendible, 0)`, calculada por REA sin persistirla; PEN-033, DEC-091). | Comparación de precios: solo los medicamentos pendientes (ESP-0050). |
 
 **Reglas comunes.** Las listas son de solo lectura (`IReadOnlyList`). Las operaciones rechazan argumentos inválidos (identificadores o cantidades no positivos) con `ArgumentOutOfRangeException` o `ArgumentNullException`. Las que escriben, en la implementación real, lanzan `InvalidOperationException` si la remesa no existe o el stock no alcanza. Un módulo solo usa las interfaces de los módulos a los que apunta el grafo de la sección 4.
 

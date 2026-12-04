@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 01.00 |
-| Fecha | 25/11/2026 |
+| Versión | 01.01 |
+| Fecha | 02/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -11,6 +11,7 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 25/11/2026 | Primera versión (issue #93): índice por módulo, inicio de sesión, ventana principal, Usuarios y Métodos de pago. El borrador estaba en la guía exploratoria (versión 02.00). |
+| 01.01 | 02/12/2026 | Issue #93: el menú pasa a diez módulos y se describe el aviso de vencimientos. |
 
 ## Índice
 
@@ -69,10 +70,15 @@ A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu
 | Ventas | Sí | Sí |
 | Comprobantes tributarios | Sí | Sí |
 | Inventario | Sí | Solo consulta |
+| Lotes | Sí | Solo consulta |
 | Alertas de vencimiento | Sí | Sí |
 | Métodos de pago | Sí | Solo consulta |
+| Restricciones de venta | Sí | Solo consulta |
 | Usuarios | Sí | No |
 | Proveedores | Sí | No |
+| Devoluciones a proveedores | Sí | No |
+
+Si hay remesas próximas a vencer, sobre la pantalla aparece un aviso con la cantidad y la fecha límite. Pulsa **Ver alertas** para abrirlas.
 
 ## Métodos de pago (PAG)
 

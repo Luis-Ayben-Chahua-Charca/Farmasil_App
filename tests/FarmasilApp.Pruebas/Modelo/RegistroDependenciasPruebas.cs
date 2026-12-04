@@ -13,6 +13,7 @@ using FarmasilApp.Persistencia;
 using FarmasilApp.Pruebas.INV;
 using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
+using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,9 +26,9 @@ public class RegistroDependenciasPruebas
     public static TheoryData<Type, Type> Contratos => new()
     {
         { typeof(IPagos), typeof(MetodosPagoServicio) },
-        { typeof(IRestricciones), typeof(RestriccionesSimulado) },
+        { typeof(IRestricciones), typeof(RestriccionesServicio) },
         { typeof(IProveedores), typeof(ProveedoresContrato) },
-        { typeof(IInventario), typeof(InventarioSimulado) },
+        { typeof(IInventario), typeof(InventarioContrato) },
         { typeof(ILotes), typeof(LotesSimulado) },
         { typeof(IVentas), typeof(VentasSimulado) },
         { typeof(IDevoluciones), typeof(DevolucionesSimulado) },
@@ -41,6 +42,7 @@ public class RegistroDependenciasPruebas
         // La Persistencia aporta el repositorio real; aquí basta uno de prueba para poder resolver InventarioServicio.
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<IMetodosPagoRepositorio, RepositorioDeMetodosPagoFalso>();
+        servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
         servicios.AddSingleton<IProveedoresRepositorio, RepositorioDeProveedoresFalso>();
         servicios.AddSingleton<IUsuariosRepositorio, RepositorioDeUsuariosFalso>();
         return servicios.BuildServiceProvider();
@@ -80,6 +82,20 @@ public class RegistroDependenciasPruebas
         var registro = Assert.Single(
             servicios,
             servicio => servicio.ServiceType == typeof(MetodosPagoServicio));
+
+        Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
+    [Fact]
+    public void AgregarModeloRegistraRestriccionesServicio()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarModelo();
+
+        var registro = Assert.Single(
+            servicios,
+            servicio => servicio.ServiceType == typeof(RestriccionesServicio));
 
         Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
     }
@@ -180,6 +196,9 @@ public class RegistroDependenciasPruebas
             using var proveedor = servicios.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             proveedor.GetRequiredService<InventarioServicio>();
             proveedor.GetRequiredService<ProveedoresServicio>();
+            proveedor.GetRequiredService<DevolucionesServicio>();
+            proveedor.GetRequiredService<RestriccionesServicio>();
+            proveedor.GetRequiredService<IRestricciones>();
         });
 
         Assert.Null(excepcion);

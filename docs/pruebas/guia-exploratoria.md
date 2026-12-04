@@ -2,8 +2,8 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.00 |
-| Fecha | 25/11/2026 |
+| Versión | 03.01 |
+| Fecha | 02/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
 ## Historial de versiones
@@ -14,6 +14,7 @@
 | 02.00 | 23/11/2026 | Issue #93: recorridos de PAG, columnas de resultado observado y evidencia, y borrador del manual de USR y PAG. |
 | 02.01 | 25/11/2026 | Issue #93: capturas de los recorridos en `evidencias-pdf/`. |
 | 03.00 | 25/11/2026 | Issue #93 (revisión del PR #188): se alinea con `main`. PAG tiene alta, actualización y baja (#186) y el menú tiene siete módulos. Los recorridos llevan los datos de prueba de cada rama. Se agregan los hallazgos de la revisión estática y la lista de capturas por repetir. El índice y el manual de USR y PAG pasan a [docs/manual/manual-usuario.md](../manual/manual-usuario.md). |
+| 03.01 | 02/12/2026 | Issue #93: se alinea con `main` antes de la sesión. El menú pasa a diez módulos (Lotes, Restricciones de venta y Devoluciones a proveedores) y aparece el aviso de vencimientos sobre el contenido. Las cuatro pantallas de esta guía y los datos de prueba no cambian. |
 
 ## Propósito
 
@@ -47,19 +48,24 @@ Esta guía sirve para explorar desde la interfaz los módulos USR, PRV, INV y PA
 
 Las cuatro pantallas tienen consulta, alta, actualización y baja: [InventarioView.xaml](../../src/FarmasilApp.Vista/INV/InventarioView.xaml), [ProveedoresView.xaml](../../src/FarmasilApp.Vista/PRV/ProveedoresView.xaml), [UsuariosView.xaml](../../src/FarmasilApp.Vista/USR/UsuariosView.xaml) y [MetodosPagoView.xaml](../../src/FarmasilApp.Vista/PAG/MetodosPagoView.xaml). Se llega a ellas desde el menú de la ventana principal, después del [inicio de sesión](../../src/FarmasilApp.Vista/USR/InicioSesionView.xaml).
 
-El menú tiene siete módulos ([RegistroDependencias.cs](../../src/FarmasilApp.VistaModelo/Comun/RegistroDependencias.cs)):
+El menú tiene diez módulos ([RegistroDependencias.cs](../../src/FarmasilApp.VistaModelo/Comun/RegistroDependencias.cs)):
 
 | Módulo del menú | Administrador | Técnico |
 | --- | --- | --- |
 | Ventas | Sí | Sí |
 | Comprobantes tributarios | Sí | Sí |
 | Inventario | Sí | Sí; solo consulta |
+| Lotes | Sí | Sí; solo consulta |
 | Alertas de vencimiento | Sí | Sí |
 | Métodos de pago | Sí | Sí; solo consulta |
+| Restricciones de venta | Sí | Sí; solo consulta |
 | Usuarios | Sí | No: deshabilitado con el motivo |
 | Proveedores | Sí | No: deshabilitado con el motivo |
+| Devoluciones a proveedores | Sí | No: deshabilitado con el motivo |
 
-Ventas, Comprobantes tributarios y Alertas de vencimiento quedan fuera de esta guía; solo se comprueba que aparezcan en el menú.
+Ventas, Comprobantes tributarios, Lotes, Alertas de vencimiento, Restricciones de venta y Devoluciones a proveedores quedan fuera de esta guía; solo se comprueba que aparezcan en el menú.
+
+Al abrir la aplicación se ejecuta la evaluación diaria de vencimientos. Si encuentra remesas próximas a vencer, aparece sobre el contenido un aviso con el botón «Ver alertas»; no es parte de estas misiones.
 
 ## Entorno de pruebas
 
@@ -107,8 +113,8 @@ Se aplica a cualquier pantalla, antes de su recorrido. Para leer el identificado
 | --- | --- | --- | --- |
 | Inicio de sesión correcto | Entrar con `admin_prueba`. Se abre la ventana principal con el menú y el pie «admin_prueba · Administrador»; la contraseña queda vacía. Repetir con `tecnico_prueba`. | | COM-01, COM-02; Técnico: COM-03 |
 | Rechazo | Usuario inexistente y contraseña errónea muestran el mismo mensaje, `Usuario o contraseña incorrectos.`; la contraseña se borra. | | |
-| Menú del Administrador | Los siete módulos están habilitados. | | COM-02 |
-| Menú del Técnico | Usuarios y Proveedores se ven deshabilitados y, al pasar el cursor, dicen `Solo disponible para el Administrador.`; los otros cinco están habilitados. | | COM-04 |
+| Menú del Administrador | Los diez módulos están habilitados. | | COM-02 |
+| Menú del Técnico | Usuarios, Proveedores y Devoluciones a proveedores se ven deshabilitados y, al pasar el cursor, dicen `Solo disponible para el Administrador.`; los otros siete están habilitados. | | COM-04 |
 | Cierre de sesión | `USR-BTN-CERRAR-SESION` vacía el menú y vuelve al inicio de sesión. | | |
 
 | Control | Uso |
@@ -253,8 +259,9 @@ Las capturas están en [evidencias-pdf/](evidencias-pdf/), sin contraseñas ni r
 
 | Captura | Qué muestra hoy | Qué debe mostrar |
 | --- | --- | --- |
+| COM-02-menu-admin | El menú anterior, de siete módulos | El menú del Administrador, con los diez módulos |
 | COM-03-inicio-tecnico | La pantalla de inicio, sin la cuenta | La ventana principal con «tecnico_prueba · Tecnico» |
-| COM-04-menu-tecnico | El menú del Administrador | El menú del Técnico, con Usuarios y Proveedores deshabilitados |
+| COM-04-menu-tecnico | El menú del Administrador | El menú del Técnico, con Usuarios, Proveedores y Devoluciones a proveedores deshabilitados |
 | INV-02-alta-resultado | La selección de Amoxicilina | El mensaje y el producto nuevo con su ID |
 | INV-06-permisos-tecnico | La sesión del Administrador | Inventario con la sesión del Técnico y los botones deshabilitados |
 | PAG-02-consulta-tecnico | La sesión del Administrador | Métodos de pago con la sesión del Técnico y los botones deshabilitados |

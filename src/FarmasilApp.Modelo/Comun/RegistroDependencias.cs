@@ -27,10 +27,16 @@ public static class RegistroDependencias
     public static IServiceCollection AgregarModelo(this IServiceCollection servicios)
     {
         servicios.AddTransient<AlertasServicio>();
+        servicios.AddSingleton<CanalAvisosVencimientos>();
+        servicios.AddTransient<EvaluacionVencimientosServicio>();
+        servicios.AddSingleton<ProcesoDiarioVencimientos>();
         servicios.AddTransient<ComprobanteServicio>();
+        servicios.AddTransient<DevolucionesServicio>();
         servicios.AddTransient<InventarioServicio>();
+        servicios.AddTransient<LotesServicio>();
         servicios.AddTransient<MetodosPagoServicio>();
         servicios.AddTransient<ProveedoresServicio>();
+        servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
         servicios.AddTransient<VentaServicio>();
 
@@ -46,9 +52,10 @@ public static class RegistroDependencias
         servicios.AddSingleton<ISesion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IAutenticacion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IPagos, MetodosPagoServicio>();
-        servicios.AddSingleton<IRestricciones, RestriccionesSimulado>();
+        servicios.AddSingleton<IRestricciones, RestriccionesServicio>();
         servicios.AddSingleton<IProveedores, ProveedoresContrato>();
-        servicios.AddSingleton<IInventario, InventarioSimulado>();
+        servicios.AddSingleton<IInventario, InventarioContrato>();
+        // ILotes real (LotesSql) vive en Persistencia, que el Modelo no ve: la reemplaza AgregarLotesSql (#101).
         servicios.AddSingleton<ILotes, LotesSimulado>();
         servicios.AddSingleton<IVentas, VentasSimulado>();
         servicios.AddSingleton<IDevoluciones, DevolucionesSimulado>();
