@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 02.00 |
-| Fecha | 03/12/2026 |
+| Versión | 03.00 |
+| Fecha | 04/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 22/11/2026 | Issue #88: se crea el documento y se registra su convención (DEC-081). Primeros hallazgos, HAL-001 a HAL-003, tomados de la prueba manual del inicio de sesión y de Usuarios. |
 | 02.00 | 03/12/2026 | Issue #93: prueba manual de Lotes por Leyni; se registran HAL-004 a HAL-014. |
+| 03.00 | 04/12/2026 | Issue #210: auditoría de pantallas; se registran HAL-015 a HAL-025, vistos en las capturas de la guía exploratoria (#188). Lo visto solo en el código queda por confirmar en `17-auditoria-pantallas.md`. |
 
 ## 1. Para qué existe
 
@@ -69,6 +70,17 @@ No sustituye a otros documentos:
 | HAL-012 | El filtro «Medicamento» no tiene la opción «Todos»: una vez elegido uno no se puede quitar el filtro. Además solo ofrece medicamentos «Disponible», así que no se pueden filtrar las remesas de uno descontinuado. | LOT | Defecto | Media | Nuevo | 03/12/2026 | ESP-0042, DEC-061 | — |
 | HAL-013 | En una remesa que figura en una orden de devolución el proveedor se puede cambiar en la ficha, y el rechazo llega recién al guardar. Cumple ESP-0043, pero sería más claro deshabilitar el combo y explicar el motivo. | LOT | Mejora | Baja | Nuevo | 03/12/2026 | ESP-0043, DEC-055 (H3) | — |
 | HAL-014 | En el pie del menú se corta el texto de la sesión: se lee «admin_prueba · Administrad». | GEN | Defecto | Baja | Nuevo | 03/12/2026 | #88 | — |
+| HAL-015 | Cada tarjeta de proveedor lleva un botón «Seleccionar» (`PRV-BTN-SELECCIONAR-PROVEEDOR`) que no figura en el inventario de PRV de la guía de nomenclatura ni en el mockup, donde la tarjeta misma se selecciona (`PRV-CRD-PROVEEDOR`: «Seleccionarla equivale a seleccionar su fila»). Visto en la captura PRV-03 de la guía exploratoria. | PRV | Diseño | Baja | Nuevo | 04/12/2026 | DEC-060, DEC-062, ART-MKP-PRV-0001, #210 | — |
+| HAL-016 | La disposición no coincide con el mockup aprobado: la pantalla apila filtros, tarjetas, tabla y ficha en vertical, y el mockup tiene tres columnas (tarjetas con borde de color según el estado, ficha, y tabla con los botones). Visto en la captura PRV-03. | PRV | Diseño | Media | Nuevo | 04/12/2026 | ART-MKP-PRV-0001, DEC-054, HAL-008, #210 | — |
+| HAL-017 | Entre las tarjetas y la ficha, la tabla de proveedores muestra una sola fila aunque la consulta devuelve cinco, con la ventana por encima del tamaño mínimo. Visto en la captura PRV-03. | PRV | Defecto | Media | Nuevo | 04/12/2026 | ART-MKP-PRV-0001, HAL-007, #210 | — |
+| HAL-018 | La ficha del proveedor muestra «ID:» con el identificador interno («Nuevo» si está vacía), aunque DEC-063 decide no mostrar `id_proveedor`. Visto en la captura PRV-03. | PRV | Defecto | Baja | Nuevo | 04/12/2026 | DEC-063, #210 | — |
+| HAL-019 | Las tarjetas («ID: 3»), la tabla (columna «ID») y la ficha («ID: 6») de Inventario muestran el identificador interno del producto en vez del código con formato (`PROD-00842` en el mockup). Visto en las capturas INV-01 e INV-06. | INV | Defecto | Media | Nuevo | 04/12/2026 | DEC-048, ART-MKP-INV-0001, #210 | — |
+| HAL-020 | Con un producto seleccionado, la ficha es editable sin pulsar «Actualizar producto»: el combo de proveedor se despliega y «Crear producto» y «Dar de baja» siguen habilitados. Es el caso de HAL-005 en Inventario. Visto en la captura INV-06. | INV | Usabilidad | Media | Nuevo | 04/12/2026 | DEC-046, HAL-005, #210 | — |
+| HAL-021 | La disposición no coincide con el mockup aprobado: la pantalla apila filtros, tarjetas, tabla y ficha, y el mockup tiene tres columnas. Visto en las capturas INV-01 e INV-06. | INV | Diseño | Media | Nuevo | 04/12/2026 | ART-MKP-INV-0001, DEC-054, HAL-008, #210 | — |
+| HAL-022 | Entre las tarjetas y la ficha, la tabla de productos muestra una o dos filas de las siete del resultado. Visto en las capturas INV-01 e INV-06; falta comprobarlo al tamaño mínimo, donde la vista (`MinHeight` 600) además dejaría fuera la ficha. | INV | Defecto | Media | Nuevo | 04/12/2026 | ART-MKP-INV-0001, HAL-007, #210 | — |
+| HAL-023 | Las tarjetas de métodos de pago se muestran en una franja horizontal con barra de desplazamiento, y la segunda («Yape») queda cortada: solo se leen sus iniciales. Visto en las capturas PAG-01 y PAG-02. | PAG | Defecto | Baja | Nuevo | 04/12/2026 | ART-MKP-PAG-0001, #210 | — |
+| HAL-024 | La tabla de usuarios se corta por la derecha: su tercera columna queda fuera de la ventana. La vista fija un ancho mínimo de 1000 px, mayor que el espacio del contenido. Visto en la captura USR-01. | USR | Defecto | Media | Nuevo | 04/12/2026 | ART-MKP-USR-0001, HAL-007, #210 | — |
+| HAL-025 | Al iniciar sesión se abre la pantalla de demostración de PDF («FARMASIL: ejemplo de integración PDFsharp + MigraDoc 6.2.4», con el botón «Generar PDF de ejemplo») en vez de una pantalla del producto. Visto en la captura COM-02. | GEN | Defecto | Media | Nuevo | 04/12/2026 | DEC-078, #84, #210 | — |
 
 ## 5. Hallazgos cerrados
 
@@ -79,3 +91,7 @@ No sustituye a otros documentos:
 ## 6. Origen de los hallazgos de esta versión
 
 HAL-001 a HAL-003 los registró R1 (Leyni) el 22/11/2026 al probar a mano el inicio de sesión (#88) y la pantalla de Usuarios (#68) contra `DB_FARMASIL_PRUEBAS`, con las cuentas `admin_prueba` y `tecnico_prueba`. HAL-003 lo advirtió el agente al implementar el #88 y lo confirmó esa prueba.
+
+HAL-004 a HAL-014 los registró Leyni el 03/12/2026 al probar a mano la pantalla de Lotes (#93) con `admin_prueba`.
+
+HAL-015 a HAL-025 se registraron el 04/12/2026 en la auditoría de pantallas (#210). Salen de las capturas que Leyni tomó con la aplicación para la guía exploratoria (#188), en `docs/pruebas/evidencias-pdf/`. El agente las comparó con el código, que no ha cambiado desde que se tomaron. Las capturas no registran el tamaño de la ventana, así que lo que depende del tamaño mínimo sigue por confirmar en la sección 7 de `17-auditoria-pantallas.md`.
