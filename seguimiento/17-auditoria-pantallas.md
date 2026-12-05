@@ -237,7 +237,7 @@ Al entrar, la tabla de comprobantes está vacía hasta pulsar «Consultar». El 
 
 ## 6. Otras observaciones de la auditoría
 
-1. **Numeración de OBS duplicada.** `.git/OBS_PENDIENTES.md` reserva OBS-017 a OBS-024 para los PR #196, #197 y #198. El registro 16 ya usa OBS-017 a OBS-028 con otro contenido. Al pasarlas al registro hay que renumerarlas desde OBS-029.
+1. **Numeración de OBS duplicada.** `.git/OBS_PENDIENTES.md` reserva OBS-017 a OBS-024 para los PR #196, #197 y #198. El registro 16 ya usa OBS-017 a OBS-028 con otro contenido. Al pasarlas al registro hay que renumerarlas desde el siguiente número libre en `main` en ese momento, porque otras revisiones pueden haber tomado ya OBS-029 en adelante.
 2. **Capturas de la guía exploratoria.** INV-06 («permisos-tecnico») y PAG-02 («consulta-tecnico») muestran la sesión de `admin_prueba`. Las capturas de esta auditoría INV-03-tecnica-ficha-editable y PAG-04-tecnica-solo-lectura sí están tomadas con `tecnico_prueba`.
 
 ## 7. Lo que sigue sin verificar
