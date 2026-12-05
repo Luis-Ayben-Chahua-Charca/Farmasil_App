@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 03.00 |
-| Fecha | 04/12/2026 |
+| Versión | 04.00 |
+| Fecha | 05/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -13,6 +13,7 @@
 | 01.00 | 22/11/2026 | Issue #88: se crea el documento y se registra su convención (DEC-081). Primeros hallazgos, HAL-001 a HAL-003, tomados de la prueba manual del inicio de sesión y de Usuarios. |
 | 02.00 | 03/12/2026 | Issue #93: prueba manual de Lotes por Leyni; se registran HAL-004 a HAL-014. |
 | 03.00 | 04/12/2026 | Issue #210: auditoría de pantallas; se registran HAL-015 a HAL-025, vistos en las capturas de la guía exploratoria (#188). Lo visto solo en el código queda por confirmar en `17-auditoria-pantallas.md`. |
+| 04.00 | 05/12/2026 | Issue #210: recorrido de la aplicación en la auditoría de pantallas; se registran HAL-026 a HAL-055. |
 
 ## 1. Para qué existe
 
@@ -81,6 +82,36 @@ No sustituye a otros documentos:
 | HAL-023 | Las tarjetas de métodos de pago se muestran en una franja horizontal con barra de desplazamiento, y la segunda («Yape») queda cortada: solo se leen sus iniciales. Visto en las capturas PAG-01 y PAG-02. | PAG | Defecto | Baja | Nuevo | 04/12/2026 | ART-MKP-PAG-0001, #210 | — |
 | HAL-024 | La tabla de usuarios se corta por la derecha: su tercera columna queda fuera de la ventana. La vista fija un ancho mínimo de 1000 px, mayor que el espacio del contenido. Visto en la captura USR-01. | USR | Defecto | Media | Nuevo | 04/12/2026 | ART-MKP-USR-0001, HAL-007, #210 | — |
 | HAL-025 | Al iniciar sesión se abre la pantalla de demostración de PDF («FARMASIL: ejemplo de integración PDFsharp + MigraDoc 6.2.4», con el botón «Generar PDF de ejemplo») en vez de una pantalla del producto. Visto en la captura COM-02. | GEN | Defecto | Media | Nuevo | 04/12/2026 | DEC-078, #84, #210 | — |
+| HAL-026 | Con una cuenta seleccionada, «Crear» registra otra cuenta a partir de la ficha: se cambió el nombre de `tecnico_prueba` sin pulsar «Actualizar» y se creó `tecnico_tecnico_copia` con su rol y estado. Es el caso de HAL-004 en Usuarios. | USR | Defecto | Alta | Nuevo | 05/12/2026 | ESP-0033, DEC-046, HAL-004, #210 | — |
+| HAL-027 | La ficha de una cuenta es editable sin pulsar «Actualizar», y durante la edición «Crear», «Actualizar» y «Eliminar» siguen habilitados. | USR | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0035, DEC-046, HAL-005, #210 | — |
+| HAL-028 | La ficha del proveedor es editable sin pulsar «Actualizar proveedor» (se modificó el teléfono), y durante la edición «Crear proveedor» y «Dar de baja» siguen habilitados. | PRV | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0039, DEC-046, HAL-005, #210 | — |
+| HAL-029 | Con el aviso de vencimientos visible, la tabla de proveedores no aparece y los botones de la ficha se cortan, aun al tamaño inicial (1180x720). Al mínimo (1080x600) solo se ve el encabezado de la ficha: campos y botones quedan fuera de la ventana. | PRV | Defecto | Alta | Nuevo | 05/12/2026 | HAL-007, HAL-017, #210 | — |
+| HAL-030 | Con el aviso de vencimientos visible, la tabla de productos desaparece al tamaño inicial, y al mínimo los campos y botones de la ficha quedan fuera de la ventana. | INV | Defecto | Alta | Nuevo | 05/12/2026 | HAL-007, HAL-022, #210 | — |
+| HAL-031 | Con `tecnico_prueba`, la ficha del producto es editable (se modificó el precio), aunque los botones están deshabilitados con su motivo. Debería ser de solo lectura para la Técnica. | INV | Usabilidad | Baja | Nuevo | 05/12/2026 | DEC-075, matriz de permisos, #210 | — |
+| HAL-032 | La ficha de la remesa muestra el identificador interno («ID: 6»; «Nuevo» si está vacía). | LOT | Defecto | Baja | Nuevo | 05/12/2026 | DEC-048, HAL-018, #210 | — |
+| HAL-033 | Con un método seleccionado, «Crear» registra otro a partir de la ficha: con «Yape» seleccionado y el nombre cambiado a «YapeX» sin pulsar «Modificar», se creó «YapeX». | PAG | Defecto | Media | Nuevo | 05/12/2026 | ESP-0017, DEC-046, HAL-004, #210 | — |
+| HAL-034 | La ficha del método de pago es editable sin pulsar «Modificar». | PAG | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0019, DEC-046, HAL-005, #210 | — |
+| HAL-035 | Al tamaño mínimo con el aviso visible, «Eliminar» se corta por abajo, los títulos «Selecciona el Método de Pago» y «Ficha del Método de Pago» se cortan, y solo se ve la primera tarjeta. | PAG | Defecto | Media | Nuevo | 05/12/2026 | HAL-007, HAL-023, #210 | — |
+| HAL-036 | Con una restricción seleccionada, «Crear» registra otra con sus datos: se cambió la condición de la de Ibuprofeno sin pulsar «Actualizar» y se creó una restricción nueva. | RES | Defecto | Media | Nuevo | 05/12/2026 | ESP-0029, DEC-046, HAL-004, #210 | — |
+| HAL-037 | La ficha de la restricción es editable sin pulsar «Actualizar». | RES | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0031, DEC-046, HAL-005, #210 | — |
+| HAL-038 | Ya al tamaño inicial se cortan el botón «Buscar», el botón de baja y la columna «Estado» de la tabla; al mínimo quedan fuera también los botones de la ficha. La vista fija un ancho mínimo de 1000 px. | RES | Defecto | Alta | Nuevo | 05/12/2026 | ART-MKP-RES-0001, HAL-007, #210 | — |
+| HAL-039 | Las tarjetas de restricciones no tienen el color por tipo del mockup. | RES | Diseño | Baja | Nuevo | 05/12/2026 | ART-MKP-RES-0001, DEC-054, #210 | — |
+| HAL-040 | La pantalla de alertas muestra códigos de la documentación: «ALV — Alertas de vencimiento», «Consulta y gestión ESP-0013 a ESP-0016» y la etiqueta «Conteo RNF-0010:». | ALV | Defecto | Baja | Nuevo | 05/12/2026 | ART-MKP-ALV-0001, #210 | — |
+| HAL-041 | El Administrador ve en «Modificar» deshabilitado el tooltip «Solo disponible para el Administrador.»; el motivo debe mostrarse solo al rol que no puede actuar. | ALV | Defecto | Baja | Nuevo | 05/12/2026 | DEC-075, #210 | — |
+| HAL-042 | «Registrar alerta» sigue habilitado con una alerta seleccionada, y al pulsar «Modificar» siguen habilitados «Registrar alerta» y «Eliminar alerta». | ALV | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0013, ESP-0015, DEC-046, HAL-005, #210 | — |
+| HAL-043 | El filtro de lote solo ofrece los lotes no retirados del resultado. HIST-001 nunca aparece aunque esté en la tabla. Después de filtrar por un lote desaparecen los demás, y el combo vuelve a decir «Todos los lotes» aunque la tabla sigue filtrada. En la ficha, una alerta de un lote retirado muestra el combo de lote en blanco. | ALV | Defecto | Media | Nuevo | 05/12/2026 | ESP-0014, DEC-061, HAL-012, #210 | — |
+| HAL-044 | Al tamaño mínimo con el aviso visible, los botones de la ficha se cortan y la tabla queda fuera de la ventana; al tamaño inicial la tabla muestra una fila y media. | ALV | Defecto | Alta | Nuevo | 05/12/2026 | HAL-007, #210 | — |
+| HAL-045 | Con una orden seleccionada, «Crear orden» registra otra con su proveedor, motivo y líneas: con ORD-2026-001 seleccionada se creó una orden nueva. | DEV | Defecto | Alta | Nuevo | 05/12/2026 | ESP-0025, DEC-046, HAL-004, #210 | — |
+| HAL-046 | El comentario y las líneas de una orden se pueden modificar sin pulsar «Actualizar», y «Crear orden» y «Eliminar» siguen habilitados. | DEV | Usabilidad | Media | Nuevo | 05/12/2026 | ESP-0027, DEC-046, HAL-005, #210 | — |
+| HAL-047 | Al actualizar un comprobante, el botón dice «Confirmar actualización» en vez de «Guardar cambios», y el bloque sigue titulado «Registrar comprobante». | DOC | Defecto | Baja | Nuevo | 05/12/2026 | DEC-046, DEC-077, #210 | — |
+| HAL-048 | El motivo que ve la Técnica en «Actualizar» y «Anular» es «Solo el Administrador puede actualizar o anular comprobantes tributarios.», en vez de «Solo disponible para el Administrador.». | DOC | Defecto | Baja | Nuevo | 05/12/2026 | DEC-075, OBS-015, #210 | — |
+| HAL-049 | Ya al tamaño inicial, la columna «Detalle de la venta» se corta por la derecha: la columna «Subtotal», el combo de método de pago y «Registrar venta». En la tabla de detalle se lee «Parac» y «PA» en vez del medicamento y el lote. | VEN | Defecto | Alta | Nuevo | 05/12/2026 | ART-MKP-VEN-0001, HAL-007, #99, #210 | — |
+| HAL-050 | El rol se muestra con el nombre del enum, «Tecnico», sin tilde: en el pie del menú, en las tarjetas y la tabla de Usuarios y en el combo de rol. | GEN | Defecto | Baja | Nuevo | 05/12/2026 | DEC-049, HAL-010, #210 | — |
+| HAL-051 | Los formatos de fecha y número no son uniformes. Alertas muestra «2/5/2027» y «11/5/2026» (mes/día), mientras su ficha, el aviso y Lotes usan dd/MM/yyyy. Comprobantes muestra los totales con «$». La ficha de Inventario usa coma decimal («5,00») y sus tarjetas, punto («5.00»). | GEN | Defecto | Media | Nuevo | 05/12/2026 | ALV, DOC, INV, #210 | — |
+| HAL-052 | Ninguna pantalla de mantenimiento (Usuarios, Proveedores, Métodos de pago, Restricciones, Alertas, Devoluciones) tiene forma de vaciar la ficha ni de cancelar una edición. Es lo mismo que HAL-006 en Lotes y OBS-004 en Inventario; la solución necesita una `DEC` común. | GEN | Usabilidad | Media | Nuevo | 05/12/2026 | HAL-006, OBS-004, DEC-060, DEC-077, #210 | — |
+| HAL-053 | Tarjetas y tabla muestran el mismo resultado también en Proveedores, Inventario, Métodos de pago, Restricciones y Alertas, como HAL-002 (Usuarios) y HAL-009 (Lotes). | GEN | Diseño | Baja | Nuevo | 05/12/2026 | DEC-062, HAL-002, HAL-009, #210 | — |
+| HAL-054 | Alertas, Devoluciones y Comprobantes apilan sus bloques en vertical; sus mockups aprobados tienen tres columnas. Es lo mismo que HAL-008, HAL-016 y HAL-021. | GEN | Diseño | Media | Nuevo | 05/12/2026 | DEC-054, ART-MKP-ALV-0001, ART-MKP-DEV-0001, ART-MKP-DOC-0001, #210 | — |
+| HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo: proveedor en la ficha de Inventario («Laboratorios del Pacific»), lote o remesa en Alertas («IBU-VENC-001 — Ibuprofeno 400 m») y lote del proveedor en Devoluciones al tamaño mínimo. | GEN | Defecto | Baja | Nuevo | 05/12/2026 | INV, ALV, DEV, #210 | — |
 
 ## 5. Hallazgos cerrados
 
@@ -95,3 +126,5 @@ HAL-001 a HAL-003 los registró R1 (Leyni) el 22/11/2026 al probar a mano el ini
 HAL-004 a HAL-014 los registró Leyni el 03/12/2026 al probar a mano la pantalla de Lotes (#93) con `admin_prueba`.
 
 HAL-015 a HAL-025 se registraron el 04/12/2026 en la auditoría de pantallas (#210). Salen de las capturas que Leyni tomó con la aplicación para la guía exploratoria (#188), en `docs/pruebas/evidencias-pdf/`. El agente las comparó con el código, que no ha cambiado desde que se tomaron. Las capturas no registran el tamaño de la ventana, así que lo que depende del tamaño mínimo sigue por confirmar en la sección 7 de `17-auditoria-pantallas.md`.
+
+HAL-026 a HAL-055 los registró el agente el 05/12/2026 al recorrer la aplicación en la auditoría de pantallas (#210). Usó `DB_FARMASIL_PRUEBAS` recién creada y las cuentas `admin_prueba` y `tecnico_prueba`, con la ventana a 1180x720 y a 1080x600 y el aviso de vencimientos visible. Las capturas están en `docs/pruebas/evidencias-pdf/auditoria/` y se citan en la sección 4 de `17-auditoria-pantallas.md`.
