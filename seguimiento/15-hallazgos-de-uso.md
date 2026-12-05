@@ -13,11 +13,11 @@
 | 01.00 | 22/11/2026 | Issue #88: se crea el documento y se registra su convención (DEC-081). Primeros hallazgos, HAL-001 a HAL-003, tomados de la prueba manual del inicio de sesión y de Usuarios. |
 | 02.00 | 03/12/2026 | Issue #93: prueba manual de Lotes por Leyni; se registran HAL-004 a HAL-014. |
 | 03.00 | 04/12/2026 | Issue #210: auditoría de pantallas; se registran HAL-015 a HAL-025, vistos en las capturas de la guía exploratoria (#188). Lo visto solo en el código queda por confirmar en `17-auditoria-pantallas.md`. |
-| 04.00 | 05/12/2026 | Issue #210: recorrido de la aplicación en la auditoría de pantallas; se registran HAL-026 a HAL-055. |
+| 04.00 | 05/12/2026 | Issue #210: recorrido de la aplicación en la auditoría de pantallas; se registran HAL-026 a HAL-055. El paso 4 de la sección 2 admite agrupar por causa (DEC-092). |
 
 ## 1. Para qué existe
 
-Hay cosas que ninguna especificación, revisión de código ni prueba automática descubre: solo se ven usando la aplicación. Un botón que sobra, dos listas que muestran lo mismo, un campo que pierde el foco. Este documento reúne esos **hallazgos de uso** para que no se pierdan en un chat o en la memoria de quien los vio, y para que cada uno termine en su propio issue o se descarte con una razón.
+Hay cosas que ninguna especificación, revisión de código ni prueba automática descubre: solo se ven usando la aplicación. Un botón que sobra, dos listas que muestran lo mismo, un campo que pierde el foco. Este documento reúne esos **hallazgos de uso** para que no se pierdan en un chat o en la memoria de quien los vio, y para que cada uno termine en un issue o se descarte con una razón.
 
 No sustituye a otros documentos:
 
@@ -33,7 +33,7 @@ No sustituye a otros documentos:
 1. **Registrar.** Quien pruebe a mano la aplicación anota el hallazgo con el siguiente `HAL-NNN` libre, sin esperar a entenderlo del todo. Basta una frase, el módulo y cómo se vio. Pueden registrar la dueña del proyecto, R4 en las pruebas exploratorias y cualquiera que pruebe una pantalla.
 2. **Clasificar.** Se asigna tipo y gravedad. Un hallazgo nuevo queda en estado *Nuevo*.
 3. **Analizar.** R1 decide qué hacer con él y pasa el estado a *En análisis*. Si corregirlo contradice una `DEC-NNN`, una especificación o un mockup aprobado, **no se corrige primero**: se señala la decisión afectada, se registra la `DEC` nueva que la cambia (y se consulta a la dueña si es de diseño) y solo entonces se abre el issue.
-4. **Convertir en issue.** Cada hallazgo que se corrige tiene su **propio issue**, con la etiqueta del módulo (`mod:XXX`), y su número se anota en la columna *Issue*. El estado pasa a *En issue*. Varios hallazgos del mismo módulo pueden compartir un issue solo si se corrigen juntos en el mismo cambio.
+4. **Convertir en issue.** Cada hallazgo que se corrige tiene su **propio issue**, con la etiqueta del módulo (`mod:XXX`), y su número se anota en la columna *Issue*. El estado pasa a *En issue*. Varios hallazgos con la misma causa pueden compartir un issue, aunque sean de distintos módulos: el issue lleva la etiqueta de cada módulo y cada hallazgo se corrige en su propio commit, que cita su código (DEC-092). Los que esperan una `DEC` de diseño quedan *En análisis* con el número del issue que la decide.
 5. **Cerrar.** Al fusionarse la corrección, la fila se mueve a la sección 5 con la fecha y el PR. Si se decide no corregirlo, se mueve igual con estado *Descartado* y la razón.
 6. **Revisar.** Al cierre de cada sprint se recorre la sección 4: lo que lleve más de un sprint en *Nuevo* o *En análisis* se vuelve a priorizar.
 

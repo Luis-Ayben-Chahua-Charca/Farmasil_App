@@ -12,7 +12,7 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 04/12/2026 | Issue #210: primera versión. Revisión estática de las diez pantallas del menú, de la ventana principal y del inicio. Se leen las capturas de la guía exploratoria (#188) y se registran de ellas HAL-015 a HAL-025. La fase con la aplicación queda pendiente (sección 7). |
-| 02.00 | 05/12/2026 | Issue #210: recorrido con la aplicación contra `DB_FARMASIL_PRUEBAS` recién creada, con las cuentas de prueba, a 1180x720 y a 1080x600. Se confirman o descartan los hallazgos *por confirmar* de la versión anterior, se registran HAL-026 a HAL-055 y se agregan 34 capturas en `docs/pruebas/evidencias-pdf/auditoria/` (una de ellas tomada por Leyni). La sección 7 queda con lo que sigue sin verificar. |
+| 02.00 | 05/12/2026 | Issue #210: recorrido con la aplicación contra `DB_FARMASIL_PRUEBAS` recién creada, con las cuentas de prueba, a 1180x720 y a 1080x600. Se confirman o descartan los hallazgos *por confirmar* de la versión anterior, se registran HAL-026 a HAL-055 y se agregan 34 capturas en `docs/pruebas/evidencias-pdf/auditoria/` (una de ellas tomada por Leyni). La sección 7 queda con lo que sigue sin verificar, y la 8 agrupa los issues por causa (DEC-092). |
 
 ## 1. Alcance y método
 
@@ -254,4 +254,18 @@ Al entrar, la tabla de comprobantes está vacía hasta pulsar «Consultar». El 
 
 ## 8. Propuesta de issues
 
-Los borradores están en `.git/issues/`, agrupados por módulo, y se listan en `.git/ISSUES_PENDIENTES.md`. No se crean en GitHub hasta que la dueña lo pida.
+Los issues se agrupan por causa y no por pantalla (DEC-092): la mayoría de los patrones se repiten en varias pantallas con una sola causa, y corregirlos pantalla por pantalla repetiría el mismo arreglo. Se crean en el sprint S3. Cada issue cita en su tabla «Qué resuelve» los hallazgos que cubre y usa este informe como guía.
+
+| Orden | Issue | Patrones | Hallazgos | Depende de |
+| --- | --- | --- | --- | --- |
+| 1 | Decidir la disposición, las tarjetas y tabla y la limpieza de la ficha (solo `DEC`) | P3, P4, P9; HAL-001 y HAL-015 | HAL-001, 002, 006, 008, 009, 015, 016, 021, 039, 052, 053, 054; OBS-004 | — |
+| 2 | Proteger la ficha hasta «Actualizar» e impedir crear a partir del seleccionado | P1, P2 | HAL-004, 005, 013, 020, 026, 027, 028, 031, 033, 034, 036, 037, 042, 045, 046; P10 de LOT | — |
+| 3 | Que todas las pantallas se puedan usar al tamaño inicial y al mínimo | P5 y textos cortados por espacio | HAL-007, 014, 017, 022, 023, 024, 029, 030, 035, 038, 044, 049; AUD-PAN-001; P5 de DOC | — |
+| 4 | No mostrar identificadores internos, códigos de la documentación ni nombres de enum | P7 | HAL-010, 011, 018, 019, 032, 040, 050 | — |
+| 5 | Unificar formatos, textos, motivos y combos | P8, P10 | HAL-003, 025, 041, 047, 048, 051, 055; AUD-PAN-002, 003, 010, 040, 044 | — |
+| 6 | Que filtros y fichas incluyan los registros dados de baja, retirados o descontinuados | P6 | HAL-012, 043; AUD-PAN-012, 014, 033, 037 | — |
+
+- **Orden.** El 2 y el 3 son los más graves y no esperan a ninguna decisión. El 1 se trabaja en paralelo, porque sus `DEC` condicionan cómo se aplican P3, P4 y P9.
+- **Lo que depende de una `DEC`.** P3 (limpiar y cancelar), P4 (tarjetas y tabla) y P9 (disposición) no se corrigen hasta tener su `DEC`. El issue 1 abre después los issues que las aplican, por pantalla o por patrón. Mientras tanto, esos hallazgos quedan *En análisis* con el número del issue 1.
+- **Dentro de cada issue.** Un commit por hallazgo, o por patrón cuando el arreglo es común, que cita su código.
+- **Creación.** Los borradores y el script que los crea están en `.git/issues/`, fuera de git. El script ubica cada issue en el tablero y anota su número en la columna *Issue* del registro 15.
