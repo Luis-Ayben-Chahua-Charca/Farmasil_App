@@ -65,7 +65,6 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<MainViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<ComprobantesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<INavegacionServicio>());
-        Assert.NotNull(proveedor.GetRequiredService<InicioViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<InicioSesionViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<AlertasViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<InventarioViewModel>());
@@ -128,8 +127,8 @@ public class RegistroDependenciasPruebas
     {
         using var proveedor = CrearProveedor();
 
-        var primera = proveedor.GetRequiredService<InicioViewModel>();
-        var segunda = proveedor.GetRequiredService<InicioViewModel>();
+        var primera = proveedor.GetRequiredService<InicioSesionViewModel>();
+        var segunda = proveedor.GetRequiredService<InicioSesionViewModel>();
 
         Assert.NotSame(primera, segunda);
     }

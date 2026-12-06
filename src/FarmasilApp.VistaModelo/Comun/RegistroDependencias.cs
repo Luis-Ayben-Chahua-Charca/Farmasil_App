@@ -25,7 +25,6 @@ public static class RegistroDependencias
         servicios.AddSingleton<INavegacionServicio, NavegacionServicio>();
 
         servicios.AddSingleton<MainViewModel>();
-        servicios.AddTransient<InicioViewModel>();
         servicios.AddTransient<InicioSesionViewModel>();
 
         // Menú por rol: un módulo por línea, en el orden del catálogo, con los roles que la matriz de permisos

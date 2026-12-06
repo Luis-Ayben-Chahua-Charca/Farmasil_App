@@ -1,6 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:vm="clr-namespace:FarmasilApp.VistaModelo.Principal;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmAlv="clr-namespace:FarmasilApp.VistaModelo.ALV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaAlv="clr-namespace:FarmasilApp.Vista.ALV"
                     xmlns:vmDev="clr-namespace:FarmasilApp.VistaModelo.DEV;assembly=FarmasilApp.VistaModelo"
@@ -10,7 +9,6 @@
                     xmlns:vmDoc="clr-namespace:FarmasilApp.VistaModelo.DOC;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaDoc="clr-namespace:FarmasilApp.Vista.DOC"
                     xmlns:vmPag="clr-namespace:FarmasilApp.VistaModelo.PAG;assembly=FarmasilApp.VistaModelo"
-                    xmlns:vista="clr-namespace:FarmasilApp.Vista.Principal"
                     xmlns:vistaInv="clr-namespace:FarmasilApp.Vista.INV"
                     xmlns:vistaLot="clr-namespace:FarmasilApp.Vista.LOT"
                     xmlns:vistaPag="clr-namespace:FarmasilApp.Vista.PAG"
@@ -23,9 +21,6 @@
                     xmlns:vmVen="clr-namespace:FarmasilApp.VistaModelo.VEN;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaVen="clr-namespace:FarmasilApp.Vista.VEN">
     <!-- Cada VistaModelo se asocia con su pantalla aquí. La navegación solo cambia la VistaModelo activa. -->
-    <DataTemplate DataType="{x:Type vm:InicioViewModel}">
-        <vista:InicioView />
-    </DataTemplate>
 
     <!-- Consulta de alertas de vencimiento (ESP-0013, Issue #87). -->
     <DataTemplate DataType="{x:Type vmAlv:AlertasViewModel}">
