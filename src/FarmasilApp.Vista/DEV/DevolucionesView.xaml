@@ -4,6 +4,7 @@
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
              MinWidth="800"
              MinHeight="500"
+             Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">

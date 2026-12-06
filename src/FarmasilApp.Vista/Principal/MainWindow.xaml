@@ -69,7 +69,15 @@
             </Border>
 
             <Border Grid.Row="1" Style="{StaticResource EstiloContenidoPrincipal}">
-                <ContentControl Content="{Binding Navegacion.Actual}" />
+                <!-- AUD-PAN-001: lo que no cabe se recorre con la barra y no se pierde. El alto mínimo del contenido
+                     sigue al del visor, así la vista llena la ventana cuando cabe y se desplaza cuando no.
+                     El ancho queda limitado al visor: ninguna vista debe fijar un ancho mínimo mayor. -->
+                <ScrollViewer x:Name="_visorContenido"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ContentControl Content="{Binding Navegacion.Actual}"
+                                    MinHeight="{Binding ViewportHeight, ElementName=_visorContenido}" />
+                </ScrollViewer>
             </Border>
         </Grid>
     </Grid>
