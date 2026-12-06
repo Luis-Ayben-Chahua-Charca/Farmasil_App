@@ -1,10 +1,11 @@
 @startuml AFD-01_MapaEstiloHeterogeneo
-' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-01 Mapa del estilo heterogéneo — v01.00 — 27/11/2026
+' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-01 Mapa del estilo heterogéneo — v01.01 — 04/12/2026
 ' Estilo dominante: repositorio DB_FARMASIL con invocación explícita (ACD-01). Estilo secundario: flujo de datos,
 ' en cuatro subsistemas (DEC-089). Las fuentes y los sumideros de cada flujo son tablas o vistas del repositorio.
 ' Fuentes: ArquitecturaSoftware.pdf ("Arquitectura orientada al flujo de datos"), ACD-01, ACD-03, RNF-0010,
 ' ESP-0001, ESP-0013, ESP-0021, DEC-021, DEC-033, DEC-055, DEC-056, DEC-078, DEC-087.
 ' Notación: componente = subsistema de flujo; base de datos = repositorio; flecha = dato que entra o sale.
+' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-021, DEC-055, DEC-078.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
@@ -39,8 +40,8 @@ rectangle "Operaciones de mostrador, hilo de UI" as UI {
   component "AFD-05 Generación de reportes\nLotes secuenciales\nmódulo REP" as F5
 }
 
-rectangle "Aviso en la ventana principal\n(evento, DEC-021)" as AVISO
-rectangle "Archivo PDF, Excel o HTML\n(DEC-078)" as ARCHIVO
+rectangle "Aviso en la ventana principal\n(evento)" as AVISO
+rectangle "Archivo PDF, Excel o HTML" as ARCHIVO
 rectangle "Remesas vendibles\nen el carrito de Ventas" as CARRITO
 
 BD --> F2 : remesas y umbral
@@ -60,7 +61,7 @@ F5 --> BD : fila en TBL_REPORTES_VENTAS
 legend bottom
   El resto del sistema es transaccional (CRUD) sobre el repositorio; allí no hay transformación en etapas.
   Fuentes y sumideros son siempre tablas o vistas de DB_FARMASIL: los flujos no se comunican entre sí.
-  Cada flujo respeta la regla de acceso de DEC-055: escribe solo en tablas de su módulo dueño.
+  Cada flujo respeta la regla de acceso al repositorio: escribe solo en tablas de su módulo dueño.
   Los procesos de ALV y REA corren en segundo plano sin bloquear la interfaz (RNF-0003, RNF-0010).
   Este diagrama muestra datos y transformaciones; quién llama a quién está en VP-04, VP-06 y VP-12.
 endlegend

@@ -1,9 +1,10 @@
 @startuml AFD-05_GeneracionReportes
-' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-05 Generación de reportes — v01.00 — 27/11/2026
+' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-05 Generación de reportes — v01.01 — 04/12/2026
 ' Variante: lotes secuenciales. Cada etapa recibe el resultado completo de la anterior; el lote lo inicia
 ' la dueña con REP-BTN-GENERAR-REPORTE y termina con un archivo y una fila de historial.
 ' Fuentes: ESP-0021, RNF-0006, ACD-03, ACD-04, DEC-037, DEC-055, DEC-059, DEC-078, seleccion-biblioteca-pdf.md.
 ' Proceso de control equivalente: VP-06.
+' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-037, DEC-059, DEC-078.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
@@ -30,7 +31,7 @@ title AFD-05 Generación de reportes de ventas (ESP-0021): lotes secuenciales
 
 rectangle "Parámetros de la dueña [A]\nREP-CMB-TIPO-REPORTE, REP-CMB-FORMATO-REPORTE\nREP-FEC-FECHA-INICIO, REP-FEC-FECHA-FIN" as PARAM
 database "TBL_REGISTRO_VENTAS\nTBL_DETALLE_VENTAS\n(dueño: VEN)" as VENTAS
-database "TBL_USUARIOS\n(consulta transversal, DEC-059)" as USR
+database "TBL_USUARIOS\n(consulta transversal)" as USR
 database "TBL_REPORTES_VENTAS\n(dueño: REP)" as HIST
 rectangle "Sumidero: archivo\nPDF, Excel o HTML" as ARCHIVO
 
@@ -38,7 +39,7 @@ component "R1 Validar parámetros\ninicio <= fin; tipo válido;\nformato en PDF,
 component "R2 Extraer\nventas con su detalle\ny el usuario responsable" as R2
 component "R3 Filtrar el intervalo\nfecha_hora >= inicio\nY fecha_hora < fin + 1 día" as R3
 component "R4 Consolidar\nmonto recaudado, cantidad de productos,\nfechas y usuario; total recaudado" as R4
-component "R5 Dar formato\ngenerar el archivo\n(PDF con PDFsharp/MigraDoc, DEC-078)" as R5
+component "R5 Dar formato\ngenerar el archivo\n(PDF con PDFsharp/MigraDoc)" as R5
 component "R6 Registrar el historial\ntipo, formato, intervalo, total,\nfecha y ruta del archivo" as R6
 
 PARAM --> R1 : parámetros
@@ -54,9 +55,9 @@ R6 --> HIST : fila del reporte
 
 legend bottom
   Solo el Administrador genera reportes (RNF-0006, matriz de permisos).
-  El intervalo es semiabierto: incluye todo el día final sin depender de la hora (DEC-037).
+  El intervalo es semiabierto: incluye todo el día final sin depender de la hora.
   Unos parámetros inválidos detienen el lote en R1 con su mensaje; no se lee la base ni se crea archivo.
   REP escribe solo TBL_REPORTES_VENTAS; las ventas las lee por IVentas (arista Reportes → Ventas, ACD-03 y ACD-04).
-  DOC usa la misma etapa de formato PDF para el comprobante (DEC-078), pero su emisión no es un flujo en lotes.
+  DOC usa la misma etapa de formato PDF para el comprobante, pero su emisión no es un flujo en lotes.
 endlegend
 @enduml

@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 08.00 |
-| Fecha | 28/11/2026 |
+| Versión | 09.00 |
+| Fecha | 04/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -18,6 +18,7 @@
 | 06.00 | 28/11/2026 | Se agrega OBS-023 de la revisión del PR #204 (RES, issue #102): falta de estructura y evidencia de pruebas en el cuerpo del PR. Se conservan las observaciones anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 07.00 | 28/11/2026 | Se agregan OBS-024 y OBS-025 de la revisión del PR #205 (REP, issue #108): casos de prueba para los nuevos filtros y referencia del issue en el commit documental. Se conservan OBS-001 a OBS-023 de main y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 08.00 | 28/11/2026 | Se agregan OBS-026 a OBS-028 de la revisión del PR #206 (DEV, issue #105): trazabilidad de pruebas nuevas, evidencia del cuerpo del PR y referencia de lista retirada en VP-07. Se documenta la subsanación local de los dos bloqueos con 757 pruebas. Se conservan las entradas anteriores y el alcance parcial; la auditoría #190 sigue pendiente. |
+| 09.00 | 04/12/2026 | Se agregan OBS-029 y OBS-030, de la revisión de coherencia de los diagramas de arquitectura (ACD-03 y GUI-01) al preparar el artículo de arquitectura. No provienen de un PR. Se conservan las entradas anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -91,6 +92,8 @@ No sustituye a otros documentos:
 | OBS-026 | Las tres pruebas nuevas de RegistroDevolucionesSqlPruebas y AgregarPersistenciaRegistraDevolucionesRepositorio carecen de Trait de Especificacion y Tecnica (cuatro métodos, cinco casos). Se ejecutan y pasan, pero no pueden filtrarse por la trazabilidad exigida desde #79; no se pide etiquetar las pruebas antiguas modificadas. | DEV | Calidad | Baja | Nuevo | #206 | DEC-070, plan 09, #105 | |
 | OBS-027 | El cuerpo del PR #206 conserva 689 pruebas y la casilla de CI pendiente. La cabeza ffbe3f3c pasa build-and-test e issue-link; tanto CI como la revisión local confirman 735 pruebas y compilación sin advertencias. Actualizar la evidencia y separar las pruebas automáticas de SQL y recorrido manual no verificados. Es un ajuste documental, no un fallo de CI. | DEV | Documento | Baja | Nuevo | #206 | #105, plantilla de PR, plan de implementación §8 | |
 | OBS-028 | VP-07_OrdenDevolucion.puml todavía indica actualizar DEV-TBL-ORDENES-DEVOLUCION (línea 148), identificador retirado por DEC-083 en favor de DEV-PNL-ORDENES. Es preexistente al PR #206 y su XAML sí usa el panel correcto; alinear la fuente y regenerar su PNG en el issue de seguimiento. No bloquea la implementación. | DEV | Documento | Baja | Nuevo | #206 | DEC-083, ESP-0026, VP-07, #96 | |
+| OBS-029 | ACD-03_MatrizAccesoRepositorio.puml no refleja la lectura H5 de DEC-087: la fila de Lotes muestra `TBL_PRODUCTOS` solo como «R IInvent.», sin la lectura de solo lectura que Lotes hace en su Persistencia, y la leyenda todavía dice que H5 «se eliminó», en referencia a la lectura de Devoluciones que retiró DEC-057. AFD-04 ya muestra la lectura vigente. Alinear la celda y la leyenda y regenerar el PNG. No bloquea: el código sigue DEC-087. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-055, DEC-057, DEC-087, ACD-03, AFD-04 | |
+| OBS-030 | La leyenda de GUI-01_NavegacionGlobalRoles.puml incluye la línea «Modelo objetivo de 13 módulos; el código observado integra solo los registrados.», que describe el estado de la implementación y no la arquitectura, y quedará desactualizada cuando se registren los trece módulos. Retirarla o trasladar esa nota al seguimiento, y regenerar el PNG. No bloquea. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-075, DEC-088, GUI-01 | |
 
 ## 5. Observaciones cerradas
 
@@ -115,6 +118,8 @@ OBS-024 y OBS-025 salen de la revisión del PR #205 (REP, issue #108), cabeza e6
 OBS-026 a OBS-028 salen de la revisión del PR #206 (DEV, issue #105), cabeza ffbe3f3c, el 28/11/2026. Se revisó y ejecutó build/test exclusivamente en C:/dev/ProyectoFarmasil, coincidente con la cabeza remota: 735 pruebas, sin errores ni advertencias. Los bloqueos de identidad de la orden durante la carga asíncrona de edición y de cobertura unitaria del plan 09 quedan en el informe de cambios solicitados; no se archivan como OBS. No se ejecutó la aplicación; SQL quedó sin verificar porque la instancia local no respondió. No se crearon HAL ni se realizó la auditoría #190.
 
 La subsanación autorizada del PR #206 corrige la identidad de la orden al cargar y guardar la edición, descarta las remesas y líneas de selecciones anteriores y completa los casos unitarios de cantidades, proveedor, comentario y stock. Se verificó exclusivamente en el repositorio principal: compilación Release sin errores ni advertencias y 757 pruebas aprobadas (22 casos adicionales, incluidos seis de la regresión de selección). OBS-026 y OBS-028 conservan su propio seguimiento; el cuerpo corregido del PR queda como borrador para publicación por Leyni (OBS-027). Las tres siguen en estado Nuevo; la preparación local no es una fusión.
+
+OBS-029 y OBS-030 salen de la revisión de coherencia de los diagramas de arquitectura hecha el 30/11/2026 al preparar el artículo de arquitectura, con apoyo de un agente de IA. No provienen de la revisión de un PR; las copias de los diagramas usadas en el artículo se generaron aparte y no modifican las fuentes del repositorio.
 
 ## 7. Cobertura de este documento y auditoría pendiente
 

@@ -1,7 +1,8 @@
 @startuml GUI-04_InteraccionVentas
-' FARMASIL_APP | GUIs | v01.00 | 27/11/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
 ' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067, matriz de permisos.
 ' El camino principal detalla ESP-0001; el historial se especifica en la leyenda.
+' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: sin referencias retiradas.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -15,9 +16,9 @@ skinparam ranksep 35
 title GUI-04 Interacción de Ventas en ART-MKP-VEN-0001
 
 state "Venta en preparación [A o T]" as VENTA {
-  state "Catálogo vendible\nBusqueda y filtro terapéutico" as CAT
+  state "Catálogo vendible\nBúsqueda y filtro terapéutico" as CAT
   state "Medicamento seleccionado\nRemesa FEFO sugerida\nCantidad y lote elegibles" as SEL
-  state "Detalle en preparación\nLineas, método de pago y total" as DET
+  state "Detalle en preparación\nLíneas, método de pago y total" as DET
   state "Confirmación de la operación\nRevalidar líneas y método" as VAL #FFF8DC
   state "Venta registrada\nMensaje y registro actualizado" as OK
   [*] --> CAT : abrir [remesas vendibles y pagos activos]
