@@ -3,15 +3,21 @@
                     xmlns:vm="clr-namespace:FarmasilApp.VistaModelo.Principal;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmAlv="clr-namespace:FarmasilApp.VistaModelo.ALV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaAlv="clr-namespace:FarmasilApp.Vista.ALV"
+                    xmlns:vmDev="clr-namespace:FarmasilApp.VistaModelo.DEV;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaDev="clr-namespace:FarmasilApp.Vista.DEV"
                     xmlns:vmInv="clr-namespace:FarmasilApp.VistaModelo.INV;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vmLot="clr-namespace:FarmasilApp.VistaModelo.LOT;assembly=FarmasilApp.VistaModelo"
                     xmlns:vmDoc="clr-namespace:FarmasilApp.VistaModelo.DOC;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaDoc="clr-namespace:FarmasilApp.Vista.DOC"
                     xmlns:vmPag="clr-namespace:FarmasilApp.VistaModelo.PAG;assembly=FarmasilApp.VistaModelo"
                     xmlns:vista="clr-namespace:FarmasilApp.Vista.Principal"
                     xmlns:vistaInv="clr-namespace:FarmasilApp.Vista.INV"
+                    xmlns:vistaLot="clr-namespace:FarmasilApp.Vista.LOT"
                     xmlns:vistaPag="clr-namespace:FarmasilApp.Vista.PAG"
                     xmlns:vmPrv="clr-namespace:FarmasilApp.VistaModelo.PRV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaPrv="clr-namespace:FarmasilApp.Vista.PRV"
+                    xmlns:vmRes="clr-namespace:FarmasilApp.VistaModelo.RES;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaRes="clr-namespace:FarmasilApp.Vista.RES"
                     xmlns:vmUsr="clr-namespace:FarmasilApp.VistaModelo.USR;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaUsr="clr-namespace:FarmasilApp.Vista.USR"
                     xmlns:vmVen="clr-namespace:FarmasilApp.VistaModelo.VEN;assembly=FarmasilApp.VistaModelo"
@@ -35,6 +41,15 @@
     <DataTemplate DataType="{x:Type vmInv:InventarioViewModel}">
         <vistaInv:InventarioView />
     </DataTemplate>
+    <!-- Devoluciones a proveedores (ESP-0025 a ESP-0028). -->
+    <DataTemplate DataType="{x:Type vmDev:DevolucionesViewModel}">
+        <vistaDev:DevolucionesView />
+    </DataTemplate>
+
+    <!-- Gestión de remesas (ESP-0041 a ESP-0044). -->
+    <DataTemplate DataType="{x:Type vmLot:LotesViewModel}">
+        <vistaLot:LotesView />
+    </DataTemplate>
 
     <!-- Consulta de métodos de pago (ESP-0018). -->
     <DataTemplate DataType="{x:Type vmPag:MetodosPagoViewModel}">
@@ -44,6 +59,10 @@
     <!-- Consulta de Proveedores (ESP-0038). -->
     <DataTemplate DataType="{x:Type vmPrv:ProveedoresViewModel}">
         <vistaPrv:ProveedoresView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vmRes:RestriccionesViewModel}">
+        <vistaRes:RestriccionesView />
     </DataTemplate>
 
     <!-- Venta: carrito con contratos simulados (ESP-0001, Issue #89). -->

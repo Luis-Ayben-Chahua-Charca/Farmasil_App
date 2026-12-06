@@ -19,8 +19,12 @@ public sealed class AlertasServicioPruebas
         var repositorio = new AlertasRepositorioFalso();
         repositorio.Retiros.Add(new AlertaConsulta
         {
-            IdLote = 2, Medicamento = "Paracetamol", NumeroLote = "PAR-002",
-            FechaVencimiento = Hoy.AddMonths(5), EsLoteDefectuoso = true, Origen = "Retirado"
+            IdLote = 2,
+            Medicamento = "Paracetamol",
+            NumeroLote = "PAR-002",
+            FechaVencimiento = Hoy.AddMonths(5),
+            EsLoteDefectuoso = true,
+            Origen = "Retirado"
         });
         var resultado = Servicio(repositorio, lotes).Consultar();
         Assert.Equal(2, resultado.Alertas.Count);
@@ -108,15 +112,93 @@ public sealed class AlertasServicioPruebas
         Assert.Empty(servicio.Consultar().Alertas);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-001")]
+    public void ElFiltroDeEstadoAceptaLosValoresDelComboYRechazaLosDemas()
+    {
+        var repositorio = new AlertasRepositorioFalso();
+        var lotes = new LotesFalsos();
+        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
+
+        // Valores del combo de estado: se aceptan.
+        var resultadoPorVencer = Record.Exception(() => servicio.Consultar(filtroEstado: "Por vencer"));
+        Assert.Null(resultadoPorVencer);
+
+        var resultadoRetirados = Record.Exception(() => servicio.Consultar(filtroEstado: "Retirados"));
+        Assert.Null(resultadoRetirados);
+
+        // Un estado fuera del combo es un error de programación (OBS-012).
+        Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Invalido"));
+        Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Desconocido"));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-001")]
+    public void SinRemesasPorVencerNiRetirosLaConsultaDevuelveListaVacia()
+    {
+        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
+        var lotes = new LotesFalsos(); // Sin remesas registradas en Items
+
+        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
+
+        // Act: consulta de una remesa sin alertas ni retiros
+        var resultado = servicio.Consultar(filtroLote: 99, filtroEstado: "Todos");
+
+        // Assert: Valida que el resultado maneje la ausencia de alertas de forma segura
+        Assert.Equal(2, resultado.UmbralMeses);
+        Assert.Equal(new DateOnly(2027, 1, 16), resultado.FechaLimite);
+        Assert.Equal(0, resultado.TotalProximasAVencer);
+        Assert.Empty(resultado.Alertas);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-002")]
+    public void UnRetiroSeMuestraConSuCodigoDigemidYSiLaRemesaEsDefectuosa()
+    {
+        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
+        repositorio.Retiros.Add(new AlertaConsulta
+        {
+            IdRetiro = 5,
+            IdLote = 10,
+            Medicamento = "Amoxicilina 500 mg",
+            NumeroLote = "L-2026-01",
+            FechaVencimiento = new DateOnly(2027, 1, 10),
+            EsLoteDefectuoso = false,
+            AlertaDigemid = "DIG-001",
+            Origen = "Retirados"
+        });
+
+        var lotes = new LotesFalsos();
+        var servicio = Servicio(repositorio, lotes, Rol.Administrador);
+
+        var resultado = servicio.Consultar(filtroLote: 10, filtroEstado: "Retirados");
+
+        var registro = Assert.Single(resultado.Alertas);
+        Assert.Equal(5, registro.IdRetiro);
+        Assert.Equal(10, registro.IdLote);
+        Assert.Equal("Amoxicilina 500 mg", registro.Medicamento);
+        Assert.Equal("L-2026-01", registro.NumeroLote);
+        Assert.False(registro.EsLoteDefectuoso);
+        Assert.Equal("DIG-001", registro.AlertaDigemid);
+        Assert.Equal("Retirados", registro.Origen);
+    }
+
     private static AlertasServicio Servicio(AlertasRepositorioFalso repositorio, LotesFalsos lotes,
         Rol rol = Rol.Administrador) => new(repositorio, lotes, new SesionSimulada(rol), new RelojFijo());
 
     private static DatosRemesaDto Remesa(int id, string numero, DateOnly vencimiento,
         EstadoLote estado = EstadoLote.Disponible, int stock = 10) => new()
-    {
-        IdLote = id, NumeroLote = numero, FechaVencimiento = vencimiento,
-        EstadoLote = estado, StockActual = stock, NombreMedicamento = "Amoxicilina 500 mg"
-    };
+        {
+            IdLote = id,
+            NumeroLote = numero,
+            FechaVencimiento = vencimiento,
+            EstadoLote = estado,
+            StockActual = stock,
+            NombreMedicamento = "Amoxicilina 500 mg"
+        };
 
     private sealed class RelojFijo : TimeProvider
     {

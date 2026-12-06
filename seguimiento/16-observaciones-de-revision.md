@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 02.00 |
-| Fecha | 24/11/2026 |
+| Versión | 09.00 |
+| Fecha | 04/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -12,6 +12,13 @@
 | --- | --- | --- |
 | 01.00 | 24/11/2026 | Se crea el documento y se registra su convención (DEC-085). Primeras observaciones, OBS-001 a OBS-012, tomadas de la revisión de los PR #182, #184, #185, #186 y #187 (sprint S2). El registro es parcial: queda pendiente una auditoría de los PR anteriores (sección 7). |
 | 02.00 | 24/11/2026 | Se agregan OBS-013 a OBS-016, de la revisión del PR #189 (DOC, sprint S2). El registro sigue siendo parcial: la auditoría de los PR anteriores es el issue #190. |
+| 03.00 | 28/11/2026 | Se agregan OBS-017 y OBS-018, de la revisión del PR #199 (DOC, issue #107): trazabilidad de pruebas nuevas y convenciones de rama y commit. El registro sigue siendo parcial; la auditoría del issue #190 no se ha realizado. |
+| 04.00 | 28/11/2026 | Se agregan OBS-019 y OBS-020, de la revisión del PR #200 (ALV, issue #109): evidencia pendiente en el cuerpo del PR y cobertura del traslado de avisos al contexto de interfaz. Se conservan las entradas vigentes de main. El registro sigue siendo parcial; la auditoría #190 no se ha realizado. |
+| 05.00 | 28/11/2026 | Se agregan OBS-021 y OBS-022 de la revisión del PR #201 (REA, issue #110): coherencia del estado documental en trazabilidad y actualización de los casos del plan 09. Se conservan las entradas anteriores y el carácter parcial del registro; la auditoría #190 sigue pendiente. |
+| 06.00 | 28/11/2026 | Se agrega OBS-023 de la revisión del PR #204 (RES, issue #102): falta de estructura y evidencia de pruebas en el cuerpo del PR. Se conservan las observaciones anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
+| 07.00 | 28/11/2026 | Se agregan OBS-024 y OBS-025 de la revisión del PR #205 (REP, issue #108): casos de prueba para los nuevos filtros y referencia del issue en el commit documental. Se conservan OBS-001 a OBS-023 de main y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
+| 08.00 | 28/11/2026 | Se agregan OBS-026 a OBS-028 de la revisión del PR #206 (DEV, issue #105): trazabilidad de pruebas nuevas, evidencia del cuerpo del PR y referencia de lista retirada en VP-07. Se documenta la subsanación local de los dos bloqueos con 757 pruebas. Se conservan las entradas anteriores y el alcance parcial; la auditoría #190 sigue pendiente. |
+| 09.00 | 04/12/2026 | Se agregan OBS-029 y OBS-030, de la revisión de coherencia de los diagramas de arquitectura (ACD-03 y GUI-01) al preparar el artículo de arquitectura. No provienen de un PR. Se conservan las entradas anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -73,6 +80,20 @@ No sustituye a otros documentos:
 | OBS-014 | DOC muestra el éxito y los errores en una etiqueta (`Mensaje`) en lugar de `IMensajeServicio`, como hacen los demás módulos. Viene de la consulta (#169). | DOC | Calidad | Baja | Nuevo | #189, #169 | DEC-072 | |
 | OBS-015 | `MensajesComprobantes.AccesoDenegado` dice «no permite consultar comprobantes» y también se usa al registrar. | DOC | Calidad | Baja | Nuevo | #189 | ESP-0009 | |
 | OBS-016 | La guía de nomenclatura no define identificador para tres controles de la pantalla de DOC: «Limpiar filtros» de las ventas, el código de venta de la ficha y la tabla de detalle de la previsualización. En el #189 se quitaron los identificadores inventados; si esos controles deben tener ID, hay que registrarlos en la guía (DEC-060). | DOC | Documento | Baja | Nuevo | #189 | DEC-060, DEC-077 | |
+| OBS-017 | Las ocho pruebas nuevas de DOC del PR #199 carecen de `Trait("Tecnica", ...)`; las dos de previsualización/PDF usan el ID de un control como `Especificacion` en vez de ESP-0009. La omisión dificulta filtrar la cobertura exigida por DEC-070, aunque las pruebas se ejecutan y pasan. | DOC | Calidad | Baja | Nuevo | #199 | DEC-070, ESP-0009, ESP-0011, ESP-0012 | |
+| OBS-018 | La rama del PR #199 no incluye el número del issue y su único commit no sigue Conventional Commits ni incluye `Refs #107`. Es una desviación de forma del plan §8 y CONTRIBUTING; el PR sí contiene `Closes #107` y pasa `issue-link`. | DOC | Calidad | Baja | Nuevo | #199 | #107, plan de implementación §8, CONTRIBUTING | |
+| OBS-019 | El cuerpo del PR #200 conserva «indicar resultado» y todas las comprobaciones sin marcar, aunque la revisión del SHA 43fde785 confirma build sin advertencias y 648 pruebas correctas (7 de RNF-0010). Debe completar la evidencia y distinguir lo ejecutado de UI/SQL pendiente; es un ajuste documental y no un fallo del proceso. | ALV | Documento | Baja | Nuevo | #200 | #109, plan de implementación §8 | |
+| OBS-020 | La prueba `ElAvisoSeRecibeDesdeElEventoYPermiteNavegarALaConsulta` publica desde el contexto del propio test y no comprueba la rama `SynchronizationContext.Post`. Falta un caso con contexto emisor distinto que verifique que los cambios de propiedades ocurran al procesar la cola de interfaz; el código actual sí deriva el aviso al contexto configurado. | ALV, GEN | Cobertura | Baja | Nuevo | #200 | RNF-0010, DEC-021 | |
+| OBS-021 | El PR #201 marca ILA/ESP-0045 a 0048 como `Concluido`, pero las cuatro filas del módulo 12 en la matriz 04 siguen `Pendiente`. Tras resolver los bloqueos de alcance, alinear el estado documental de ambos artefactos; esta diferencia de seguimiento no demuestra que la implementación esté terminada. | REA | Documento | Baja | Nuevo | #201 | #110, catálogo 04, ILA/ESP-0045 a 0048 | |
+| OBS-022 | El plan 09 de REA enumera filtros de prioridad y origen, pero no la búsqueda parcial por nombre ni la cantidad sugerida calculada y de solo lectura que incorpora el PR #201. Alinear los casos documentales con el contrato que se implementará en #119; el PR actual no cambia código ejecutable. | REA | Documento | Baja | Nuevo | #201 | ESP-0045 a 0047, #119, PEN-033 | |
+| OBS-023 | El cuerpo del PR #204 solo enlaza #102 y enumera ESP-0029 a ESP-0032: omite las secciones Qué cambia, Cómo se probó y el checklist de la plantilla. La revisión del SHA 9c288479 confirma build sin advertencias y 696 pruebas correctas, incluidas 37 de RES; documentar esa evidencia y distinguirla de SQL y recorrido manual pendientes. Es una omisión documental, no un fallo de las pruebas ejecutadas. | RES | Documento | Baja | Nuevo | #204 | #102, plan de implementación §8, plantilla de PR | |
+| OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | REP | Documento | Baja | Nuevo | #205 | ESP-0022, #108, #118, plan 09 | |
+| OBS-025 | El commit documental e65c2e9f del PR #205 no contiene Refs #108. El cuerpo del PR sí incluye Closes #108, por lo que se conserva el vínculo de cierre; falta la referencia exigida por CONTRIBUTING y el plan §8 en el historial. OBS-018 conserva el antecedente del commit DOC y de la rama reutilizada, sin duplicarlo aquí. | REP | Calidad | Baja | Nuevo | #205 | #108, CONTRIBUTING, plan de implementación §8, OBS-018 | |
+| OBS-026 | Las tres pruebas nuevas de RegistroDevolucionesSqlPruebas y AgregarPersistenciaRegistraDevolucionesRepositorio carecen de Trait de Especificacion y Tecnica (cuatro métodos, cinco casos). Se ejecutan y pasan, pero no pueden filtrarse por la trazabilidad exigida desde #79; no se pide etiquetar las pruebas antiguas modificadas. | DEV | Calidad | Baja | Nuevo | #206 | DEC-070, plan 09, #105 | |
+| OBS-027 | El cuerpo del PR #206 conserva 689 pruebas y la casilla de CI pendiente. La cabeza ffbe3f3c pasa build-and-test e issue-link; tanto CI como la revisión local confirman 735 pruebas y compilación sin advertencias. Actualizar la evidencia y separar las pruebas automáticas de SQL y recorrido manual no verificados. Es un ajuste documental, no un fallo de CI. | DEV | Documento | Baja | Nuevo | #206 | #105, plantilla de PR, plan de implementación §8 | |
+| OBS-028 | VP-07_OrdenDevolucion.puml todavía indica actualizar DEV-TBL-ORDENES-DEVOLUCION (línea 148), identificador retirado por DEC-083 en favor de DEV-PNL-ORDENES. Es preexistente al PR #206 y su XAML sí usa el panel correcto; alinear la fuente y regenerar su PNG en el issue de seguimiento. No bloquea la implementación. | DEV | Documento | Baja | Nuevo | #206 | DEC-083, ESP-0026, VP-07, #96 | |
+| OBS-029 | ACD-03_MatrizAccesoRepositorio.puml no refleja la lectura H5 de DEC-087: la fila de Lotes muestra `TBL_PRODUCTOS` solo como «R IInvent.», sin la lectura de solo lectura que Lotes hace en su Persistencia, y la leyenda todavía dice que H5 «se eliminó», en referencia a la lectura de Devoluciones que retiró DEC-057. AFD-04 ya muestra la lectura vigente. Alinear la celda y la leyenda y regenerar el PNG. No bloquea: el código sigue DEC-087. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-055, DEC-057, DEC-087, ACD-03, AFD-04 | |
+| OBS-030 | La leyenda de GUI-01_NavegacionGlobalRoles.puml incluye la línea «Modelo objetivo de 13 módulos; el código observado integra solo los registrados.», que describe el estado de la implementación y no la arquitectura, y quedará desactualizada cuando se registren los trece módulos. Retirarla o trasladar esa nota al seguimiento, y regenerar el PNG. No bloquea. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-075, DEC-088, GUI-01 | |
 
 ## 5. Observaciones cerradas
 
@@ -84,9 +105,25 @@ No sustituye a otros documentos:
 
 OBS-001 a OBS-012 salen de la revisión que R1 (Leyni) pidió, con ayuda de un agente de IA, de los PR #182 (INV), #184 (PRV), #185 (RES), #186 (PAG) y #187 (ALV) del sprint S2, entre el 23 y el 24/11/2026. OBS-013 a OBS-016 salen de la revisión del PR #189 (DOC), el 24/11/2026. La atomicidad entre ALV y LOT, que también salió de la revisión del #187, ya está registrada como `PEN-039` y no se repite aquí.
 
+OBS-017 y OBS-018 salen de la revisión del PR #199 (DOC, issue #107), el 28/11/2026. Los bloqueos de esa revisión se mantienen en el informe de cambios solicitados y no se archivan como OBS.
+
+OBS-019 y OBS-020 salen de la revisión del PR #200 (ALV, issue #109), el 28/11/2026. La corrección de OBS-011 incluida en ese PR se señala en el informe por requerir su propio issue según AGENTS §7; no se cierra aquí antes de una fusión.
+
+OBS-021 y OBS-022 salen de la revisión del PR #201 (REA, issue #110), el 28/11/2026. Los bloqueos de C2/C3 y del acceso a datos se documentaron en el informe de cambios solicitados. La subsanación del mismo PR retira los contadores sin respaldo, corrige el HTML y explicita las lecturas autorizadas; OBS-021 y OBS-022 permanecen abiertas para su propio seguimiento.
+
+OBS-023 sale de la revisión del PR #204 (RES, issue #102), el 28/11/2026. El bloqueo de arquitectura por la lectura de TBL_PRODUCTOS fuera de las excepciones de DEC-055 se documenta en el informe de cambios solicitados y no se archiva como OBS. No se ejecutó la aplicación ni se crearon hallazgos de uso.
+
+OBS-024 y OBS-025 salen de la revisión del PR #205 (REP, issue #108), cabeza e65c2e9f, el 28/11/2026. Se revisó una copia temporal del SHA remoto porque el checkout local conservaba 9286c41f. Los bloqueos de alcance y de preservación de las correcciones DOC del PR #199 se documentan en el informe de cambios solicitados; no se archivan como OBS. La subsanación del mismo PR conserva las correcciones DOC ya fusionadas en #199 y se prepara en un worktree aislado de la cabeza remota; OBS-024 y OBS-025 mantienen su seguimiento propio. No se ejecutó la aplicación ni se crearon hallazgos de uso.
+
+OBS-026 a OBS-028 salen de la revisión del PR #206 (DEV, issue #105), cabeza ffbe3f3c, el 28/11/2026. Se revisó y ejecutó build/test exclusivamente en C:/dev/ProyectoFarmasil, coincidente con la cabeza remota: 735 pruebas, sin errores ni advertencias. Los bloqueos de identidad de la orden durante la carga asíncrona de edición y de cobertura unitaria del plan 09 quedan en el informe de cambios solicitados; no se archivan como OBS. No se ejecutó la aplicación; SQL quedó sin verificar porque la instancia local no respondió. No se crearon HAL ni se realizó la auditoría #190.
+
+La subsanación autorizada del PR #206 corrige la identidad de la orden al cargar y guardar la edición, descarta las remesas y líneas de selecciones anteriores y completa los casos unitarios de cantidades, proveedor, comentario y stock. Se verificó exclusivamente en el repositorio principal: compilación Release sin errores ni advertencias y 757 pruebas aprobadas (22 casos adicionales, incluidos seis de la regresión de selección). OBS-026 y OBS-028 conservan su propio seguimiento; el cuerpo corregido del PR queda como borrador para publicación por Leyni (OBS-027). Las tres siguen en estado Nuevo; la preparación local no es una fusión.
+
+OBS-029 y OBS-030 salen de la revisión de coherencia de los diagramas de arquitectura hecha el 30/11/2026 al preparar el artículo de arquitectura, con apoyo de un agente de IA. No provienen de la revisión de un PR; las copias de los diagramas usadas en el artículo se generaron aparte y no modifican las fuentes del repositorio.
+
 ## 7. Cobertura de este documento y auditoría pendiente
 
-**Este documento no recoge todas las observaciones del proyecto.** Solo contiene las de los cinco PR citados en la sección 6, que son las que estaban a mano al crearlo. Quedan fuera:
+**Este documento no recoge todas las observaciones del proyecto.** Solo contiene las observaciones de los PR citados en la sección 6, registradas al crearlo y en las revisiones posteriores indicadas. Quedan fuera:
 
 - Las observaciones de los demás PR revisados o fusionados desde el sprint S1 (por ejemplo, #167, #168, #169, #174, #176, #181 y #183), cuyo detalle solo quedó en los comentarios de cada PR o en mensajes de revisión que no se conservaron.
 - Cualquier observación de un PR de S1 que se fusionó sin revisión formal.

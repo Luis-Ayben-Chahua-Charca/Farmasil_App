@@ -164,8 +164,8 @@
 | Código ilación | ILA-0009 |
 | --- | --- |
 | Nombre | Registrar comprobante tributario |
-| Versión | 09.00 |
-| Fecha | 24/11/2026 |
+| Versión | 10.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001, ACT-0002 |
 | Fuente | FUE-0002, FUE-0003 |
@@ -173,12 +173,12 @@
 | Código educción | EDU-0003 |
 | Código especificación | ESP-0009 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador' o 'Tecnico'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. Existe al menos una venta registrada en **DB_FARMASIL.TBL_REGISTRO_VENTAS** que no tiene un comprobante tributario en estado 'Emitido'.<br>5. Se carga el mockup **ART-MKP-DOC-0001**. |
-| Procedimiento | 1. El usuario presiona **DOC-BTN-CREAR-COMPROBANTE**.<br>2. El sistema obtiene las ventas sin comprobante en estado 'Emitido' y carga **DOC-PNL-VENTAS** con una tarjeta **DOC-CRD-VENTA** por cada venta, mostrando el código visible calculado a partir de `id_venta` y `fecha_hora` según DEC-048.<br>3. El usuario filtra por código visible en **DOC-SRH-VENTA** o por fecha en **DOC-FEC-FILTRO-VENTA**; solo se aplican los filtros con valor.<br>4. El usuario selecciona una tarjeta mediante **DOC-BTN-SELECCIONAR-VENTA**; el sistema conserva `id_venta` como valor de **DOC-CMB-CODIGO-VENTA** y muestra el código visible de la venta seleccionada.<br>5. El sistema obtiene mediante `IVentas` el monto total y el detalle de la venta (producto, lote, cantidad y precio unitario), y muestra el monto en **DOC-LBL-MONTO-TOTAL**, de solo lectura.<br>6. El usuario selecciona el tipo en **DOC-CMB-TIPO-COMPROBANTE**, registra el número en **DOC-TXT-NUMERO-COMPROBANTE** y la fecha en **DOC-FEC-FECHA-EMISION**.<br>7. El usuario presiona **DOC-BTN-CREAR-COMPROBANTE** y revisa en **DOC-MDL-PREVISUALIZAR-COMPROBANTE** el tipo, número, fecha, venta, detalle de la venta (producto, lote, cantidad, precio unitario y subtotal) y monto total.<br>8. El usuario confirma con **DOC-BTN-CONFIRMAR-EMISION** o vuelve al formulario con **DOC-BTN-CANCELAR-EMISION**; es una sola previsualización, sin un segundo modal de confirmación.<br>9. El sistema valida tipo ('Boleta' o 'Factura'), número y fecha obligatorios, número no duplicado y ausencia de otro comprobante 'Emitido' para la venta.<br>10. El sistema registra el comprobante con `estado_documento` = 'Emitido' en **DB_FARMASIL.TBL_COMPROBANTES_TRIBUTARIOS** y confirma la transacción.<br>11. El sistema muestra "Comprobante registrado correctamente" y actualiza **DOC-TBL-COMPROBANTES**. |
+| Procedimiento | 1. El usuario presiona **DOC-BTN-CREAR-COMPROBANTE**.<br>2. El sistema obtiene las ventas sin comprobante en estado 'Emitido' y carga **DOC-PNL-VENTAS** con una tarjeta **DOC-CRD-VENTA** por cada venta, mostrando el código visible calculado a partir de `id_venta` y `fecha_hora` según DEC-048.<br>3. El usuario filtra por código visible en **DOC-SRH-VENTA** o por fecha en **DOC-FEC-FILTRO-VENTA**; solo se aplican los filtros con valor.<br>4. El usuario selecciona una tarjeta mediante **DOC-BTN-SELECCIONAR-VENTA**; el sistema conserva `id_venta` como valor de **DOC-CMB-CODIGO-VENTA** y muestra el código visible de la venta seleccionada.<br>5. El sistema obtiene mediante `IVentas` el monto total y el detalle de la venta (producto, lote, cantidad y precio unitario), y muestra el monto en **DOC-LBL-MONTO-TOTAL**, de solo lectura.<br>6. El usuario selecciona el tipo en **DOC-CMB-TIPO-COMPROBANTE**, registra el número en **DOC-TXT-NUMERO-COMPROBANTE** y la fecha en **DOC-FEC-FECHA-EMISION**.<br>7. El usuario presiona **DOC-BTN-CREAR-COMPROBANTE** y revisa en **DOC-MDL-PREVISUALIZAR-COMPROBANTE** el tipo, número, fecha, venta, detalle de la venta (producto, lote, cantidad, precio unitario y subtotal) y monto total. Opcionalmente descarga esa previsualización con **DOC-BTN-DESCARGAR-PDF**, sin registrar ni confirmar la emisión; el PDF se identifica como borrador sin validez tributaria y se guarda en Documentos/FarmasilApp/PDF.<br>8. El usuario confirma con **DOC-BTN-CONFIRMAR-EMISION** o vuelve al formulario con **DOC-BTN-CANCELAR-EMISION**; es una sola previsualización, sin un segundo modal de confirmación.<br>9. El sistema valida tipo ('Boleta' o 'Factura'), número y fecha obligatorios, número no duplicado y ausencia de otro comprobante 'Emitido' para la venta.<br>10. El sistema registra el comprobante con `estado_documento` = 'Emitido' en **DB_FARMASIL.TBL_COMPROBANTES_TRIBUTARIOS** y confirma la transacción.<br>11. El sistema muestra "Comprobante registrado correctamente" y actualiza **DOC-TBL-COMPROBANTES**. |
 | Postcondición | 1. El comprobante queda registrado en **DB_FARMASIL.TBL_COMPROBANTES_TRIBUTARIOS** con estado 'Emitido'.<br>2. El comprobante queda asociado a una única venta de **DB_FARMASIL.TBL_REGISTRO_VENTAS**, y esa venta tiene a lo sumo un comprobante 'Emitido'.<br>3. El registro aparece en **DOC-TBL-COMPROBANTES**.<br>4. La venta documentada queda bloqueada para modificación y eliminación directas, según ILA-0003 e ILA-0004. |
 | Código de artefactos asociados | ART-MKP-DOC-0001 |
 | Importancia | Vital |
 | Estado | Pendiente |
-| Comentario | La precondición anterior exigía que **TBL_COMPROBANTES_TRIBUTARIOS** ya tuviera entradas válidas para poder crear un comprobante, lo que hace imposible el primer registro del sistema. Se reemplazó por la precondición correcta: que exista una venta pendiente de documentar.<br>El monto dejó de ser un campo de captura manual: el diccionario no define un campo de monto en la tabla de comprobantes porque el importe pertenece a la venta. Ahora se recupera y se muestra en solo lectura, eliminando la posibilidad de que el comprobante y la venta declaren montos distintos.<br>Se corrigió el artefacto **ART-MKP-DOC--0001**, que tenía doble guion.<br>Queda Pendiente porque `numero_comprobante` no existe en el Diccionario de Datos y la emisión formal de un comprobante lo requiere. Ver Anexo.<br>**Versión 07.00:** alinea la ilación con ESP-0009 v03.00 (AUD-claude-014, AUD-gpt-017; DEC-017): se puede emitir un nuevo comprobante para una venta cuyo comprobante fue anulado.<br>**Versión 08.00:** (issue #83; DEC-048, DEC-061 y DEC-062) la búsqueda de ventas usa **DOC-SRH-VENTA** sobre el código visible derivado de `id_venta` y `fecha_hora`, y el filtro de fecha usa **DOC-FEC-FILTRO-VENTA**. Las ventas pendientes se cargan en **DOC-PNL-VENTAS** como tarjetas **DOC-CRD-VENTA** y se seleccionan con **DOC-BTN-SELECCIONAR-VENTA**; **DOC-CMB-CODIGO-VENTA** conserva `id_venta` como valor de selección. La previsualización de un solo paso muestra tipo, número, fecha, venta, detalle de la venta y monto. Los datos de cliente siguen en PEN-010; el IGV y cualquier declaración o envío a SUNAT/OSE siguen sujetos a PEN-003. La descarga de PDF queda fuera del alcance<br>**Versión 09.00:** (issue #97; DEC-084) el monto y el detalle de la venta se obtienen mediante `IVentas`, no consultando la tabla de ventas; el detalle incluye producto y lote, y el subtotal lo calcula DOC. |
+| Comentario | La precondición anterior exigía que **TBL_COMPROBANTES_TRIBUTARIOS** ya tuviera entradas válidas para poder crear un comprobante, lo que hace imposible el primer registro del sistema. Se reemplazó por la precondición correcta: que exista una venta pendiente de documentar.<br>El monto dejó de ser un campo de captura manual: el diccionario no define un campo de monto en la tabla de comprobantes porque el importe pertenece a la venta. Ahora se recupera y se muestra en solo lectura, eliminando la posibilidad de que el comprobante y la venta declaren montos distintos.<br>Se corrigió el artefacto **ART-MKP-DOC--0001**, que tenía doble guion.<br>Queda Pendiente porque `numero_comprobante` no existe en el Diccionario de Datos y la emisión formal de un comprobante lo requiere. Ver Anexo.<br>**Versión 07.00:** alinea la ilación con ESP-0009 v03.00 (AUD-claude-014, AUD-gpt-017; DEC-017): se puede emitir un nuevo comprobante para una venta cuyo comprobante fue anulado.<br>**Versión 08.00:** (issue #83; DEC-048, DEC-061 y DEC-062) la búsqueda de ventas usa **DOC-SRH-VENTA** sobre el código visible derivado de `id_venta` y `fecha_hora`, y el filtro de fecha usa **DOC-FEC-FILTRO-VENTA**. Las ventas pendientes se cargan en **DOC-PNL-VENTAS** como tarjetas **DOC-CRD-VENTA** y se seleccionan con **DOC-BTN-SELECCIONAR-VENTA**; **DOC-CMB-CODIGO-VENTA** conserva `id_venta` como valor de selección. La previsualización de un solo paso muestra tipo, número, fecha, venta, detalle de la venta y monto. Los datos de cliente siguen en PEN-010; el IGV y cualquier declaración o envío a SUNAT/OSE siguen sujetos a PEN-003. La descarga de PDF queda fuera del alcance<br>**Versión 09.00:** (issue #97; DEC-084) el monto y el detalle de la venta se obtienen mediante `IVentas`, no consultando la tabla de ventas; el detalle incluye producto y lote, y el subtotal lo calcula DOC.<br>**Versión 10.00:** (issue #107; DEC-090) incorpora la descarga opcional del borrador PDF desde la previsualización; sustituye la exclusión de PDF de la versión 08.00. El archivo muestra tipo, número, fechas de emisión y venta, código de venta, producto, lote, cantidad, precio, subtotal y total; no incorpora datos fiscales no disponibles ni envía información a SUNAT/OSE. Descargar no registra el comprobante ni cierra la previsualización. |
 
 | Código ilación | ILA-0010 |
 | --- | --- |
@@ -403,8 +403,8 @@
 | Código ilación | ILA-0021 |
 | --- | --- |
 | Nombre | Generación de reportes de ventas |
-| Versión | 10.00 |
-| Fecha | 08/11/2026 |
+| Versión | 11.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
@@ -412,69 +412,69 @@
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0021 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_REGISTRO_VENTAS** contiene registros válidos.<br>5. La tabla **DB_FARMASIL.TBL_DETALLE_VENTAS** contiene el detalle de productos vendidos.<br>6. La tabla **DB_FARMASIL.TBL_REPORTES_VENTAS** está disponible para almacenar el índice del reporte.<br>7. Se carga el mockup **ART-MKP-REP-0001**. |
-| Procedimiento | 1. El usuario accede al módulo de reportes de ventas.<br>2. El usuario selecciona el tipo de reporte en **REP-CMB-TIPO-REPORTE**.<br>3. El usuario selecciona el formato de salida en **REP-CMB-FORMATO-REPORTE**.<br>4. El usuario registra la fecha de inicio en **REP-FEC-FECHA-INICIO** y la fecha de fin en **REP-FEC-FECHA-FIN**.<br>5. El usuario presiona **REP-BTN-GENERAR-REPORTE**.<br>6. El sistema valida que la fecha de inicio no sea posterior a la fecha de fin.<br>7. El sistema consolida la información de **DB_FARMASIL.TBL_REGISTRO_VENTAS** y **DB_FARMASIL.TBL_DETALLE_VENTAS**, uniéndola con **DB_FARMASIL.TBL_USUARIOS** a partir de `id_usuario`, para el intervalo indicado (desde el inicio de la fecha de inicio hasta el fin de la fecha de fin, de modo que las ventas de todo el último día quedan incluidas), obteniendo el monto recaudado, la cantidad de productos vendidos, las fechas de las transacciones y el usuario responsable de cada venta.<br>8. El sistema registra el índice del nuevo reporte en **DB_FARMASIL.TBL_REPORTES_VENTAS**, con el tipo, el formato, el intervalo y el total recaudado.<br>9. El sistema actualiza **REP-TBL-REPORTES**. |
+| Procedimiento | 1. El usuario accede al módulo de reportes de ventas.<br>2. Selecciona el tipo en **REP-CMB-TIPO-REPORTE** y el formato en **REP-CMB-FORMATO-REPORTE**.<br>3. Registra la fecha de inicio en **REP-FEC-FECHA-INICIO** y la fecha de fin en **REP-FEC-FECHA-FIN**.<br>4. Presiona **REP-BTN-GENERAR-REPORTE**.<br>5. El sistema valida el intervalo y el formato solicitado.<br>6. Consolida **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS**, uniéndolas con **TBL_USUARIOS** mediante `id_usuario`, para obtener montos, cantidades, fechas y responsable de cada venta; incluye todo el día de la fecha fin.<br>7. Registra en **TBL_REPORTES_VENTAS** el tipo, formato, intervalo y total recaudado.<br>8. Actualiza **REP-TBL-REPORTES** y muestra el archivo generado en **REP-PNL-VISTA-PREVIA**; el contenido se representa en **REP-TBL-DETALLE-REPORTE**. |
 | Postcondición | 1. El sistema genera el reporte con la información consolidada del intervalo solicitado.<br>2. El reporte queda registrado en **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>3. El reporte queda disponible para su descarga y para consultas posteriores.<br>4. Las ventas de origen permanecen sin modificación. |
 | Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Pendiente |
-| Comentario | Corresponde a la fase Crear del CRUD. La consulta de un reporte existente, antes mezclada aquí, se separó hacia ILA-0022.<br>La identificación del personal que realizó la venta, que EDU-0010 exige y que la dueña confirmó, se resuelve con el campo `id_usuario` que el Diccionario de Datos v03.00 incorporó a **TBL_REGISTRO_VENTAS**: el responsable se obtiene al generar el reporte uniendo con **TBL_USUARIOS** y no se persiste en **TBL_REPORTES_VENTAS** (ver ESP-0021 v03.00). Ver Anexo.<br>v08.00: el paso 7 explicita la unión con **TBL_USUARIOS**, que la especificación ya realizaba, y se actualiza este comentario, que aún daba por ausente el campo `id_usuario`.<br>v09.00: se descarta el tipo 'Mermas', que no tenía respaldo en EDU-0010 ni había sido solicitado por la dueña, y el índice pasa a guardar el formato y el total recaudado (Diccionario de Datos v06.00).<br>Queda Pendiente porque el dominio cerrado de `tipo_reporte` (criterios de agrupación de las ventas) aún debe confirmarlo la dueña.<br>**Versión 10.00:** alinea la ilación con ESP-0021 v05.00 (AUD-claude-017, AUD-gpt-012; DEC-037). |
+| Comentario | Corresponde a la fase Crear del CRUD. La consulta de un reporte existente se mantiene en ILA-0022.<br>La identificación del personal se obtiene mediante **TBL_REGISTRO_VENTAS.id_usuario** y **TBL_USUARIOS**; `usuario_responsable` forma parte del archivo generado y no es una columna de **TBL_REPORTES_VENTAS** (DEC-001). No se modifica el diccionario de datos.<br>El dominio de `tipo_reporte` y la agrupación por producto siguen pendientes de confirmación de la dueña mediante **PEN-001**. Los ejemplos del mockup no constituyen aprobación del dominio.<br>**Versión 11.00 (issue #108):** C1 mantiene una única pantalla; C2 separa los IDs de vista previa, detalle e historial; C3 no incorpora funciones visuales sin respaldo; C4 conserva el responsable en el archivo aunque el mockup no lo muestre. |
 
 | Código ilación | ILA-0022 |
 | --- | --- |
 | Nombre | Consulta de reportes de ventas |
-| Versión | 07.00 |
-| Fecha | 05/09/2026 |
+| Versión | 08.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
 | Experto | Ninguno |
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0022 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Debe existir al menos un reporte registrado en **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>4. Se carga el mockup **ART-MKP-REP-0002**. |
-| Procedimiento | 1. El usuario accede al módulo de reportes de ventas.<br>2. El usuario presiona **REP-BTN-LEER-REPORTE**.<br>3. El sistema consulta **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>4. El sistema despliega en **REP-TBL-REPORTES** el identificador, el tipo, el período y el total recaudado de cada reporte.<br>5. El usuario selecciona un reporte y el sistema lo visualiza en el formato con el que fue generado, en modo de solo lectura. |
-| Postcondición | 1. El reporte queda disponible para su consulta.<br>2. La información se presenta correctamente en **REP-TBL-REPORTES**.<br>3. No se modifica ninguna información en **DB_FARMASIL.TBL_REPORTES_VENTAS**. |
-| Código de artefactos asociados | ART-MKP-REP-0002 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Existe al menos un reporte en **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>4. Se carga el mockup único **ART-MKP-REP-0001**. |
+| Procedimiento | 1. El usuario accede al módulo de reportes.<br>2. Introduce opcionalmente un identificador o tipo de reporte en **REP-SRH-REPORTE**.<br>3. Presiona **REP-BTN-LEER-REPORTE**.<br>4. El sistema consulta **TBL_REPORTES_VENTAS**; si se indicó un criterio, filtra por `id_reporte` o `tipo_reporte`; si no, muestra todos los reportes.<br>5. Despliega en **REP-TBL-REPORTES** el identificador, tipo, fecha de inicio, fecha de fin, formato y total recaudado.<br>6. Al seleccionar un reporte, abre el archivo en su formato original y en modo de solo lectura dentro de **REP-PNL-VISTA-PREVIA**.<br>7. El archivo conserva la identificación del personal responsable de cada venta, obtenida mediante `id_usuario` y **TBL_USUARIOS**. |
+| Postcondición | 1. El reporte queda disponible para su consulta.<br>2. El índice se presenta en **REP-TBL-REPORTES** y el archivo en **REP-PNL-VISTA-PREVIA**.<br>3. No se modifica **TBL_REPORTES_VENTAS** ni las tablas de ventas de origen. |
+| Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Corresponde a la fase Leer del CRUD. Se precisó que el reporte se visualiza en el formato con el que fue generado, en lugar de permitir elegir formato durante la consulta, lo que habría implicado regenerarlo. |
+| Comentario | Corresponde a la fase Leer del CRUD. El archivo se visualiza en el formato con el que fue generado, sin regenerarlo.<br>Se incorporan los filtros opcionales por `id_reporte` o `tipo_reporte`, aceptados por el criterio C3 de la sección 7; no requieren columnas nuevas.<br>**REP-TBL-REPORTES** identifica el historial/índice; **REP-PNL-VISTA-PREVIA** contiene el archivo y **REP-TBL-DETALLE-REPORTE** identifica su tabla de contenido. Las tarjetas «Reportes Recientes» no constituyen una operación independiente ni agregan funcionalidad al alcance.<br>El acceso a reportes corresponde al rol Administrador, conforme a RNF-0006 y a la Matriz de Permisos.<br>**Versión 08.00 (issue #108):** se unifica la pantalla (C1), se corrigen los IDs (C2), se incorporan filtros opcionales (C3) y se conservan identificador, intervalo y total recaudado aunque el mockup no muestre todos esos datos (C4). |
 
 | Código ilación | ILA-0023 |
 | --- | --- |
 | Nombre | Actualización del intervalo de un reporte de ventas |
-| Versión | 04.00 |
-| Fecha | 08/11/2026 |
+| Versión | 05.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
 | Experto | Ninguno |
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0023 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. La tabla **DB_FARMASIL.TBL_REPORTES_VENTAS** contiene al menos un reporte generado.<br>4. Se carga el mockup **ART-MKP-REP-0002**.<br>5. **REP-BTN-ACTUALIZAR-REPORTE** se encuentra activo. |
-| Procedimiento | 1. El usuario selecciona un reporte desde **REP-TBL-REPORTES**.<br>2. El usuario presiona **REP-BTN-ACTUALIZAR-REPORTE**.<br>3. El sistema carga el mockup **ART-MKP-REP-0003** con el intervalo actual del reporte.<br>4. El usuario modifica **REP-FEC-FECHA-INICIO** o **REP-FEC-FECHA-FIN**.<br>5. El usuario presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**.<br>6. El sistema valida el nuevo intervalo.<br>7. El sistema recalcula el reporte, con el mismo intervalo que ILA-0021 (las ventas de todo el último día quedan incluidas), consultando en modo de solo lectura **DB_FARMASIL.TBL_REGISTRO_VENTAS** y **DB_FARMASIL.TBL_DETALLE_VENTAS**, unidas con **DB_FARMASIL.TBL_USUARIOS** para conservar el responsable de cada venta, y lo regenera en el formato con el que fue creado.<br>8. El sistema actualiza únicamente el registro del reporte en **DB_FARMASIL.TBL_REPORTES_VENTAS**: intervalo, total recaudado, fecha de generación y ruta del archivo.<br>9. El sistema actualiza **REP-TBL-REPORTES**. |
-| Postcondición | 1. El reporte queda actualizado con el nuevo intervalo en **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>2. **DB_FARMASIL.TBL_REGISTRO_VENTAS** y **DB_FARMASIL.TBL_DETALLE_VENTAS** permanecen sin ninguna modificación.<br>3. Los cambios son visibles en **REP-TBL-REPORTES**. |
-| Código de artefactos asociados | ART-MKP-REP-0002, ART-MKP-REP-0003 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. **TBL_REPORTES_VENTAS** contiene al menos un reporte.<br>4. Se carga el mockup único **ART-MKP-REP-0001**.<br>5. **REP-BTN-ACTUALIZAR-REPORTE** se encuentra activo. |
+| Procedimiento | 1. El usuario selecciona un reporte en **REP-TBL-REPORTES**.<br>2. Presiona **REP-BTN-ACTUALIZAR-REPORTE**.<br>3. El sistema habilita el modo de edición del intervalo dentro de **ART-MKP-REP-0001** y carga las fechas actuales en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN**.<br>4. El usuario modifica una o ambas fechas y presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**.<br>5. El sistema valida el intervalo y recalcula el reporte consultando en modo de solo lectura **TBL_REGISTRO_VENTAS**, **TBL_DETALLE_VENTAS** y **TBL_USUARIOS** mediante `id_usuario`, aplicando el mismo criterio de fechas de ILA-0021.<br>6. Regenera el archivo en el formato original.<br>7. Actualiza únicamente el registro correspondiente en **TBL_REPORTES_VENTAS**: intervalo, total recaudado, fecha de generación y ruta del archivo.<br>8. Actualiza **REP-TBL-REPORTES** y **REP-PNL-VISTA-PREVIA**. |
+| Postcondición | 1. El reporte queda actualizado con el nuevo intervalo en **TBL_REPORTES_VENTAS**.<br>2. **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS** permanecen sin modificaciones.<br>3. Los cambios son visibles en **REP-TBL-REPORTES** y **REP-PNL-VISTA-PREVIA**. |
+| Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Reemplaza a la antigua ilación "Restricción de modificación", que no describía una operación sino la ausencia de ella, dejando incompleta la fase Actualizar del CRUD. Solo actualiza el índice y los parámetros del reporte, nunca las ventas de origen.<br>Los campos Versión y Código educción contenían texto explicativo entre paréntesis; se trasladó a este comentario para que ambos campos conserven únicamente su valor codificado.<br>EDU-0010 v05.00 amplió formalmente el alcance del módulo para autorizar la administración de los reportes generados, por lo que esta ilación ya no contradice a su requisito padre.<br>**Versión 03.00:** la regeneración consolida los mismos datos que ILA-0021, incluido el responsable de cada venta, y conserva el formato original del reporte.<br>**Versión 04.00:** alinea la ilación con ESP-0023 v04.00 (AUD-claude-017, AUD-gpt-012; DEC-037). |
+| Comentario | Corresponde a la fase Actualizar del CRUD. La edición del intervalo se realiza dentro de **ART-MKP-REP-0001**; no se utiliza una pantalla adicional.<br>Aunque el mockup no muestra un botón separado para confirmar, **REP-BTN-CONFIRMAR-ACTUALIZACION** se conserva porque la especificación exige confirmar la regeneración antes de guardar los cambios (C4).<br>**Versión 05.00 (issue #108):** se corrigen las referencias a pantallas inexistentes (C1) y se conserva la confirmación exigida por la especificación (C4). |
 
 | Código ilación | ILA-0024 |
 | --- | --- |
 | Nombre | Eliminación de un reporte de ventas generado |
-| Versión | 02.00 |
-| Fecha | 05/09/2026 |
+| Versión | 03.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
 | Experto | Ninguno |
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0024 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. La tabla **DB_FARMASIL.TBL_REPORTES_VENTAS** contiene al menos un reporte generado.<br>4. Se carga el mockup **ART-MKP-REP-0002**.<br>5. **REP-BTN-ELIMINAR-REPORTE** se encuentra activo. |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. **TBL_REPORTES_VENTAS** contiene al menos un reporte.<br>4. Se carga el mockup único **ART-MKP-REP-0001**.<br>5. **REP-BTN-ELIMINAR-REPORTE** se encuentra activo. |
 | Procedimiento | 1. El usuario selecciona un reporte desde **REP-TBL-REPORTES**.<br>2. El usuario presiona **REP-BTN-ELIMINAR-REPORTE**.<br>3. El sistema carga el modal **REP-MDL-CONFIRMAR-ELIMINACION** con el mensaje **REP-TXT-MSJ**: "¿Está seguro de eliminar este reporte? Las ventas originales no se verán afectadas."<br>4. Si el usuario presiona **REP-BTN-CONFIRMAR-SI**, el sistema elimina el índice y el archivo asociado de **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>5. Si el usuario presiona **REP-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin cambios.<br>6. El sistema actualiza **REP-TBL-REPORTES**. |
 | Postcondición | 1. El reporte queda eliminado de **DB_FARMASIL.TBL_REPORTES_VENTAS**.<br>2. **DB_FARMASIL.TBL_REGISTRO_VENTAS** y **DB_FARMASIL.TBL_DETALLE_VENTAS** permanecen íntegras y sin cambios.<br>3. El reporte deja de mostrarse en **REP-TBL-REPORTES**. |
-| Código de artefactos asociados | ART-MKP-REP-0002 |
+| Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Reemplaza a la antigua ilación "Restricción de eliminación". Solo elimina el reporte generado, que es un archivo de salida sin referencias foráneas, nunca las ventas de origen. La eliminación física es legítima en este caso.<br>Los campos Versión y Código educción contenían texto explicativo entre paréntesis; se trasladó a este comentario.<br>EDU-0010 v05.00 amplió formalmente el alcance del módulo, por lo que esta ilación ya no contradice a su requisito padre. |
+| Comentario | Corresponde a la fase Eliminar del CRUD. Solo elimina el reporte generado y su archivo, nunca las ventas de origen. La confirmación se representa mediante **REP-MDL-CONFIRMAR-ELIMINACION**, **REP-BTN-CONFIRMAR-SI** y **REP-BTN-CONFIRMAR-NO** dentro de la pantalla única.<br>**Versión 03.00 (issue #108):** se unifica la referencia de la operación con la pantalla única **ART-MKP-REP-0001**, conforme a C1. |
 ---
 
 # Módulo 7 — Gestión de devoluciones a proveedores (EDU-0011)
@@ -824,7 +824,7 @@
 | `ART-MKP-USR-0001` a `ART-MKP-USR-0004` | Módulo completo, prefijo **USR** | Atendido: pantalla única publicada y catálogo adecuado en el issue #66 (DEC-042, DEC-068). Gestión de usuarios (EDU-0013). |
 | `ART-MKP-PRV-0001` | Módulo completo, prefijo **PRV** | Atendido: pantalla única publicada y catálogo adecuado en el issue #81 (DEC-042). Gestión de proveedores (EDU-0014). |
 | `ART-MKP-REA-0001` a `ART-MKP-REA-0004` | Módulo completo, prefijo **REA** | Mockups aún no diseñados. Gestión de reabastecimiento (EDU-0016). |
-| `ART-MKP-COT-0001` a `ART-MKP-COT-0004` | Módulo completo, prefijo **COT** | Mockups aún no diseñados. Gestión de comparación de precios de proveedores (EDU-0017). |
+| `ART-MKP-COT-0001` | Módulo completo, prefijo **COT** | Atendido: pantalla única publicada y catálogo adecuado en el issue #106 (DEC-042, DEC-091). Gestión de comparación de precios de proveedores (EDU-0017). |
 
 Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura de Mockups antes de trasladarse a las especificaciones.
 
@@ -836,7 +836,7 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 2. **Catálogo de fuentes.** Siete ilaciones citan el Registro de Entrevista 1 sin código FUE, porque no existe un catálogo de fuentes en el proyecto. Los códigos FUE-0001 a FUE-0005 se usan sin que ningún documento defina a qué corresponden.
 3. ~~**Catálogo de actores.**~~ **Resuelto** con `diseno/07-matriz-permisos.md`, que define ACT-0001 y ACT-0002. Texto original: ACT-0001 y ACT-0002 se usan en las tres etapas sin estar definidos en ninguna parte. La corrección del actor en las ilaciones del módulo 7 se hizo por coherencia con su educción, no contra un catálogo.
 4. ~~**Generación automática de la lista de reabastecimiento.**~~ **Resuelto el 13/10/2026** con RNF-0010, que documenta en un solo requisito ambos procesos programados. Texto original: no existía todavía un requisito no funcional formal que documente el proceso periódico (cada ~15 días) que compara `TBL_PRODUCTOS.stock_minimo` contra el stock consolidado y genera los ítems automáticos en `TBL_LISTA_REABASTECIMIENTO`. Es la misma situación, ya conocida, de la generación automática de alertas de vencimiento que documenta ILA-0013 sin que exista el RNF correspondiente (ver huecos abiertos de `04-trazabilidad.md`, punto 7). Se recomienda resolver ambos casos juntos en un mismo requisito no funcional de "procesos programados del sistema".
-5. **Formato exacto del archivo CSV de exportación por proveedor.** Esta revisión define su contenido (medicamento, cantidad, precio) pero no las columnas exactas ni el formato de archivo; debe definirse al diseñar el mockup `ART-MKP-COT-0002`.
+5. **Formato exacto del archivo CSV de exportación por proveedor.** Esta revisión define su contenido general (medicamento, cantidad sugerida que REA calcula según PEN-033 y entrega por `IReabastecimiento`, precio), pero las reglas exactas de selección e ítems/columnas siguen pendientes de confirmación con la dueña (PEN-002) en la pantalla única `ART-MKP-COT-0001`.
 
 ---
 
@@ -925,78 +925,78 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código ilación | ILA-0045 |
 | --- | --- |
 | Nombre | Incorporación manual de ítem a la lista de reabastecimiento |
-| Versión | 02.00 |
-| Fecha | 13/10/2026 |
+| Versión | 04.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0016 |
 | Código especificación | ESP-0045 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_PRODUCTOS** tiene al menos un medicamento con `estado_producto` = 'Disponible'.<br>5. Se carga el mockup **ART-MKP-REA-0001**.<br>6. El botón **REA-BTN-CREAR-ITEM** se encuentra habilitado. |
-| Procedimiento | 1. La dueña accede al módulo de gestión de reabastecimiento.<br>2. La dueña selecciona el medicamento a incorporar en **REA-CMB-PRODUCTO**.<br>3. La dueña selecciona la prioridad del ítem en **REA-CMB-PRIORIDAD**, con los valores 'Normal' o 'Urgente'.<br>4. El sistema registra automáticamente la fecha de inclusión y la muestra en **REA-LBL-FECHA-INCLUSION**, que no es editable.<br>5. La dueña presiona **REA-BTN-CREAR-ITEM**.<br>6. El sistema valida que el medicamento no tenga ya un ítem pendiente en la lista.<br>7. El sistema registra el ítem en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** con `origen` = 'Manual'.<br>8. El sistema actualiza **REA-TBL-LISTA-REABASTECIMIENTO**. |
-| Postcondición | 1. El ítem queda almacenado en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** con `origen` = 'Manual'.<br>2. El ítem aparece en **REA-TBL-LISTA-REABASTECIMIENTO**, resaltado en rojo si su prioridad es 'Urgente'.<br>3. El ítem queda disponible para ser cotizado según EDU-0017. |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. **IInventario** ofrece al menos un medicamento con estado `Disponible`.<br>5. Se carga el mockup **ART-MKP-REA-0001**.<br>6. El botón **REA-BTN-CREAR-ITEM** se encuentra habilitado. |
+| Procedimiento | 1. La dueña abre el módulo REA en **ART-MKP-REA-0001**.<br>2. Selecciona un medicamento disponible en **REA-CMB-PRODUCTO** y la prioridad **REA-CMB-PRIORIDAD** (`Normal` o `Urgente`).<br>3. El sistema muestra el origen `Manual` en **REA-LBL-ORIGEN** y la fecha del sistema en **REA-LBL-FECHA-INCLUSION**, ambos de solo lectura.<br>4. El sistema obtiene nombre, estado y `stock_minimo` mediante **IInventario.ObtenerMedicamento(idProducto)**, y el stock vendible mediante **VW_STOCK_VENDIBLE**, según **DEC-055/056** (las remesas `Disponible` no vencidas; si no hay remesas, se toma 0); calcula `MAX(stock_minimo − stock vendible, 0)` y lo muestra en **REA-NUM-CANTIDAD-SUGERIDA**, de solo lectura.<br>5. La dueña pulsa **REA-BTN-CREAR-ITEM**.<br>6. El sistema valida que el medicamento exista y esté `Disponible`, que la prioridad pertenezca a (`Normal`, `Urgente`) y que todavía no exista un ítem para ese `id_producto` (DEC-020).<br>7. Registra en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** únicamente (`id_producto`, `origen`=`Manual`, `prioridad`, `fecha_inclusion`). No registra la cantidad sugerida.<br>8. Actualiza **REA-TBL-LISTA-REABASTECIMIENTO**; destaca en rojo la prioridad `Urgente`. |
+| Postcondición | 1. El ítem está registrado con `origen`=`Manual` y es único por medicamento (DEC-020).<br>2. **REA-TBL-LISTA-REABASTECIMIENTO** muestra el ítem; `Urgente` se destaca en rojo.<br>3. La fecha de inclusión y la cantidad sugerida son visibles sin permitir su edición; la segunda no se persiste.<br>4. El ítem queda disponible para cotizaciones (EDU-0017). |
 | Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | Ilación nueva, derivada de la Entrevista 3. Complementa la incorporación automática que realiza el proceso periódico del sistema (condición 2 de RNF-0010): permite a la dueña agregar manualmente productos que no están por agotarse pero que desea cotizar igual, por ejemplo una oferta detectada en el catálogo de un proveedor.<br>Queda Pendiente porque el mockup **ART-MKP-REA-0001** aún no ha sido diseñado. |
+| Estado | Concluido |
+| Comentario | La incorporación manual complementa, sin sustituir, la generación quincenal automática de RNF-0010, condición 2. **Versión 03.00 (issue #110, DEC-042 C1-C4):** se utiliza una sola pantalla **ART-MKP-REA-0001**, se documentan fecha, origen y cantidad sugerida calculada sin persistencia según **PEN-033**, y se conserva la prioridad `Normal`/`Urgente`. El botón visual «Generar Lista» no crea una quinta operación manual; el alcance permanece provisional (PEN-033).<br>**Versión 04.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056). |
 
 | Código ilación | ILA-0046 |
 | --- | --- |
 | Nombre | Consulta de la lista de reabastecimiento |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 03.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0016 |
 | Código especificación | ESP-0046 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. Se carga el mockup **ART-MKP-REA-0002**. |
-| Procedimiento | 1. La dueña accede al módulo de gestión de reabastecimiento.<br>2. La dueña aplica los filtros disponibles: prioridad en **REA-CMB-FILTRO-PRIORIDAD** u origen en **REA-CMB-FILTRO-ORIGEN**.<br>3. La dueña presiona **REA-BTN-LEER-ITEM**.<br>4. El sistema consulta **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** y resuelve el nombre del medicamento contra **DB_FARMASIL.TBL_PRODUCTOS**.<br>5. El sistema muestra los resultados en **REA-TBL-LISTA-REABASTECIMIENTO**, ordenados con los ítems 'Urgente' primero y resaltados en rojo. |
-| Postcondición | 1. Los ítems consultados se visualizan en **REA-TBL-LISTA-REABASTECIMIENTO**, con los urgentes resaltados y listados primero.<br>2. No se modifica ninguna información en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**. |
-| Código de artefactos asociados | ART-MKP-REA-0001, ART-MKP-REA-0002 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada y la conexión funciona.<br>2. El usuario tiene sesión activa con rol `Administrador`.<br>3. Se carga la pantalla única **ART-MKP-REA-0001**. |
+| Procedimiento | 1. La dueña entra al módulo de reabastecimiento en **ART-MKP-REA-0001**.<br>2. Opcionalmente escribe un nombre o parte del nombre en **REA-SRH-PRODUCTO**, selecciona una prioridad en **REA-CMB-FILTRO-PRIORIDAD** y/o un origen en **REA-CMB-FILTRO-ORIGEN** (sin filtros muestra todo).<br>3. Presiona **REA-BTN-LEER-ITEM**.<br>4. El sistema consulta su tabla **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**; obtiene nombre, estado y `stock_minimo` mediante **IInventario.ObtenerMedicamento(idProducto)** y el stock vendible mediante la vista autorizada **VW_STOCK_VENDIBLE** (DEC-055/056), tomando 0 si no hay fila. REA no consulta directamente **TBL_PRODUCTOS**.<br>5. Filtra por coincidencia parcial del nombre, prioridad y origen según los valores seleccionados; ordena primero `Urgente` y después el resto.<br>6. Calcula para cada fila `cantidad_sugerida = MAX(stock_minimo − stock vendible, 0)`, de solo lectura, sin añadir columnas persistidas.<br>7. Carga **REA-TBL-LISTA-REABASTECIMIENTO** con (producto, stock vendible, stock mínimo, cantidad sugerida, prioridad, origen, fecha de inclusión) y destaca en rojo los `Urgente`.<br>8. No muestra indicadores de resumen sin respaldo de alcance (DEC-042, C3), incluido `Pendientes de cotizar` (DEC-052). |
+| Postcondición | 1. La consulta muestra filas coherentes con los filtros y el orden requerido.<br>2. Los datos calculados de stock y cantidad sugerida se presentan solo para consulta.<br>3. **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** permanece sin modificación. |
+| Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | Es la vista desde la que la dueña decide qué ítems enviar a cotizar según EDU-0017. El resaltado en rojo de los ítems urgentes es el componente de interfaz solicitado explícitamente en la Entrevista 3.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-REA-0002**. |
+| Estado | Concluido |
+| Comentario | La consulta mantiene los filtros existentes por prioridad y origen e incorpora la búsqueda opcional por producto aceptada por C3 de DEC-042 (DEC-061). **Versión 02.00 (issue #110):** se usa solo **ART-MKP-REA-0001**, se distinguen componentes de consulta y ficha (C2), se leen stock vendible/stock mínimo sin cambiar el esquema (DEC-040/056), y la cantidad sugerida es informativa, no persistida (PEN-033). Se retira de REA «Pendientes de cotizar» (DEC-052); los otros indicadores de resumen se excluyen por C3 de DEC-042.<br>**Versión 03.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056). |
 
 | Código ilación | ILA-0047 |
 | --- | --- |
 | Nombre | Actualización de ítem de la lista de reabastecimiento |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 03.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0016 |
 | Código especificación | ESP-0047 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-REA-0003**. |
-| Procedimiento | 1. La dueña selecciona un ítem en **REA-TBL-LISTA-REABASTECIMIENTO**.<br>2. La dueña presiona **REA-BTN-ACTUALIZAR-ITEM**.<br>3. El sistema carga el mockup **ART-MKP-REA-0003** con la información vigente del ítem.<br>4. La dueña modifica la prioridad en **REA-CMB-PRIORIDAD**. El medicamento y el origen, mostrados de solo lectura, no se modifican.<br>5. La dueña presiona **REA-BTN-CONFIRMAR-ACTUALIZACION**.<br>6. El sistema actualiza el registro en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>7. El sistema actualiza **REA-TBL-LISTA-REABASTECIMIENTO**. |
-| Postcondición | 1. La prioridad del ítem queda actualizada en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>2. El medicamento y el origen permanecen inalterados.<br>3. Los cambios se reflejan en **REA-TBL-LISTA-REABASTECIMIENTO**. |
-| Código de artefactos asociados | ART-MKP-REA-0001, ART-MKP-REA-0003 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada y la conexión funciona.<br>2. El usuario tiene sesión activa con rol `Administrador`.<br>3. Hay ítems en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>4. Se muestra **ART-MKP-REA-0001** en modo de consulta/ficha. |
+| Procedimiento | 1. La dueña selecciona un ítem en **REA-TBL-LISTA-REABASTECIMIENTO** de **ART-MKP-REA-0001**.<br>2. Pulsa **REA-BTN-ACTUALIZAR-ITEM** para entrar en modo edición.<br>3. El sistema carga la ficha en la misma pantalla; muestra **REA-CMB-PRODUCTO**, **REA-LBL-ORIGEN** y **REA-LBL-FECHA-INCLUSION** como solo lectura, y **REA-NUM-CANTIDAD-SUGERIDA** como cantidad calculada `MAX(stock_minimo − stock vendible, 0)`, también de solo lectura; el mínimo se obtiene por **IInventario** y el stock vendible por **VW_STOCK_VENDIBLE** (DEC-055/056).<br>4. La dueña solo modifica **REA-CMB-PRIORIDAD** (`Normal` o `Urgente`).<br>5. Confirma con **REA-BTN-CONFIRMAR-ACTUALIZACION** («Guardar cambios»).<br>6. El sistema valida la prioridad y actualiza únicamente `prioridad` del ítem en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>7. Refresca la tabla sin guardar cantidad sugerida. |
+| Postcondición | 1. Se actualiza solo la prioridad del ítem.<br>2. `id_producto`, `origen` y `fecha_inclusion` permanecen sin cambios.<br>3. La cantidad sugerida sigue siendo calculada, de solo lectura y sin persistencia.<br>4. La tabla refleja la prioridad actualizada. |
+| Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Media |
-| Estado | Pendiente |
-| Comentario | Permite reclasificar como 'Urgente' un ítem que entró originalmente con prioridad 'Normal', por ejemplo si el stock cae más rápido de lo previsto entre un escaneo periódico y otro. El medicamento y el origen se declaran de solo lectura por el mismo criterio que en el resto del catálogo: reasignar la identidad de un ítem ya existente equivaldría a crear uno nuevo.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-REA-0003**. |
+| Estado | Concluido |
+| Comentario | Se preserva la identidad del ítem y su origen. **Versión 02.00 (issue #110, DEC-042 C1/C4 y DEC-046):** actualización en dos pasos en la pantalla única **ART-MKP-REA-0001**. Solo cambia prioridad, no producto, origen, fecha ni cantidad sugerida (PEN-033).<br>**Versión 03.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056). |
 
 | Código ilación | ILA-0048 |
 | --- | --- |
 | Nombre | Eliminación de ítem de la lista de reabastecimiento |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 03.00 |
+| Fecha | 28/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0016 |
 | Código especificación | ESP-0048 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-REA-0004**. |
-| Procedimiento | 1. La dueña selecciona un ítem en **REA-TBL-LISTA-REABASTECIMIENTO**.<br>2. La dueña presiona **REA-BTN-ELIMINAR-ITEM**.<br>3. El sistema muestra el modal **REA-MDL-CONFIRMAR-ELIMINACION** con el mensaje **REA-TXT-MSJ**: "¿Está seguro de quitar este ítem de la lista de reabastecimiento?"<br>4. Si la dueña presiona **REA-BTN-CONFIRMAR-SI**, el sistema elimina el registro de **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>5. Si la dueña presiona **REA-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin realizar cambios.<br>6. El sistema actualiza **REA-TBL-LISTA-REABASTECIMIENTO**. |
-| Postcondición | 1. El ítem queda eliminado de **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>2. El ítem deja de mostrarse en **REA-TBL-LISTA-REABASTECIMIENTO**.<br>3. No se produce ninguna violación de integridad referencial: ninguna otra tabla depende de un ítem de esta lista. |
-| Código de artefactos asociados | ART-MKP-REA-0001, ART-MKP-REA-0004 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada y la conexión funciona.<br>2. El usuario tiene sesión activa con rol `Administrador`.<br>3. Hay al menos un ítem en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO**.<br>4. Está cargado **ART-MKP-REA-0001**. |
+| Procedimiento | 1. La dueña selecciona el ítem en **REA-TBL-LISTA-REABASTECIMIENTO** de **ART-MKP-REA-0001** y pulsa **REA-BTN-ELIMINAR-ITEM**.<br>2. El sistema abre **REA-MDL-CONFIRMAR-ELIMINACION** (sobre la misma pantalla) y muestra en **REA-TXT-MSJ**: «¿Está seguro de quitar este ítem de la lista de reabastecimiento?».<br>3. Si pulsa **REA-BTN-CONFIRMAR-NO**, se cierra el modal sin cambios.<br>4. Si pulsa **REA-BTN-CONFIRMAR-SI**, se elimina físicamente de **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** solo el ítem seleccionado.<br>5. El sistema actualiza **REA-TBL-LISTA-REABASTECIMIENTO**. |
+| Postcondición | 1. El ítem seleccionado deja de existir y de mostrarse en la lista cuando se confirma.<br>2. El resto de ítems y las cotizaciones históricas del medicamento permanecen inalterados.<br>3. La restricción de unicidad por producto (DEC-020) permite incorporar de nuevo el medicamento después de la eliminación.<br>4. Cancelar no modifica la base de datos. |
+| Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | La eliminación es física, a diferencia de la mayoría del catálogo, porque las cotizaciones de EDU-0017 se asocian al medicamento y al proveedor, no al ítem de esta lista. Quitar un ítem significa que ya fue pedido o que se decidió no cotizarlo.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-REA-0004**. |
+| Estado | Concluido |
+| Comentario | La baja sigue siendo física porque las cotizaciones no dependen del identificador del ítem. **Versión 02.00 (issue #110, DEC-042 C1/C4; DEC-047):** el modal se integra en **ART-MKP-REA-0001** sin citar pantallas inexistentes 0002–0004. La eliminación permite reingreso posterior del mismo producto conforme a DEC-020.<br>**Versión 03.00 (28/11/2026, subsanación PR #201):** se conserva la baja con confirmación y cancelación, sin actualización de contadores fuera de alcance. |
 
 ---
 
@@ -1005,8 +1005,8 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código ilación | ILA-0049 |
 | --- | --- |
 | Nombre | Registro de cotización de proveedor |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
@@ -1014,69 +1014,69 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0049 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_PROVEEDORES** tiene al menos un proveedor con `estado` = 'Activo'.<br>5. La tabla **DB_FARMASIL.TBL_PRODUCTOS** tiene entradas válidas.<br>6. Se carga el mockup **ART-MKP-COT-0001**. |
-| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a cotizar en **COT-CMB-PRODUCTO**.<br>3. La dueña selecciona el proveedor que ofreció el precio en **COT-CMB-PROVEEDOR**.<br>4. La dueña ingresa el precio cotizado en **COT-NUM-PRECIO-COTIZADO**.<br>5. La dueña registra la fecha en que obtuvo la cotización en **COT-FEC-FECHA-COTIZACION**.<br>6. La dueña registra, de ser el caso, condiciones de promoción o descuento en **COT-TXA-PROMOCION**, campo opcional.<br>7. La dueña presiona **COT-BTN-CREAR-COTIZACION**.<br>8. El sistema valida que el precio cotizado sea un valor decimal no negativo y que la fecha no sea posterior a la fecha actual.<br>9. El sistema registra la cotización en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**, asociada al usuario de la sesión activa.<br>10. El sistema actualiza **COT-TBL-COTIZACIONES**. |
+| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a cotizar en **COT-CMB-PRODUCTO**.<br>3. La dueña selecciona el proveedor que ofreció el precio en **COT-CMB-PROVEEDOR**.<br>4. La dueña ingresa el precio cotizado en **COT-NUM-PRECIO-COTIZADO**.<br>5. La dueña registra la fecha en que obtuvo la cotización en **COT-FEC-FECHA-COTIZACION**.<br>6. La dueña registra, de ser el caso, condiciones de promoción o descuento en **COT-TXA-PROMOCION**, campo opcional.<br>7. La dueña presiona **COT-BTN-CREAR-COTIZACION**.<br>8. El sistema valida que el precio cotizado sea un valor decimal no negativo y que la fecha no sea posterior a la fecha actual.<br>9. El sistema registra la cotización en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**, asociada al usuario de la sesión activa.<br>10. El sistema actualiza el historial **COT-TBL-COTIZACIONES** y la matriz comparativa **COT-TBL-COMPARATIVA-PRECIOS**. |
 | Postcondición | 1. La cotización queda almacenada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** como una fila nueva, sin sobrescribir cotizaciones anteriores del mismo medicamento y proveedor.<br>2. La cotización aparece en **COT-TBL-COTIZACIONES**.<br>3. La cotización queda disponible para la comparación según ILA-0050, como la cotización vigente de ese proveedor para ese medicamento (la de fecha más reciente). |
 | Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | Derivada de la Entrevista 3, donde la dueña confirmó que la obtención de precios es manual (por teléfono, visita presencial o catálogo en PDF/CSV) y que desea conservar el historial completo de cotizaciones, no solo el precio vigente. Cada registro es una fila nueva; nunca se sobrescribe una cotización anterior.<br>Queda Pendiente porque el mockup **ART-MKP-COT-0001** aún no ha sido diseñado. |
+| Estado | Concluido |
+| Comentario | Derivada de la Entrevista 3, donde la dueña confirmó que la obtención de precios es manual (por teléfono, visita presencial o catálogo en PDF/CSV) y que desea conservar el historial completo de cotizaciones, no solo el precio vigente. Cada registro es una fila nueva; nunca se sobrescribe una cotización anterior.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se integra en la pantalla única **ART-MKP-COT-0001**; se conserva **COT-NUM-PRECIO-COTIZADO** frente al rótulo visual «Precio Ofrecido (S/)» y **COT-TXA-PROMOCION** como campo opcional de la ficha (C4); «Tiempo de Entrega (días)» queda fuera de alcance (C3, PEN-034). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 | Código ilación | ILA-0050 |
 | --- | --- |
 | Nombre | Consulta comparativa de precios y exportación por proveedor |
-| Versión | 02.00 |
-| Fecha | 08/11/2026 |
+| Versión | 03.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0050 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0002**. |
-| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores.<br>2. La dueña selecciona el medicamento a comparar en **COT-CMB-FILTRO-PRODUCTO**, o deja el filtro vacío para partir de la lista de reabastecimiento completa (ILA-0046).<br>3. La dueña presiona **COT-BTN-LEER-COTIZACION**.<br>4. El sistema consulta **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** y, por cada combinación de medicamento y proveedor, resuelve la cotización vigente como la de `fecha_cotizacion` más reciente; si hay dos del mismo día, la de mayor `id_cotizacion`.<br>5. El sistema muestra la comparativa en **COT-TBL-COMPARATIVA-PRECIOS**, con una columna por proveedor y su precio vigente, destacando el precio más bajo de cada fila.<br>6. La dueña selecciona, para cada medicamento, el proveedor al que decide comprarle.<br>7. La dueña selecciona el proveedor destinatario del archivo en **COT-CMB-PROVEEDOR-EXPORTAR**.<br>8. La dueña presiona **COT-BTN-EXPORTAR-PROVEEDOR**.<br>9. El sistema genera un archivo CSV que contiene únicamente los medicamentos seleccionados para ese proveedor, con su nombre, la cantidad pendiente en **DB_FARMASIL.TBL_LISTA_REABASTECIMIENTO** y el precio cotizado.<br>10. El sistema pone a disposición el archivo para su descarga o impresión. |
-| Postcondición | 1. La comparativa se muestra en **COT-TBL-COMPARATIVA-PRECIOS** con el precio vigente de cada proveedor.<br>2. El archivo CSV generado contiene únicamente los medicamentos y cantidades correspondientes al proveedor seleccionado.<br>3. Ningún dato se modifica en **DB_FARMASIL**: ni la comparación ni la exportación persisten registro alguno. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0002 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña accede al módulo de comparación de precios de proveedores en **ART-MKP-COT-0001**.<br>2. La dueña selecciona opcionalmente el medicamento en **COT-CMB-FILTRO-PRODUCTO** o escribe un criterio textual en **COT-SRH-PRODUCTO**, o deja ambos vacíos para consultar todos.<br>3. La dueña presiona **COT-BTN-LEER-COTIZACION**.<br>4. El sistema consulta **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** (resolviendo los datos del medicamento y proveedor por `IInventario` e `IProveedores`), carga el historial en **COT-TBL-COTIZACIONES** y, por cada combinación de medicamento y proveedor, resuelve la cotización vigente como la de `fecha_cotizacion` más reciente; si hay dos del mismo día, la de mayor `id_cotizacion` (DEC-039).<br>5. El sistema muestra la comparativa en **COT-TBL-COMPARATIVA-PRECIOS**, con una columna por proveedor y su precio vigente, destacando el precio más bajo de cada fila (incluida la columna visual «Mejor Precio»).<br>6. La dueña selecciona de forma efímera, para cada medicamento de la comparativa, el proveedor al que decide comprarle mediante **COT-CMB-PROVEEDOR-SELECCIONADO**.<br>7. La dueña selecciona el proveedor destinatario del archivo en **COT-CMB-PROVEEDOR-EXPORTAR**.<br>8. La dueña presiona **COT-BTN-EXPORTAR-PROVEEDOR**.<br>9. El sistema genera un archivo CSV efímero (sin persistencia) a partir de los ítems de reabastecimiento (`IReabastecimiento.ListaReabastecimiento()`, cuya `CantidadSugerida` calcula REA según PEN-033) y las cotizaciones seleccionadas para ese proveedor, conforme a las reglas vigentes de PEN-002.<br>10. El sistema pone a disposición el archivo para su descarga o impresión. |
+| Postcondición | 1. La comparativa se muestra en **COT-TBL-COMPARATIVA-PRECIOS** con el precio vigente de cada proveedor y el historial en **COT-TBL-COTIZACIONES**.<br>2. El archivo CSV generado contiene únicamente los medicamentos y cantidades correspondientes al proveedor seleccionado.<br>3. Ningún dato se modifica en **DB_FARMASIL**: ni la comparación, ni la selección por fila ni la exportación persisten registro alguno. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
 | Estado | Pendiente |
-| Comentario | Reúne dos capacidades que la dueña describió en la Entrevista 3 como parte de un mismo flujo: comparar el precio de cada proveedor lado a lado, y luego generar un archivo por proveedor para pedirle (o confirmarle) únicamente esos productos. La exportación es efímera y sin historial, por decisión confirmada con la dueña: no genera ninguna fila en la base de datos, a diferencia de EDU-0010, cuyos reportes sí se indexan en **TBL_REPORTES_VENTAS**.<br>Queda Pendiente porque el mockup **ART-MKP-COT-0002** aún no ha sido diseñado.<br>**Versión 02.00:** alinea la ilación con ESP-0050 v02.00 (AUD-claude-022, AUD-gpt-013; DEC-039, PEN-023). |
+| Comentario | Reúne dos capacidades que la dueña describió en la Entrevista 3 como parte de un mismo flujo: comparar el precio de cada proveedor lado a lado, y luego generar un archivo por proveedor para pedirle (o confirmarle) únicamente esos productos. La exportación es efímera y sin historial, por decisión confirmada con la dueña: no genera ninguna fila en la base de datos, a diferencia de EDU-0010, cuyos reportes sí se indexan en **TBL_REPORTES_VENTAS**.<br>**Versión 02.00:** alinea la ilación con ESP-0050 v02.00 (AUD-claude-022, AUD-gpt-013; DEC-039, PEN-023).<br>**Versión 03.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se consolida en **ART-MKP-COT-0001** retirando `ART-MKP-COT-0002` (C1); se separa **COT-SRH-PRODUCTO** / **COT-CMB-FILTRO-PRODUCTO** de **COT-BTN-LEER-COTIZACION** (C2); se unifican **COT-TBL-COMPARATIVA-PRECIOS**, **COT-CMB-PROVEEDOR-SELECCIONADO**, **COT-CMB-PROVEEDOR-EXPORTAR**, **COT-BTN-EXPORTAR-PROVEEDOR** y el historial **COT-TBL-COTIZACIONES** (C4). La columna visual «Mejor Precio» destaca el mínimo sin automatizar la elección de compra. La exportación respeta PEN-033 (cantidad sugerida calculada sin columna persistida en REA). Permanece Pendiente únicamente por PEN-002. |
 
 | Código ilación | ILA-0051 |
 | --- | --- |
 | Nombre | Actualización de cotización |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0051 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0003**. |
-| Procedimiento | 1. La dueña selecciona una cotización en **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ACTUALIZAR-COTIZACION**.<br>3. El sistema carga el mockup **ART-MKP-COT-0003** con la información vigente de la cotización.<br>4. La dueña corrige el precio en **COT-NUM-PRECIO-COTIZADO**, la fecha en **COT-FEC-FECHA-COTIZACION** o la nota en **COT-TXA-PROMOCION**. El medicamento y el proveedor, mostrados de solo lectura, no se modifican.<br>5. La dueña presiona **COT-BTN-CONFIRMAR-ACTUALIZACION**.<br>6. El sistema valida la información con los mismos criterios de la creación.<br>7. El sistema actualiza el registro en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>8. El sistema actualiza **COT-TBL-COTIZACIONES**. |
-| Postcondición | 1. La cotización queda actualizada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. El medicamento y el proveedor permanecen inalterados.<br>3. Los cambios se reflejan en **COT-TBL-COTIZACIONES**. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0003 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña selecciona una cotización en el historial **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ACTUALIZAR-COTIZACION**.<br>3. El sistema habilita la edición en **ART-MKP-COT-0001** con la información vigente de la cotización.<br>4. La dueña corrige el precio en **COT-NUM-PRECIO-COTIZADO**, la fecha en **COT-FEC-FECHA-COTIZACION** o la nota en **COT-TXA-PROMOCION**. El medicamento (**COT-CMB-PRODUCTO**) y el proveedor (**COT-CMB-PROVEEDOR**), mostrados en modo de solo lectura, no se modifican.<br>5. La dueña presiona **COT-BTN-CONFIRMAR-ACTUALIZACION** («Guardar cambios»).<br>6. El sistema valida la información con los mismos criterios de la creación.<br>7. El sistema actualiza el registro en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>8. El sistema actualiza **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Postcondición | 1. La cotización queda actualizada en **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. El medicamento y el proveedor permanecen inalterados.<br>3. Los cambios se reflejan en **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Media |
-| Estado | Pendiente |
-| Comentario | Corrige un error de digitación en una cotización ya registrada (por ejemplo, un precio mal tecleado); no sustituye al registro de una cotización nueva, que siempre se hace mediante ILA-0049 para preservar el historial. El medicamento y el proveedor se declaran de solo lectura por el mismo criterio que en el resto del catálogo.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-COT-0003**. |
+| Estado | Concluido |
+| Comentario | Corrige un error de digitación en una cotización ya registrada; no sustituye al registro de una cotización nueva, que siempre se hace mediante ILA-0049 para preservar el historial. El medicamento y el proveedor se declaran de solo lectura por el mismo criterio que en el resto del catálogo.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** se consolida en **ART-MKP-COT-0001** retirando `ART-MKP-COT-0003` (C1); conserva la confirmación explícita en dos pasos con **COT-BTN-CONFIRMAR-ACTUALIZACION** (DEC-046), **COT-TXA-PROMOCION**, la selección desde **COT-TBL-COTIZACIONES** y el modo solo lectura de medicamento y proveedor (C4). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 | Código ilación | ILA-0052 |
 | --- | --- |
 | Nombre | Eliminación de cotización |
-| Versión | 01.00 |
-| Fecha | 02/10/2026 |
+| Versión | 02.00 |
+| Fecha | 29/11/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
 | Experto | Ninguno |
 | Código educción | EDU-0017 |
 | Código especificación | ESP-0052 |
-| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0004**. |
-| Procedimiento | 1. La dueña selecciona una cotización en **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ELIMINAR-COTIZACION**.<br>3. El sistema muestra el modal **COT-MDL-CONFIRMAR-ELIMINACION** con el mensaje **COT-TXT-MSJ**: "¿Está seguro de eliminar esta cotización? Se perderá del historial de precios de este proveedor."<br>4. Si la dueña presiona **COT-BTN-CONFIRMAR-SI**, el sistema elimina el registro de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>5. Si la dueña presiona **COT-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin realizar cambios.<br>6. El sistema actualiza **COT-TBL-COTIZACIONES**. |
-| Postcondición | 1. La cotización queda eliminada de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. La cotización deja de mostrarse en **COT-TBL-COTIZACIONES**.<br>3. Si era la cotización vigente de ese proveedor, la comparativa pasa a mostrar la cotización inmediatamente anterior del mismo proveedor, si existe. |
-| Código de artefactos asociados | ART-MKP-COT-0001, ART-MKP-COT-0004 |
+| Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con la base de datos **DB_FARMASIL**.<br>4. La tabla **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR** tiene entradas válidas.<br>5. Se carga el mockup **ART-MKP-COT-0001**. |
+| Procedimiento | 1. La dueña selecciona una cotización en el historial **COT-TBL-COTIZACIONES**.<br>2. La dueña presiona **COT-BTN-ELIMINAR-COTIZACION**.<br>3. El sistema muestra el modal **COT-MDL-CONFIRMAR-ELIMINACION** sobre **ART-MKP-COT-0001** con el mensaje **COT-TXT-MSJ**: "¿Está seguro de eliminar esta cotización? Se perderá del historial de precios de este proveedor."<br>4. Si la dueña presiona **COT-BTN-CONFIRMAR-SI**, el sistema elimina el registro de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>5. Si la dueña presiona **COT-BTN-CONFIRMAR-NO**, el sistema cierra el modal sin realizar cambios.<br>6. El sistema actualiza **COT-TBL-COTIZACIONES** y **COT-TBL-COMPARATIVA-PRECIOS**. |
+| Postcondición | 1. La cotización queda eliminada de **DB_FARMASIL.TBL_COTIZACIONES_PROVEEDOR**.<br>2. La cotización deja de mostrarse en **COT-TBL-COTIZACIONES**.<br>3. Si era la cotización vigente de ese proveedor, la comparativa en **COT-TBL-COMPARATIVA-PRECIOS** pasa a mostrar la cotización inmediatamente anterior del mismo proveedor, si existe. |
+| Código de artefactos asociados | ART-MKP-COT-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | La eliminación es física porque una cotización incorrecta (por ejemplo, cargada para el proveedor equivocado) no debe conservarse como historial legítimo. Se distingue de ILA-0051 en que aquí el registro entero es erróneo, no solo uno de sus campos.<br>Queda Pendiente por la dependencia del mockup **ART-MKP-COT-0004**. |
+| Estado | Concluido |
+| Comentario | La eliminación es física porque una cotización incorrecta (por ejemplo, cargada para el proveedor equivocado) no debe conservarse como historial legítimo. Se distingue de ILA-0051 en que aquí el registro entero es erróneo, no solo uno de sus campos.<br>**Versión 02.00 (29/11/2026, issue #106, DEC-042/DEC-091):** el modal de confirmación se integra en la pantalla única **ART-MKP-COT-0001** retirando `ART-MKP-COT-0004` (C1) y conserva el texto exacto de **ESP-0052** (C4). Operación exclusiva del Administrador (DEC-075). Pasa a Concluido. |
 
 
 
@@ -1120,9 +1120,11 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 
 > **Adecuación del 24/11/2026 (issue #96, DEV).** Se aplican los criterios C1–C4 de DEC-042 a las ilaciones de Devoluciones a proveedores. Todas las operaciones se integran en la pantalla única `ART-MKP-DEV-0001` (ILA-0025 a ILA-0028); se separan los identificadores de búsqueda (`DEV-CMB-FILTRO-PROVEEDOR`, `DEV-SRH-ORDEN`) de los de captura (`DEV-CMB-PROVEEDOR`); se incorporan las vistas `DEV-PNL-ORDENES` y `DEV-CRD-ORDEN`; se adoptan `DEV-BTN-AGREGAR-LINEA` y `DEV-BTN-QUITAR-LINEA` para el detalle de la orden; `DEV-CMB-ESTADO-ORDEN` para la selección del estado; `DEV-BTN-CONFIRMAR-ACTUALIZACION` («Guardar cambios», DEC-046); y el modal de baja lógica `DEV-MDL-CONFIRMAR-ELIMINACION` con `DEV-TXT-MSJ`. ILA-0025 e ILA-0027 pasan a Concluido al resolverse los componentes del Anexo B.
 
+> **Adecuación del 29/11/2026 (issue #106, COT).** Se aplican los criterios C1–C4 de DEC-042 a las ilaciones de Comparación de precios de proveedores (ILA-0049 a ILA-0052). Todas las operaciones se integran en la pantalla única `ART-MKP-COT-0001` (retirando `0002` a `0004`); se separan `COT-SRH-PRODUCTO` y `COT-CMB-FILTRO-PRODUCTO` de `COT-BTN-LEER-COTIZACION`; se conservan `COT-NUM-PRECIO-COTIZADO`, `COT-TXA-PROMOCION`, `COT-TBL-COTIZACIONES`, `COT-TBL-COMPARATIVA-PRECIOS`, `COT-CMB-PROVEEDOR-SELECCIONADO`, `COT-CMB-PROVEEDOR-EXPORTAR`, `COT-BTN-EXPORTAR-PROVEEDOR`, `COT-BTN-CONFIRMAR-ACTUALIZACION` y el modal `COT-MDL-CONFIRMAR-ELIMINACION` con `COT-TXT-MSJ`. «Tiempo de Entrega (días)» queda fuera de alcance (`PEN-034`). ILA-0049, ILA-0051 e ILA-0052 pasan a Concluido; ILA-0050 permanece Pendiente únicamente por `PEN-002`.
+
 ## Convenciones aplicadas
 
-- Componentes de interfaz: guion y prefijo de módulo (`VEN-BTN-CREAR-VENTA`). Prefijos vigentes: `VEN`, `INV`, `DOC`, `ALV`, `PAG`, `REP`, `DEV`, `RES`.
+- Componentes de interfaz: guion y prefijo de módulo (`VEN-BTN-CREAR-VENTA`). Prefijos vigentes: `VEN`, `INV`, `DOC`, `ALV`, `PAG`, `REP`, `DEV`, `RES`, `USR`, `PRV`, `LOT`, `REA`, `COT`.
 - Tablas y campos de base de datos: guion bajo, siempre con el punto entre base de datos y tabla (`DB_FARMASIL.TBL_PRODUCTOS`).
 - Versión `DD.DD`, fecha `dd/mm/aaaa`, ningún campo vacío (`Ninguno` cuando no aplica).
 - Cada educción se descompone en cuatro ilaciones que representan las fases del CRUD: Crear, Leer, Actualizar y Eliminar.

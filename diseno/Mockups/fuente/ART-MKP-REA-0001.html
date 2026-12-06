@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Subsanación PR #201 / issue #110, 28/11/2026: C2/C3 y valores provisionales de PEN-033. -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -38,42 +39,21 @@ table th { background: #f8f9fa; }
     <h2 style="margin-bottom:4px;">Panel de Reabastecimiento</h2>
     <p style="font-size:13px;opacity:0.9;">Comparación automática de stock consolidado vs. stock mínimo</p>
   </div>
-  <div class="element-wrapper" style="width:auto;">
-    <button style="background:#198754;color:white;padding:12px 20px;">Generar Lista</button>
-    <span class="ui-tag-btn">REA-BTN-GENERAR-LISTA</span>
-  </div>
 </header>
-<div class="stats-row">
-  <div class="stat-card critico">
-    <div class="stat-num">3</div>
-    <div class="stat-label">Productos bajo mínimo</div>
-    <span class="ui-tag">REA-NUM-STOCK-ACTUAL</span>
-  </div>
-  <div class="stat-card medio">
-    <div class="stat-num">5</div>
-    <div class="stat-label">Prioridad alta</div>
-    <span class="ui-tag">REA-CMB-PRIORIDAD</span>
-  </div>
-  <div class="stat-card">
-    <div class="stat-num">2</div>
-    <div class="stat-label">Pendientes de cotizar</div>
-    <span class="ui-tag">REA-TBL-LISTA-REABASTECIMIENTO</span>
-  </div>
-</div>
 <div class="layout">
   <div class="panel">
     <h3>Lista de Reabastecimiento</h3>
     <div class="element-wrapper" style="margin-top:10px;">
       <input type="text" placeholder="Filtrar por producto...">
-      <span class="ui-tag">Filtro: REA-CMB-PRODUCTO</span>
+      <span class="ui-tag">Filtro: REA-SRH-PRODUCTO</span>
     </div>
     <table>
-      <thead><tr><th>Producto</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Sugerido</th><th>Prioridad</th></tr></thead>
+      <thead><tr><th>Producto</th><th>Stock Vendible</th><th>Stock Mínimo</th><th>Sugerido</th><th>Prioridad</th></tr></thead>
       <tbody>
-        <tr><td>Paracetamol 500mg</td><td>15</td><td>50</td><td>35</td><td><span class="priority p-critico">CRÍTICO</span></td></tr>
-        <tr><td>Amoxicilina 500mg</td><td>8</td><td>30</td><td>22</td><td><span class="priority p-critico">CRÍTICO</span></td></tr>
-        <tr><td>Ibuprofeno 400mg</td><td>12</td><td>40</td><td>28</td><td><span class="priority p-alto">ALTO</span></td></tr>
-        <tr><td>Loratadina 10mg</td><td>20</td><td>30</td><td>10</td><td><span class="priority p-medio">MEDIO</span></td></tr>
+        <tr><td>Paracetamol 500mg</td><td>15</td><td>50</td><td>35</td><td><span class="priority p-critico">Urgente</span></td></tr>
+        <tr><td>Amoxicilina 500mg</td><td>8</td><td>30</td><td>22</td><td><span class="priority p-critico">Urgente</span></td></tr>
+        <tr><td>Ibuprofeno 400mg</td><td>12</td><td>40</td><td>28</td><td><span class="priority p-critico">Urgente</span></td></tr>
+        <tr><td>Loratadina 10mg</td><td>20</td><td>30</td><td>10</td><td><span class="priority p-medio">Normal</span></td></tr>
       </tbody>
     </table>
     <span class="ui-tag">Tabla: REA-TBL-LISTA-REABASTECIMIENTO</span>
@@ -88,7 +68,7 @@ table th { background: #f8f9fa; }
     </div>
     <div class="element-wrapper">
       <label><b>Cantidad Sugerida:</b></label>
-      <input type="number" value="35">
+      <input type="number" value="35" readonly>
       <span class="ui-tag">Campo Numérico: REA-NUM-CANTIDAD-SUGERIDA</span>
     </div>
     <div class="btn-actions">
@@ -101,6 +81,12 @@ table th { background: #f8f9fa; }
 <div class="modal" id="REA-MDL-CONFIRMAR-ELIMINACION">
   <div class="modal-content">
     <div class="element-wrapper" style="align-items:center;"><h4>Eliminar Ítem</h4><span class="ui-tag">Modal: REA-MDL-CONFIRMAR-ELIMINACION</span></div>
-    <div class="element-wrapper" style="align-items:center;margin:15px 0;"><p>¿Está seguro de retirar este producto de la lista de reabastecimiento?</p><span class="ui-tag">Mensaje: REA-TXT-MSJ</span></div>
+    <div class="element-wrapper" style="align-items:center;margin:15px 0;"><p>¿Está seguro de quitar este ítem de la lista de reabastecimiento?</p><span class="ui-tag">Mensaje: REA-TXT-MSJ</span></div>
     <div style="display:flex;gap:15px;justify-content:center;">
-      <div class="element-wrapper" style="width:auto;"><button style="background:#dc3545;color:white;">Sí, Retirar</button><span class="ui-tag-btn">REA-BTN-CONFIRMAR-SI
+      <div class="element-wrapper" style="width:auto;"><button style="background:#dc3545;color:white;" onclick="document.getElementById('REA-MDL-CONFIRMAR-ELIMINACION').style.display='none'">Sí</button><span class="ui-tag-btn">REA-BTN-CONFIRMAR-SI</span></div>
+      <div class="element-wrapper" style="width:auto;"><button style="background:#6c757d;color:white;" onclick="document.getElementById('REA-MDL-CONFIRMAR-ELIMINACION').style.display='none'">No</button><span class="ui-tag-btn">REA-BTN-CONFIRMAR-NO</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

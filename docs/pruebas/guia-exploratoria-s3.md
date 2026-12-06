@@ -1,68 +1,54 @@
 # Guía exploratoria S3 del núcleo
 
-Versión: 1.00  
-Fecha: 28/11/2026  
-Issue: #103  
+| Artefacto | Guía exploratoria S3 del núcleo (LOT, RES, DEV, ALV y DOC) |
+| --- | --- |
+| Versión | 01.01 |
+| Fecha | 05/12/2026 |
+| Responsable | R4 — Pruebas exploratorias y documentación de usuario |
+| Issue | #103 |
 
-Esta guía documenta el estado observado de las sesiones exploratorias de LOT, RES, DEV, ALV y DOC. Las capturas existentes se identifican por su contenido real; los nombres planificados no convierten un archivo ni un mockup en evidencia de una función implementada.
+## Historial de versiones
 
-Las imágenes manuales se guardan en `docs/pruebas/evidencias-pdf/Capturas S3/`. No se incluyen contraseñas ni datos sensibles.
+| Versión | Fecha | Cambio |
+| --- | --- | --- |
+| 01.00 | 28/11/2026 | Primera versión (Raúl): estado de las capturas de LOT, RES, DEV, ALV y DOC frente a lo que deben mostrar. |
+| 01.01 | 05/12/2026 | Revisión del PR #207: DEV ya está en `main` (#206); los hallazgos de estas pantallas están en la auditoría del #210 (`seguimiento/17-auditoria-pantallas.md`, HAL-036 a HAL-055) y en la prueba manual de Lotes (HAL-004 a HAL-014). Se retiran las cinco capturas que mostraban otra pantalla o repetían un archivo. |
 
-## Estado de disponibilidad
+## Alcance
 
-En el código remoto de `main` están disponibles las pantallas y controles de LOT, RES, ALV y DOC. DEV no está disponible en `main`: el issue #105 continúa en revisión mediante el PR #206 y no se encontró una vista ni una ruta de menú DEV fusionadas.
+Esta guía documenta las capturas de las sesiones exploratorias de LOT, RES, DEV, ALV y DOC. Las capturas se identifican por su contenido real: el nombre de un archivo no lo convierte en evidencia de una función.
 
-No se ejecutó la aplicación ni se recrearon bases de datos durante la preparación de esta guía.
+Las imágenes se guardan en `docs/pruebas/evidencias-pdf/Capturas S3/`, sin contraseñas ni datos sensibles.
 
-## LOT
+## Estado de disponibilidad y hallazgos
 
-| Evidencia | Nombre planificado | Estado real disponible | Observación |
+Las cinco pantallas están en `main`: LOT, RES, ALV y DOC desde S3, y DEV desde el #206. La revisión de cada una frente a sus especificaciones, mockups y la guía de nomenclatura está en la auditoría de pantallas del #210, [seguimiento/17-auditoria-pantallas.md](../../seguimiento/17-auditoria-pantallas.md), y sus hallazgos en [seguimiento/15-hallazgos-de-uso.md](../../seguimiento/15-hallazgos-de-uso.md):
+
+| Módulo | Hallazgos |
+| --- | --- |
+| LOT | HAL-004 a HAL-014 (prueba manual de Leyni) |
+| RES | HAL-036 a HAL-039 |
+| ALV | HAL-040 a HAL-044 |
+| DEV | HAL-045 y HAL-046 |
+| DOC | HAL-047 y HAL-048 |
+| Varios módulos | HAL-050 a HAL-055 |
+
+## Capturas
+
+| Módulo | Captura | Estado | Qué muestra |
 | --- | --- | --- | --- |
-| 1 | `S3-LOT-01-consulta-remesas.png` | Pendiente | El archivo con ese nombre en `Capturas S3/` muestra la pantalla ALV, no la pantalla «Lotes». No se enlaza como evidencia de LOT. |
-| 2 | `S3-LOT-02-registro-remesa.png` | Pendiente | El archivo con ese nombre muestra la pantalla de Inventario y no el registro ni el listado de remesas. No se enlaza como evidencia de LOT. |
+| ALV | [S3-ALV-01-consulta-alertas.png](evidencias-pdf/Capturas%20S3/S3-ALV-01-consulta-alertas.png) | Válida | La pantalla de Alertas de vencimiento con filtros, lotes en riesgo, conteo y tabla (ESP-0013). |
+| ALV | [S3-ALV-02-registrar-alerta.png](evidencias-pdf/Capturas%20S3/S3-ALV-02-registrar-alerta.png) | Válida | El mensaje «Alerta registrada correctamente» después de registrar un retiro (ESP-0014). Las fechas en formato mes/día están en HAL-051. |
+| DOC | [S3-DOC-01-consulta-comprobantes.png](evidencias-pdf/Capturas%20S3/S3-DOC-01-consulta-comprobantes.png) | Válida | La pantalla de Documentación tributaria con los filtros de comprobantes y sin una venta seleccionada (ESP-0010). |
+| LOT | S3-LOT-01-consulta-remesas | Retirada | El archivo mostraba la pantalla de Alertas. |
+| LOT | S3-LOT-02-registro-remesa | Retirada | El archivo mostraba la pantalla de Inventario. |
+| RES | S3-RES-01-consulta-restricciones | Retirada | El archivo mostraba la pantalla de Venta. |
+| RES | S3-RES-02-desactivar-restriccion | Retirada | El archivo mostraba la pantalla de Venta. Raúl informó que no encontró la opción de desactivar; la pantalla la ofrece con el botón «Desactivar» (`RES-BTN-ELIMINAR-RESTRICCION`). |
+| DOC | S3-DOC-02-previsualizar-comprobante | Retirada | Era el mismo archivo que S3-DOC-01. Para previsualizar hace falta una venta registrada, que todavía no se puede crear desde la aplicación (#99). |
+| DEV | S3-DEV-01 y S3-DEV-02 | Pendiente | No se tomaron: DEV entró a `main` después de la sesión. |
 
-**No declarar probado:** consulta ESP-0042, registro ESP-0041, duplicados, FEFO, actualización de existencias y bajas de remesas requieren observación en la pantalla «Lotes» y anotaciones de sesión.
+## Pendiente del issue #103
 
-## RES
-
-| Evidencia | Nombre planificado | Estado real disponible | Observación |
-| --- | --- | --- | --- |
-| 1 | `S3-RES-01-consulta-restricciones.png` | Pendiente | El archivo con ese nombre muestra la pantalla «Venta», no la pantalla «Restricciones de venta». No se enlaza como evidencia de RES. |
-| 2 | `S3-RES-02-desactivar-restriccion.png` | Pendiente; hallazgo de exploración | El archivo con ese nombre muestra la pantalla «Venta», no una desactivación realizada. Raúl informó que no encontró la opción para desactivar restricciones. El código actual de la pantalla sí declara `RES-BTN-ELIMINAR-RESTRICCION` con el texto «Desactivar», pero esta declaración no sustituye la comprobación manual y no se presenta la operación como completada. |
-
-**No declarar probado:** consulta ESP-0030, creación ESP-0029, actualización ESP-0031 y desactivación ESP-0032.
-
-## DEV
-
-| Evidencia | Nombre planificado | Estado real disponible | Observación |
-| --- | --- | --- | --- |
-| 1 | `S3-DEV-01-consulta-ordenes.png` | Pendiente; módulo no disponible | DEV no está fusionado en `main` y no existe una pantalla ni una ruta de menú en el estado disponible. |
-| 2 | `S3-DEV-02-completar-orden.png` | Pendiente; módulo no disponible | No hay una versión probada de DEV disponible. No se usarán mockups ni implementaciones simuladas como evidencia. |
-
-**No declarar probado:** registro, consulta, actualización, completado y eliminación de órdenes ESP-0025 a ESP-0028.
-
-## ALV
-
-| Evidencia | Nombre planificado | Estado real disponible | Observación |
-| --- | --- | --- | --- |
-| 1 | `S3-ALV-01-consulta-alertas.png` | Evidencia disponible | [Consulta de alertas](evidencias-pdf/Capturas%20S3/S3-ALV-01-consulta-alertas.png) muestra la pantalla «ALV — Alertas de vencimiento» con filtros, lotes en riesgo, conteo y tabla. Ilustra consulta ESP-0013. |
-| 2 | `S3-ALV-02-registrar-alerta.png` | Evidencia disponible | [Registro de alerta](evidencias-pdf/Capturas%20S3/S3-ALV-02-registrar-alerta.png) muestra la pantalla con un modal de confirmación después de ejecutar el registro. La imagen permite revisar el resultado visible, pero no acredita por sí sola el resto de escenarios de ALV. |
-
-**No declarar probado:** límites del proceso diario, exclusión de remesas, modificación, eliminación, permisos y actualización de `fecha_ultima_verif`.
-
-## DOC
-
-| Evidencia | Nombre planificado | Estado real disponible | Observación |
-| --- | --- | --- | --- |
-| 1 | `S3-DOC-01-consulta-comprobantes.png` | Evidencia disponible | [Consulta de comprobantes](evidencias-pdf/Capturas%20S3/S3-DOC-01-consulta-comprobantes.png) muestra la pantalla «Documentación tributaria», filtros de comprobantes y el área de resultados sin una venta seleccionada. Ilustra consulta ESP-0010. |
-| 2 | `S3-DOC-02-previsualizar-comprobante.png` | Pendiente; falta requisito previo | El archivo disponible muestra el formulario de registro sin una venta pendiente seleccionada. Para previsualizar el comprobante debe existir primero una venta registrada y disponible; esta evidencia no demuestra que una venta se haya registrado ni que la previsualización contuviera su detalle. |
-
-**No declarar probado:** emisión confirmada, actualización, anulación, generación/descarga PDF, duplicados y actualización de resultados.
-
-## Anotaciones requeridas en la sesión
-
-- LOT: resultado de filtros, campos de solo lectura, permisos, duplicados, FEFO, baja con referencias y corrección de existencias.
-- RES: opción de desactivación encontrada o no encontrada, restricciones activas/inactivas, tipos informativo/bloqueante y comportamiento desde Ventas.
-- DEV: disponibilidad de la versión probada, stock suficiente e insuficiente, órdenes con varias remesas, cancelación/eliminación y conservación de stock.
-- ALV: vencimientos en el límite, remesas excluidas, modificación/eliminación y proceso diario.
-- DOC: venta registrada previa, cancelación/confirmación, comprobante emitido, actualización, anulación, PDF y permisos.
+- Capturas de LOT, RES, DEV y de la previsualización de DOC, cuando se repitan las sesiones.
+- Manual de usuario del núcleo en [docs/manual/manual-usuario.md](../manual/manual-usuario.md).
+- Issues de los hallazgos, que se crearán en un solo lote.

@@ -44,7 +44,7 @@ git push -u origin <tu-rama>
 Abre el PR en GitHub (verás un banner "Compare & pull request" apenas hagas push — no se abre solo, tienes que darle clic). La descripción se llena sola con la plantilla del repositorio: complétala.
 
 - **Título:** igual al commit, ej. `docs(actor-dueno): agregar caso de uso CU-01 actor dueño`
-- **Descripción:** debe incluir `Closes #<numero-issue>` — sin esto, el issue no se cierra solo al fusionar.
+- **Descripción:** debe incluir `Closes #<numero-issue>` (cierra el issue solo al fusionar) o, si el PR es un avance parcial que no termina el issue, `Refs #<numero-issue>` (lo enlaza sin cerrarlo; hay que cerrar el issue y mover la tarjeta a mano al terminar el trabajo).
 - **Checklist antes de avisar que está listo:**
   - [ ] CI en verde: los checks `build-and-test` e `issue-link` deben pasar
   - [ ] Nada marcado `[pendiente]` sin explicar por qué
@@ -58,7 +58,7 @@ Abre el PR en GitHub (verás un banner "Compare & pull request" apenas hagas pus
 | --- | --- |
 | Todo cambio entra por PR | No se puede hacer push directo a `main`. |
 | `build-and-test` en verde | La solución compila y las pruebas pasan. Si falla, abre el detalle del check, corrige en tu rama y vuelve a hacer push. |
-| `issue-link` en verde | La descripción del PR tiene `Closes #<numero-issue>`. Si falta, edita la descripción y el check se vuelve a ejecutar solo. |
+| `issue-link` en verde | La descripción del PR tiene `Closes #<numero-issue>` o `Refs #<numero-issue>`. Si falta, edita la descripción y el check se vuelve a ejecutar solo. |
 | Aprobación de Leyni | Es la responsable del código de todo el repositorio (`.github/CODEOWNERS`). Si haces push después de la aprobación, la aprobación se descarta y hay que pedirla de nuevo. |
 | Conversaciones resueltas | Cada comentario de revisión debe quedar resuelto antes de fusionar. |
 

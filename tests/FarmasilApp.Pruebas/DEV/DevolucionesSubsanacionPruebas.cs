@@ -1,0 +1,242 @@
+using System.ComponentModel;
+using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.DEV;
+using FarmasilApp.Modelo.Seguridad;
+using FarmasilApp.Pruebas.VistaModelo;
+using FarmasilApp.VistaModelo.DEV;
+using static FarmasilApp.Pruebas.DEV.DevolucionesServicioPruebas;
+
+namespace FarmasilApp.Pruebas.DEV;
+
+public sealed class DevolucionesSubsanacionPruebas
+{
+    private static readonly TimeSpan Limite = TimeSpan.FromSeconds(10);
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-002")]
+    [InlineData(2)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task CambiarLaSeleccionDuranteLaVerificacionDescartaLaEdicionAnterior(int seleccionFinal)
+    {
+        var (vistaModelo, repositorio, _, mensajes) = await CrearAsync();
+        var primera = vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1);
+        var segunda = vistaModelo.Ordenes.Single(o => o.IdDevolucion == 2);
+        await SeleccionarAsync(vistaModelo, primera);
+        using var pausa = new Pausa();
+        var pendiente = 1;
+        repositorio.AntesDeObtener = _ =>
+        {
+            if (Interlocked.Exchange(ref pendiente, 0) == 1)
+            {
+                pausa.Esperar();
+            }
+        };
+
+        var edicion = vistaModelo.ActualizarCommand.ExecuteAsync();
+        try
+        {
+            await pausa.Entrada.WaitAsync(Limite);
+            await SeleccionarAsync(vistaModelo, segunda);
+            if (seleccionFinal == 0)
+            {
+                vistaModelo.OrdenSeleccionada = null;
+            }
+            else if (seleccionFinal == 1)
+            {
+                await SeleccionarAsync(vistaModelo, primera);
+            }
+        }
+        finally
+        {
+            pausa.Liberar();
+            await edicion.WaitAsync(Limite);
+        }
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        if (seleccionFinal != 0)
+        {
+            Assert.Equal(seleccionFinal, vistaModelo.IdDevolucionFicha);
+        }
+
+        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+        Assert.Null(repositorio.ObtenerPorId(1)!.Comentario);
+        Assert.Null(repositorio.ObtenerPorId(2)!.Comentario);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-002")]
+    public async Task CambiarLaSeleccionDuranteLaCargaDeRemesasConservaLaFichaNuevaSinHabilitarGuardar()
+    {
+        var (vistaModelo, _, lotes, mensajes) = await CrearAsync(idProveedorSegunda: 3);
+        var primera = vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1);
+        var segunda = vistaModelo.Ordenes.Single(o => o.IdDevolucion == 2);
+        await SeleccionarAsync(vistaModelo, primera);
+        using var pausa = new Pausa();
+        var pendiente = 1;
+        lotes.AntesDeConsultarRemesas = _ =>
+        {
+            if (Interlocked.Exchange(ref pendiente, 0) == 1)
+            {
+                pausa.Esperar();
+            }
+        };
+
+        var edicion = vistaModelo.ActualizarCommand.ExecuteAsync();
+        try
+        {
+            await pausa.Entrada.WaitAsync(Limite);
+            await SeleccionarAsync(vistaModelo, segunda);
+        }
+        finally
+        {
+            pausa.Liberar();
+            await edicion.WaitAsync(Limite);
+        }
+
+        Assert.Equal(segunda.IdDevolucion, vistaModelo.IdDevolucionFicha);
+        Assert.Equal(segunda.IdProveedor, vistaModelo.ProveedorFicha?.IdProveedor);
+        Assert.All(vistaModelo.RemesasDisponibles, r => Assert.Equal(segunda.IdProveedor, r.IdProveedor));
+        Assert.Equal(segunda.IdProveedor, vistaModelo.RemesaFicha?.IdProveedor);
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnaLineaPreparadaParaLaOrdenAnteriorNoSeAgregaALaNuevaSeleccion()
+    {
+        var (vistaModelo, _, lotes, mensajes) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        vistaModelo.RemesaFicha = vistaModelo.RemesasDisponibles.Single(r => r.IdLote == 1);
+        using var pausa = new Pausa();
+        var pendiente = 1;
+        lotes.AntesDeObtenerDatosRemesas = () =>
+        {
+            if (Interlocked.Exchange(ref pendiente, 0) == 1)
+            {
+                pausa.Esperar();
+            }
+        };
+
+        var agregar = vistaModelo.AgregarLineaCommand.ExecuteAsync();
+        try
+        {
+            await pausa.Entrada.WaitAsync(Limite);
+            await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 2));
+        }
+        finally
+        {
+            pausa.Liberar();
+            await agregar.WaitAsync(Limite);
+        }
+
+        Assert.Equal(2, vistaModelo.IdDevolucionFicha);
+        var linea = Assert.Single(vistaModelo.LineasDetalle);
+        Assert.Equal(2, linea.IdLote);
+        Assert.Equal(2, linea.CantidadDevolver);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-002")]
+    public async Task GuardarLaEdicionActualizaSoloLaOrdenQueSeCargoParaEditar()
+    {
+        var (vistaModelo, repositorio, _, mensajes) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        vistaModelo.Comentario = "Ajuste de la primera orden";
+
+        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+
+        Assert.Equal("Ajuste de la primera orden", repositorio.ObtenerPorId(1)!.Comentario);
+        Assert.Null(repositorio.ObtenerPorId(2)!.Comentario);
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.Equal(MensajesDevolucion.OrdenActualizada, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    private static async Task<(
+        DevolucionesViewModel VistaModelo,
+        RepositorioDevolucionesFalso Repositorio,
+        LotesFalso Lotes,
+        MensajeServicioFalso Mensajes)> CrearAsync(int idProveedorSegunda = 1)
+    {
+        var hoy = new DateOnly(2026, 11, 28);
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, hoy, (1, 3));
+        repositorio.SembrarOrden(2, idProveedorSegunda, OrdenDevolucion.EstadoPendiente, hoy,
+            (idProveedorSegunda == 1 ? 2 : 3, 2));
+        var lotes = new LotesFalso();
+        var sesion = new SesionSimulada(Rol.Administrador);
+        var mensajes = new MensajeServicioFalso();
+        var servicio = new DevolucionesServicio(
+            repositorio, lotes, new ProveedoresFalso(), sesion, new RelojFijo(hoy));
+        var vistaModelo = new DevolucionesViewModel(servicio, mensajes, sesion);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(mensajes.Errores);
+        return (vistaModelo, repositorio, lotes, mensajes);
+    }
+
+    private static async Task SeleccionarAsync(DevolucionesViewModel vistaModelo, OrdenDevolucion orden)
+    {
+        vistaModelo.RemesaFicha = null;
+        var cargada = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void AlCambiar(object? remitente, PropertyChangedEventArgs evento)
+        {
+            if (evento.PropertyName == nameof(vistaModelo.RemesaFicha)
+                && vistaModelo.RemesaFicha?.IdProveedor == orden.IdProveedor)
+            {
+                cargada.TrySetResult();
+            }
+        }
+
+        vistaModelo.PropertyChanged += AlCambiar;
+        try
+        {
+            vistaModelo.OrdenSeleccionada = orden;
+            await cargada.Task.WaitAsync(Limite);
+        }
+        finally
+        {
+            vistaModelo.PropertyChanged -= AlCambiar;
+        }
+    }
+
+    private sealed class Pausa : IDisposable
+    {
+        private readonly TaskCompletionSource _entrada = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly ManualResetEventSlim _salida = new();
+
+        public Task Entrada => _entrada.Task;
+
+        public void Esperar()
+        {
+            _entrada.TrySetResult();
+            if (!_salida.Wait(Limite))
+            {
+                throw new TimeoutException("La prueba no liberó la consulta de la orden.");
+            }
+        }
+
+        public void Liberar() => _salida.Set();
+
+        public void Dispose() => _salida.Dispose();
+    }
+}

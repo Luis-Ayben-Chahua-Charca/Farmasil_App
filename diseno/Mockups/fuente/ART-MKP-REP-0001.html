@@ -28,23 +28,25 @@ table th { background: #f8f9fa; }
 <body>
 <header>
   <div class="element-wrapper" style="flex:1;">
-    <select><option>-- Tipo de Reporte --</option><option>Ventas por Fecha</option><option>Ventas por Producto</option><option>Consolidado General</option></select>
+    <!-- C3/PEN-001: las opciones son ejemplos visuales; el dominio debe confirmarlo la dueña. -->
+    <select id="REP-CMB-TIPO-REPORTE"><option>-- Tipo de Reporte --</option><option>Ventas por Fecha</option><option>Ventas por Producto</option><option>Consolidado General</option></select>
     <span class="ui-tag">ComboBox: REP-CMB-TIPO-REPORTE</span>
   </div>
   <div class="element-wrapper" style="flex:1;">
-    <select><option>-- Formato --</option><option>PDF</option><option>Excel</option></select>
+    <!-- C4: HTML está respaldado por el catálogo aunque esta vista de referencia no lo muestre; debe incluirse en la interfaz de implementación. -->
+    <select id="REP-CMB-FORMATO-REPORTE"><option>-- Formato --</option><option>PDF</option><option>Excel</option></select>
     <span class="ui-tag">ComboBox: REP-CMB-FORMATO-REPORTE</span>
   </div>
   <div class="element-wrapper" style="flex:1;">
-    <input type="date" value="2026-09-01">
+    <input id="REP-FEC-FECHA-INICIO" type="date" value="2026-09-01">
     <span class="ui-tag">Fecha Inicio: REP-FEC-FECHA-INICIO</span>
   </div>
   <div class="element-wrapper" style="flex:1;">
-    <input type="date" value="2026-09-30">
+    <input id="REP-FEC-FECHA-FIN" type="date" value="2026-09-30">
     <span class="ui-tag">Fecha Fin: REP-FEC-FECHA-FIN</span>
   </div>
   <div class="element-wrapper" style="width:auto;">
-    <button style="background:#198754;color:white;">Generar</button>
+    <button id="REP-BTN-GENERAR-REPORTE" style="background:#198754;color:white;">Generar</button>
     <span class="ui-tag-btn">REP-BTN-GENERAR-REPORTE</span>
   </div>
 </header>
@@ -54,14 +56,15 @@ table th { background: #f8f9fa; }
     <hr style="margin-bottom:10px;">
     <div class="element-wrapper">
       <label><b>Buscar reporte:</b></label>
-      <input type="text" placeholder="Código o tipo...">
-      <span class="ui-tag">Campo Texto: REP-BTN-LEER-REPORTE</span>
+      <input id="REP-SRH-REPORTE" type="text" placeholder="Código o tipo...">
+      <span class="ui-tag">Campo Texto: REP-SRH-REPORTE</span>
     </div>
     <div class="element-wrapper">
-      <button style="background:#0d6efd;color:white;width:100%;">Filtrar Historial</button>
+      <button id="REP-BTN-LEER-REPORTE" style="background:#0d6efd;color:white;width:100%;">Filtrar Historial</button>
       <span class="ui-tag-btn">REP-BTN-LEER-REPORTE</span>
     </div>
     <hr style="margin:10px 0;">
+    <!-- C3: las tarjetas recientes no tienen especificación propia; no implementar como funcionalidad independiente. -->
     <h4 style="font-size:13px;color:#555;">Reportes Recientes</h4>
     <div class="report-card">
       <b>Ventas por Fecha</b><br>01/09/2026 - 30/09/2026<br><span style="color:#6c757d;">Generado: 30/09/2026</span>
@@ -70,12 +73,13 @@ table th { background: #f8f9fa; }
       <b>Ventas por Producto</b><br>15/09/2026 - 20/09/2026<br><span style="color:#6c757d;">Generado: 20/09/2026</span>
     </div>
   </div>
-  <div class="panel">
+  <div class="panel" id="REP-PNL-VISTA-PREVIA">
     <h3>Vista Previa del Reporte</h3>
     <hr style="margin-bottom:10px;">
     <div class="preview-box">
       <div class="preview-title"><b>REPORTE DE VENTAS</b><br><small>Del 01/09/2026 al 30/09/2026</small></div>
-      <table>
+      <!-- La agrupación/detalle por producto depende de la confirmación de PEN-001. -->
+      <table id="REP-TBL-DETALLE-REPORTE">
         <thead><tr><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Total</th></tr></thead>
         <tbody>
           <tr><td>02/09/2026</td><td>Paracetamol 500mg</td><td>12</td><td>S/ 42.00</td></tr>
@@ -86,13 +90,13 @@ table th { background: #f8f9fa; }
       </table>
       <p style="text-align:right;margin-top:10px;font-weight:bold;">Total: S/ 359.00</p>
     </div>
-    <span class="ui-tag" style="margin-top:10px;">Vista Previa: REP-TBL-REPORTES</span>
+    <span class="ui-tag" style="margin-top:10px;">Panel: REP-PNL-VISTA-PREVIA · Tabla: REP-TBL-DETALLE-REPORTE</span>
   </div>
   <div class="panel">
     <h3>Historial de Reportes</h3>
     <hr style="margin-bottom:10px;">
     <div class="element-wrapper">
-      <table>
+      <table id="REP-TBL-REPORTES">
         <thead><tr><th>Tipo</th><th>Fecha</th><th>Formato</th></tr></thead>
         <tbody>
           <tr><td>Por Fecha</td><td>30/09</td><td>PDF</td></tr>
@@ -102,19 +106,18 @@ table th { background: #f8f9fa; }
       <span class="ui-tag">Tabla: REP-TBL-REPORTES</span>
     </div>
     <div class="btn-actions">
-      <div class="element-wrapper"><button style="background:#198754;color:white;">Generar</button><span class="ui-tag-btn">REP-BTN-GENERAR-REPORTE</span></div>
-      <div class="element-wrapper"><button style="background:#ffc107;color:#333;">Modificar</button><span class="ui-tag-btn">REP-BTN-ACTUALIZAR-REPORTE</span></div>
-      <div class="element-wrapper"><button style="background:#dc3545;color:white;" onclick="document.getElementById('REP-MDL-CONFIRMAR-ELIMINACION').style.display='flex'">Eliminar</button><span class="ui-tag-btn">REP-BTN-ELIMINAR-REPORTE</span></div>
+      <div class="element-wrapper"><button id="REP-BTN-ACTUALIZAR-REPORTE" style="background:#ffc107;color:#333;">Modificar</button><span class="ui-tag-btn">REP-BTN-ACTUALIZAR-REPORTE</span></div>
+      <div class="element-wrapper"><button id="REP-BTN-ELIMINAR-REPORTE" style="background:#dc3545;color:white;" onclick="document.getElementById('REP-MDL-CONFIRMAR-ELIMINACION').style.display='flex'">Eliminar</button><span class="ui-tag-btn">REP-BTN-ELIMINAR-REPORTE</span></div>
     </div>
   </div>
 </div>
 <div class="modal" id="REP-MDL-CONFIRMAR-ELIMINACION">
   <div class="modal-content">
     <div class="element-wrapper" style="align-items:center;"><h4>Eliminar Reporte</h4><span class="ui-tag">Modal: REP-MDL-CONFIRMAR-ELIMINACION</span></div>
-    <div class="element-wrapper" style="align-items:center;margin:15px 0;"><p>¿Está seguro de eliminar este registro de reporte?</p><span class="ui-tag">Mensaje: REP-TXT-MSJ</span></div>
+    <div class="element-wrapper" style="align-items:center;margin:15px 0;"><p id="REP-TXT-MSJ">¿Está seguro de eliminar este registro de reporte?</p><span class="ui-tag">Mensaje: REP-TXT-MSJ</span></div>
     <div style="display:flex;gap:15px;justify-content:center;">
-      <div class="element-wrapper" style="width:auto;"><button style="background:#dc3545;color:white;">Sí, Eliminar</button><span class="ui-tag-btn">REP-BTN-CONFIRMAR-SI</span></div>
-      <div class="element-wrapper" style="width:auto;"><button style="background:#6c757d;color:white;" onclick="document.getElementById('REP-MDL-CONFIRMAR-ELIMINACION').style.display='none'">Cancelar</button><span class="ui-tag-btn">REP-BTN-CONFIRMAR-NO</span></div>
+      <div class="element-wrapper" style="width:auto;"><button id="REP-BTN-CONFIRMAR-SI" style="background:#dc3545;color:white;">Sí, Eliminar</button><span class="ui-tag-btn">REP-BTN-CONFIRMAR-SI</span></div>
+      <div class="element-wrapper" style="width:auto;"><button id="REP-BTN-CONFIRMAR-NO" style="background:#6c757d;color:white;" onclick="document.getElementById('REP-MDL-CONFIRMAR-ELIMINACION').style.display='none'">Cancelar</button><span class="ui-tag-btn">REP-BTN-CONFIRMAR-NO</span></div>
     </div>
   </div>
 </div>
