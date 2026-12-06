@@ -14,8 +14,8 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="ALV — Alertas de vencimiento" FontSize="25" FontWeight="Bold"/>
-            <TextBlock Text="Consulta y gestión ESP-0013 a ESP-0016" Foreground="Gray"/>
+            <TextBlock Text="Alertas de vencimiento" FontSize="25" FontWeight="Bold"/>
+            <TextBlock Text="Consulta y gestión de alertas de vencimiento" Foreground="Gray"/>
         </StackPanel>
         <Grid Grid.Row="1" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
@@ -47,7 +47,7 @@
             <TextBlock Text="{Binding UmbralMeses}" Margin="0,0,20,0"/>
             <TextBlock Text="Fecha límite: " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding FechaLimite}" Margin="0,0,20,0"/>
-            <TextBlock Text="Conteo RNF-0010: " FontWeight="SemiBold"/>
+            <TextBlock Text="Próximas a vencer: " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding TotalProximasAVencer}"/>
         </StackPanel>
         <StackPanel Grid.Row="3" Margin="0,0,0,12">
