@@ -96,6 +96,19 @@ public sealed class AlertasViewModelPruebas
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
+    /// <summary>HAL-041: el motivo de permisos solo lo ve el rol que no puede actuar (DEC-075).</summary>
+    [Theory]
+    [InlineData(Rol.Administrador, null)]
+    [InlineData(Rol.Tecnico, "Solo disponible para el Administrador.")]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public async Task ElMotivoDePermisosSoloLoVeLaTecnica(Rol rol, string? esperado)
+    {
+        var vistaModelo = await CrearConUnRetiroAsync(rol);
+
+        Assert.Equal(esperado, vistaModelo.MotivoSinPermiso);
+    }
+
     private static async Task<AlertasViewModel> CrearConUnRetiroAsync(Rol rol = Rol.Administrador)
     {
         var sesion = new SesionSimulada(rol);

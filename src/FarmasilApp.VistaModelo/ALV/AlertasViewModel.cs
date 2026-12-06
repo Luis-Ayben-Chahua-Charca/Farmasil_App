@@ -81,7 +81,11 @@ public sealed class AlertasViewModel : ViewModelBase
     public bool PuedeModificar => Ficha.PuedeIniciarEdicion && EsRetiroSeleccionado;
     public bool PuedeEliminar => Ficha.PuedeDarDeBaja && EsRetiroSeleccionado;
     public bool PuedeElegirRemesa => !EnEdicion;
-    public string MotivoSinPermiso => MensajesAlertas.SoloAdministrador;
+    /// <summary>
+    /// Por qué «Modificar», «Guardar cambios» y «Eliminar alerta» están deshabilitados para la Técnica (DEC-075).
+    /// Al Administrador no se le muestra (HAL-041): si los ve deshabilitados es por la selección, no por el rol.
+    /// </summary>
+    public string? MotivoSinPermiso => EsAdministrador ? null : MensajesAlertas.SoloAdministrador;
 
     public AlertaFiltroLote? LoteSeleccionado
     {
