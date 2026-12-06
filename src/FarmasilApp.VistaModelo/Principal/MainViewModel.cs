@@ -83,7 +83,7 @@ public class MainViewModel : ViewModelBase
 
     public string TextoAvisoVencimientos => _ultimoAviso is null ? string.Empty
         : $"Se encontraron {_ultimoAviso.CantidadRemesas} remesas próximas a vencer " +
-          $"(hasta {_ultimoAviso.FechaLimite:dd/MM/yyyy}).";
+          $"(hasta {FormatoVisible.Fecha(_ultimoAviso.FechaLimite)}).";
 
     public RelayCommand AbrirAvisoVencimientosCommand { get; }
 

@@ -26,7 +26,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
     private VentaPendienteItem? _ventaSeleccionada;
     private string _tipoComprobanteRegistro = "Boleta";
     private string _numeroComprobanteRegistro = string.Empty;
-    private string _fechaEmisionRegistroTexto = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+    private string _fechaEmisionRegistroTexto = FormatoVisible.Fecha(DateTime.Today);
     private VentaPendienteItem? _ventaPrevisualizada;
     private ComprobanteTributario? _comprobanteSeleccionado;
     private ComprobanteTributario? _comprobanteEnEdicion;
@@ -152,7 +152,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             if (Establecer(ref _fechaEmision, value))
             {
-                FechaEmisionTexto = value?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty;
+                FechaEmisionTexto = value is null ? string.Empty : FormatoVisible.Fecha(value.Value);
             }
         }
     }
@@ -164,7 +164,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             if (Establecer(ref _fechaEmisionTexto, value)
                 && _fechaEmision is not null
-                && value != _fechaEmision.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture))
+                && value != FormatoVisible.Fecha(_fechaEmision.Value))
             {
                 _fechaEmision = null;
                 Notificar(nameof(FechaEmision));
@@ -658,7 +658,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
             ComprobanteEnEdicion = comprobante;
             TipoComprobanteRegistro = comprobante.TipoComprobante;
             NumeroComprobanteRegistro = comprobante.NumeroComprobante;
-            FechaEmisionRegistroTexto = comprobante.FechaEmision.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            FechaEmisionRegistroTexto = FormatoVisible.Fecha(comprobante.FechaEmision);
             EditandoComprobante = true;
             Mensaje = "Modifique el tipo, número o fecha. La venta asociada no se puede cambiar.";
         }
@@ -717,7 +717,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
         ComprobanteEnEdicion = null;
         NumeroComprobanteRegistro = string.Empty;
         TipoComprobanteRegistro = "Boleta";
-        FechaEmisionRegistroTexto = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        FechaEmisionRegistroTexto = FormatoVisible.Fecha(DateTime.Today);
     }
 
     private void SolicitarAnulacion()

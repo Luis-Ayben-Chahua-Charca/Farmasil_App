@@ -142,8 +142,7 @@
 
                             <TextBlock>
                                 <Run Text="Vence: "/>
-                                <Run Text="{Binding FechaVencimiento,
-                                                   StringFormat={}{0:dd/MM/yyyy}}"/>
+                                <Run Text="{Binding FechaVencimiento, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                             </TextBlock>
 
                             <TextBlock>
@@ -189,8 +188,7 @@
                                     Width="130"/>
 
                 <DataGridTextColumn Header="Vencimiento"
-                                    Binding="{Binding FechaVencimiento,
-                                                      StringFormat={}{0:dd/MM/yyyy}}"
+                                    Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
                                     Width="115"/>
 
                 <DataGridTextColumn Header="Stock"

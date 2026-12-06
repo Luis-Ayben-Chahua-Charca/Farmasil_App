@@ -101,7 +101,7 @@ public sealed class AlertasViewModel : ViewModelBase
             if (Establecer(ref _loteFichaSeleccionado, value) && !EnEdicion)
             {
                 var remesa = _remesas.FirstOrDefault(r => r.IdLote == value?.IdLote);
-                FechaFicha = remesa is null ? string.Empty : remesa.FechaVencimiento.ToString("dd/MM/yyyy");
+                FechaFicha = remesa is null ? string.Empty : FormatoVisible.Fecha(remesa.FechaVencimiento);
             }
         }
     }
@@ -118,7 +118,7 @@ public sealed class AlertasViewModel : ViewModelBase
             if (value != null)
             {
                 LoteFichaSeleccionado = BuscarOAgregarLoteDelRetiro(value);
-                FechaFicha = value.FechaVencimiento.ToString("dd/MM/yyyy");
+                FechaFicha = FormatoVisible.Fecha(value.FechaVencimiento);
             }
             ActualizarBotones();
         }

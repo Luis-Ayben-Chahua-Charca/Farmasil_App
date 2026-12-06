@@ -467,10 +467,7 @@ public sealed class InventarioViewModel : ViewModelBase
         IdProductoFicha = producto.IdProducto;
         NombreProducto = producto.Nombre;
         AccionTerapeuticaFicha = producto.AccionTerapeutica;
-        PrecioVentaTexto =
-            producto.PrecioVenta.ToString(
-                "0.00",
-                CultureInfo.CurrentCulture);
+        PrecioVentaTexto = FormatoVisible.Monto(producto.PrecioVenta);
 
         StockMinimoTexto =
             producto.StockMinimo.ToString(
@@ -502,11 +499,8 @@ public sealed class InventarioViewModel : ViewModelBase
 
     private decimal ObtenerPrecio()
     {
-        if (!decimal.TryParse(
-                PrecioVentaTexto,
-                NumberStyles.Number,
-                CultureInfo.CurrentCulture,
-                out var precio))
+        // DEC-101: acepta punto o coma decimal, sin separador de miles, con cualquier cultura del equipo.
+        if (!FormatoVisible.TryLeerMonto(PrecioVentaTexto, out var precio))
         {
             throw new ReglaDeNegocioException(
                 "El precio de venta debe ser un número válido.");

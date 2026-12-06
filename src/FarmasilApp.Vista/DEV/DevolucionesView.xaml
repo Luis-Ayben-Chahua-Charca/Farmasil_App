@@ -117,7 +117,7 @@
                                 </TextBlock>
                                 <TextBlock Foreground="Gray">
                                     <Run Text="Fecha: "/>
-                                    <Run Text="{Binding FechaCreacion, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}"/>
+                                    <Run Text="{Binding FechaCreacion, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -287,7 +287,7 @@
                                             <Run Text=" (Stock: "/>
                                             <Run Text="{Binding StockActual, Mode=OneWay}"/>
                                             <Run Text=", Vence: "/>
-                                            <Run Text="{Binding FechaVencimiento, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}"/>
+                                            <Run Text="{Binding FechaVencimiento, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                                             <Run Text=")"/>
                                         </TextBlock>
                                     </DataTemplate>
