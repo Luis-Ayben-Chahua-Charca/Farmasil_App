@@ -14,6 +14,11 @@ namespace FarmasilApp.VistaModelo.INV;
 /// ESP-0005 creación, ESP-0006 consulta,
 /// ESP-0007 actualización y ESP-0008 baja.
 /// </summary>
+/// <remarks>
+/// Ficha (DEC-098): con un producto seleccionado es de solo lectura hasta «Actualizar producto», «Crear producto» solo
+/// se habilita sin selección (HAL-004) y en edición solo queda «Guardar cambios» (HAL-020). Para la Técnica la ficha es
+/// siempre de solo lectura, porque solo consulta (HAL-031). Los estados los decide <see cref="EstadoFicha"/>.
+/// </remarks>
 public sealed class InventarioViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
@@ -33,7 +38,6 @@ public sealed class InventarioViewModel : ViewModelBase
     private string _precioVentaTexto = string.Empty;
     private ProveedorDto? _proveedorFicha;
     private string _stockMinimoTexto = string.Empty;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public InventarioViewModel(
@@ -50,6 +54,11 @@ public sealed class InventarioViewModel : ViewModelBase
         _sesion = sesion
             ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) => AlCambiarFicha();
+
         InicializarCommand =
             new AsyncRelayCommand(InicializarAsync);
 
@@ -59,26 +68,22 @@ public sealed class InventarioViewModel : ViewModelBase
         CrearCommand =
             new AsyncRelayCommand(
                 CrearAsync,
-                () => EsAdministrador);
+                () => Ficha.PuedeCrear);
 
         ActualizarCommand =
             new RelayCommand(
                 IniciarEdicion,
-                () => EsAdministrador
-                    && ProductoSeleccionado is not null);
+                () => Ficha.PuedeIniciarEdicion);
 
         ConfirmarActualizacionCommand =
             new AsyncRelayCommand(
                 ConfirmarActualizacionAsync,
-                () => EsAdministrador
-                    && EnEdicion
-                    && ProductoSeleccionado is not null);
+                () => Ficha.PuedeGuardarCambios);
 
         EliminarCommand =
             new AsyncRelayCommand(
                 DarDeBajaAsync,
-                () => EsAdministrador
-                    && ProductoSeleccionado is not null);
+                () => Ficha.PuedeDarDeBaja);
 
         SeleccionarProductoCommand =
             new RelayCommand<ProductoInventario>(
@@ -97,6 +102,9 @@ public sealed class InventarioViewModel : ViewModelBase
         EsAdministrador
             ? null
             : "Solo disponible para el Administrador.";
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     public ObservableCollection<ProductoInventario> Productos { get; } = new();
 
@@ -148,12 +156,8 @@ public sealed class InventarioViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-
-            ActualizarCommand.NotificarPuedeEjecutar();
-            ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            EliminarCommand.NotificarPuedeEjecutar();
         }
     }
 
@@ -193,17 +197,7 @@ public sealed class InventarioViewModel : ViewModelBase
         set => Establecer(ref _stockMinimoTexto, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -365,7 +359,7 @@ public sealed class InventarioViewModel : ViewModelBase
         }
 
         CargarFicha(ProductoSeleccionado);
-        EnEdicion = true;
+        Ficha.IniciarEdicion();
     }
 
     private Task ConfirmarActualizacionAsync() =>
@@ -395,6 +389,7 @@ public sealed class InventarioViewModel : ViewModelBase
                         proveedor,
                         stockMinimo));
 
+                Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(
                     "Inventario",
                     "Producto actualizado correctamente");
@@ -482,7 +477,15 @@ public sealed class InventarioViewModel : ViewModelBase
         PrecioVentaTexto = string.Empty;
         StockMinimoTexto = string.Empty;
         ProveedorFicha = null;
-        EnEdicion = false;
+    }
+
+    private void AlCambiarFicha()
+    {
+        Notificar(nameof(EnEdicion));
+        CrearCommand.NotificarPuedeEjecutar();
+        ActualizarCommand.NotificarPuedeEjecutar();
+        ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
+        EliminarCommand.NotificarPuedeEjecutar();
     }
 
     private decimal ObtenerPrecio()

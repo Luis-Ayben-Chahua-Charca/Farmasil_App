@@ -276,8 +276,10 @@
 
                 </Grid>
 
-                <!-- Campos -->
-                <Grid Grid.Row="1">
+                <!-- Campos: de solo lectura con un producto seleccionado hasta «Actualizar producto», y siempre para la
+                     Técnica (DEC-098, HAL-031). -->
+                <Grid Grid.Row="1"
+                      IsEnabled="{Binding Ficha.Editable}">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
