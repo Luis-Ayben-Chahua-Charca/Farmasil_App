@@ -115,7 +115,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     public bool PuedeAdministrar { get; }
     public string? MotivoAccionesAdministrador =>
-        PuedeAdministrar ? null : MensajesComprobantes.AccesoAdministracionDenegado;
+        PuedeAdministrar ? null : MensajesComprobantes.SoloAdministrador;
     public bool PuedeSeleccionarVenta => !EditandoComprobante;
     public string VentaIdEnEdicion
     {
@@ -316,12 +316,19 @@ public sealed class ComprobantesViewModel : ViewModelBase
             if (Establecer(ref _editandoComprobante, value))
             {
                 Notificar(nameof(PuedeSeleccionarVenta));
+                Notificar(nameof(TituloBloqueRegistro));
                 ActualizarComprobanteCommand.NotificarPuedeEjecutar();
                 ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
                 CrearComprobanteCommand.NotificarPuedeEjecutar();
             }
         }
     }
+
+    /// <summary>
+    /// Título del bloque de registro: durante la actualización indica que se está actualizando el comprobante
+    /// seleccionado, no registrando uno nuevo (HAL-047).
+    /// </summary>
+    public string TituloBloqueRegistro => EditandoComprobante ? "Actualizar comprobante" : "Registrar comprobante";
 
     public bool AnulacionVisible
     {

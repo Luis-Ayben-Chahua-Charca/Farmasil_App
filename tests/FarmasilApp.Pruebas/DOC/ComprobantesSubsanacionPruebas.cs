@@ -110,8 +110,28 @@ public sealed class ComprobantesSubsanacionPruebas
 
         Assert.Equal(permitido, vistaModelo.ActualizarComprobanteCommand.CanExecute(null));
         Assert.Equal(permitido, vistaModelo.AnularComprobanteCommand.CanExecute(null));
-        Assert.Equal(permitido ? null : MensajesComprobantes.AccesoAdministracionDenegado,
+        // HAL-048: el motivo es el de DEC-075, el mismo de los demás módulos.
+        Assert.Equal(permitido ? null : "Solo disponible para el Administrador.",
             vistaModelo.MotivoAccionesAdministrador);
+    }
+
+    /// <summary>HAL-047: mientras se actualiza un comprobante, el bloque indica que se está actualizando.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0011")]
+    [Trait("Tecnica", "T-002")]
+    public void ElBloqueIndicaQueSeEstaActualizando()
+    {
+        var vistaModelo = Crear(CrearRepositorio(), CrearVentas());
+        var notificadas = new List<string?>();
+        vistaModelo.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        Assert.Equal("Registrar comprobante", vistaModelo.TituloBloqueRegistro);
+
+        vistaModelo.ActualizarComprobanteCommand.Execute(null);
+
+        Assert.True(vistaModelo.EditandoComprobante);
+        Assert.Equal("Actualizar comprobante", vistaModelo.TituloBloqueRegistro);
+        Assert.Contains(nameof(vistaModelo.TituloBloqueRegistro), notificadas);
     }
 
     [Fact]
