@@ -145,8 +145,8 @@
                                 </TextBlock>
 
                                 <TextBlock>
-                                    <Run Text="ID: "/>
-                                    <Run Text="{Binding IdProducto}"/>
+                                    <Run Text="Código: "/>
+                                    <Run Text="{Binding IdProducto, Mode=OneWay, Converter={StaticResource CodigoProducto}}"/>
                                 </TextBlock>
 
                                 <TextBlock>
@@ -193,9 +193,9 @@
 
             <DataGrid.Columns>
 
-                <DataGridTextColumn Header="ID"
-                                    Binding="{Binding IdProducto}"
-                                    Width="65"/>
+                <DataGridTextColumn Header="Código"
+                                    Binding="{Binding IdProducto, Converter={StaticResource CodigoProducto}}"
+                                    Width="95"/>
 
                 <DataGridTextColumn Header="Producto"
                                     Binding="{Binding Nombre}"
@@ -263,12 +263,12 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
-                        <TextBlock Text="ID: "
+                        <TextBlock Text="Código: "
                                    Foreground="Gray"
                                    VerticalAlignment="Center"/>
 
                         <TextBlock AutomationProperties.AutomationId="INV-LBL-ID-PRODUCTO"
-                                   Text="{Binding IdProductoFicha, TargetNullValue=Nuevo}"
+                                   Text="{Binding CodigoProductoFicha, TargetNullValue=Nuevo}"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
 

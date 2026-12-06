@@ -205,7 +205,7 @@ public class MainViewModelPruebas
 
         await IniciarSesionAsync(principal, "tecnico");
 
-        Assert.Equal("tecnico · Tecnico", principal.UsuarioSesion);
+        Assert.Equal("tecnico · Técnico", principal.UsuarioSesion);
         Assert.Contains(principal.Modulos, modulo => modulo.Nombre == "Usuarios" && !modulo.Habilitado);
     }
 

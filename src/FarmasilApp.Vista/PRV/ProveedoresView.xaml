@@ -216,19 +216,7 @@
 
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-
-                        <TextBlock Text="ID: "
-                                   Foreground="Gray"
-                                   VerticalAlignment="Center"/>
-
-                        <TextBlock Text="{Binding IdProveedorFicha, TargetNullValue=Nuevo}"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
-
-                    </StackPanel>
+                    <!-- El identificador interno no se muestra (DEC-063, HAL-018): el RUC identifica al proveedor. -->
 
                 </Grid>
 

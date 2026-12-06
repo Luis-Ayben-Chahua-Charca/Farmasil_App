@@ -65,10 +65,13 @@ public sealed class UsuariosViewModel : ViewModelBase
     /// <summary>Resultado de la consulta: alimenta a la vez USR-PNL-CUENTAS y USR-TBL-USUARIOS.</summary>
     public ObservableCollection<CuentaUsuario> Cuentas { get; } = new();
 
-    /// <summary>Opciones de USR-CMB-FILTRO-ROL.</summary>
-    public IReadOnlyList<string> FiltrosRol { get; } = new[] { TodosLosRoles, nameof(Rol.Administrador), nameof(Rol.Tecnico) };
+    /// <summary>
+    /// Opciones de USR-CMB-FILTRO-ROL: «Todos» y el rótulo de cada rol («Técnico», DEC-049), que se vuelve a leer como
+    /// <see cref="Rol"/> al consultar (DEC-100).
+    /// </summary>
+    public IReadOnlyList<string> FiltrosRol { get; } = new[] { TodosLosRoles }.Concat(EtiquetasDominio.Rotulos<Rol>()).ToArray();
 
-    /// <summary>Opciones de USR-CMB-ROL.</summary>
+    /// <summary>Opciones de USR-CMB-ROL. La Vista las muestra con su rótulo; el valor que se guarda no cambia.</summary>
     public IReadOnlyList<Rol> Roles { get; } = Enum.GetValues<Rol>();
 
     /// <summary>Opciones de USR-CMB-ESTADO-USUARIO.</summary>
@@ -157,7 +160,7 @@ public sealed class UsuariosViewModel : ViewModelBase
     private Task ConsultarAsync() => EjecutarAsync("Consulta", MensajesUsuarios.ErrorConsulta, async () =>
     {
         var nombre = Busqueda;
-        var rol = FiltroRolSeleccionado == TodosLosRoles ? (Rol?)null : Enum.Parse<Rol>(FiltroRolSeleccionado);
+        var rol = RolDelFiltro();
 
         var cuentas = await Task.Run(() => _servicio.Consultar(nombre, rol));
         MostrarCuentas(cuentas);
@@ -222,11 +225,15 @@ public sealed class UsuariosViewModel : ViewModelBase
         await RefrescarAsync();
     });
 
+    /// <summary>Rol elegido en USR-CMB-FILTRO-ROL, o <c>null</c> con «Todos».</summary>
+    private Rol? RolDelFiltro() =>
+        EtiquetasDominio.TryValor<Rol>(FiltroRolSeleccionado, out var rol) ? rol : null;
+
     /// <summary>Vuelve a consultar con los filtros vigentes y deja la ficha vacía (ACTUALIZAR USR-PNL-CUENTAS Y USR-TBL-USUARIOS).</summary>
     private async Task RefrescarAsync()
     {
         var nombre = Busqueda;
-        var rol = FiltroRolSeleccionado == TodosLosRoles ? (Rol?)null : Enum.Parse<Rol>(FiltroRolSeleccionado);
+        var rol = RolDelFiltro();
 
         try
         {

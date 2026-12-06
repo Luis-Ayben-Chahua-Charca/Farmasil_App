@@ -153,7 +153,7 @@
 
                             <TextBlock>
                                 <Run Text="Estado: "/>
-                                <Run Text="{Binding Estado}"/>
+                                <Run Text="{Binding Estado, Mode=OneWay, Converter={StaticResource EtiquetaDominio}}"/>
                             </TextBlock>
 
                         </StackPanel>
@@ -180,10 +180,6 @@
 
             <DataGrid.Columns>
 
-                <DataGridTextColumn Header="ID"
-                                    Binding="{Binding IdLote}"
-                                    Width="65"/>
-
                 <DataGridTextColumn Header="Medicamento"
                                     Binding="{Binding NombreMedicamento}"
                                     Width="2*"/>
@@ -202,12 +198,8 @@
                                     Width="80"/>
 
                 <DataGridTextColumn Header="Estado"
-                                    Binding="{Binding Estado}"
-                                    Width="150"/>
-
-                <DataGridTextColumn Header="Proveedor"
-                                    Binding="{Binding IdProveedor}"
-                                    Width="95"/>
+                                    Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
+                                    Width="170"/>
 
             </DataGrid.Columns>
 
@@ -252,18 +244,8 @@
 
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-
-                        <TextBlock Text="ID: "
-                                   Foreground="Gray"/>
-
-                        <TextBlock Text="{Binding IdLoteFicha,
-                                                 TargetNullValue=Nuevo}"
-                                   FontWeight="SemiBold"/>
-
-                    </StackPanel>
+                    <!-- El identificador interno de la remesa no se muestra (HAL-032): la identifican el medicamento y el
+                         número de lote. -->
 
                 </Grid>
 
