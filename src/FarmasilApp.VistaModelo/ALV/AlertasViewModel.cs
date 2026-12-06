@@ -9,6 +9,12 @@ using FarmasilApp.VistaModelo.Comun;
 namespace FarmasilApp.VistaModelo.ALV;
 
 /// <summary>VistaModelo ALV: ESP-0013/0014/0015/0016. Toda escritura pasa por AlertasServicio.</summary>
+/// <remarks>
+/// Ficha (DEC-098): con una alerta seleccionada es de solo lectura hasta «Modificar», «Registrar alerta» solo se
+/// habilita sin selección y en edición solo queda «Guardar cambios» (HAL-042). La Técnica registra alertas y no las
+/// modifica ni elimina (ILA-0014 sí; ILA-0015 e ILA-0016 no). Propio de ALV: «Modificar» y «Eliminar» piden además que
+/// la alerta seleccionada sea un retiro, y en edición la remesa queda fija.
+/// </remarks>
 public sealed class AlertasViewModel : ViewModelBase
 {
     private readonly AlertasServicio _servicio;
@@ -23,7 +29,6 @@ public sealed class AlertasViewModel : ViewModelBase
     private string _mensaje = string.Empty;
     private string _fechaFicha = string.Empty;
     private bool _defectuoso;
-    private bool _enEdicion;
     private int _umbralMeses;
     private int _totalProximasAVencer;
     private DateOnly _fechaLimite;
@@ -34,6 +39,15 @@ public sealed class AlertasViewModel : ViewModelBase
         _servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => _sesion.UsuarioActual.Rol is Rol.Administrador or Rol.Tecnico,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) =>
+        {
+            Notificar(nameof(EnEdicion));
+            Notificar(nameof(PuedeElegirRemesa));
+            ActualizarBotones();
+        };
         Estados.Add("Todos"); Estados.Add("Por vencer"); Estados.Add("Retirados");
         LoteSeleccionado = AlertaFiltroLote.Todos;
         Lotes.Add(AlertaFiltroLote.Todos);
@@ -41,7 +55,7 @@ public sealed class AlertasViewModel : ViewModelBase
         ConsultarCommand = new AsyncRelayCommand(ConsultarAsync);
         CrearCommand = new AsyncRelayCommand(CrearAsync, () => PuedeCrear);
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => PuedeModificar);
-        ConfirmarActualizacionCommand = new AsyncRelayCommand(GuardarAsync, () => EnEdicion && PuedeModificar);
+        ConfirmarActualizacionCommand = new AsyncRelayCommand(GuardarAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeEliminar);
         SeleccionarAlertaCommand = new RelayCommand<AlertaConsulta>(a => AlertaSeleccionada = a);
     }
@@ -59,10 +73,13 @@ public sealed class AlertasViewModel : ViewModelBase
     public AsyncRelayCommand EliminarCommand { get; }
     public RelayCommand<AlertaConsulta> SeleccionarAlertaCommand { get; }
 
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
+    public EstadoFicha Ficha { get; }
+
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
-    public bool PuedeCrear => _sesion.UsuarioActual.Rol is Rol.Administrador or Rol.Tecnico;
-    public bool PuedeModificar => EsAdministrador && AlertaSeleccionada?.IdRetiro is > 0;
-    public bool PuedeEliminar => PuedeModificar;
+    public bool PuedeCrear => Ficha.PuedeCrear;
+    public bool PuedeModificar => Ficha.PuedeIniciarEdicion && EsRetiroSeleccionado;
+    public bool PuedeEliminar => Ficha.PuedeDarDeBaja && EsRetiroSeleccionado;
     public bool PuedeElegirRemesa => !EnEdicion;
     public string MotivoSinPermiso => MensajesAlertas.SoloAdministrador;
 
@@ -95,7 +112,7 @@ public sealed class AlertasViewModel : ViewModelBase
         {
             if (!Establecer(ref _alertaSeleccionada, value)) return;
             QuitarLoteDelRetiro();
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             Defectuoso = value?.EsLoteDefectuoso ?? false;
             CodigoDigemid = value?.AlertaDigemid ?? string.Empty;
             if (value != null)
@@ -121,18 +138,7 @@ public sealed class AlertasViewModel : ViewModelBase
         get => _codigoDigemid;
         set => Establecer(ref _codigoDigemid, value ?? string.Empty);
     }
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                Notificar(nameof(PuedeElegirRemesa));
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
     public string Mensaje
     {
         get => _mensaje;
@@ -191,7 +197,6 @@ public sealed class AlertasViewModel : ViewModelBase
         AlertaSeleccionada = null;
         LoteFichaSeleccionado = null;
         FechaFicha = string.Empty;
-        EnEdicion = false;
         Mensaje = Alertas.Count == 0
             ? "No se encontraron alertas con los filtros seleccionados."
             : $"Resultados: {Alertas.Count}. Próximas a vencer (sin filtros): {TotalProximasAVencer}.";
@@ -210,13 +215,14 @@ public sealed class AlertasViewModel : ViewModelBase
     private void IniciarEdicion()
     {
         if (!PuedeModificar) return;
-        EnEdicion = true; // la remesa queda inmutable, solo se editan defecto y DIGEMID.
+        Ficha.IniciarEdicion(); // la remesa queda inmutable, solo se editan defecto y DIGEMID.
     }
 
     private Task GuardarAsync() => EjecutarAsync("Actualización", async () =>
     {
         if (AlertaSeleccionada?.IdRetiro is not int id) return;
         await Task.Run(() => _servicio.Modificar(id, Defectuoso, CodigoDigemid));
+        Ficha.TerminarEdicion();
         _mensajes.MostrarExito(MensajesAlertas.Titulo, MensajesAlertas.Actualizada);
         await ConsultarAsync();
     });
@@ -249,6 +255,8 @@ public sealed class AlertasViewModel : ViewModelBase
         LotesFicha.Add(_loteDelRetiro);
         return _loteDelRetiro;
     }
+
+    private bool EsRetiroSeleccionado => AlertaSeleccionada?.IdRetiro is > 0;
 
     private void QuitarLoteDelRetiro()
     {

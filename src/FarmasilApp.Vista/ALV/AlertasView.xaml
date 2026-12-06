@@ -82,7 +82,8 @@
         <Border Grid.Row="4" Margin="0,0,0,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
             <StackPanel>
                 <TextBlock Text="Control sanitario de lote" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
-                <WrapPanel>
+                <!-- Campos de solo lectura con una alerta seleccionada hasta «Modificar» (DEC-098). -->
+                <WrapPanel IsEnabled="{Binding Ficha.Editable}">
                     <StackPanel Width="220" Margin="0,0,10,8">
                         <TextBlock Text="Lote / remesa afectada"/>
                         <ComboBox AutomationProperties.AutomationId="ALV-CMB-LOTE-ALERTA"
