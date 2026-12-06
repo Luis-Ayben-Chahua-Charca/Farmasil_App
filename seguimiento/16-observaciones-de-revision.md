@@ -21,7 +21,7 @@
 | 09.00 | 04/12/2026 | Se agregan OBS-029 y OBS-030, de la revisión de coherencia de los diagramas de arquitectura (ACD-03 y GUI-01) al preparar el artículo de arquitectura. No provienen de un PR. Se conservan las entradas anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 10.00 | 05/12/2026 | Issue #190: se agregan OBS-031 a OBS-042, de las revisiones de los PR #196 a #198, #208 y #209, y OBS-030 pasa a cerradas (PR #219). |
 | 11.00 | 06/12/2026 | Issue #190: se realiza la auditoría de los PR #145 a #211 que no tenían observaciones registradas. Se agregan OBS-043 a OBS-050. La sección 7 anota la fecha, el alcance, el resultado de cada PR y los límites, y la auditoría pasa a «realizada». Se retira el aviso de registro parcial. |
-| 12.00 | 06/12/2026 | Issue #212: OBS-004 pasa a *En análisis* con su decisión (DEC-097, botón «Limpiar»), hasta que se abra el issue que la aplica. |
+| 12.00 | 06/12/2026 | Issue #212: OBS-004 cita su decisión (DEC-097, botón «Limpiar») y pasa a *En issue* con el issue que la aplica. |
 
 ## 1. Para qué existe
 
@@ -68,7 +68,7 @@ No sustituye a otros documentos:
 | OBS-001 | `MotivoAccionesAdministrador` no notifica cambios: si la sesión cambia con la pantalla abierta, el `ToolTip` y la habilitación de los botones conservan el rol anterior. Hoy no se manifiesta porque las vistas se crean al abrir el módulo. | GEN (INV, PRV, PAG) | Defecto latente | Baja | Nuevo | #182, #184, #186 | #88 (fusionado en #183), DEC-075 | |
 | OBS-002 | El SQL de `InventarioRepositorio` no tiene pruebas automáticas; solo lo cubren las manuales. | INV | Cobertura | Media | Nuevo | #182 | #94 | |
 | OBS-003 | Los filtros de la consulta se reinician después de cada alta, actualización o baja, y la persona pierde el contexto de lo que estaba mirando. | INV | Diseño | Baja | Nuevo | #182 | #93 | |
-| OBS-004 | No hay un botón «Nuevo» para volver a la ficha en blanco después de seleccionar un producto. Ni la ESP ni el mockup lo prevén, así que agregarlo exige decidir. | INV | Diseño | Baja | En análisis | #182 | DEC-097, #93 | #212 |
+| OBS-004 | No hay un botón «Nuevo» para volver a la ficha en blanco después de seleccionar un producto. Ni la ESP ni el mockup lo prevén, así que agregarlo exige decidir. | INV | Diseño | Baja | En issue | #182 | DEC-097, #93 | #228 |
 | OBS-005 | `VerificarBaja` y `DarDeBaja` no son atómicas: una orden de devolución pendiente creada entre las dos no se detectaría. Riesgo bajo. Si se decide cerrarlo, va como `PEN`. | PRV | Defecto latente | Baja | Nuevo | #184 | ESP-0040, DEC-029 | |
 | OBS-006 | En el PNG de `ART-MKP-RES-0001` la tabla de restricciones desborda la tarjeta por la derecha y la columna «Estado» queda cortada. | RES | Documento | Baja | Nuevo | #185 | #92 | |
 | OBS-007 | La fila de ESP-0030 en el plan de pruebas 09 sigue diciendo «seleccionar medicamento, consultar…» y no menciona la búsqueda ni los filtros nuevos. | RES | Documento | Baja | Nuevo | #185 | ESP-0030, DEC-082, #102, #104 | |
