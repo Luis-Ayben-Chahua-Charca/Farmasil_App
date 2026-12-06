@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 09.00 |
-| Fecha | 04/12/2026 |
+| Versión | 10.00 |
+| Fecha | 05/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -19,6 +19,7 @@
 | 07.00 | 28/11/2026 | Se agregan OBS-024 y OBS-025 de la revisión del PR #205 (REP, issue #108): casos de prueba para los nuevos filtros y referencia del issue en el commit documental. Se conservan OBS-001 a OBS-023 de main y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 08.00 | 28/11/2026 | Se agregan OBS-026 a OBS-028 de la revisión del PR #206 (DEV, issue #105): trazabilidad de pruebas nuevas, evidencia del cuerpo del PR y referencia de lista retirada en VP-07. Se documenta la subsanación local de los dos bloqueos con 757 pruebas. Se conservan las entradas anteriores y el alcance parcial; la auditoría #190 sigue pendiente. |
 | 09.00 | 04/12/2026 | Se agregan OBS-029 y OBS-030, de la revisión de coherencia de los diagramas de arquitectura (ACD-03 y GUI-01) al preparar el artículo de arquitectura. No provienen de un PR. Se conservan las entradas anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
+| 10.00 | 05/12/2026 | Issue #190: se agregan OBS-031 a OBS-042, de las revisiones de los PR #196 a #198, #208 y #209, y OBS-030 pasa a cerradas (PR #219). |
 
 > **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
 
@@ -93,13 +94,24 @@ No sustituye a otros documentos:
 | OBS-027 | El cuerpo del PR #206 conserva 689 pruebas y la casilla de CI pendiente. La cabeza ffbe3f3c pasa build-and-test e issue-link; tanto CI como la revisión local confirman 735 pruebas y compilación sin advertencias. Actualizar la evidencia y separar las pruebas automáticas de SQL y recorrido manual no verificados. Es un ajuste documental, no un fallo de CI. | DEV | Documento | Baja | Nuevo | #206 | #105, plantilla de PR, plan de implementación §8 | |
 | OBS-028 | VP-07_OrdenDevolucion.puml todavía indica actualizar DEV-TBL-ORDENES-DEVOLUCION (línea 148), identificador retirado por DEC-083 en favor de DEV-PNL-ORDENES. Es preexistente al PR #206 y su XAML sí usa el panel correcto; alinear la fuente y regenerar su PNG en el issue de seguimiento. No bloquea la implementación. | DEV | Documento | Baja | Nuevo | #206 | DEC-083, ESP-0026, VP-07, #96 | |
 | OBS-029 | ACD-03_MatrizAccesoRepositorio.puml no refleja la lectura H5 de DEC-087: la fila de Lotes muestra `TBL_PRODUCTOS` solo como «R IInvent.», sin la lectura de solo lectura que Lotes hace en su Persistencia, y la leyenda todavía dice que H5 «se eliminó», en referencia a la lectura de Devoluciones que retiró DEC-057. AFD-04 ya muestra la lectura vigente. Alinear la celda y la leyenda y regenerar el PNG. No bloquea: el código sigue DEC-087. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-055, DEC-057, DEC-087, ACD-03, AFD-04 | |
-| OBS-030 | La leyenda de GUI-01_NavegacionGlobalRoles.puml incluye la línea «Modelo objetivo de 13 módulos; el código observado integra solo los registrados.», que describe el estado de la implementación y no la arquitectura, y quedará desactualizada cuando se registren los trece módulos. Retirarla o trasladar esa nota al seguimiento, y regenerar el PNG. No bloquea. | GEN | Documento | Baja | Nuevo | — (revisión de diagramas) | DEC-075, DEC-088, GUI-01 | |
+| OBS-031 | Parte de las pruebas nuevas de INV y PAG duplican las que ya trajeron #182 y #186 con otro nombre (camino básico de crear y de dar de baja, entre otras). Aportan poco y alargan la suite. | INV, PAG | Calidad | Baja | Nuevo | #197 | #94, #182, #186 |  |
+| OBS-032 | En el mockup de DEV, el botón «Buscar» y el «Sí, Eliminar» del modal llevan la leyenda «Solo disponible para el Administrador». Las cuatro operaciones de DEV son exclusivas del Administrador y la Técnica no llega a la pantalla (el módulo se ve deshabilitado en el menú, DEC-075), así que la leyenda por botón sobra. | DEV | Documento | Baja | Nuevo | #196 | DEC-075, DEC-083 |  |
+| OBS-033 | La fila de ESP-0026 del plan 09 sigue diciendo «listar las órdenes, seleccionar una y desplegar cabecera y detalle» y no menciona la búsqueda ni el filtro por proveedor. Igual que OBS-007 en RES. | DEV | Documento | Baja | Nuevo | #196 | ESP-0026, #105 |  |
+| OBS-034 | La regla de estado de DEC-034 está escrita dos veces: en C# (`LotesServicio.DerivarEstado`, para ESP-0043) y en los `CASE` SQL de `LotesSql` (`Descontar`, `Restituir`, `Liberar`). Hoy coinciden; si una cambia, la otra queda distinta. | LOT | Defecto latente | Media | Nuevo | #198 | DEC-034, #101 |  |
+| OBS-035 | ESP-0042 v03.00 pide igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. DEC-093 adopta la búsqueda parcial: falta versionar ESP-0042 (v04.00), ILA-0042 y la fila de ESP-0042 del plan 09, y registrar DEC-093. El código no cambia. | LOT | Documento | Baja | En issue | #198 | DEC-093, DEC-061, ESP-0042 | #217 |
+| OBS-036 | `AlertasRepositorio` y `DevolucionesRepositorio` conservan un constructor de un parámetro que crea su propio `ContextoTransaccionSql`. Si se usara, `ILotes` no vería la transacción y se rompería la atomicidad sin aviso. Hoy la inyección elige el de dos parámetros. Quitar ambos. | ALV, DEV | Defecto latente | Media | En issue | #198 | DEC-094, PEN-039 | #222 |
+| OBS-037 | Quedan comentarios desactualizados sobre PEN-039 en `src/FarmasilApp.Modelo/ALV/AlertasServicio.cs` (líneas 65 y 111) y en `tests/FarmasilApp.Pruebas/ALV/AlertasEscrituraPruebas.cs` (línea 44). Falta registrar DEC-094, cambiar en PEN-039 el criterio de cierre (T-012 contra la base en el #116) y el responsable (R8), y describir el mecanismo de DEC-094 en `Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md` §5.11. | ALV, GEN | Documento | Baja | En issue | #198 | DEC-094, PEN-039, #116 | #222 |
+| OBS-038 | `LotesViewModel` no tiene pruebas, y faltan filas del plan 09 que se pueden probar sin base: el mismo lote en otro medicamento (T-001), la partición del filtro de estado (T-001) y las ramas de la baja con confirmación negativa (T-003). | LOT | Cobertura | Media | Nuevo | #198 | Plan 09, módulo 11 |  |
+| OBS-039 | Las filas de ESP-0050 del plan 09 no mencionan la búsqueda `COT-SRH-PRODUCTO`, el selector por fila `COT-CMB-PROVEEDOR-SELECCIONADO` ni la cantidad sugerida que entrega REA. Igual que OBS-033 en DEV. | COT | Documento | Baja | Nuevo | #208 | ESP-0050, DEC-091 |  |
+| OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | REA, COT | Defecto latente | Media | Nuevo | #208 | DEC-091, PEN-033, #117, #119 |  |
+| OBS-041 | `VentaCompletaFlujoPruebas` agrega la venta a mano en el doble de `IVentas` porque el registro de venta no existe todavía. Al cerrar el #99, la prueba debe registrar la venta con `VentaServicio` y comprobar el descuento de stock. | VEN, DOC | Cobertura | Media | Nuevo | #209 | #99, #104 |  |
+| OBS-042 | No se revisó prueba por prueba si las nuevas de LOT, DEV, DOC y RES repiten las de `main` (como pasó en ALV y en #197, OBS-031), ni se hicieron mutaciones en DEV, RES y ALV. | LOT, DEV, DOC, RES | Cobertura | Baja | Nuevo | #209 | OBS-031 |  |
 
 ## 5. Observaciones cerradas
 
 | Código | Observación | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
-| | Sin entradas todavía. | | | |
+| OBS-030 | La leyenda de GUI-01 describía el estado de la implementación («Modelo objetivo de 13 módulos; el código observado integra solo los registrados.»). | Corregido | 05/12/2026 | PR #219 (GUI-01 v01.01 retira la línea y regenera el PNG) |
 
 ## 6. Origen de las observaciones de esta versión
 
@@ -120,6 +132,8 @@ OBS-026 a OBS-028 salen de la revisión del PR #206 (DEV, issue #105), cabeza ff
 La subsanación autorizada del PR #206 corrige la identidad de la orden al cargar y guardar la edición, descarta las remesas y líneas de selecciones anteriores y completa los casos unitarios de cantidades, proveedor, comentario y stock. Se verificó exclusivamente en el repositorio principal: compilación Release sin errores ni advertencias y 757 pruebas aprobadas (22 casos adicionales, incluidos seis de la regresión de selección). OBS-026 y OBS-028 conservan su propio seguimiento; el cuerpo corregido del PR queda como borrador para publicación por Leyni (OBS-027). Las tres siguen en estado Nuevo; la preparación local no es una fusión.
 
 OBS-029 y OBS-030 salen de la revisión de coherencia de los diagramas de arquitectura hecha el 30/11/2026 al preparar el artículo de arquitectura, con apoyo de un agente de IA. No provienen de la revisión de un PR; las copias de los diagramas usadas en el artículo se generaron aparte y no modifican las fuentes del repositorio.
+
+OBS-031 a OBS-042 salen de las revisiones de los PR #196 (DEV), #197 (pruebas de PRV, INV y PAG), #198 (LOT), #208 (COT) y #209 (pruebas de LOT, RES, DEV, ALV y DOC), entre el 24/11 y el 30/11/2026, con apoyo de un agente de IA. Se anotaron al revisar y se registran al cerrarse cada PR, solo las que no se corrigieron en su subsanación. OBS-035 resulta de DEC-093 y OBS-036 y OBS-037, de DEC-094, decididas por el Arquitecto el 05/12/2026. OBS-030 se cierra porque el PR #219 retiró la línea de la leyenda de GUI-01.
 
 ## 7. Cobertura de este documento y auditoría pendiente
 
