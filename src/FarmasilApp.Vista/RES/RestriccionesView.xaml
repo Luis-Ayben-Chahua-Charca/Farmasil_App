@@ -84,7 +84,7 @@
                                       ItemsSource="{Binding Restricciones}"
                                       SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
                                       Style="{StaticResource EstiloListaComun}"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="420">
                         <comun:ListaComun.ItemContainerStyle>
                             <Style TargetType="{x:Type ListBoxItem}">
                                 <Setter Property="AutomationProperties.AutomationId"
@@ -181,7 +181,7 @@
                           CanUserAddRows="False"
                           SelectionMode="Single"
                           HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal">
+                          GridLinesVisibility="Horizontal" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Medicamento"
                                             Binding="{Binding NombreMedicamento}" Width="1.3*"/>
@@ -196,30 +196,30 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <WrapPanel Grid.Row="1"
-                           HorizontalAlignment="Right" Margin="0,12,0,0">
+                <UniformGrid Grid.Row="1" Columns="2"
+                             HorizontalAlignment="Right" Margin="0,12,0,0">
                     <Button AutomationProperties.AutomationId="RES-BTN-CREAR-RESTRICCION"
                             Content="Crear" Command="{Binding CrearCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            MinWidth="78" Height="34" Margin="0,0,8,0"/>
+                            MinWidth="78" Height="34" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-ACTUALIZAR-RESTRICCION"
                             Content="Actualizar" Command="{Binding ActualizarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            MinWidth="92" Height="34" Margin="0,0,8,0"/>
+                            MinWidth="92" Height="34" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-CONFIRMAR-ACTUALIZACION"
                             Content="Guardar cambios"
                             Command="{Binding ConfirmarActualizacionCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            MinWidth="120" Height="34" Margin="0,0,8,0"/>
+                            MinWidth="120" Height="34" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-ELIMINAR-RESTRICCION"
                             Content="Desactivar" Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            MinWidth="95" Height="34"/>
-                </WrapPanel>
+                            MinWidth="95" Height="34" Margin="0,0,8,8"/>
+                </UniformGrid>
             </Grid>
         </Grid>
     </Grid>

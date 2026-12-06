@@ -87,6 +87,7 @@
 
                     <TextBlock Grid.Row="0"
                                Text="Selecciona el Método de Pago"
+                               TextWrapping="Wrap"
                                FontSize="16"
                                FontWeight="Bold"
                                Margin="0,0,0,8"/>
@@ -96,7 +97,7 @@
                                       ItemsSource="{Binding Metodos}"
                                       SelectedItem="{Binding MetodoSeleccionado, Mode=TwoWay}"
                                       Style="{StaticResource EstiloListaComun}"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="420">
                         <!-- ListaComun es un ListBox: el identificador de la tarjeta va en su ListBoxItem,
                              que aparece en UI Automation; un Border dentro de la plantilla no aparece. -->
                         <comun:ListaComun.ItemContainerStyle>
@@ -136,7 +137,7 @@
                     Padding="12"
                     Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="Ficha del Método de Pago"
+                    <TextBlock Text="Ficha del Método de Pago" TextWrapping="Wrap"
                                FontSize="16"
                                FontWeight="Bold"
                                Margin="0,0,0,12"/>
@@ -173,7 +174,7 @@
                           CanUserAddRows="False"
                           SelectionMode="Single"
                           HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal">
+                          GridLinesVisibility="Horizontal" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Método"
                                             Binding="{Binding NombreMetodo}"

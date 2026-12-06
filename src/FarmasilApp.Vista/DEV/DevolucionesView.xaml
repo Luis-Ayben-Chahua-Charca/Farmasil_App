@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
              MinWidth="760"
-             MinHeight="500"
              Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 

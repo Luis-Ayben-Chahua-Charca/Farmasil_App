@@ -154,7 +154,7 @@
                   SelectionMode="Single"
                   HeadersVisibility="Column"
                   GridLinesVisibility="Horizontal"
-                  MinHeight="150">
+                  MinHeight="150" MaxHeight="420">
 
             <DataGrid.Columns>
 

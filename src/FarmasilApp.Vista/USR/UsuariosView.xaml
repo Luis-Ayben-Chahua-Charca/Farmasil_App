@@ -60,7 +60,7 @@
                                   Style="{StaticResource EstiloListaComun}"
                                   ItemsSource="{Binding Cuentas}"
                                   SelectedItem="{Binding CuentaSeleccionada}"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="420">
                     <comun:ListaComun.ItemContainerStyle>
                         <Style TargetType="{x:Type ListBoxItem}">
                             <Setter Property="AutomationProperties.AutomationId" Value="USR-CRD-USUARIO"/>
@@ -161,7 +161,7 @@
                           CanUserAddRows="False"
                           SelectionMode="Single"
                           HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal">
+                          GridLinesVisibility="Horizontal" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
                         <DataGridTextColumn Header="Rol" Binding="{Binding Rol}" Width="110"/>

@@ -22,9 +22,9 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.8*"/>
-                <ColumnDefinition Width="240"/>
-                <ColumnDefinition Width="1.6*"/>
+                <ColumnDefinition Width="0.7*"/>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="1.7*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Vista del inventario: catálogo de medicamentos vendibles (ILotes, DEC-044). -->
@@ -45,12 +45,12 @@
                                        SelectedItem="{Binding AccionSeleccionada}"/>
                 </StackPanel>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0" MaxHeight="420">
                     <ItemsControl AutomationProperties.AutomationId="VEN-PNL-CATALOGO"
                                   ItemsSource="{Binding Medicamentos}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel/>
+                                <StackPanel/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
@@ -60,8 +60,7 @@
                                         BorderThickness="1"
                                         CornerRadius="6"
                                         Padding="12"
-                                        Margin="0,0,10,10"
-                                        Width="190">
+                                        Margin="0,0,10,10">
                                     <StackPanel>
                                         <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
                                         <TextBlock Margin="0,5,0,0">
@@ -194,12 +193,12 @@
                           SelectionMode="Single"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
-                          MinHeight="150">
+                          MinHeight="150" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
                         <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
-                        <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="70"/>
-                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, StringFormat=N2}" Width="85"/>
+                        <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
+                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, StringFormat=N2}" Width="105"/>
                         <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, StringFormat=N2}" Width="75"/>
                     </DataGrid.Columns>
                 </DataGrid>
