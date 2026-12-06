@@ -93,34 +93,37 @@
             <StackPanel Grid.Column="1" Margin="0,0,20,0">
                 <TextBlock Text="Ficha de Usuario" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
 
-                <TextBlock Text="Nombre de usuario"/>
-                <TextBox AutomationProperties.AutomationId="USR-TXT-NOMBRE-USUARIO"
-                         Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
-                         MaxLength="50"
-                         Height="32"
-                         Margin="0,5,0,10"
-                         VerticalContentAlignment="Center"/>
-
-                <TextBlock Text="Contraseña"/>
-                <PasswordBox AutomationProperties.AutomationId="USR-PWD-CONTRASENA"
-                             comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                <!-- Campos de la ficha: de solo lectura con una cuenta seleccionada hasta «Actualizar» (DEC-098). -->
+                <StackPanel IsEnabled="{Binding Ficha.Editable}">
+                    <TextBlock Text="Nombre de usuario"/>
+                    <TextBox AutomationProperties.AutomationId="USR-TXT-NOMBRE-USUARIO"
+                             Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="50"
                              Height="32"
                              Margin="0,5,0,10"
                              VerticalContentAlignment="Center"/>
 
-                <TextBlock Text="Rol"/>
-                <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
-                          ItemsSource="{Binding Roles}"
-                          SelectedItem="{Binding RolFicha}"
-                          Height="32"
-                          Margin="0,5,0,10"/>
+                    <TextBlock Text="Contraseña"/>
+                    <PasswordBox AutomationProperties.AutomationId="USR-PWD-CONTRASENA"
+                                 comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                                 Height="32"
+                                 Margin="0,5,0,10"
+                                 VerticalContentAlignment="Center"/>
 
-                <TextBlock Text="Estado"/>
-                <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
-                          ItemsSource="{Binding Estados}"
-                          SelectedItem="{Binding EstadoFicha}"
-                          Height="32"
-                          Margin="0,5,0,10"/>
+                    <TextBlock Text="Rol"/>
+                    <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
+                              ItemsSource="{Binding Roles}"
+                              SelectedItem="{Binding RolFicha}"
+                              Height="32"
+                              Margin="0,5,0,10"/>
+
+                    <TextBlock Text="Estado"/>
+                    <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
+                              ItemsSource="{Binding Estados}"
+                              SelectedItem="{Binding EstadoFicha}"
+                              Height="32"
+                              Margin="0,5,0,10"/>
+                </StackPanel>
 
                 <WrapPanel Margin="0,10,0,0">
                     <Button AutomationProperties.AutomationId="USR-BTN-CREAR-USUARIO"

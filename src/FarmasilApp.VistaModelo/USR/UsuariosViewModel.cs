@@ -20,9 +20,10 @@ namespace FarmasilApp.VistaModelo.USR;
 /// <item><see cref="AccesoDenegadoException"/>: se registra y se muestra <see cref="MensajesUsuarios.AccesoDenegado"/>.</item>
 /// <item>Cualquier otra: se registra con <see cref="Trace"/> y se muestra un mensaje genérico, nunca el texto técnico.</item>
 /// </list></para>
-/// <para><b>Ficha.</b> Seleccionar una tarjeta o una fila carga la ficha (ESP-0034). «Actualizar» la pasa a edición y
-/// limpia la contraseña (ESP-0035); «Guardar cambios» solo se habilita en edición. «Crear» registra lo que tenga la
-/// ficha (ESP-0033).</para>
+/// <para><b>Ficha (DEC-098).</b> Seleccionar una tarjeta o una fila carga la ficha en solo lectura (ESP-0034). «Actualizar»
+/// la pasa a edición y limpia la contraseña (ESP-0035); en edición solo queda habilitado «Guardar cambios». «Crear»
+/// registra lo que tenga la ficha (ESP-0033) y solo se habilita sin selección (HAL-026, HAL-027). Los estados los decide
+/// <see cref="EstadoFicha"/>; la pantalla es exclusiva del Administrador, que puede crear y modificar.</para>
 /// </remarks>
 public sealed class UsuariosViewModel : ViewModelBase
 {
@@ -39,7 +40,6 @@ public sealed class UsuariosViewModel : ViewModelBase
     private string _contrasena = string.Empty;
     private Rol? _rol;
     private EstadoRegistro? _estado = EstadoRegistro.Activo;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public UsuariosViewModel(UsuariosServicio servicio, IMensajeServicio mensajes)
@@ -47,13 +47,20 @@ public sealed class UsuariosViewModel : ViewModelBase
         _servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
 
+        // Solo el Administrador llega a la pantalla (matriz de permisos); el servicio vuelve a exigir el rol.
+        Ficha = new EstadoFicha(rolPuedeCrear: () => true, rolPuedeModificar: () => true);
+        Ficha.Cambio += (_, _) => AlCambiarFicha();
+
         InicializarCommand = new AsyncRelayCommand(ConsultarAsync);
         BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
-        CrearCommand = new AsyncRelayCommand(CrearAsync);
-        ActualizarCommand = new RelayCommand(IniciarEdicion, () => CuentaSeleccionada is not null);
-        ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => EnEdicion && CuentaSeleccionada is not null);
-        EliminarCommand = new AsyncRelayCommand(DarDeBajaAsync, () => CuentaSeleccionada is not null);
+        CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
+        ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
+        ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
+        EliminarCommand = new AsyncRelayCommand(DarDeBajaAsync, () => Ficha.PuedeDarDeBaja);
     }
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     /// <summary>Resultado de la consulta: alimenta a la vez USR-PNL-CUENTAS y USR-TBL-USUARIOS.</summary>
     public ObservableCollection<CuentaUsuario> Cuentas { get; } = new();
@@ -104,11 +111,8 @@ public sealed class UsuariosViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-            ActualizarCommand.NotificarPuedeEjecutar();
-            ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            EliminarCommand.NotificarPuedeEjecutar();
         }
     }
 
@@ -141,17 +145,7 @@ public sealed class UsuariosViewModel : ViewModelBase
     }
 
     /// <summary>La ficha está editando la cuenta seleccionada (después de USR-BTN-ACTUALIZAR-USUARIO).</summary>
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     /// <summary>Resumen de la última consulta.</summary>
     public string Mensaje
@@ -188,7 +182,7 @@ public sealed class UsuariosViewModel : ViewModelBase
 
         // ESP-0035: carga la cuenta vigente y deja la contraseña en blanco.
         CargarFicha(CuentaSeleccionada);
-        EnEdicion = true;
+        Ficha.IniciarEdicion();
     }
 
     private Task ConfirmarActualizacionAsync() => EjecutarAsync("Actualización", MensajesUsuarios.ErrorOperacion, async () =>
@@ -202,6 +196,7 @@ public sealed class UsuariosViewModel : ViewModelBase
 
         await Task.Run(() => _servicio.Actualizar(cuenta.IdUsuario, nombre, contrasena, rol, estado));
 
+        Ficha.TerminarEdicion();
         _mensajes.MostrarExito(MensajesUsuarios.Titulo, MensajesUsuarios.UsuarioActualizado);
         await RefrescarAsync();
     });
@@ -258,6 +253,15 @@ public sealed class UsuariosViewModel : ViewModelBase
         Mensaje = Cuentas.Count == 0
             ? "No se encontraron cuentas."
             : $"Cuentas encontradas: {Cuentas.Count}.";
+    }
+
+    private void AlCambiarFicha()
+    {
+        Notificar(nameof(EnEdicion));
+        CrearCommand.NotificarPuedeEjecutar();
+        ActualizarCommand.NotificarPuedeEjecutar();
+        ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
+        EliminarCommand.NotificarPuedeEjecutar();
     }
 
     private void CargarFicha(CuentaUsuario? cuenta)

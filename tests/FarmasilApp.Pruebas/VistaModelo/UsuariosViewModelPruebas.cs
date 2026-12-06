@@ -91,4 +91,80 @@ public class UsuariosViewModelPruebas
             Assert.DoesNotContain(vistaModelo.Cuentas, cuenta => cuenta.IdUsuario == id);
         }
     }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0033")]
+    [Trait("Tecnica", "T-016")]
+    public async Task SinSeleccionSePuedeCrearYLaFichaEsEditable()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-026 y HAL-027: con una cuenta seleccionada no se crea otra a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0034")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnaCuentaSeleccionadaNoSePuedeCrearYLaFichaEsDeSoloLectura()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[1];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-027: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0035")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[1];
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0035")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ElegirOtraCuentaDuranteLaEdicionLaTerminaSinGuardar()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[1];
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[0];
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.Ficha.Editable);
+        Assert.Equal(vistaModelo.Cuentas[0].NombreUsuario, vistaModelo.NombreUsuario);
+    }
+
+    private static async Task<UsuariosViewModel> CrearConDosCuentasAsync()
+    {
+        var repositorio = new RepositorioDeUsuariosFalso();
+        repositorio.Agregar("admin_prueba", Rol.Administrador);
+        repositorio.Agregar("tecnico", Rol.Tecnico);
+        var vistaModelo = Crear(repositorio, new MensajeServicioFalso());
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        return vistaModelo;
+    }
 }
