@@ -3,6 +3,8 @@
                     xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun">
     <!-- App.xaml carga este diccionario después de Estilos.xaml. Los colores compartidos se toman de allí con
          DynamicResource, porque un StaticResource no ve las claves de otro diccionario hermano. -->
+    <!-- Rótulo de un valor de dominio, como «Técnico» (DEC-049). Solo delega en EtiquetasDominio (DEC-100). -->
+    <comun:EtiquetaDominioConverter x:Key="EtiquetaDominio"/>
     <Style x:Key="EstiloListaComun" TargetType="{x:Type comun:ListaComun}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
