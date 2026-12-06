@@ -269,9 +269,12 @@ public sealed class LotesViewModel : ViewModelBase
     {
         EstadosFiltro.Clear();
         EstadosFiltro.Add(Todos);
-        EstadosFiltro.Add("Disponible");
-        EstadosFiltro.Add("Bloqueado por devolucion");
-        EstadosFiltro.Add("Agotado");
+
+        // Rótulos de EstadoLote (DEC-049); el filtro vuelve al valor con la misma clase (DEC-100).
+        foreach (var rotulo in EtiquetasDominio.Rotulos<EstadoLote>())
+        {
+            EstadosFiltro.Add(rotulo);
+        }
 
         EstadoFiltro = Todos;
     }
@@ -473,7 +476,7 @@ public sealed class LotesViewModel : ViewModelBase
                     TimeOnly.MinValue);
 
         EstadoFicha =
-            TextoEstado(
+            EtiquetasDominio.Rotulo(
                 remesa.Estado);
     }
 
@@ -503,7 +506,7 @@ public sealed class LotesViewModel : ViewModelBase
         FechaVencimiento = null;
         Stock = string.Empty;
         FechaIngreso = DateTime.Today;
-        EstadoFicha = "Disponible";
+        EstadoFicha = EtiquetasDominio.Rotulo(EstadoLote.Disponible);
     }
 
     private void AlCambiarFicha()
@@ -526,22 +529,9 @@ public sealed class LotesViewModel : ViewModelBase
 
     private EstadoLote? ObtenerEstadoFiltro()
     {
-        return EstadoFiltro switch
-        {
-            Todos => null,
-
-            "Disponible" =>
-                EstadoLote.Disponible,
-
-            "Bloqueado por devolucion" =>
-                EstadoLote.BloqueadoPorDevolucion,
-
-            "Agotado" =>
-                EstadoLote.Agotado,
-
-            _ =>
-                null,
-        };
+        return EtiquetasDominio.TryValor<EstadoLote>(EstadoFiltro, out var estado)
+            ? estado
+            : null;
     }
 
     private int ObtenerStockParaCrear()
@@ -630,25 +620,6 @@ public sealed class LotesViewModel : ViewModelBase
                 "Lotes",
                 "No fue posible completar la operación.");
         }
-    }
-
-    private static string TextoEstado(
-        EstadoLote estado)
-    {
-        return estado switch
-        {
-            EstadoLote.Disponible =>
-                "Disponible",
-
-            EstadoLote.BloqueadoPorDevolucion =>
-                "Bloqueado por devolucion",
-
-            EstadoLote.Agotado =>
-                "Agotado",
-
-            _ =>
-                estado.ToString(),
-        };
     }
 
     private static void RegistrarError(

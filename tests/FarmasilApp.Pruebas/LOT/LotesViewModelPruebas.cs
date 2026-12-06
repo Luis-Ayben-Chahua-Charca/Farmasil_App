@@ -115,6 +115,45 @@ public class LotesViewModelPruebas
         Assert.Equal("Solo disponible para el Administrador.", vistaModelo.MotivoAccionesAdministrador);
     }
 
+    /// <summary>HAL-010: el estado se muestra con su rótulo y el filtro vuelve al valor (DEC-049, DEC-100).</summary>
+    [Theory]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    [InlineData("Bloqueado por devolución", EstadoLote.BloqueadoPorDevolucion)]
+    [InlineData("Disponible", EstadoLote.Disponible)]
+    [InlineData("Agotado", EstadoLote.Agotado)]
+    [InlineData("Todos", null)]
+    public async Task ElFiltroDeEstadoMuestraElRotuloYConsultaPorElEstado(string filtro, EstadoLote? esperado)
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() };
+        var vistaModelo = await CrearAsync(repositorio);
+
+        Assert.Equal(
+            new[] { "Todos", "Disponible", "Bloqueado por devolución", "Agotado" },
+            vistaModelo.EstadosFiltro);
+
+        vistaModelo.EstadoFiltro = filtro;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(esperado, repositorio.UltimaConsulta?.Estado);
+    }
+
+    /// <summary>HAL-010: la ficha muestra el estado con su rótulo, no con el nombre del enum.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaMuestraElEstadoConSuRotulo()
+    {
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa(EstadoLote.BloqueadoPorDevolucion) });
+
+        Assert.Equal("Disponible", vistaModelo.EstadoFicha);
+
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        Assert.Equal("Bloqueado por devolución", vistaModelo.EstadoFicha);
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
         Rol rol = Rol.Administrador)
@@ -131,7 +170,7 @@ public class LotesViewModelPruebas
         return vistaModelo;
     }
 
-    private static RemesaConsulta Remesa() =>
+    private static RemesaConsulta Remesa(EstadoLote estado = EstadoLote.Disponible) =>
         new()
         {
             IdLote = 10,
@@ -140,7 +179,7 @@ public class LotesViewModelPruebas
             NumeroLote = "PAR-001",
             FechaVencimiento = Hoy.AddMonths(6),
             StockActual = 10,
-            Estado = EstadoLote.Disponible,
+            Estado = estado,
             FechaIngreso = Hoy.AddMonths(-2),
             IdProveedor = 1,
         };
