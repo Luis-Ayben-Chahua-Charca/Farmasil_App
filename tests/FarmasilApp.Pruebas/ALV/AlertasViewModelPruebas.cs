@@ -37,9 +37,68 @@ public sealed class AlertasViewModelPruebas
         Assert.DoesNotContain(vistaModelo.LotesFicha, l => l.IdLote == 3);
     }
 
-    private static async Task<AlertasViewModel> CrearConUnRetiroAsync()
+    /// <summary>HAL-042: con una alerta seleccionada no se registra otra a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnaAlertaSeleccionadaNoSePuedeRegistrarYLaFichaEsDeSoloLectura()
     {
-        var sesion = new SesionSimulada(Rol.Administrador);
+        var vistaModelo = await CrearConUnRetiroAsync();
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas[0];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-042: al pulsar «Modificar» solo queda «Guardar cambios», y la remesa sigue fija.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0015")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarModificarSoloQuedaHabilitadoGuardarCambiosYLaRemesaQuedaFija()
+    {
+        var vistaModelo = await CrearConUnRetiroAsync();
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas[0];
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.False(vistaModelo.PuedeElegirRemesa);
+    }
+
+    /// <summary>La Técnica registra alertas (ILA-0014) y no las modifica ni elimina (ILA-0015, ILA-0016).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-012")]
+    public async Task LaTecnicaRegistraSinSeleccionYConSeleccionLaFichaEsDeSoloLectura()
+    {
+        var vistaModelo = await CrearConUnRetiroAsync(Rol.Tecnico);
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas[0];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    private static async Task<AlertasViewModel> CrearConUnRetiroAsync(Rol rol = Rol.Administrador)
+    {
+        var sesion = new SesionSimulada(rol);
         var servicio = new AlertasServicio(
             new RepositorioConUnRetiro(), new LotesSinRemesas(), sesion, new RelojFijo(), new DevolucionesSinPendientes());
         var vistaModelo = new AlertasViewModel(servicio, new MensajeServicioFalso(), sesion);

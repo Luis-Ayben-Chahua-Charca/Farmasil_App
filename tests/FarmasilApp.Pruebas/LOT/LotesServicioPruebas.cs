@@ -281,6 +281,34 @@ public class LotesServicioPruebas
         Assert.Null(repositorio.UltimaActualizacion);
     }
 
+    /// <summary>HAL-013: la ficha sabe antes de editar si el proveedor de la remesa no puede cambiarse.</summary>
+    [Theory]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ProveedorFijoPorDevolucionIndicaSiLaRemesaFiguraEnUnaDevolucion(bool tieneDetalle)
+    {
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(),
+            TieneDetalle = tieneDetalle
+        };
+
+        Assert.Equal(tieneDetalle, Servicio(repositorio).ProveedorFijoPorDevolucion(10));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-012")]
+    public void ProveedorFijoPorDevolucionExigeAlAdministrador()
+    {
+        var repositorio = new RepositorioLotesFalso { RemesaActual = Remesa() };
+
+        Assert.Throws<AccesoDenegadoException>(() =>
+            Servicio(repositorio, Rol.Tecnico).ProveedorFijoPorDevolucion(10));
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0043")]
     [Trait("Tecnica", "T-001")]
@@ -1300,7 +1328,7 @@ public class LotesServicioPruebas
             IdProveedor = idProveedor,
         };
 
-    private sealed class RepositorioLotesFalso
+    internal sealed class RepositorioLotesFalso
         : ILotesRepositorio
     {
         public int IdCreado { get; set; } = 1;
@@ -1389,7 +1417,7 @@ public class LotesServicioPruebas
         }
     }
 
-    private sealed class InventarioFalso : IInventario
+    internal sealed class InventarioFalso : IInventario
     {
         private readonly MedicamentoDto[] _medicamentos;
 
@@ -1429,7 +1457,7 @@ public class LotesServicioPruebas
             _medicamentos.SingleOrDefault(x => x.IdProducto == idProducto);
     }
 
-    private sealed class ProveedoresFalso : IProveedores
+    internal sealed class ProveedoresFalso : IProveedores
     {
         private readonly ProveedorDto[] _proveedores =
         {

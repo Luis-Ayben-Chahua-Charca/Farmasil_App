@@ -140,17 +140,19 @@
                                FontWeight="Bold"
                                Margin="0,0,0,12"/>
 
+                    <!-- Campos de solo lectura con un método seleccionado hasta «Modificar», y siempre para la
+                         Técnica (DEC-098). -->
                     <TextBlock Text="Nombre del Método"/>
                     <TextBox AutomationProperties.AutomationId="PAG-TXT-METODO-PAGO"
                              Text="{Binding NombreMetodo, UpdateSourceTrigger=PropertyChanged}"
-                             IsEnabled="{Binding EsAdministrador}"
+                             IsEnabled="{Binding Ficha.Editable}"
                              Margin="0,5,0,12"/>
 
                     <TextBlock Text="Estado"/>
                     <ComboBox AutomationProperties.AutomationId="PAG-CMB-ESTADO-METODO"
                               ItemsSource="{Binding EstadosFicha}"
                               SelectedItem="{Binding EstadoFicha}"
-                              IsEnabled="{Binding EsAdministrador}"
+                              IsEnabled="{Binding Ficha.Editable}"
                               Margin="0,5,0,0"/>
                 </StackPanel>
             </Border>

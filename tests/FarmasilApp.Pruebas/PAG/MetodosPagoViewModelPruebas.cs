@@ -227,6 +227,49 @@ public class MetodosPagoViewModelPruebas
         Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
         Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
         Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-033 y HAL-034: con un método seleccionado no se crea otro a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0018")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnMetodoSeleccionadoNoSePuedeCrearYLaFichaEsDeSoloLectura()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Metodo(1, "Yape", "Activo"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.MetodoSeleccionado = vistaModelo.Metodos[0];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-034: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0019")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarModificarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Metodo(1, "Yape", "Activo"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.MetodoSeleccionado = vistaModelo.Metodos[0];
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
     }
 
     private static (MetodosPagoViewModel VistaModelo, RepositorioDeMetodosPagoFalso Repositorio, MensajeServicioFalso Mensajes) Crear(

@@ -329,4 +329,77 @@ public class InventarioViewModelPruebas
             "Solo disponible para el Administrador.",
             vistaModelo.MotivoAccionesAdministrador);
     }
+
+    // =============================
+    // Estados de la ficha (DEC-098, #213)
+    // =============================
+
+    /// <summary>HAL-004: con un producto seleccionado no se crea otro a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-016")]
+    public void ConUnProductoSeleccionadoNoSePuedeCrearYLaFichaEsDeSoloLectura()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso());
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-020: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-016")]
+    public void AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso());
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-031: para la Técnica la ficha es siempre de solo lectura, con o sin selección.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public void ParaLaTecnicaLaFichaEsSiempreDeSoloLectura()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso(), Rol.Tecnico);
+
+        Assert.False(vistaModelo.Ficha.Editable);
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    private static ProductoInventario ProductoDePrueba() =>
+        new()
+        {
+            IdProducto = 1,
+            Nombre = "Producto",
+            AccionTerapeutica = "Prueba",
+            PrecioVenta = 1m,
+            EstadoProducto = "Disponible",
+            IdProveedor = 1,
+            StockMinimo = 1,
+            StockFisico = 0
+        };
 }

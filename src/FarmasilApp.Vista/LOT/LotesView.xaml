@@ -266,8 +266,10 @@
 
                 </Grid>
 
-                <!-- Primera fila -->
-                <Grid Grid.Row="1">
+                <!-- Primera fila. Los campos son de solo lectura con una remesa seleccionada hasta «Actualizar», y
+                     siempre para la Técnica (DEC-098). -->
+                <Grid Grid.Row="1"
+                      IsEnabled="{Binding Ficha.Editable}">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
@@ -310,10 +312,15 @@
 
                         <TextBlock Text="Proveedor"/>
 
+                        <!-- Fijo en la edición de una remesa que figura en una orden de devolución, con el motivo
+                             de ESP-0043 (HAL-013). -->
                         <ComboBox AutomationProperties.AutomationId="LOT-CMB-PROVEEDOR-LOTE"
                                   ItemsSource="{Binding Proveedores}"
                                   SelectedItem="{Binding ProveedorFicha}"
                                   DisplayMemberPath="RazonSocial"
+                                  IsEnabled="{Binding PuedeCambiarProveedor}"
+                                  ToolTip="{Binding MotivoProveedorFijo}"
+                                  ToolTipService.ShowOnDisabled="True"
                                   Height="32"
                                   Margin="0,5,0,0"/>
 
@@ -335,7 +342,8 @@
 
                 <!-- Segunda fila -->
                 <Grid Grid.Row="2"
-                      Margin="0,12,0,0">
+                      Margin="0,12,0,0"
+                      IsEnabled="{Binding Ficha.Editable}">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

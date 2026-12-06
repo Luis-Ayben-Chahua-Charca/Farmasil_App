@@ -144,6 +144,50 @@ public class RestriccionesViewModelPruebas
         Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
         Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
         Assert.Single(vistaModelo.Restricciones);
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-036 y HAL-037: con una restricción seleccionada no se crea otra a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnaRestriccionSeleccionadaNoSePuedeCrearYLaFichaEsDeSoloLectura()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Restriccion(1));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.Seleccionada = vistaModelo.Restricciones[0];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-037: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Restriccion(1));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.Seleccionada = vistaModelo.Restricciones[0];
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
     }
 
     private static (RestriccionesViewModel VistaModelo, RepositorioDeRestriccionesFalso Repositorio, MensajeServicioFalso Mensajes) Crear(

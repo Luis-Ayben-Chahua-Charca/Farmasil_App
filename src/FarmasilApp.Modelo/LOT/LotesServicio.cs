@@ -238,6 +238,18 @@ public sealed class LotesServicio
     }
 
     /// <summary>
+    /// Indica si el proveedor de la remesa no puede cambiarse porque la remesa figura en una orden de devolución
+    /// (lectura H3 de DEC-055). La ficha lo usa al pasar a edición para deshabilitar el proveedor y explicar el motivo
+    /// (HAL-013); <see cref="Actualizar"/> lo vuelve a validar al guardar (ESP-0043).
+    /// </summary>
+    public bool ProveedorFijoPorDevolucion(int idLote)
+    {
+        _sesion.ExigirRol(Rol.Administrador);
+
+        return _repositorio.TieneDetalleDevolucion(idLote);
+    }
+
+    /// <summary>
     /// Comprobación previa al modal de confirmación de ESP-0044.
     /// </summary>
     public void VerificarBaja(int idLote)

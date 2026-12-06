@@ -18,6 +18,12 @@ public sealed record ProveedorFiltroDevolucion(int? IdProveedor, string RazonSoc
 /// VistaModelo del módulo Devoluciones a proveedores:
 /// ESP-0025 registro, ESP-0026 consulta, ESP-0027 actualización y ESP-0028 eliminación.
 /// </summary>
+/// <remarks>
+/// Ficha (DEC-098): con una orden seleccionada es de solo lectura, líneas incluidas, hasta «Actualizar»; «Crear orden»
+/// solo se habilita sin selección (HAL-045) y en edición solo queda «Guardar cambios» (HAL-046). Propio de DEV: la
+/// edición empieza cuando termina de cargarse la orden vigente, y en ella el proveedor y la fecha quedan fijos
+/// (DEC-038).
+/// </remarks>
 public sealed class DevolucionesViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
@@ -43,7 +49,6 @@ public sealed class DevolucionesViewModel : ViewModelBase
     private string _cantidadDevolver = "1";
     private string _estadoFicha = OrdenDevolucion.EstadoPendiente;
     private string _comentario = string.Empty;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public DevolucionesViewModel(
@@ -55,22 +60,30 @@ public sealed class DevolucionesViewModel : ViewModelBase
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) =>
+        {
+            Notificar(nameof(EnEdicion));
+            NotificarComandosAccion();
+        };
+
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
         SeleccionarOrdenCommand = new RelayCommand<OrdenDevolucion>(SeleccionarOrden, orden => orden is not null);
-        AgregarLineaCommand = new AsyncRelayCommand(AgregarLineaAsync, () => EsAdministrador);
-        QuitarLineaCommand = new RelayCommand(QuitarLinea, () => EsAdministrador && LineaSeleccionada is not null);
-        CrearCommand = new AsyncRelayCommand(CrearAsync, () => EsAdministrador && !EnEdicion);
-        ActualizarCommand = new AsyncRelayCommand(
-            IniciarEdicionAsync,
-            () => EsAdministrador && OrdenSeleccionada is not null);
+        AgregarLineaCommand = new AsyncRelayCommand(AgregarLineaAsync, () => Ficha.Editable);
+        QuitarLineaCommand = new RelayCommand(QuitarLinea, () => Ficha.Editable && LineaSeleccionada is not null);
+        CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
+        ActualizarCommand = new AsyncRelayCommand(IniciarEdicionAsync, () => Ficha.PuedeIniciarEdicion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(
             ConfirmarActualizacionAsync,
             PuedeConfirmarActualizacion);
-        EliminarCommand = new AsyncRelayCommand(
-            EliminarAsync,
-            () => EsAdministrador && OrdenSeleccionada is not null);
+        EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => Ficha.PuedeDarDeBaja);
     }
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     private bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
@@ -142,7 +155,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
             _versionSeleccion++;
             _versionCargaRemesas++;
             _idDevolucionEnEdicion = null;
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             if (value is not null)
             {
                 _ = CargarFichaAsync(value);
@@ -242,17 +255,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
         set => Establecer(ref _comentario, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                NotificarComandosAccion();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -418,7 +421,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
 
                 var versionSeleccion = _versionSeleccion;
                 _idDevolucionEnEdicion = null;
-                EnEdicion = false;
+                Ficha.TerminarEdicion();
                 var orden = await Task.Run(() => _servicio.VerificarEdicion(seleccionada.IdDevolucion));
                 if (versionSeleccion != _versionSeleccion)
                 {
@@ -431,8 +434,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
                     return;
                 }
 
+                // DEC-098: la edición empieza cuando la orden vigente terminó de cargarse.
                 _idDevolucionEnEdicion = orden.IdDevolucion;
-                EnEdicion = true;
+                Ficha.IniciarEdicion();
             });
 
     private Task ConfirmarActualizacionAsync() =>
@@ -457,6 +461,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
                     estadoNuevo,
                     lineas));
 
+                Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(MensajesDevolucion.Titulo, MensajesDevolucion.OrdenActualizada);
                 await RefrescarAsync();
             });
@@ -549,7 +554,6 @@ public sealed class DevolucionesViewModel : ViewModelBase
             LineasDetalle.Clear();
             LineaSeleccionada = null;
             CantidadDevolver = "1";
-            EnEdicion = false;
         }
         finally
         {
@@ -619,8 +623,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
         Notificar(nameof(CodigoVisibleFicha));
 
     private bool PuedeConfirmarActualizacion() =>
-        EsAdministrador
-        && EnEdicion
+        Ficha.PuedeGuardarCambios
         && _idDevolucionEnEdicion is int idDevolucion
         && OrdenSeleccionada?.IdDevolucion == idDevolucion
         && IdDevolucionFicha == idDevolucion;

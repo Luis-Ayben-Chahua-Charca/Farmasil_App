@@ -126,25 +126,27 @@
                     <TextBlock Text="Ficha de restricción" FontSize="16"
                                FontWeight="Bold" Margin="0,0,0,12"/>
 
+                    <!-- Campos de solo lectura con una restricción seleccionada hasta «Actualizar», y siempre para la
+                         Técnica (DEC-098). -->
                     <TextBlock Text="Medicamento"/>
                     <ComboBox AutomationProperties.AutomationId="RES-CMB-MEDICAMENTO"
                               ItemsSource="{Binding Medicamentos}"
                               SelectedItem="{Binding MedicamentoFicha}"
                               DisplayMemberPath="Nombre"
-                              IsEnabled="{Binding EsAdministrador}"
+                              IsEnabled="{Binding Ficha.Editable}"
                               Margin="0,5,0,12"/>
 
                     <TextBlock Text="Tipo de restricción"/>
                     <ComboBox AutomationProperties.AutomationId="RES-CMB-TIPO-RESTRICCION"
                               ItemsSource="{Binding TiposFicha}"
                               SelectedItem="{Binding TipoFicha}"
-                              IsEnabled="{Binding EsAdministrador}"
+                              IsEnabled="{Binding Ficha.Editable}"
                               Margin="0,5,0,12"/>
 
                     <TextBlock Text="Condición del cliente"/>
                     <TextBox AutomationProperties.AutomationId="RES-TXT-CONDICION-CLIENTE"
                              Text="{Binding CondicionCliente, UpdateSourceTrigger=PropertyChanged}"
-                             IsEnabled="{Binding EsAdministrador}"
+                             IsEnabled="{Binding Ficha.Editable}"
                              Margin="0,5,0,12"/>
 
                     <TextBlock Text="Motivo / advertencia"/>
@@ -152,14 +154,14 @@
                              Text="{Binding MotivoAdvertencia, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"
                              VerticalScrollBarVisibility="Auto"
-                             IsEnabled="{Binding EsAdministrador}"
+                             IsEnabled="{Binding Ficha.Editable}"
                              Margin="0,5,0,12"/>
 
                     <TextBlock Text="Estado"/>
                     <ComboBox AutomationProperties.AutomationId="RES-CMB-ESTADO-ALERTA"
                               ItemsSource="{Binding EstadosFichaDisponibles}"
                               SelectedItem="{Binding EstadoFicha}"
-                              IsEnabled="{Binding EsAdministrador}"
+                              IsEnabled="{Binding Ficha.Editable}"
                               Margin="0,5,0,0"/>
                 </StackPanel>
             </Border>

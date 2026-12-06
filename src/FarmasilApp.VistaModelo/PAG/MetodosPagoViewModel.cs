@@ -10,6 +10,11 @@ namespace FarmasilApp.VistaModelo.PAG;
 /// <summary>
 /// VistaModelo de la pantalla única de Métodos de Pago (ESP-0017 a ESP-0020).
 /// </summary>
+/// <remarks>
+/// Ficha (DEC-098): con un método seleccionado es de solo lectura hasta «Modificar», «Crear» solo se habilita sin
+/// selección (HAL-033) y en edición solo queda «Guardar cambios» (HAL-034). Para la Técnica es siempre de solo lectura.
+/// Los estados los decide <see cref="EstadoFicha"/>.
+/// </remarks>
 public sealed class MetodosPagoViewModel : ViewModelBase
 {
     public const string TodosLosEstados = "Todos";
@@ -24,7 +29,6 @@ public sealed class MetodosPagoViewModel : ViewModelBase
     private MetodoPagoConsulta? _metodoSeleccionado;
     private string _nombreMetodo = string.Empty;
     private string _estadoFicha = EstadoPorDefecto;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public MetodosPagoViewModel(
@@ -36,19 +40,27 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) =>
+        {
+            Notificar(nameof(EnEdicion));
+            NotificarComandos();
+        };
+
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
-        CrearCommand = new AsyncRelayCommand(CrearAsync, () => EsAdministrador && !EnEdicion);
-        ActualizarCommand = new RelayCommand(
-            IniciarEdicion,
-            () => EsAdministrador && MetodoSeleccionado is not null && !EnEdicion);
+        CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
+        ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(
             ConfirmarActualizacionAsync,
-            () => EsAdministrador && EnEdicion && MetodoSeleccionado is not null);
-        EliminarCommand = new AsyncRelayCommand(
-            DarDeBajaAsync,
-            () => EsAdministrador && MetodoSeleccionado is not null && !EnEdicion);
+            () => Ficha.PuedeGuardarCambios);
+        EliminarCommand = new AsyncRelayCommand(DarDeBajaAsync, () => Ficha.PuedeDarDeBaja);
     }
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     public ObservableCollection<MetodoPagoConsulta> Metodos { get; } = new();
 
@@ -96,9 +108,8 @@ public sealed class MetodosPagoViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-            NotificarComandos();
         }
     }
 
@@ -114,17 +125,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         set => Establecer(ref _estadoFicha, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                NotificarComandos();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -183,7 +184,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         }
 
         CargarFicha(MetodoSeleccionado);
-        EnEdicion = true;
+        Ficha.IniciarEdicion();
     }
 
     private Task ConfirmarActualizacionAsync() => EjecutarAsync("Actualización", async () =>
@@ -197,6 +198,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         var estado = EstadoFicha;
         await Task.Run(() => _servicio.Actualizar(metodo.IdMetodoPago, nombre, estado));
 
+        Ficha.TerminarEdicion();
         _mensajes.MostrarExito(MensajesMetodosPago.Titulo, MensajesMetodosPago.MetodoActualizado);
         await RefrescarAsync();
     });
