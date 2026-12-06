@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 06.00 |
+| Versión | 07.00 |
 | Fecha | 06/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -16,6 +16,7 @@
 | 04.00 | 05/12/2026 | Issue #210: recorrido de la aplicación en la auditoría de pantallas; se registran HAL-026 a HAL-055. El paso 4 de la sección 2 admite agrupar por causa (DEC-092). Se anota el issue de cada hallazgo, agrupados por causa (DEC-092): los que esperan una DEC de diseño quedan *En análisis*. |
 | 05.00 | 06/12/2026 | Issue #212: los hallazgos de disposición, tarjetas y tabla y limpieza de la ficha citan su decisión (DEC-095, DEC-096, DEC-097) y pasan a *En issue* con el issue que la aplica. HAL-001 se descarta (DEC-097) y pasa a la sección 5. |
 | 06.00 | 06/12/2026 | Issue #214: se cierran como Corregido HAL-004, HAL-005, HAL-013, HAL-020, HAL-026, HAL-027, HAL-028, HAL-031, HAL-033, HAL-034, HAL-036, HAL-037, HAL-042, HAL-045 y HAL-046, corregidos por el #213 (PR #230); la ficha queda protegida hasta «Actualizar» (DEC-098). |
+| 07.00 | 06/12/2026 | Issue #214: se registra HAL-056, el módulo abierto que queda vacío al pulsarlo de nuevo en el menú, visto al probar las pantallas para las capturas. |
 
 ## 1. Para qué existe
 
@@ -98,6 +99,7 @@ No sustituye a otros documentos:
 | HAL-053 | Tarjetas y tabla muestran el mismo resultado también en Proveedores, Inventario, Métodos de pago, Restricciones y Alertas, como HAL-002 (Usuarios) y HAL-009 (Lotes). | GEN | Diseño | Baja | En issue | 05/12/2026 | DEC-096, DEC-062, HAL-002, HAL-009, #210 | #226 |
 | HAL-054 | Alertas, Devoluciones y Comprobantes apilan sus bloques en vertical; sus mockups aprobados tienen tres columnas. Es lo mismo que HAL-008, HAL-016 y HAL-021. | GEN | Diseño | Media | En issue | 05/12/2026 | DEC-095, DEC-054, ART-MKP-ALV-0001, ART-MKP-DEV-0001, ART-MKP-DOC-0001, #210 | #227 |
 | HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo: proveedor en la ficha de Inventario («Laboratorios del Pacific»), lote o remesa en Alertas («IBU-VENC-001 — Ibuprofeno 400 m») y lote del proveedor en Devoluciones al tamaño mínimo. | GEN | Defecto | Baja | En issue | 05/12/2026 | INV, ALV, DEV, #210 | #216 |
+| HAL-056 | Al pulsar en el menú el módulo que ya está abierto, los datos desaparecen y queda solo la plantilla vacía. Causa: `NavegacionServicio.NavegarA` crea otra VistaModelo y el `ContentControl` reutiliza la misma vista con el nuevo contexto; `ComandoAlCargar` ejecuta `InicializarCommand` solo en el evento `Loaded`, que no se repite, así que la VistaModelo nueva nunca se inicializa. Afecta a todas las pantallas que cargan sus datos con `ComandoAlCargar`. | GEN | Defecto | Media | Nuevo | 06/12/2026 | `NavegacionServicio`, `ComandoAlCargar`, #214 | |
 
 ## 5. Hallazgos cerrados
 
@@ -129,3 +131,5 @@ HAL-004 a HAL-014 los registró Leyni el 03/12/2026 al probar a mano la pantalla
 HAL-015 a HAL-025 se registraron el 04/12/2026 en la auditoría de pantallas (#210). Salen de las capturas que Leyni tomó con la aplicación para la guía exploratoria (#188), en `docs/pruebas/evidencias-pdf/`. El agente las comparó con el código, que no ha cambiado desde que se tomaron. Las capturas no registran el tamaño de la ventana, así que lo que depende del tamaño mínimo sigue por confirmar en la sección 7 de `17-auditoria-pantallas.md`.
 
 HAL-026 a HAL-055 los registró el agente el 05/12/2026 al recorrer la aplicación en la auditoría de pantallas (#210). Usó `DB_FARMASIL_PRUEBAS` recién creada y las cuentas `admin_prueba` y `tecnico_prueba`, con la ventana a 1180x720 y a 1080x600 y el aviso de vencimientos visible. Las capturas están en `docs/pruebas/evidencias-pdf/auditoria/` y se citan en la sección 4 de `17-auditoria-pantallas.md`.
+
+HAL-056 lo registró Leyni el 06/12/2026 al probar las pantallas para las capturas del #214 y el agente confirmó la causa leyendo `NavegacionServicio` y `ComandoAlCargar`; no se corrige en el #214.
