@@ -410,6 +410,33 @@ public class ProveedoresViewModelPruebas
         Assert.Contains("Administrador", vistaModelo.MotivoAccionesAdministrador);
     }
 
+    /// <summary>
+    /// AUD-PAN-010: si una operación llega al servicio sin permiso, la pantalla muestra el texto de su clase de
+    /// mensajes. La VistaModelo se crea con la sesión del Administrador y el servicio, con la de la Técnica.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public async Task UnaOperacionSinPermisoMuestraElTextoDeSuClaseDeMensajes()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = new ProveedoresViewModel(
+            new ProveedoresServicio(new RepositorioDeProveedoresFalso(), new SesionSimulada(Rol.Tecnico)),
+            mensajes,
+            new SesionSimulada(Rol.Administrador))
+        {
+            Ruc = "20123456789",
+            RazonSocial = "Proveedor de prueba",
+            Telefono = "014445566"
+        };
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        var error = Assert.Single(mensajes.Errores);
+        Assert.Equal(MensajesProveedores.Titulo, error.Titulo);
+        Assert.Equal(MensajesProveedores.OperacionNoPermitida, error.Mensaje);
+    }
+
     // =============================
     // Estados de la ficha (DEC-098, #213)
     // =============================

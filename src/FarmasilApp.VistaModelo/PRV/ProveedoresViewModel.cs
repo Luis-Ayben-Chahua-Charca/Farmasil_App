@@ -419,7 +419,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
 
             _mensajes.MostrarError(
                 MensajesProveedores.Titulo,
-                "No tiene permisos para realizar esta operación.");
+                MensajesProveedores.OperacionNoPermitida);
         }
         catch (Exception ex)
         {

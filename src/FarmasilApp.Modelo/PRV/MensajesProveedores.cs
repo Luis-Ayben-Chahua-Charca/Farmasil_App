@@ -56,6 +56,11 @@ public static class MensajesProveedores
     /// <summary>Sesión sin el rol 'Administrador' (RNF-0006, condición 3). Texto no fijado por la ESP.</summary>
     public const string AccesoDenegado = "Su rol no permite gestionar proveedores.";
 
+    /// <summary>
+    /// Lo que ve la pantalla si una operación llega al servicio sin permiso (AUD-PAN-010). Texto no fijado por la ESP.
+    /// </summary>
+    public const string OperacionNoPermitida = "No tiene permisos para realizar esta operación.";
+
     /// <summary>Error técnico al consultar. Texto no fijado por la ESP.</summary>
     public const string ErrorConsulta = "No se pudo consultar los proveedores. Inténtelo nuevamente.";
 
