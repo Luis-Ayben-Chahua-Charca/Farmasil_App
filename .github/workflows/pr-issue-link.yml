@@ -1,4 +1,5 @@
-# Verifica que cada PR enlace su issue con "Closes #<número>",
+# Verifica que cada PR enlace su issue con "Closes #<número>" (lo cierra al fusionar)
+# o con "Refs #<número>" (avance parcial: lo enlaza sin cerrarlo),
 # para que el issue se cierre solo al fusionar y el tablero quede al día.
 name: Enlace al issue
 
@@ -12,13 +13,13 @@ jobs:
     name: issue-link
     runs-on: ubuntu-latest
     steps:
-      - name: Verificar "Closes #<número>" en la descripción
+      - name: Verificar "Closes #<número>" o "Refs #<número>" en la descripción
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          if printf '%s' "$BODY" | grep -Eiq '(close[sd]?|fix(e[sd])?|resolve[sd]?) +#[0-9]+'; then
+          if printf '%s' "$BODY" | grep -Eiq '(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?) +#[0-9]+'; then
             echo "El PR enlaza un issue."
           else
-            echo "::error::La descripción del PR debe incluir 'Closes #<número-de-issue>'."
+            echo "::error::La descripción del PR debe incluir 'Closes #<número-de-issue>' (cierra el issue) o 'Refs #<número-de-issue>' (avance parcial)."
             exit 1
           fi
