@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using FarmasilApp.Vista.Comun;
 using FarmasilApp.Modelo.ALV;
@@ -28,6 +29,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // DEC-101: red de seguridad para que ningún enlace sin convertidor quede en en-US. El formato oficial de las
+        // fechas y los montos es el de FormatoVisible; la cultura del proceso no se cambia.
+        FrameworkElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(FormatoVisible.Cultura.IetfLanguageTag)));
 
         // appsettings.local.json es opcional y no se versiona: permite apuntar a otra instancia o base.
         var configuracion = new ConfigurationBuilder()
