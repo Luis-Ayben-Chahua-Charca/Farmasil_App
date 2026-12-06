@@ -2,6 +2,8 @@
 
 Closes #
 
+<!-- Usa `Closes #N` si el PR termina el issue. Si solo es un avance parcial, cambia la línea a `Refs #N`: enlaza el issue sin cerrarlo. -->
+
 ## Qué cambia
 
 <!-- Una o dos líneas: operación o pieza implementada y especificación que cumple (ESP-XXXX). -->
