@@ -105,7 +105,7 @@ No las des por resueltas al implementar; si necesitas una, regístrala como `PEN
 4. Respeta el grafo de dependencias entre módulos. Usuarios es transversal (autenticación y auditoría), no una dependencia de negocio.
 5. Literales de dominio sin tilde en `CHECK` y `enum` (DEC-031).
 6. Solo Leyni hace el squash & merge.
-7. Lo que se descubre usando la aplicación a mano se registra como `HAL-NNN` en `seguimiento/15-hallazgos-de-uso.md` (DEC-081). Cada hallazgo se corrige con su propio issue; si contradice una `DEC`, primero va la `DEC` nueva. No lo arregles en silencio dentro de otra tarea.
+7. Lo que se descubre usando la aplicación a mano se registra como `HAL-NNN` en `seguimiento/15-hallazgos-de-uso.md` (DEC-081). Cada hallazgo se corrige en un issue, que puede agrupar los de la misma causa aunque sean de distintos módulos, con un commit por hallazgo (DEC-092); si contradice una `DEC`, primero va la `DEC` nueva. No lo arregles en silencio dentro de otra tarea.
 
 ---
 
