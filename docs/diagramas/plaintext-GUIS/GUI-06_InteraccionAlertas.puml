@@ -1,7 +1,8 @@
 @startuml GUI-06_InteraccionAlertas
-' FARMASIL_APP | GUIs | v01.00 | 27/11/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
 ' Fuentes: ESP-0013..0016, RNF-0010, DEC-021/034/042/046/075/076, permisos.
 ' El aviso es un evento de presentacion; no crea retiros ni bloquea remesas.
+' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-034.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -27,7 +28,7 @@ state "Pantalla Alertas de Vencimiento" as ALV {
   LISTA --> EDIT : E3 [A, R]
   EDIT --> EDIT : E4 [rechazo] / informar
   EDIT --> LISTA : E4 [éxito]
-  LISTA --> MODAL : E5
+  LISTA --> MODAL : E5 [A, R]
   MODAL --> LISTA : E6 No
   MODAL --> LISTA : rechazo / informar
   MODAL --> LISTA : E7 Sí [G]
@@ -50,6 +51,6 @@ legend bottom
   ALV-CHK-LOTE-DEFECTUOSO indica defecto físico; no es el estado de bloqueo.
   Si la remesa no existe, se puede retirar la copia histórica sin liberar una remesa.
   Si queda otro retiro: mensaje de eliminación con remesa aún bloqueada.
-  Si no queda otro: mensaje de éxito; Disponible o Agotado según existencias (DEC-034).
+  Si no queda otro: mensaje de éxito; Disponible o Agotado según existencias.
 endlegend
 @enduml

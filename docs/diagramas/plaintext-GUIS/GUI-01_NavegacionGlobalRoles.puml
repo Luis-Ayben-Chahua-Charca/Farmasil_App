@@ -1,9 +1,10 @@
 @startuml GUI-01_NavegacionGlobalRoles
-' FARMASIL_APP | GUIs | v01.00 | 27/11/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
 ' Fuentes: RNF-0006, matriz de permisos, DEC-042/075/080, MainWindow y MainViewModel.
 ' Convención propia de navegación: cajas = destinos; grupos = opciones del menú.
 ' Las flechas hacia un grupo resumen la apertura de uno de sus destinos.
 ' No son llamadas entre servicios ni asignan AutomationId (PEN-037).
+' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-075, DEC-080, PEN-037.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -65,11 +66,10 @@ COMUN -[hidden]right- ADMIN
 
 legend bottom
   T: crear/consultar VEN y DOC; consultar/registrar ALV; solo consultar INV, PAG, RES y LOT.
-  REP, DEV, USR, PRV, REA y COT permanecen visibles pero deshabilitados para T (DEC-075).
+  REP, DEV, USR, PRV, REA y COT permanecen visibles pero deshabilitados para T.
   Cada destino es una pantalla 0001; sus operaciones no crean pantallas 0002-0004.
-  Inicio y cierre de sesión según DEC-080; USR-BTN-CERRAR-SESION vuelve al ingreso.
-  Modelo objetivo de 13 módulos; el código observado integra solo los registrados.
-  Sin sesión no hay menú. Los ID de sus botones siguen pendientes (PEN-037).
+  USR-BTN-CERRAR-SESION cierra la sesión y vuelve al ingreso.
+  Sin sesión no hay menú.
   El cambio de módulo mantiene la ventana principal y sustituye su contenido.
 endlegend
 @enduml
