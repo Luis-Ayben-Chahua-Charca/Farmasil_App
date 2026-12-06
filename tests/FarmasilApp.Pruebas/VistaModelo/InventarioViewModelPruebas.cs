@@ -354,6 +354,28 @@ public class InventarioViewModelPruebas
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
+    /// <summary>HAL-019: la ficha muestra el código visible del producto, no su identificador interno (DEC-048).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-002")]
+    public void LaFichaMuestraElCodigoDelProductoYEnBlancoNoMuestraNinguno()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso());
+        var notificadas = new List<string?>();
+        vistaModelo.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        Assert.Null(vistaModelo.CodigoProductoFicha);
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+
+        Assert.Equal("PROD-00001", vistaModelo.CodigoProductoFicha);
+        Assert.Contains(nameof(vistaModelo.CodigoProductoFicha), notificadas);
+
+        vistaModelo.ProductoSeleccionado = null;
+
+        Assert.Null(vistaModelo.CodigoProductoFicha);
+    }
+
     /// <summary>HAL-020: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
     [Fact]
     [Trait("Especificacion", "ESP-0007")]

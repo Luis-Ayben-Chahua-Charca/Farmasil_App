@@ -5,6 +5,8 @@
          DynamicResource, porque un StaticResource no ve las claves de otro diccionario hermano. -->
     <!-- Rótulo de un valor de dominio, como «Técnico» (DEC-049). Solo delega en EtiquetasDominio (DEC-100). -->
     <comun:EtiquetaDominioConverter x:Key="EtiquetaDominio"/>
+    <!-- Código visible del medicamento, como «PROD-00842» (DEC-048). Solo delega en CodigoVisible (DEC-100). -->
+    <comun:CodigoProductoConverter x:Key="CodigoProducto"/>
     <Style x:Key="EstiloListaComun" TargetType="{x:Type comun:ListaComun}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>

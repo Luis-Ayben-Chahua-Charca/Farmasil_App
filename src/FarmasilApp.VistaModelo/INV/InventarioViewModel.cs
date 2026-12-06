@@ -164,8 +164,20 @@ public sealed class InventarioViewModel : ViewModelBase
     public int? IdProductoFicha
     {
         get => _idProductoFicha;
-        private set => Establecer(ref _idProductoFicha, value);
+        private set
+        {
+            if (Establecer(ref _idProductoFicha, value))
+            {
+                Notificar(nameof(CodigoProductoFicha));
+            }
+        }
     }
+
+    /// <summary>
+    /// Código visible del producto de la ficha («PROD-00003», DEC-048, HAL-019), o <c>null</c> si la ficha está en
+    /// blanco. Se muestra en INV-LBL-ID-PRODUCTO en lugar del identificador interno.
+    /// </summary>
+    public string? CodigoProductoFicha => IdProductoFicha is int idProducto ? CodigoVisible.Producto(idProducto) : null;
 
     public string NombreProducto
     {
