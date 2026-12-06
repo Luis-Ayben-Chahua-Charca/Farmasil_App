@@ -231,8 +231,9 @@
 
                 </Grid>
 
-                <!-- Campos -->
-                <Grid Grid.Row="1">
+                <!-- Campos: de solo lectura con un proveedor seleccionado hasta «Actualizar proveedor» (DEC-098). -->
+                <Grid Grid.Row="1"
+                      IsEnabled="{Binding Ficha.Editable}">
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

@@ -12,6 +12,11 @@ namespace FarmasilApp.VistaModelo.PRV;
 /// ESP-0037 creación, ESP-0038 consulta,
 /// ESP-0039 actualización y ESP-0040 baja.
 /// </summary>
+/// <remarks>
+/// Ficha (DEC-098): con un proveedor seleccionado es de solo lectura hasta «Actualizar proveedor», «Crear proveedor»
+/// solo se habilita sin selección (HAL-004) y en edición solo queda «Guardar cambios» (HAL-028). Los estados los decide
+/// <see cref="EstadoFicha"/> con los permisos del Administrador.
+/// </remarks>
 public sealed class ProveedoresViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
@@ -30,7 +35,6 @@ public sealed class ProveedoresViewModel : ViewModelBase
     private string _razonSocial = string.Empty;
     private string _telefono = string.Empty;
     private string _estadoFicha = EstadoPorDefecto;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public ProveedoresViewModel(
@@ -47,6 +51,11 @@ public sealed class ProveedoresViewModel : ViewModelBase
         _sesion = sesion
             ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) => AlCambiarFicha();
+
         InicializarCommand =
             new AsyncRelayCommand(InicializarAsync);
 
@@ -56,26 +65,22 @@ public sealed class ProveedoresViewModel : ViewModelBase
         CrearCommand =
             new AsyncRelayCommand(
                 CrearAsync,
-                () => EsAdministrador);
+                () => Ficha.PuedeCrear);
 
         ActualizarCommand =
             new RelayCommand(
                 IniciarEdicion,
-                () => EsAdministrador
-                    && ProveedorSeleccionado is not null);
+                () => Ficha.PuedeIniciarEdicion);
 
         ConfirmarActualizacionCommand =
             new AsyncRelayCommand(
                 ConfirmarActualizacionAsync,
-                () => EsAdministrador
-                    && EnEdicion
-                    && ProveedorSeleccionado is not null);
+                () => Ficha.PuedeGuardarCambios);
 
         EliminarCommand =
             new AsyncRelayCommand(
                 DarDeBajaAsync,
-                () => EsAdministrador
-                    && ProveedorSeleccionado is not null);
+                () => Ficha.PuedeDarDeBaja);
 
         SeleccionarProveedorCommand =
             new RelayCommand<ProveedorConsulta>(
@@ -94,6 +99,9 @@ public sealed class ProveedoresViewModel : ViewModelBase
         EsAdministrador
             ? null
             : "Solo disponible para el Administrador.";
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     public ObservableCollection<ProveedorConsulta> Proveedores { get; } = new();
 
@@ -138,12 +146,8 @@ public sealed class ProveedoresViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-
-            ActualizarCommand.NotificarPuedeEjecutar();
-            ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            EliminarCommand.NotificarPuedeEjecutar();
         }
     }
 
@@ -177,17 +181,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
         set => Establecer(ref _estadoFicha, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -279,7 +273,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
         }
 
         CargarFicha(ProveedorSeleccionado);
-        EnEdicion = true;
+        Ficha.IniciarEdicion();
     }
 
     private Task ConfirmarActualizacionAsync() =>
@@ -306,6 +300,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
                         telefono,
                         estado));
 
+                Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(
                     MensajesProveedores.Titulo,
                     MensajesProveedores.ProveedorActualizado);
@@ -392,7 +387,15 @@ public sealed class ProveedoresViewModel : ViewModelBase
         RazonSocial = string.Empty;
         Telefono = string.Empty;
         EstadoFicha = EstadoPorDefecto;
-        EnEdicion = false;
+    }
+
+    private void AlCambiarFicha()
+    {
+        Notificar(nameof(EnEdicion));
+        CrearCommand.NotificarPuedeEjecutar();
+        ActualizarCommand.NotificarPuedeEjecutar();
+        ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
+        EliminarCommand.NotificarPuedeEjecutar();
     }
 
     private async Task EjecutarAsync(

@@ -409,4 +409,77 @@ public class ProveedoresViewModelPruebas
         Assert.NotNull(vistaModelo.MotivoAccionesAdministrador);
         Assert.Contains("Administrador", vistaModelo.MotivoAccionesAdministrador);
     }
+
+    // =============================
+    // Estados de la ficha (DEC-098, #213)
+    // =============================
+
+    /// <summary>HAL-004: con un proveedor seleccionado no se crea otro a partir de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0038")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnProveedorSeleccionadoNoSePuedeCrearYLaFichaEsDeSoloLectura()
+    {
+        var vistaModelo = await CrearConUnProveedorAsync();
+
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        vistaModelo.SeleccionarProveedorCommand.Execute(vistaModelo.Proveedores[0]);
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-028: durante la edición solo queda habilitado «Guardar cambios».</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0039")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var vistaModelo = await CrearConUnProveedorAsync();
+        vistaModelo.SeleccionarProveedorCommand.Execute(vistaModelo.Proveedores[0]);
+
+        vistaModelo.ActualizarCommand.Execute(null);
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>PRV es exclusivo del Administrador: con la sesión de la Técnica no hay alta ni ficha editable.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0037")]
+    [Trait("Tecnica", "T-012")]
+    public async Task ParaLaTecnicaLaFichaEsDeSoloLecturaYNoSePuedeCrear()
+    {
+        var vistaModelo = await CrearConUnProveedorAsync(Rol.Tecnico);
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+    }
+
+    private static async Task<ProveedoresViewModel> CrearConUnProveedorAsync(Rol rol = Rol.Administrador)
+    {
+        var repositorio = new RepositorioDeProveedoresFalso();
+        repositorio.Resultados.Add(new ProveedorConsulta
+        {
+            IdProveedor = 1,
+            Ruc = "20100070970",
+            RazonSocial = "Drogueria Andina SAC",
+            Telefono = "054223344",
+            Estado = "Activo"
+        });
+        var vistaModelo = Crear(repositorio, rol: rol);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        return vistaModelo;
+    }
 }
