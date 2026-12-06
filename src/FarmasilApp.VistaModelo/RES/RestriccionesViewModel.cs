@@ -8,6 +8,14 @@ using FarmasilApp.VistaModelo.Comun;
 
 namespace FarmasilApp.VistaModelo.RES;
 
+/// <summary>
+/// VistaModelo de Restricciones de venta (ESP-0029 a ESP-0032).
+/// </summary>
+/// <remarks>
+/// Ficha (DEC-098): con una restricción seleccionada es de solo lectura hasta «Actualizar», «Crear» solo se habilita
+/// sin selección (HAL-036) y en edición solo queda «Guardar cambios» (HAL-037). Para la Técnica es siempre de solo
+/// lectura. Los estados los decide <see cref="EstadoFicha"/>.
+/// </remarks>
 public sealed class RestriccionesViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
@@ -27,7 +35,6 @@ public sealed class RestriccionesViewModel : ViewModelBase
     private string _condicionCliente = string.Empty;
     private string _motivoAdvertencia = string.Empty;
     private string _estadoFicha = EstadoPorDefecto;
-    private bool _enEdicion;
     private string _mensaje = string.Empty;
 
     public RestriccionesViewModel(
@@ -39,13 +46,25 @@ public sealed class RestriccionesViewModel : ViewModelBase
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) =>
+        {
+            Notificar(nameof(EnEdicion));
+            NotificarComandos();
+        };
+
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
-        CrearCommand = new AsyncRelayCommand(CrearAsync, PuedeEscribir);
-        ActualizarCommand = new RelayCommand(IniciarEdicion, PuedeIniciarEdicion);
-        ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, PuedeConfirmarActualizacion);
-        EliminarCommand = new AsyncRelayCommand(DesactivarAsync, PuedeDesactivar);
+        CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
+        ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
+        ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
+        EliminarCommand = new AsyncRelayCommand(DesactivarAsync, () => Ficha.PuedeDarDeBaja);
     }
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
+    public EstadoFicha Ficha { get; }
 
     public ObservableCollection<RestriccionConsulta> Restricciones { get; } = new();
 
@@ -108,9 +127,8 @@ public sealed class RestriccionesViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-            NotificarComandos();
         }
     }
 
@@ -144,17 +162,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         set => Establecer(ref _estadoFicha, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                NotificarComandos();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -243,7 +251,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         }
 
         CargarFicha(Seleccionada);
-        EnEdicion = true;
+        Ficha.IniciarEdicion();
     }
 
     private Task ConfirmarActualizacionAsync() => EjecutarAsync("Actualización", async () =>
@@ -261,6 +269,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
             MotivoAdvertencia,
             EstadoFicha));
 
+        Ficha.TerminarEdicion();
         _mensajes.MostrarExito(MensajesRES.Titulo, MensajesRES.RestriccionActualizada);
         await RefrescarAsync();
     });
@@ -306,17 +315,6 @@ public sealed class RestriccionesViewModel : ViewModelBase
         MotivoAdvertencia = restriccion.MotivoAdvertencia;
         EstadoFicha = restriccion.Estado;
     }
-
-    private bool PuedeEscribir() => EsAdministrador && !EnEdicion;
-
-    private bool PuedeIniciarEdicion() =>
-        EsAdministrador && Seleccionada is not null && !EnEdicion;
-
-    private bool PuedeConfirmarActualizacion() =>
-        EsAdministrador && EnEdicion && Seleccionada is not null;
-
-    private bool PuedeDesactivar() =>
-        EsAdministrador && Seleccionada is not null && !EnEdicion;
 
     private void MostrarResultadosVacios()
     {
