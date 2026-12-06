@@ -7,7 +7,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
-             MinWidth="1000"
+             MinWidth="760"
              MinHeight="560"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
@@ -24,9 +24,9 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="230"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="300"/>
             </Grid.ColumnDefinitions>
 
             <!-- Consulta (ESP-0034): búsqueda, filtro y lista de tarjetas. -->
@@ -60,7 +60,7 @@
                                   Style="{StaticResource EstiloListaComun}"
                                   ItemsSource="{Binding Cuentas}"
                                   SelectedItem="{Binding CuentaSeleccionada}"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="420">
                     <comun:ListaComun.ItemContainerStyle>
                         <Style TargetType="{x:Type ListBoxItem}">
                             <Setter Property="AutomationProperties.AutomationId" Value="USR-CRD-USUARIO"/>
@@ -69,7 +69,7 @@
                     </comun:ListaComun.ItemContainerStyle>
                     <comun:ListaComun.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="270"
+                            <Border Width="190"
                                     Padding="10"
                                     BorderBrush="#DDDDDD"
                                     BorderThickness="4,1,1,1"
@@ -161,7 +161,7 @@
                           CanUserAddRows="False"
                           SelectionMode="Single"
                           HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal">
+                          GridLinesVisibility="Horizontal" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
                         <DataGridTextColumn Header="Rol" Binding="{Binding Rol}" Width="110"/>

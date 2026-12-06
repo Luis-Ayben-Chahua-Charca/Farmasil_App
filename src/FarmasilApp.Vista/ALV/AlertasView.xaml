@@ -134,7 +134,8 @@
             <DataGrid Grid.Row="1" AutomationProperties.AutomationId="ALV-TBL-ALERTAS-VENCIMIENTO"
                       ItemsSource="{Binding Alertas}" AutoGenerateColumns="False"
                       SelectedItem="{Binding AlertaSeleccionada, Mode=TwoWay}"
-                      IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single">
+                      IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
+                      MinHeight="150" MaxHeight="420">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Medicamento" Binding="{Binding Medicamento}" Width="2*"/>
                     <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*"/>

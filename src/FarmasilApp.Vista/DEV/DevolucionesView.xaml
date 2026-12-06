@@ -2,8 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
-             MinWidth="800"
-             MinHeight="500"
+             MinWidth="760"
+             Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
