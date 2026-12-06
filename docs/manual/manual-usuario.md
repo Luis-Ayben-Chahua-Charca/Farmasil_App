@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 01.01 |
-| Fecha | 02/12/2026 |
+| Versión | 02.00 |
+| Fecha | 05/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -12,14 +12,15 @@
 | --- | --- | --- |
 | 01.00 | 25/11/2026 | Primera versión (issue #93): índice por módulo, inicio de sesión, ventana principal, Usuarios y Métodos de pago. El borrador estaba en la guía exploratoria (versión 02.00). |
 | 01.01 | 02/12/2026 | Issue #93: el menú pasa a diez módulos y se describe el aviso de vencimientos. |
+| 02.00 | 05/12/2026 | Issue #103: capítulos del núcleo de Ventas (sin el registro de la venta, pendiente del #99), Inventario, Proveedores y Lotes. |
 
 ## Índice
 
 1. [Introducción](#introduccion)
 2. [Inicio y cierre de sesión](#inicio-y-cierre-de-sesion)
 3. [Ventana principal y menú](#ventana-principal-y-menu)
-4. Ventas (VEN) — pendiente.
-5. Inventario (INV) — pendiente.
+4. [Ventas (VEN)](#ventas-ven) — sin el registro de la venta, pendiente.
+5. [Inventario (INV)](#inventario-inv)
 6. Comprobantes tributarios (DOC) — pendiente.
 7. Alertas de vencimiento (ALV) — pendiente.
 8. [Métodos de pago (PAG)](#metodos-de-pago-pag)
@@ -27,8 +28,8 @@
 10. Devoluciones a proveedores (DEV) — pendiente.
 11. Restricciones de venta (RES) — pendiente.
 12. [Usuarios (USR)](#usuarios-usr)
-13. Proveedores (PRV) — pendiente.
-14. Lotes (LOT) — pendiente.
+13. [Proveedores (PRV)](#proveedores-prv)
+14. [Lotes (LOT)](#lotes-lot)
 15. Reabastecimiento (REA) — pendiente.
 16. Comparación de precios de proveedores (COT) — pendiente.
 17. Anexos: mensajes del sistema y glosario — pendiente.
@@ -79,6 +80,74 @@ A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu
 | Devoluciones a proveedores | Sí | No |
 
 Si hay remesas próximas a vencer, sobre la pantalla aparece un aviso con la cantidad y la fecha límite. Pulsa **Ver alertas** para abrirlas.
+
+## Ventas (VEN)
+
+En **Venta** se arma el detalle de una venta: se eligen los medicamentos, la remesa de cada uno y la cantidad, y se ve el total. Pueden usarla los dos roles.
+
+> **Todavía no se puede registrar la venta.** El botón **Registrar venta** aparece deshabilitado y, al pasar el cursor, dice «El registro de la venta todavía no está disponible». Este capítulo se completará cuando esté listo. Si sales de la pantalla, el detalle en preparación se descarta.
+
+### Elegir medicamentos
+
+1. Abre **Venta** en el menú. A la izquierda está el **Catálogo**: solo aparecen los medicamentos que tienen alguna remesa que se puede vender.
+2. Para buscar, escribe parte del nombre en **Medicamento** o elige una **Acción terapéutica** («Todas» quita el filtro).
+3. Pulsa **Añadir** en la tarjeta del medicamento. En **Opciones de selección** aparecen su precio y su stock vendible.
+
+### Agregar una línea al detalle
+
+1. En **Lote** aparece propuesta la remesa que vence primero. Puedes elegir otra de la lista; se muestra su fecha de **Vencimiento**.
+2. Escribe la **Cantidad** y pulsa **Agregar producto**.
+3. La línea aparece en el **Detalle de la venta**, con su precio unitario y su subtotal, y el **Total** se actualiza. Si agregas otra vez la misma remesa, se suma la cantidad.
+4. Si el medicamento tiene una restricción de venta, aparece un aviso debajo del botón, por ejemplo «Consultar dosis recomendada antes de la venta.». Algunas restricciones impiden agregar la línea.
+
+Mensajes que pueden aparecer:
+
+| Mensaje | Qué hacer |
+| --- | --- |
+| «Ingrese una cantidad entera mayor que cero.» | Corrige la cantidad. |
+| «La cantidad supera el stock de la remesa (N unidades).» | Reduce la cantidad o elige otra remesa. |
+| «La remesa está vencida y no puede venderse» | Elige otra remesa. |
+| «No hay una remesa vendible para este medicamento.» | El medicamento no se puede vender ahora. |
+
+Para quitar una línea, selecciónala en el detalle y pulsa **Quitar producto**. Elige también el **Método de pago**: solo aparecen los métodos activos.
+
+## Inventario (INV)
+
+El inventario es el catálogo de medicamentos de la botica: nombre, acción terapéutica, precio, proveedor y stock mínimo. Las existencias de cada medicamento se cargan por remesas, en **Lotes**.
+
+Los dos roles pueden consultar. Solo el Administrador puede crear, actualizar y dar de baja.
+
+![Pantalla de Inventario](img/inventario-consulta.png)
+
+### Consultar medicamentos
+
+1. Abre **Inventario** en el menú.
+2. Para filtrar, escribe el identificador o parte del nombre en **Producto**, elige un **Proveedor** o una **Acción terapéutica** («Todos» quita cada filtro) y pulsa **Buscar**.
+3. El resultado se ve en tarjetas y en la tabla, con el precio, el estado y el **stock físico**: la suma de las unidades de todas sus remesas. Un medicamento sin remesas muestra 0.
+4. Pulsa **Seleccionar** en una tarjeta, o una fila de la tabla, para cargar el medicamento en la **Ficha del producto**.
+
+### Crear un medicamento
+
+1. Completa **Nombre**, **Acción terapéutica**, **Precio (S/)**, **Proveedor** y **Stock mínimo**.
+2. Pulsa **Crear producto**. Aparece «Producto registrado correctamente», con el identificador que asignó el sistema. El medicamento queda «Disponible».
+
+El nombre y la acción terapéutica son obligatorios; el precio y el stock mínimo no pueden ser negativos, y solo se ofrecen los proveedores activos. Antes de crear, revisa que la ficha tenga los datos del medicamento nuevo y no los de uno seleccionado.
+
+### Actualizar un medicamento
+
+1. Selecciona el medicamento y pulsa **Actualizar producto**.
+2. Cambia lo que necesites y pulsa **Guardar cambios**. Aparece «Producto actualizado correctamente».
+
+El identificador no cambia. Las ventas ya registradas conservan el precio con el que se vendieron.
+
+### Dar de baja un medicamento
+
+1. Selecciona el medicamento y pulsa **Dar de baja**.
+2. Confirma con **Sí, Confirmar Acción**, o pulsa **Cancelar** (o Escape) para no hacer nada.
+
+![Confirmación de la baja de un medicamento](img/inventario-baja-confirmacion.png)
+
+Si el medicamento nunca tuvo remesas ni otros registros, se elimina. Si los tiene, queda **Descontinuado**: deja de venderse, pero su historial se conserva.
 
 ## Métodos de pago (PAG)
 
@@ -157,3 +226,73 @@ Reglas:
 ![Confirmación de la baja de una cuenta](img/usuarios-baja-confirmacion.png)
 
 Si la cuenta nunca registró operaciones, se elimina. Si las registró, queda **Inactivo**: ya no puede entrar, pero sus ventas y demás registros se conservan. No puedes dar de baja la cuenta con la que entraste.
+
+## Proveedores (PRV)
+
+Aquí se gestionan los proveedores de la botica. Solo el Administrador puede abrir este módulo.
+
+![Pantalla de Proveedores](img/proveedores-consulta.png)
+
+### Consultar proveedores
+
+1. Abre **Proveedores** en el menú. La pantalla muestra todos los proveedores.
+2. Para filtrar, escribe el RUC o parte de la razón social en **Proveedor**, elige un **Estado** («Todos», «Activo» o «Inactivo») y pulsa **Buscar**.
+3. El resultado se ve en tarjetas y en la tabla, con el teléfono. Selecciona una tarjeta o una fila para cargar el proveedor en la **Ficha del proveedor**.
+
+### Crear un proveedor
+
+1. Completa **RUC**, **Razón social**, **Teléfono** (opcional) y **Estado**.
+2. Pulsa **Crear proveedor**. Aparece «Proveedor registrado correctamente».
+
+El RUC debe tener exactamente 11 dígitos y no puede repetir el de otro proveedor; la razón social es obligatoria. Antes de crear, revisa que la ficha tenga los datos del proveedor nuevo y no los de uno seleccionado.
+
+### Actualizar un proveedor
+
+1. Selecciona el proveedor y pulsa **Actualizar proveedor**.
+2. Cambia lo que necesites y pulsa **Guardar cambios**. Aparece «Proveedor actualizado correctamente».
+
+Si lo pasas a **Inactivo**, deja de ofrecerse al registrar medicamentos y remesas; lo ya registrado no cambia.
+
+### Dar de baja un proveedor
+
+1. Selecciona el proveedor y pulsa **Dar de baja**.
+2. Confirma con **Sí, Confirmar Acción**, o pulsa **Cancelar** (o Escape) para no hacer nada.
+
+![Confirmación de la baja de un proveedor](img/proveedores-baja-confirmacion.png)
+
+Si el proveedor tiene una orden de devolución pendiente, la baja no se hace y aparece «El proveedor tiene órdenes de devolución pendientes de despacho». Si tiene medicamentos u otros registros, queda **Inactivo**. Si no tiene ninguno, se elimina.
+
+## Lotes (LOT)
+
+Cada remesa es un lote de un medicamento recibido de un proveedor, con su número de lote, su fecha de vencimiento y sus existencias. La suma de las remesas es el stock del medicamento.
+
+Los dos roles pueden consultar. Solo el Administrador puede registrar, actualizar y dar de baja.
+
+### Consultar remesas
+
+1. Abre **Lotes** en el menú.
+2. Para filtrar, elige un **Medicamento**, escribe el **Número de lote** o elige un **Estado**, y pulsa **Buscar**.
+3. El resultado se ve en tarjetas y en la tabla, ordenado por fecha de vencimiento: primero las que vencen antes. Pulsa una tarjeta o una fila para cargar la remesa en la **Ficha de la remesa**.
+
+El estado lo pone el sistema según las existencias: **Disponible**, **Agotado** cuando llega a 0, o **Bloqueado por devolucion** mientras la remesa está en una alerta o una devolución.
+
+### Registrar una remesa
+
+1. Elige el **Medicamento** y el **Proveedor**, y completa **Número de lote**, **Fecha de vencimiento**, **Stock** y **Fecha de ingreso**.
+2. Pulsa **Crear remesa**. Aparece «Remesa registrada correctamente» y la remesa queda «Disponible».
+
+El número de lote no puede repetirse para el mismo medicamento; la fecha de vencimiento debe ser posterior a hoy, las existencias mayores que 0 y la fecha de ingreso no posterior a hoy. Antes de crear, revisa que la ficha tenga los datos de la remesa nueva y no los de una seleccionada.
+
+### Actualizar una remesa
+
+1. Selecciona la remesa y pulsa **Actualizar**.
+2. Corrige el número de lote, la fecha de vencimiento, las existencias o el proveedor, y pulsa **Guardar cambios**. Aparece «Remesa actualizada correctamente».
+
+El medicamento y el estado no se cambian a mano. Si la remesa figura en una orden de devolución, no se le puede cambiar el proveedor, y las existencias no pueden quedar por debajo de lo comprometido en devoluciones pendientes.
+
+### Dar de baja una remesa
+
+1. Selecciona la remesa y pulsa **Dar de baja**.
+2. Confirma con **Sí, Confirmar Acción**, o pulsa **Cancelar** (o Escape) para no hacer nada.
+
+Si la remesa está en una devolución pendiente, la baja no se hace y aparece «La remesa está comprometida en una orden de devolución pendiente». Si tiene ventas u otros registros, queda **Agotado** con existencias en 0, para conservar el historial de ventas. Si no tiene ninguno, se elimina.

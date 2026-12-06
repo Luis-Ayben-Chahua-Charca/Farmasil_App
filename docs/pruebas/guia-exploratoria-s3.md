@@ -12,7 +12,7 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 28/11/2026 | Primera versión (Raúl): estado de las capturas de LOT, RES, DEV, ALV y DOC frente a lo que deben mostrar. |
-| 01.01 | 05/12/2026 | Revisión del PR #207: DEV ya está en `main` (#206); los hallazgos de estas pantallas están en la auditoría del #210 (`seguimiento/17-auditoria-pantallas.md`, HAL-036 a HAL-055) y en la prueba manual de Lotes (HAL-004 a HAL-014). Se retiran las cinco capturas que mostraban otra pantalla o repetían un archivo. |
+| 01.01 | 05/12/2026 | Revisión del PR #207 (cierra el #103): DEV ya está en `main` (#206); los hallazgos de estas pantallas están en la auditoría del #210 (`seguimiento/17-auditoria-pantallas.md`, HAL-036 a HAL-055) y en la prueba manual de Lotes (HAL-004 a HAL-014). Se retiran las cinco capturas que mostraban otra pantalla o repetían un archivo. |
 
 ## Alcance
 
@@ -47,8 +47,8 @@ Las cinco pantallas están en `main`: LOT, RES, ALV y DOC desde S3, y DEV desde 
 | DOC | S3-DOC-02-previsualizar-comprobante | Retirada | Era el mismo archivo que S3-DOC-01. Para previsualizar hace falta una venta registrada, que todavía no se puede crear desde la aplicación (#99). |
 | DEV | S3-DEV-01 y S3-DEV-02 | Pendiente | No se tomaron: DEV entró a `main` después de la sesión. |
 
-## Pendiente del issue #103
+## Cierre del issue #103
 
-- Capturas de LOT, RES, DEV y de la previsualización de DOC, cuando se repitan las sesiones.
-- Manual de usuario del núcleo en [docs/manual/manual-usuario.md](../manual/manual-usuario.md).
-- Issues de los hallazgos, que se crearán en un solo lote.
+- Errores registrados como issues: los hallazgos de estas pantallas se corrigen en los issues #212 a #217.
+- Manual del núcleo: [docs/manual/manual-usuario.md](../manual/manual-usuario.md) (02.00), con Ventas, Inventario, Proveedores y Lotes, además de Usuarios y Métodos de pago. El registro de la venta se documentará con el #99.
+- Quedan fuera las capturas de LOT, RES, DEV y de la previsualización de DOC, que se tomarán cuando se corrijan las pantallas.
