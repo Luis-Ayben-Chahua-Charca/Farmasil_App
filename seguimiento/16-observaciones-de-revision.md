@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 10.00 |
-| Fecha | 05/12/2026 |
+| Versión | 11.00 |
+| Fecha | 06/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -20,8 +20,7 @@
 | 08.00 | 28/11/2026 | Se agregan OBS-026 a OBS-028 de la revisión del PR #206 (DEV, issue #105): trazabilidad de pruebas nuevas, evidencia del cuerpo del PR y referencia de lista retirada en VP-07. Se documenta la subsanación local de los dos bloqueos con 757 pruebas. Se conservan las entradas anteriores y el alcance parcial; la auditoría #190 sigue pendiente. |
 | 09.00 | 04/12/2026 | Se agregan OBS-029 y OBS-030, de la revisión de coherencia de los diagramas de arquitectura (ACD-03 y GUI-01) al preparar el artículo de arquitectura. No provienen de un PR. Se conservan las entradas anteriores y el alcance parcial del registro; la auditoría #190 sigue pendiente. |
 | 10.00 | 05/12/2026 | Issue #190: se agregan OBS-031 a OBS-042, de las revisiones de los PR #196 a #198, #208 y #209, y OBS-030 pasa a cerradas (PR #219). |
-
-> **Registro parcial.** Este documento no recoge todas las observaciones desde el sprint S1; falta la auditoría descrita en la sección 7.
+| 11.00 | 06/12/2026 | Issue #190: se realiza la auditoría de los PR #145 a #211 que no tenían observaciones registradas. Se agregan OBS-043 a OBS-050. La sección 7 anota la fecha, el alcance, el resultado de cada PR y los límites, y la auditoría pasa a «realizada». Se retira el aviso de registro parcial. |
 
 ## 1. Para qué existe
 
@@ -106,6 +105,14 @@ No sustituye a otros documentos:
 | OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | REA, COT | Defecto latente | Media | Nuevo | #208 | DEC-091, PEN-033, #117, #119 |  |
 | OBS-041 | `VentaCompletaFlujoPruebas` agrega la venta a mano en el doble de `IVentas` porque el registro de venta no existe todavía. Al cerrar el #99, la prueba debe registrar la venta con `VentaServicio` y comprobar el descuento de stock. | VEN, DOC | Cobertura | Media | Nuevo | #209 | #99, #104 |  |
 | OBS-042 | No se revisó prueba por prueba si las nuevas de LOT, DEV, DOC y RES repiten las de `main` (como pasó en ALV y en #197, OBS-031), ni se hicieron mutaciones en DEV, RES y ALV. | LOT, DEV, DOC, RES | Cobertura | Baja | Nuevo | #209 | OBS-031 |  |
+| OBS-043 | La tabla de documentos del `README.md` cita versiones antiguas: el diccionario en v09.00, la guía de nomenclatura en v05.00, el plan 09 en v05.00 y el registro de pendientes en v03.00, entre otras. El PR #155 lo dejó fuera de alcance para «un issue aparte», que no se abrió. | GEN | Documento | Baja | Nuevo | #155 | `README.md` |  |
+| OBS-044 | `database/001_esquema.sql` no termina con salto de línea. La revisión del #156 lo pidió para los dos archivos del PR, y solo `recrear.ps1` quedó corregido. | GEN (BD) | Calidad | Baja | Nuevo | #156 | `database/001_esquema.sql` |  |
+| OBS-045 | El esquema nombra los valores por defecto `DF_<tabla>_<columna>`, y la revisión del #156 dijo que esa convención se añadiría al diccionario. El diccionario no recoge ninguna convención de nombres de restricciones (`PK_`, `FK_`, `CK_`, `UX_`, `IX_`, `DF_`). | GEN (BD) | Documento | Baja | Nuevo | #156 | `modelo/05-diccionario-datos.md`, `database/001_esquema.sql` |  |
+| OBS-046 | `INV-CRD-PRODUCTO`, `PRV-CRD-PROVEEDOR` y `VEN-CRD-PRODUCTO` llevan el `AutomationId` en un `Border` dentro de la plantilla de datos. USR, PAG, LOT y DEV lo ponen en el `ListBoxItem`, como se corrigió en PAG en el #177 para que la tarjeta aparezca en UI Automation. La revisión del #159 dejó para el #94 confirmar que FlaUI encuentra la tarjeta de INV, y el #94 se cerró sin hacerlo. | INV, PRV, VEN | Defecto latente | Baja | Nuevo | #159 | DEC-060, #94, #177, #210 |  |
+| OBS-047 | Las 6 pruebas de `InventarioSimuladoPruebas` no llevan `Trait` de ESP-0006, que el #166 dejó «pendientes de etiquetar». `InventarioSimulado` no se usa en producción, como los simulados de OBS-009: puede bastar con retirarlo junto con sus pruebas. | INV | Calidad | Baja | Nuevo | #166 | DEC-070, OBS-009 |  |
+| OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | Nuevo | #148 | DEC-043, DEC-077 |  |
+| OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | REP, USR | Defecto latente | Media | Nuevo | #165 | DEC-059, DEC-069, #118 |  |
+| OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | Nuevo | #164 | ESP-0001, DEC-054, DEC-067, #99 |  |
 
 ## 5. Observaciones cerradas
 
@@ -135,15 +142,51 @@ OBS-029 y OBS-030 salen de la revisión de coherencia de los diagramas de arquit
 
 OBS-031 a OBS-042 salen de las revisiones de los PR #196 (DEV), #197 (pruebas de PRV, INV y PAG), #198 (LOT), #208 (COT) y #209 (pruebas de LOT, RES, DEV, ALV y DOC), entre el 24/11 y el 30/11/2026, con apoyo de un agente de IA. Se anotaron al revisar y se registran al cerrarse cada PR, solo las que no se corrigieron en su subsanación. OBS-035 resulta de DEC-093 y OBS-036 y OBS-037, de DEC-094, decididas por el Arquitecto el 05/12/2026. OBS-030 se cierra porque el PR #219 retiró la línea de la leyenda de GUI-01.
 
-## 7. Cobertura de este documento y auditoría pendiente
+OBS-043 a OBS-050 salen de la auditoría del issue #190, hecha el 06/12/2026 con apoyo de un agente de IA (sección 7). Cada una se comprobó contra `main` (23979cf): solo se registran las que siguen abiertas.
 
-**Este documento no recoge todas las observaciones del proyecto.** Solo contiene las observaciones de los PR citados en la sección 6, registradas al crearlo y en las revisiones posteriores indicadas. Quedan fuera:
+## 7. Cobertura de este documento y auditoría de los PR desde S1
 
-- Las observaciones de los demás PR revisados o fusionados desde el sprint S1 (por ejemplo, #167, #168, #169, #174, #176, #181 y #183), cuyo detalle solo quedó en los comentarios de cada PR o en mensajes de revisión que no se conservaron.
-- Cualquier observación de un PR de S1 que se fusionó sin revisión formal.
+Estado de la auditoría: **realizada** el 06/12/2026 (issue #190).
 
-**Pendiente: una auditoría para encontrarlas.** Hay que recorrer, PR por PR desde S1, los comentarios y las revisiones de GitHub, los mensajes de commit y los registros de revisión que existan, y anotar aquí cada observación que no bloqueó. Hasta que esa auditoría se haga y se anote su fecha y su alcance en esta sección, ninguna persona debe dar por resuelto el sprint S2 ni los anteriores con solo vaciar la sección 4: la ausencia de una observación en este documento no significa que no exista.
+**Alcance.** Los PR #145 a #211 (sprints S1 y S2) que no tenían observaciones registradas: #145, #146, #148, #149, #151, #153, #154 (cerrado sin fusionar), #155 a #157, #159 a #177, #179 a #181, #183, #188, #192, #194, #195, #202, #203, #207 y #211. De cada uno se leyeron las revisiones, los comentarios, la descripción y los mensajes de commit, y cada observación que no bloqueó se comprobó contra `main`. Los PR #182, #184 a #187, #189, #196 a #201, #204 a #206, #208 y #209 ya tenían sus observaciones registradas (sección 6) y no se volvieron a recorrer.
 
-La auditoría es el issue #190.
+**Fuera del alcance:**
+- Los PR previos a S1 (#14 a #62 y #144): son documentos del curso, sin CI ni revisión formal.
+- Los PR posteriores al #211 (#219, #221 y #223): se registran con la revisión normal de cada PR.
 
-Estado de la auditoría: **no realizada**.
+**Resultado por PR.** Una observación que ya está corregida, que se descartó en la propia revisión o que se sigue en un `PEN`, un `HAL` o un issue no se registra como `OBS`; la tabla da la razón.
+
+| PR | Revisión en GitHub | Resultado |
+| --- | --- | --- |
+| #145, #149, #151, #153, #154, #192, #202, #203 | No | Sin observaciones pendientes. El `PEN-035` que el #153 citaba sin definir se registró en el #155. Las de los diagramas de #202 y #203 son OBS-029 y OBS-030. |
+| #146 | No | Sin `OBS`. La remesa de solo lectura en la alerta (DEC-035) la cumplen ESP-0015 y el código (`PuedeElegirRemesa`). El mockup no se rehace (DEC-054). |
+| #148 | No | OBS-048. Las demás citas a los mockups 0002 a 0004 se corrigieron en los issues por módulo y solo quedan en notas de versión. |
+| #155 | No | OBS-043. |
+| #156 | Sí | OBS-044 y OBS-045. `recrear.ps1` ya tiene BOM y ejecuta `002_datos_prueba.sql`. |
+| #157 | Sí | Sin `OBS`. La revisión publicada es una copia de la del #156, y lo que R1 dejó pendiente lo resolvió el #162. |
+| #159 | Sí | OBS-046. El combo de proveedor ya muestra la razón social (`IProveedores`), y la navegación llegó con el #171. |
+| #160, #161, #162, #163 | Sí en #160 y #161 | Sin observaciones pendientes. Las del #160 se corrigieron en el propio PR (22657479). |
+| #164 | No | OBS-050. Lo que el PR deja fuera de alcance (C3) está decidido en DEC-067. |
+| #165 | No | OBS-049. La prueba manual de Inventario se hizo después (#188, #210). |
+| #166 | Sí | OBS-047. Las pruebas del servicio y de la VistaModelo de Inventario ya llevan sus `Trait`. |
+| #167, #168 | Sí | Sin observaciones pendientes. R1 completó los ajustes en la rama, y la versión de PDFsharp quedó fijada en DEC-078. |
+| #169 | Sí | Sin `OBS` nuevas. ESP-0009 ya obtiene el importe mediante `IVentas`. El recorrido visual de DOC se hizo en el #210, y el aviso en una etiqueta es OBS-014. |
+| #170, #176 | Sí | Sin `OBS`. La validación del rol la da el menú (DEC-075). Las pruebas con FlaUI, contra la base y del inicio de sesión tienen su destino en el plan (S4) y en #88. |
+| #171 | Sí | Sin `OBS`. Los identificadores del menú se siguen en `PEN-037`. |
+| #172 | Sí | Sin `OBS`. El texto de la baja del mockup ya coincide con ESP-0020, y las líneas `Co-authored-by` se quitaron en el squash. |
+| #173, #175, #177, #181 | Sí | Sin observaciones pendientes. Lo que el #173 dejó para el #171 se hizo allí, y R1 completó en la rama lo de los demás. |
+| #174 | Sí | Sin `OBS`. No regenerar el PNG de ALV se decidió en la propia revisión (DEC-054). |
+| #179, #180, #183 | No | Sin observaciones pendientes. |
+| #188, #207 | Sí | Sin `OBS`. Lo pendiente pasó a la auditoría #210 y al #99. |
+| #194 | No | Sin `OBS`. El PR declara que `recrear.ps1` no se ejecutó en un equipo limpio: es un límite de la prueba, no un defecto. |
+| #195 | No | Sin `OBS`. La prueba manual pendiente se hizo en el #207 y el #210. Lo que el PR deja fuera de alcance está decidido en DEC-067. |
+| #211 | No | Sin `OBS`. Sus hallazgos son `HAL` y están en los issues #212 a #217. |
+
+**Límites:**
+- Lo que solo se dijo en mensajes de revisión que no se conservaron no se puede recuperar.
+- La mayoría de los PR de S1 de R1 se fusionaron sin revisión en GitHub. En ellos solo se auditaron la descripción y los commits.
+- Dos revisiones se publicaron en un PR equivocado:
+  - La del #157 repite la del #156, así que el texto original de la revisión del #157 no existe en GitHub.
+  - La primera del #171 era del #173, como explica su aprobación.
+
+A partir de este documento, la ausencia de una observación de un PR de S1 o S2 sí significa que la auditoría no la encontró. Las sesiones de revisión de los PR que vengan registran las suyas al revisar (sección 2).
