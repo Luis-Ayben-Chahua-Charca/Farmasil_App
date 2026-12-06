@@ -136,7 +136,7 @@ public class MainViewModel : ViewModelBase
         Modulos = _modulosRegistrados
             .Select(modulo => new ModuloMenuViewModel(modulo, usuario.Rol))
             .ToArray();
-        UsuarioSesion = $"{usuario.NombreUsuario} · {usuario.Rol}";
+        UsuarioSesion = $"{usuario.NombreUsuario} · {EtiquetasDominio.Rotulo(usuario.Rol)}";
         NotificarSesion();
 
         Navegacion.NavegarA<InicioViewModel>();

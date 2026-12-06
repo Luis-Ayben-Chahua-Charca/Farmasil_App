@@ -78,7 +78,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding NombreUsuario}" FontWeight="Bold"/>
                                     <TextBlock>
-                                        <Run Text="{Binding Rol, Mode=OneWay}"/>
+                                        <Run Text="{Binding Rol, Mode=OneWay, Converter={StaticResource EtiquetaDominio}}"/>
                                         <Run Text=" · "/>
                                         <Run Text="{Binding Estado, Mode=OneWay}"/>
                                     </TextBlock>
@@ -115,7 +115,13 @@
                               ItemsSource="{Binding Roles}"
                               SelectedItem="{Binding RolFicha}"
                               Height="32"
-                              Margin="0,5,0,10"/>
+                              Margin="0,5,0,10">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource EtiquetaDominio}}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
                     <TextBlock Text="Estado"/>
                     <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
@@ -164,7 +170,7 @@
                           GridLinesVisibility="Horizontal" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
-                        <DataGridTextColumn Header="Rol" Binding="{Binding Rol}" Width="110"/>
+                        <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EtiquetaDominio}}" Width="110"/>
                         <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
                     </DataGrid.Columns>
                 </DataGrid>

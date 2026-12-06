@@ -158,6 +158,28 @@ public class UsuariosViewModelPruebas
         Assert.Equal(vistaModelo.Cuentas[0].NombreUsuario, vistaModelo.NombreUsuario);
     }
 
+    /// <summary>HAL-050: el filtro de rol muestra «Técnico» y consulta por el rol que se guarda (DEC-049, DEC-100).</summary>
+    [Theory]
+    [Trait("Especificacion", "ESP-0034")]
+    [Trait("Tecnica", "T-002")]
+    [InlineData("Técnico", Rol.Tecnico)]
+    [InlineData("Administrador", Rol.Administrador)]
+    [InlineData(UsuariosViewModel.TodosLosRoles, null)]
+    public async Task ElFiltroDeRolMuestraElRotuloYConsultaPorElRol(string filtro, Rol? esperado)
+    {
+        var repositorio = new RepositorioDeUsuariosFalso();
+        repositorio.Agregar("admin_prueba", Rol.Administrador);
+        var vistaModelo = Crear(repositorio, new MensajeServicioFalso());
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+
+        Assert.Equal(new[] { UsuariosViewModel.TodosLosRoles, "Administrador", "Técnico" }, vistaModelo.FiltrosRol);
+
+        vistaModelo.FiltroRolSeleccionado = filtro;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(esperado, repositorio.UltimaConsulta?.Rol);
+    }
+
     private static async Task<UsuariosViewModel> CrearConDosCuentasAsync()
     {
         var repositorio = new RepositorioDeUsuariosFalso();
