@@ -8,7 +8,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
-             MinWidth="1000"
+             MinWidth="760"
              MinHeight="560"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
@@ -22,9 +22,9 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="0.8*"/>
+                <ColumnDefinition Width="240"/>
+                <ColumnDefinition Width="1.6*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Vista del inventario: catálogo de medicamentos vendibles (ILotes, DEC-044). -->
@@ -196,11 +196,11 @@
                           GridLinesVisibility="Horizontal"
                           MinHeight="150">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
-                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*"/>
-                        <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
-                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, StringFormat=N2}" Width="100"/>
-                        <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, StringFormat=N2}" Width="90"/>
+                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
+                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
+                        <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="70"/>
+                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, StringFormat=N2}" Width="85"/>
+                        <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, StringFormat=N2}" Width="75"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
