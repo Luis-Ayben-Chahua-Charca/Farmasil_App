@@ -67,4 +67,22 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="6" />
     </Style>
+
+    <!--
+        HAL-055: todo combo ofrece en un tooltip el texto elegido, para leerlo completo cuando el ancho lo corta,
+        también si la ficha está de solo lectura. Sin selección no hay tooltip. Un combo con su propio estilo lo toma con BasedOn="{StaticResource {x:Type ComboBox}}";
+        uno con ItemTemplate, cuyo Text sería el nombre del tipo, define su propio ToolTip.
+    -->
+    <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="SelectedItem" Value="{x:Null}">
+                <Setter Property="ToolTipService.IsEnabled" Value="False" />
+            </Trigger>
+            <Trigger Property="Text" Value="">
+                <Setter Property="ToolTipService.IsEnabled" Value="False" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 </ResourceDictionary>

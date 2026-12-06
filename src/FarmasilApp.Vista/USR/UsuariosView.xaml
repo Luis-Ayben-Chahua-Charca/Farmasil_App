@@ -114,6 +114,7 @@
                     <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
                               ItemsSource="{Binding Roles}"
                               SelectedItem="{Binding RolFicha}"
+                              ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource EtiquetaDominio}}"
                               Height="32"
                               Margin="0,5,0,10">
                         <ComboBox.ItemTemplate>
