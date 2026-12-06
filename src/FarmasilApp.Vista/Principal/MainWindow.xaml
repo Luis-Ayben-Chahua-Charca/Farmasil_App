@@ -39,6 +39,7 @@
                 </ItemsControl>
 
                 <TextBlock Text="{Binding UsuarioSesion}"
+                           TextWrapping="Wrap"
                            Style="{StaticResource EstiloSeccionMenu}"
                            Margin="8,24,8,8" />
                 <Button AutomationProperties.AutomationId="USR-BTN-CERRAR-SESION"

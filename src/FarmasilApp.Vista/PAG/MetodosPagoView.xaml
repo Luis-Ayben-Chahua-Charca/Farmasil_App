@@ -95,7 +95,8 @@
                                       AutomationProperties.AutomationId="PAG-PNL-METODOS-PAGO"
                                       ItemsSource="{Binding Metodos}"
                                       SelectedItem="{Binding MetodoSeleccionado, Mode=TwoWay}"
-                                      Style="{StaticResource EstiloListaComun}">
+                                      Style="{StaticResource EstiloListaComun}"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <!-- ListaComun es un ListBox: el identificador de la tarjeta va en su ListBoxItem,
                              que aparece en UI Automation; un Border dentro de la plantilla no aparece. -->
                         <comun:ListaComun.ItemContainerStyle>
