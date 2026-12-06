@@ -36,6 +36,7 @@
                 <PasswordBox Grid.Column="0"
                              AutomationProperties.AutomationId="USR-PWD-CONTRASENA-SESION"
                              comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                             comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}"
                              Height="32"
                              VerticalContentAlignment="Center">
                     <PasswordBox.Style>

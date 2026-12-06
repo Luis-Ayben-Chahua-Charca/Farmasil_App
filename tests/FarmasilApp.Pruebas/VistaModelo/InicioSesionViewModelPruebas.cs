@@ -44,6 +44,44 @@ public class InicioSesionViewModelPruebas
         Assert.Equal(0, avisos);
     }
 
+    /// <summary>
+    /// HAL-003: tras un rechazo la contraseña pide el foco, y lo pide con el formulario ya habilitado. El intento
+    /// siguiente lo reinicia, así un segundo rechazo vuelve a pedirlo.
+    /// </summary>
+    [Fact]
+    public async Task UnRechazoDevuelveElFocoALaContrasenaConElFormularioHabilitado()
+    {
+        var autenticacion = new AutenticacionFalsa { Fallo = new ReglaDeNegocioException(MensajesSesion.CredencialesIncorrectas) };
+        var vistaModelo = new InicioSesionViewModel(autenticacion) { NombreUsuario = "ana", Contrasena = "Errada1" };
+        var habilitadoAlPedirFoco = new List<bool>();
+        vistaModelo.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(InicioSesionViewModel.EnfocarContrasena) && vistaModelo.EnfocarContrasena)
+            {
+                habilitadoAlPedirFoco.Add(vistaModelo.PuedeEditar);
+            }
+        };
+
+        Assert.False(vistaModelo.EnfocarContrasena);
+
+        await vistaModelo.IniciarSesionCommand.ExecuteAsync();
+        vistaModelo.Contrasena = "Errada2";
+        await vistaModelo.IniciarSesionCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.EnfocarContrasena);
+        Assert.Equal(new[] { true, true }, habilitadoAlPedirFoco);
+    }
+
+    [Fact]
+    public async Task UnInicioCorrectoNoPideElFocoDeLaContrasena()
+    {
+        var vistaModelo = new InicioSesionViewModel(new AutenticacionFalsa()) { NombreUsuario = "ana", Contrasena = "Secreta1" };
+
+        await vistaModelo.IniciarSesionCommand.ExecuteAsync();
+
+        Assert.False(vistaModelo.EnfocarContrasena);
+    }
+
     [Fact]
     public async Task UnErrorTecnicoMuestraUnMensajeGenericoYNoEscribeLaContrasenaEnElRegistro()
     {
