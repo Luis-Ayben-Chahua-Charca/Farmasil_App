@@ -14,6 +14,14 @@ namespace FarmasilApp.VistaModelo.LOT;
 /// ESP-0041 alta, ESP-0042 consulta,
 /// ESP-0043 actualización y ESP-0044 baja.
 /// </summary>
+/// <remarks>
+/// <para>Ficha (DEC-098): con una remesa seleccionada es de solo lectura hasta «Actualizar», «Crear remesa» solo se
+/// habilita sin selección (HAL-004) y en edición solo queda «Guardar cambios» (HAL-005). La Técnica solo consulta, como
+/// indica la matriz de permisos (ILA-0042 sí; ILA-0041, ILA-0043 e ILA-0044 no), así que su ficha es de solo lectura.
+/// Los estados comunes los decide <see cref="EstadoFicha"/>.</para>
+/// <para>Propio de LOT: en edición, el medicamento y la fecha de ingreso quedan fijos, y el proveedor también si la
+/// remesa figura en una orden de devolución, con el motivo de ESP-0043 (HAL-013).</para>
+/// </remarks>
 public sealed class LotesViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
@@ -35,7 +43,7 @@ public sealed class LotesViewModel : ViewModelBase
     private string _stock = string.Empty;
     private DateTime? _fechaIngreso;
     private string _estadoFicha = "Disponible";
-    private bool _enEdicion;
+    private bool _proveedorFijoPorDevolucion;
     private string _mensaje = string.Empty;
 
     public LotesViewModel(
@@ -52,6 +60,11 @@ public sealed class LotesViewModel : ViewModelBase
         _sesion = sesion
             ?? throw new ArgumentNullException(nameof(sesion));
 
+        Ficha = new EstadoFicha(
+            rolPuedeCrear: () => EsAdministrador,
+            rolPuedeModificar: () => EsAdministrador);
+        Ficha.Cambio += (_, _) => AlCambiarFicha();
+
         InicializarCommand =
             new AsyncRelayCommand(InicializarAsync);
 
@@ -61,26 +74,22 @@ public sealed class LotesViewModel : ViewModelBase
         CrearCommand =
             new AsyncRelayCommand(
                 CrearAsync,
-                () => EsAdministrador);
+                () => Ficha.PuedeCrear);
 
         ActualizarCommand =
-            new RelayCommand(
-                IniciarEdicion,
-                () => EsAdministrador
-                    && RemesaSeleccionada is not null);
+            new AsyncRelayCommand(
+                IniciarEdicionAsync,
+                () => Ficha.PuedeIniciarEdicion);
 
         ConfirmarActualizacionCommand =
             new AsyncRelayCommand(
                 ConfirmarActualizacionAsync,
-                () => EsAdministrador
-                    && EnEdicion
-                    && RemesaSeleccionada is not null);
+                () => Ficha.PuedeGuardarCambios);
 
         EliminarCommand =
             new AsyncRelayCommand(
                 DarDeBajaAsync,
-                () => EsAdministrador
-                    && RemesaSeleccionada is not null);
+                () => Ficha.PuedeDarDeBaja);
     }
 
     private bool EsAdministrador =>
@@ -90,6 +99,19 @@ public sealed class LotesViewModel : ViewModelBase
         EsAdministrador
             ? null
             : "Solo disponible para el Administrador.";
+
+    /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
+    public EstadoFicha Ficha { get; }
+
+    /// <summary>
+    /// <c>LOT-CMB-PROVEEDOR-LOTE</c> admite cambios: falso en la edición de una remesa que figura en una orden de
+    /// devolución (HAL-013). Se combina con <c>Ficha.Editable</c>.
+    /// </summary>
+    public bool PuedeCambiarProveedor => !(EnEdicion && _proveedorFijoPorDevolucion);
+
+    /// <summary>Motivo que muestra el proveedor deshabilitado por HAL-013; nulo si se puede cambiar.</summary>
+    public string? MotivoProveedorFijo =>
+        PuedeCambiarProveedor ? null : MensajesLotes.ProveedorConDevolucion;
 
     public ObservableCollection<RemesaConsulta> Remesas { get; } = new();
 
@@ -106,7 +128,7 @@ public sealed class LotesViewModel : ViewModelBase
 
     public AsyncRelayCommand CrearCommand { get; }
 
-    public RelayCommand ActualizarCommand { get; }
+    public AsyncRelayCommand ActualizarCommand { get; }
 
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
@@ -141,13 +163,9 @@ public sealed class LotesViewModel : ViewModelBase
                 return;
             }
 
-            EnEdicion = false;
+            _proveedorFijoPorDevolucion = false;
+            Ficha.Seleccionar(value is not null);
             CargarFicha(value);
-
-            ActualizarCommand.NotificarPuedeEjecutar();
-            ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            EliminarCommand.NotificarPuedeEjecutar();
-            CrearCommand.NotificarPuedeEjecutar();
         }
     }
 
@@ -205,17 +223,7 @@ public sealed class LotesViewModel : ViewModelBase
         private set => Establecer(ref _estadoFicha, value);
     }
 
-    public bool EnEdicion
-    {
-        get => _enEdicion;
-        private set
-        {
-            if (Establecer(ref _enEdicion, value))
-            {
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
+    public bool EnEdicion => Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -338,16 +346,29 @@ public sealed class LotesViewModel : ViewModelBase
                 await RefrescarAsync();
             });
 
-    private void IniciarEdicion()
-    {
-        if (RemesaSeleccionada is null)
-        {
-            return;
-        }
+    private Task IniciarEdicionAsync() =>
+        EjecutarAsync(
+            "Inicio de la actualización de remesa",
+            async () =>
+            {
+                if (RemesaSeleccionada is not { } remesa)
+                {
+                    return;
+                }
 
-        CargarFicha(RemesaSeleccionada);
-        EnEdicion = true;
-    }
+                // HAL-013: se averigua antes de habilitar la ficha si el proveedor queda fijo.
+                var proveedorFijo = await Task.Run(
+                    () => _servicio.ProveedorFijoPorDevolucion(remesa.IdLote));
+
+                if (!ReferenceEquals(remesa, RemesaSeleccionada))
+                {
+                    return;
+                }
+
+                CargarFicha(remesa);
+                _proveedorFijoPorDevolucion = proveedorFijo;
+                Ficha.IniciarEdicion();
+            });
 
     private Task ConfirmarActualizacionAsync() =>
         EjecutarAsync(
@@ -373,6 +394,7 @@ public sealed class LotesViewModel : ViewModelBase
                         vencimiento,
                         stock));
 
+                Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(
                     "Lotes",
                     MensajesLotes.Actualizada);
@@ -482,12 +504,17 @@ public sealed class LotesViewModel : ViewModelBase
         Stock = string.Empty;
         FechaIngreso = DateTime.Today;
         EstadoFicha = "Disponible";
-        EnEdicion = false;
+    }
 
+    private void AlCambiarFicha()
+    {
+        Notificar(nameof(EnEdicion));
+        Notificar(nameof(PuedeCambiarProveedor));
+        Notificar(nameof(MotivoProveedorFijo));
+        CrearCommand.NotificarPuedeEjecutar();
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         EliminarCommand.NotificarPuedeEjecutar();
-        CrearCommand.NotificarPuedeEjecutar();
     }
 
     private async Task RefrescarAsync()
