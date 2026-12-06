@@ -117,6 +117,8 @@ public sealed class DevolucionesSubsanacionPruebas
     {
         var (vistaModelo, _, lotes, mensajes) = await CrearAsync();
         await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        Assert.True(vistaModelo.AgregarLineaCommand.CanExecute(null));
         vistaModelo.RemesaFicha = vistaModelo.RemesasDisponibles.Single(r => r.IdLote == 1);
         using var pausa = new Pausa();
         var pendiente = 1;
@@ -144,8 +146,74 @@ public sealed class DevolucionesSubsanacionPruebas
         var linea = Assert.Single(vistaModelo.LineasDetalle);
         Assert.Equal(2, linea.IdLote);
         Assert.Equal(2, linea.CantidadDevolver);
+        Assert.False(vistaModelo.EnEdicion);
         Assert.Empty(mensajes.Exitos);
         Assert.Empty(mensajes.Errores);
+    }
+
+    /// <summary>
+    /// HAL-045 (DEC-098): con una orden seleccionada no se registra otra a partir de la ficha, y la ficha y sus líneas
+    /// son de solo lectura hasta «Actualizar».
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-016")]
+    public async Task ConUnaOrdenSeleccionadaNoSePuedeRegistrarNiCambiarLasLineas()
+    {
+        var (vistaModelo, _, _, _) = await CrearAsync();
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        vistaModelo.LineaSeleccionada = vistaModelo.LineasDetalle[0];
+
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
+        Assert.False(vistaModelo.AgregarLineaCommand.CanExecute(null));
+        Assert.False(vistaModelo.QuitarLineaCommand.CanExecute(null));
+    }
+
+    /// <summary>HAL-046 (DEC-046 y DEC-098): durante la edición solo queda habilitado «Guardar cambios».</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-016")]
+    public async Task AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
+    {
+        var (vistaModelo, _, _, _) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        vistaModelo.LineaSeleccionada = vistaModelo.LineasDetalle[0];
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.True(vistaModelo.AgregarLineaCommand.CanExecute(null));
+        Assert.True(vistaModelo.QuitarLineaCommand.CanExecute(null));
+    }
+
+    /// <summary>Quitar la selección vuelve a la ficha de registro (DEC-098).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-016")]
+    public async Task QuitarLaSeleccionDuranteLaEdicionVuelveAlRegistro()
+    {
+        var (vistaModelo, _, _, _) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+
+        vistaModelo.OrdenSeleccionada = null;
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
     }
 
     [Fact]

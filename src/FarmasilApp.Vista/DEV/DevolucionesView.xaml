@@ -169,8 +169,11 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Cabecera: Proveedor, Fecha de la orden, Motivo, Estado -->
-                    <Grid Grid.Row="1">
+                    <!-- Cabecera: Proveedor, Fecha de la orden, Motivo, Estado. La cabecera, el comentario y la
+                         captura de líneas son de solo lectura con una orden seleccionada hasta «Actualizar»
+                         (DEC-098). -->
+                    <Grid Grid.Row="1"
+                          IsEnabled="{Binding Ficha.Editable}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*"/>
                             <ColumnDefinition Width="*"/>
@@ -243,7 +246,8 @@
 
                     <!-- Comentario -->
                     <StackPanel Grid.Row="2"
-                                Margin="0,12,0,0">
+                                Margin="0,12,0,0"
+                                IsEnabled="{Binding Ficha.Editable}">
                         <TextBlock Text="Comentario (obligatorio si el motivo es Por Depuracion de Error)"/>
                         <TextBox AutomationProperties.AutomationId="DEV-TXA-COMENTARIO"
                                  Text="{Binding Comentario, UpdateSourceTrigger=PropertyChanged}"
@@ -257,7 +261,8 @@
 
                     <!-- Captura de línea del detalle -->
                     <Grid Grid.Row="3"
-                          Margin="0,12,0,0">
+                          Margin="0,12,0,0"
+                          IsEnabled="{Binding Ficha.Editable}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*"/>
                             <ColumnDefinition Width="*"/>
