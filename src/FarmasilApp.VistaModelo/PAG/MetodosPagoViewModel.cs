@@ -84,7 +84,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
     public string? MotivoAccionesAdministrador =>
-        EsAdministrador ? null : "Solo disponible para el Administrador.";
+        EsAdministrador ? null : MensajesPermisos.SoloAdministrador;
 
     public string? Busqueda
     {
@@ -264,7 +264,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         catch (AccesoDenegadoException ex)
         {
             RegistrarError(operacion, ex);
-            _mensajes.MostrarError(MensajesMetodosPago.Titulo, "No tiene permisos para realizar esta operación.");
+            _mensajes.MostrarError(MensajesMetodosPago.Titulo, MensajesPermisos.OperacionNoPermitida);
         }
         catch (Exception ex)
         {

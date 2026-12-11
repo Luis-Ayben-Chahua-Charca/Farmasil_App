@@ -101,7 +101,7 @@ public sealed class InventarioViewModel : ViewModelBase
     public string? MotivoAccionesAdministrador =>
         EsAdministrador
             ? null
-            : "Solo disponible para el Administrador.";
+            : MensajesPermisos.SoloAdministrador;
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
     public EstadoFicha Ficha { get; }
@@ -545,7 +545,7 @@ public sealed class InventarioViewModel : ViewModelBase
 
             _mensajes.MostrarError(
                 "Inventario",
-                "No tiene permisos para realizar esta operación.");
+                MensajesPermisos.OperacionNoPermitida);
         }
         catch (Exception ex)
         {

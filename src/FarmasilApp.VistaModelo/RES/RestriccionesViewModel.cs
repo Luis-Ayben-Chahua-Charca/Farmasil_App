@@ -97,7 +97,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
     public string? MotivoAccionesAdministrador =>
-        EsAdministrador ? null : "Solo disponible para el Administrador.";
+        EsAdministrador ? null : MensajesPermisos.SoloAdministrador;
 
     public string? Busqueda
     {
