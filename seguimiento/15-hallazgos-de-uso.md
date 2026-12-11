@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 09.00 |
-| Fecha | 06/12/2026 |
+| Versión | 10.00 |
+| Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -19,6 +19,7 @@
 | 07.00 | 06/12/2026 | Issue #214: se registra HAL-056, el módulo abierto que queda vacío al pulsarlo de nuevo en el menú, visto al probar las pantallas para las capturas. |
 | 08.00 | 06/12/2026 | Issue #215: se cierran como Corregido HAL-010, HAL-011, HAL-018, HAL-019, HAL-032, HAL-040 y HAL-050, corregidos por el #215 (PR #233): la interfaz muestra los rótulos de dominio y los códigos visibles en lugar de los identificadores internos, los nombres de enum y los códigos de la documentación (DEC-100). HAL-011 se cierra por alineación con ESP-0042, que no incluye la columna «Proveedor» en la tabla de lotes. |
 | 09.00 | 06/12/2026 | Issue #216: se cierran como Corregido HAL-003, HAL-025, HAL-041, HAL-047, HAL-048, HAL-051 y HAL-055, corregidos por el #216 (PR #235): fechas y montos con un solo formato (DEC-101), Ventas como pantalla inicial (DEC-102), foco de la contraseña tras un intento fallido, motivos y rótulos de DEC-075 y DEC-046, y el texto completo de los combos en un tooltip. Se registran HAL-057 a HAL-059, vistos al aplicar DEC-102 y DEC-104, que pasan a *En issue* con el issue que los corrige. |
+| 10.00 | 11/12/2026 | Issue #217: se cierran como Corregido HAL-012 y HAL-043 (DEC-106), y se registran ya corregidos HAL-060 a HAL-062, que confirman AUD-PAN-012, AUD-PAN-014 y AUD-PAN-037 de la auditoría de pantallas. AUD-PAN-033 se descarta: cumple. |
 
 ## 1. Para qué existe
 
@@ -67,7 +68,6 @@ No sustituye a otros documentos:
 | HAL-007 | Con la ventana pequeña la pantalla de Lotes no tiene barra de desplazamiento: la tabla desaparece y la ficha y sus botones quedan cortados, así que no se pueden usar. El aviso de vencimientos resta todavía más alto. Revisar las demás pantallas con la ventana al tamaño mínimo. | LOT | Defecto | Alta | En issue | 03/12/2026 | ART-MKP-LOT-0001, #109; INV y PRV | #214 |
 | HAL-008 | La disposición no coincide con el mockup aprobado: este tiene los filtros arriba y tres columnas (tarjetas con color según el caso, ficha en vertical, y tabla con los botones), y la pantalla apila todo en vertical, con tarjetas sin color. | LOT | Diseño | Media | En issue | 03/12/2026 | DEC-095, DEC-096, ART-MKP-LOT-0001, DEC-054 | #227 |
 | HAL-009 | Las tarjetas (`LOT-PNL-REMESAS`) y la tabla (`LOT-TBL-LOTES`) muestran el mismo resultado de la consulta y casi los mismos datos: se perciben como dos listas redundantes. Quitar una o darle otro contenido contradice DEC-062 y ESP-0042, así que antes del issue hace falta una `DEC`. | LOT | Diseño | Baja | En issue | 03/12/2026 | DEC-096, ESP-0042, DEC-062, HAL-002 | #226 |
-| HAL-012 | El filtro «Medicamento» no tiene la opción «Todos»: una vez elegido uno no se puede quitar el filtro. Además solo ofrece medicamentos «Disponible», así que no se pueden filtrar las remesas de uno descontinuado. | LOT | Defecto | Media | En issue | 03/12/2026 | ESP-0042, DEC-061 | #217 |
 | HAL-014 | En el pie del menú se corta el texto de la sesión: se lee «admin_prueba · Administrad». | GEN | Defecto | Baja | En issue | 03/12/2026 | #88 | #214 |
 | HAL-015 | Cada tarjeta de proveedor lleva un botón «Seleccionar» (`PRV-BTN-SELECCIONAR-PROVEEDOR`) que no figura en el inventario de PRV de la guía de nomenclatura ni en el mockup, donde la tarjeta misma se selecciona (`PRV-CRD-PROVEEDOR`: «Seleccionarla equivale a seleccionar su fila»). Visto en la captura PRV-03 de la guía exploratoria. | PRV | Diseño | Baja | En issue | 04/12/2026 | DEC-096, DEC-060, DEC-062, ART-MKP-PRV-0001, #210 | #226 |
 | HAL-016 | La disposición no coincide con el mockup aprobado: la pantalla apila filtros, tarjetas, tabla y ficha en vertical, y el mockup tiene tres columnas (tarjetas con borde de color según el estado, ficha, y tabla con los botones). Visto en la captura PRV-03. | PRV | Diseño | Media | En issue | 04/12/2026 | DEC-095, DEC-096, ART-MKP-PRV-0001, DEC-054, HAL-008, #210 | #227 |
@@ -81,7 +81,6 @@ No sustituye a otros documentos:
 | HAL-035 | Al tamaño mínimo con el aviso visible, «Eliminar» se corta por abajo, los títulos «Selecciona el Método de Pago» y «Ficha del Método de Pago» se cortan, y solo se ve la primera tarjeta. | PAG | Defecto | Media | En issue | 05/12/2026 | HAL-007, HAL-023, #210 | #214 |
 | HAL-038 | Ya al tamaño inicial se cortan el botón «Buscar», el botón de baja y la columna «Estado» de la tabla; al mínimo quedan fuera también los botones de la ficha. La vista fija un ancho mínimo de 1000 px. | RES | Defecto | Alta | En issue | 05/12/2026 | ART-MKP-RES-0001, HAL-007, #210 | #214 |
 | HAL-039 | Las tarjetas de restricciones no tienen el color por tipo del mockup. | RES | Diseño | Baja | En issue | 05/12/2026 | DEC-095, DEC-096, ART-MKP-RES-0001, DEC-054, #210 | #227 |
-| HAL-043 | El filtro de lote solo ofrece los lotes no retirados del resultado. HIST-001 nunca aparece aunque esté en la tabla. Después de filtrar por un lote desaparecen los demás, y el combo vuelve a decir «Todos los lotes» aunque la tabla sigue filtrada. En la ficha, una alerta de un lote retirado muestra el combo de lote en blanco. | ALV | Defecto | Media | En issue | 05/12/2026 | ESP-0014, DEC-061, HAL-012, #210 | #217 |
 | HAL-044 | Al tamaño mínimo con el aviso visible, los botones de la ficha se cortan y la tabla queda fuera de la ventana; al tamaño inicial la tabla muestra una fila y media. | ALV | Defecto | Alta | En issue | 05/12/2026 | HAL-007, #210 | #214 |
 | HAL-049 | Ya al tamaño inicial, la columna «Detalle de la venta» se corta por la derecha: la columna «Subtotal», el combo de método de pago y «Registrar venta». En la tabla de detalle se lee «Parac» y «PA» en vez del medicamento y el lote. | VEN | Defecto | Alta | En issue | 05/12/2026 | ART-MKP-VEN-0001, HAL-007, #99, #210 | #214 |
 | HAL-052 | Ninguna pantalla de mantenimiento (Usuarios, Proveedores, Métodos de pago, Restricciones, Alertas, Devoluciones) tiene forma de vaciar la ficha ni de cancelar una edición. Es lo mismo que HAL-006 en Lotes y OBS-004 en Inventario; la solución necesita una `DEC` común. | GEN | Usabilidad | Media | En issue | 05/12/2026 | DEC-097, HAL-006, OBS-004, DEC-060, DEC-077, #210 | #228 |
@@ -102,6 +101,7 @@ No sustituye a otros documentos:
 | HAL-005 | Al seleccionar una remesa, la ficha queda editable (proveedor, número de lote, vencimiento y existencias) antes de pulsar «Actualizar», y durante la edición «Crear remesa» y «Dar de baja» siguen habilitados. Se esperaba la ficha en solo lectura hasta pulsar «Actualizar» y, en edición, solo «Guardar cambios». Métodos de pago ya deshabilita «Crear» mientras se edita. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-010 | Las tarjetas y la tabla muestran el estado como «BloqueadoPorDevolucion», el nombre interno del código, en vez de «Bloqueado por devolucion». La ficha sí lo muestra bien. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-011 | La columna «Proveedor» de la tabla de lotes muestra el identificador (1, 2, 3) en vez de la razón social. | Corregido | 06/12/2026 | PR #233 (#215); la columna se retira por ESP-0042; la razón social se ve en LOT-CMB-PROVEEDOR-LOTE. |
+| HAL-012 | El filtro «Medicamento» de Lotes no tenía la opción «Todos» y solo ofrecía medicamentos «Disponible», así que no se podían filtrar las remesas de uno descontinuado. | Corregido | 11/12/2026 | PR #240 (#217); el filtro tiene «Todos» y todos los medicamentos |
 | HAL-013 | En una remesa que figura en una orden de devolución el proveedor se puede cambiar en la ficha, y el rechazo llega recién al guardar. Cumple ESP-0043, pero sería más claro deshabilitar el combo y explicar el motivo. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-018 | La ficha del proveedor muestra «ID:» con el identificador interno («Nuevo» si está vacía), aunque DEC-063 decide no mostrar `id_proveedor`. Visto en la captura PRV-03. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-019 | Las tarjetas («ID: 3»), la tabla (columna «ID») y la ficha («ID: 6») de Inventario muestran el identificador interno del producto en vez del código con formato (`PROD-00842` en el mockup). Visto en las capturas INV-01 e INV-06. | Corregido | 06/12/2026 | PR #233 (#215) |
@@ -119,6 +119,7 @@ No sustituye a otros documentos:
 | HAL-040 | La pantalla de alertas muestra códigos de la documentación: «ALV — Alertas de vencimiento», «Consulta y gestión ESP-0013 a ESP-0016» y la etiqueta «Conteo RNF-0010:». | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-041 | El Administrador ve en «Modificar» deshabilitado el motivo «Solo disponible para el Administrador.», que es solo para la Técnica. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-042 | «Registrar alerta» sigue habilitado con una alerta seleccionada, y al pulsar «Modificar» siguen habilitados «Registrar alerta» y «Eliminar alerta». | Corregido | 06/12/2026 | PR #230 (#213) |
+| HAL-043 | El filtro de lote de Alertas solo ofrecía los lotes no retirados del resultado, perdía los demás después de filtrar y volvía a decir «Todos los lotes» con la tabla filtrada; la ficha de un retiro sin remesa dejaba el lote en blanco. | Corregido | 11/12/2026 | PR #240 (#217); el filtro identifica el lote por número y medicamento (DEC-106) |
 | HAL-045 | Con una orden seleccionada, «Crear orden» registra otra con su proveedor, motivo y líneas: con ORD-2026-001 seleccionada se creó una orden nueva. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-046 | El comentario y las líneas de una orden se pueden modificar sin pulsar «Actualizar», y «Crear orden» y «Eliminar» siguen habilitados. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-047 | Al actualizar un comprobante, el botón dice «Confirmar actualización» y el bloque sigue titulado «Registrar comprobante». | Corregido | 06/12/2026 | PR #235 (#216) |
@@ -126,6 +127,9 @@ No sustituye a otros documentos:
 | HAL-050 | El rol se muestra con el nombre del enum, «Tecnico», sin tilde: en el pie del menú, en las tarjetas y la tabla de Usuarios y en el combo de rol. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-051 | Los formatos de fecha y número no son uniformes: mes/día en Alertas, «$» en Comprobantes y coma decimal en la ficha de Inventario. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo. | Corregido | 06/12/2026 | PR #235 (#216) |
+| HAL-060 | INV: la ficha de un producto cuyo proveedor está dado de baja dejaba el proveedor en blanco, porque el combo solo tenía proveedores activos. Confirma AUD-PAN-012, en el código (`InventarioViewModel.cs:472-474`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con Laboratorios del Pacifico SAC dado de baja |
+| HAL-061 | LOT: la ficha de una remesa dejaba en blanco el medicamento si estaba descontinuado y el proveedor si estaba dado de baja, porque los combos solo tenían disponibles y activos. Confirma el resto de AUD-PAN-014, en el código (`LotesViewModel.cs:452`); lo del proveedor se vio en la misma revisión. Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con AMO-PROX-001 |
+| HAL-062 | DEV: el filtro de proveedor solo ofrecía proveedores activos, así que las órdenes de un proveedor dado de baja no se podían buscar por proveedor. Confirma AUD-PAN-037, en el código (`DevolucionesViewModel.cs:280-291`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con ORD-2026-002 |
 
 ## 6. Origen de los hallazgos de esta versión
 
