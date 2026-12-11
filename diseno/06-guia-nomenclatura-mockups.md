@@ -29,6 +29,7 @@
 | 29/11/2026 | 23.00 | Issue #106: adecuación documental de COT en una sola pantalla **ART-MKP-COT-0001** (DEC-042, DEC-091). Se separan **COT-SRH-PRODUCTO** y **COT-CMB-FILTRO-PRODUCTO** de **COT-BTN-LEER-COTIZACION**; se unifican **COT-NUM-PRECIO-COTIZADO**, **COT-TXA-PROMOCION**, **COT-TBL-COTIZACIONES**, **COT-TBL-COMPARATIVA-PRECIOS**, **COT-CMB-PROVEEDOR-SELECCIONADO**, **COT-CMB-PROVEEDOR-EXPORTAR**, **COT-BTN-EXPORTAR-PROVEEDOR** y **COT-BTN-CONFIRMAR-ACTUALIZACION**. «Tiempo de Entrega (días)» queda fuera de alcance (`PEN-034`). | AUT-0005 |
 | 06/12/2026 | 24.00 | Issue #212: se incorpora el control común `<MOD>-BTN-LIMPIAR-<ENTIDAD>` («Limpiar») de las pantallas de mantenimiento (DEC-097). La convención de tarjetas de DEC-062 queda limitada a VEN, DOC y DEV: en USR, PRV, INV, LOT, PAG, RES y ALV la tabla es la única lista (DEC-096) y sus identificadores de tarjetas se retiran del inventario de la sección 6 con el issue que aplica esa decisión. | AUT-0001 |
 | 06/12/2026 | 25.00 | Issue #216 (AUD-PAN-002, DEC-103): se incorpora en ALV **ALV-BTN-VER-ALERTAS**, el botón «Ver alertas» del aviso de vencimientos de la ventana principal. Pertenece a ALV porque abre ese módulo y el aviso sale de RNF-0010. La ventana principal no tiene prefijo propio, y los botones del menú siguen sin identificador (PEN-037). | AUT-0001 |
+| 11/12/2026 | 26.00 | Issue #217 (HAL-043, DEC-106): **ALV-CMB-FILTRO-LOTE** ofrece todos los lotes con alertas, incluidos los retirados, y se elige por número de lote y medicamento. | AUT-0001 |
 
 ---
 
@@ -388,7 +389,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 
 | Componente | Tipo | Función | Mockup afectado |
 | --- | --- | --- | --- |
-| ALV-CMB-FILTRO-LOTE | ComboBox | Filtro opcional de consulta por remesa, en la parte superior (ESP-0013). Se mantiene separado de **ALV-CMB-LOTE-ALERTA**, usado en la ficha sanitaria. | ART-MKP-ALV-0001 |
+| ALV-CMB-FILTRO-LOTE | ComboBox | Filtro opcional de consulta por lote con alertas, incluidos los retirados; se elige por número de lote y medicamento (DEC-106). Va en la parte superior (ESP-0013). Se mantiene separado de **ALV-CMB-LOTE-ALERTA**, usado en la ficha sanitaria. | ART-MKP-ALV-0001 |
 | ALV-CMB-FILTRO-ESTADO-VENCIMIENTO | ComboBox | Filtro de consulta por origen: Todos, Por vencer o Retirados. No modifica el umbral ni el estado de la remesa. | ART-MKP-ALV-0001 |
 | ALV-PNL-LOTES-RIESGO | Panel | Lista de remesas en riesgo; contiene una tarjeta **ALV-CRD-LOTE** por remesa (DEC-062). | ART-MKP-ALV-0001 |
 | ALV-CRD-LOTE | Tarjeta | Tarjeta de una remesa en riesgo: medicamento, lote y vencimiento. Sus textos no llevan identificador propio; la imagen queda fuera del alcance (C3). | ART-MKP-ALV-0001 |
