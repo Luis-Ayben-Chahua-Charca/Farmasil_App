@@ -215,9 +215,69 @@ public class LotesViewModelPruebas
         Assert.Null(vistaModelo.ProveedorFicha);
     }
 
+    /// <summary>OBS-038: si la dueña responde «No» en la confirmación, la remesa no se da de baja.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public async Task LaBajaConConfirmacionNegativaNoDaDeBajaLaRemesa()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() };
+        var mensajes = new MensajeServicioFalso { RespuestaConfirmacion = false };
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        await vistaModelo.EliminarCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesLotes.ConfirmarBaja, Assert.Single(mensajes.Confirmaciones).Mensaje);
+        Assert.Null(repositorio.UltimaBaja);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+        Assert.NotNull(vistaModelo.RemesaSeleccionada);
+    }
+
+    /// <summary>OBS-038: con la confirmación, la remesa se da de baja, se avisa y la consulta se refresca.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public async Task LaBajaConfirmadaDaDeBajaLaRemesaYRefrescaLaConsulta()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() };
+        var mensajes = new MensajeServicioFalso { RespuestaConfirmacion = true };
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+        var consultasPrevias = repositorio.Consultas;
+
+        await vistaModelo.EliminarCommand.ExecuteAsync();
+
+        Assert.Single(mensajes.Confirmaciones);
+        Assert.Equal(10, repositorio.UltimaBaja);
+        Assert.Equal(MensajesLotes.DadaDeBaja, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.True(repositorio.Consultas > consultasPrevias);
+    }
+
+    /// <summary>OBS-038: con una devolución pendiente, la baja se rechaza antes de pedir la confirmación.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Tecnica", "T-003")]
+    public async Task ConUnaDevolucionPendienteLaBajaSeRechazaSinPedirConfirmacion()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa(), TienePendiente = true };
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        await vistaModelo.EliminarCommand.ExecuteAsync();
+
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Equal(MensajesLotes.DevolucionPendiente, Assert.Single(mensajes.Errores).Mensaje);
+        Assert.Null(repositorio.UltimaBaja);
+        Assert.Empty(mensajes.Exitos);
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
-        Rol rol = Rol.Administrador)
+        Rol rol = Rol.Administrador,
+        MensajeServicioFalso? mensajes = null)
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new LotesServicio(
@@ -226,7 +286,7 @@ public class LotesViewModelPruebas
             new LotesServicioPruebas.ProveedoresFalso(),
             sesion,
             new RelojFijo(Hoy));
-        var vistaModelo = new LotesViewModel(servicio, new MensajeServicioFalso(), sesion);
+        var vistaModelo = new LotesViewModel(servicio, mensajes ?? new MensajeServicioFalso(), sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }

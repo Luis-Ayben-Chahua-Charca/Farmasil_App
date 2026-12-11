@@ -1364,11 +1364,15 @@ public class LotesServicioPruebas
 
         public int? UltimaBaja { get; private set; }
 
+        /// <summary>Veces que se consultó: permite comprobar que la pantalla se refrescó.</summary>
+        public int Consultas { get; private set; }
+
         public IReadOnlyList<RemesaConsulta> Consultar(
             int? idProducto,
             string? numeroLote,
             EstadoLote? estado)
         {
+            Consultas++;
             UltimaConsulta =
                 (idProducto, numeroLote, estado);
 
