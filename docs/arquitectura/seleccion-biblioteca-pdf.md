@@ -81,7 +81,7 @@ La solución oficial usa una separación de capas. La integración sigue ese pat
 - El ejemplo mínimo que se ejecutaba desde la pantalla inicial (`InicioViewModel` e `InicioView`, del #84) se retiró en el #216: la pantalla inicial es Ventas (DEC-102). `PdfServicio` se mantiene.
 - `FarmasilApp.Vista/FarmasilApp.Vista.csproj`: referencia fijada a `PDFsharp-MigraDoc-WPF` 6.2.4.
 
-El método legado `GenerarEjemplo()` genera un PDF demostrativo con datos ficticios; desde el #216 ninguna pantalla lo usa. Para la previsualización de DOC se agregó el método `GenerarComprobanteBorrador(DatosComprobantePdf)`, que recibe el número y tipo de comprobante, la fecha, el código y la fecha de venta, el importe total y las líneas de producto/lote/cantidad/precio/subtotal que ya proporciona `IVentas`. El borrador se guarda en la carpeta de documentos local `FarmasilApp/PDF`; descargarlo no registra ni emite el comprobante.
+El método de demostración `GenerarEjemplo()` se retiró en la limpieza posterior al #216 (#238); queda `GenerarComprobanteBorrador(DatosComprobantePdf)`. Para la previsualización de DOC se agregó el método `GenerarComprobanteBorrador(DatosComprobantePdf)`, que recibe el número y tipo de comprobante, la fecha, el código y la fecha de venta, el importe total y las líneas de producto/lote/cantidad/precio/subtotal que ya proporciona `IVentas`. El borrador se guarda en la carpeta de documentos local `FarmasilApp/PDF`; descargarlo no registra ni emite el comprobante.
 
 Este nuevo método genera únicamente una **vista previa interna**: no certifica un comprobante electrónico, no incorpora información tributaria no disponible, y no realiza conexión, firma, envío ni autorización de SUNAT/OSE. Los datos de cliente e IGV permanecen sujetos a las decisiones pendientes registradas en PEN-010 y PEN-003.
 
@@ -93,7 +93,7 @@ Verificado en la revisión del PR (17/11/2026):
 
 - `FarmasilApp.slnx` compila en Release sin advertencias ni errores.
 - `dotnet list package --vulnerable --include-transitive` no reporta paquetes vulnerables en ningún proyecto.
-- Las pruebas automáticas de VistaModelo cubren el ejemplo con un servicio PDF falso (éxito y fallo con mensaje genérico).
+- Las pruebas automáticas de VistaModelo cubrían el ejemplo con un servicio PDF falso (éxito y fallo con mensaje genérico). Se retiraron con el método en el #238; el mismo servicio falso cubre hoy la previsualización de DOC.
 
 La evidencia visual de la ejecución en FarmasilApp (pantalla y PDF generado) está en `docs/pruebas/evidencias-pdf/`.
 
