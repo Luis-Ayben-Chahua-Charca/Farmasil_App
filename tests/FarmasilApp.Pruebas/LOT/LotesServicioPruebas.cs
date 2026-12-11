@@ -934,21 +934,20 @@ public class LotesServicioPruebas
     {
         var repositorio = new RepositorioLotesFalso
         {
-            NumeroDuplicado = false,
+            RemesaActual = Remesa(),
         };
 
         var servicio = Servicio(repositorio, rol: Rol.Administrador);
-        var fechaPasada = Hoy.AddDays(-1);
 
-        var excepcion = Assert.ThrowsAny<Exception>(() =>
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() =>
             servicio.Actualizar(
-                idLote: 1,
-                idProveedor: 2,
-                numeroLote: "LOT-2026-020",
-                fechaVencimiento: fechaPasada,
-                stockActual: 100));
+                idLote: 10,
+                idProveedor: 1,
+                numeroLote: "PAR-001",
+                fechaVencimiento: Hoy.AddDays(-1),
+                stockActual: 10));
 
-        Assert.NotNull(excepcion);
+        Assert.Equal(MensajesLotes.FechaVencimientoInvalida, excepcion.Message);
         Assert.Null(repositorio.UltimaActualizacion);
     }
 
@@ -1003,21 +1002,21 @@ public class LotesServicioPruebas
     {
         var repositorio = new RepositorioLotesFalso
         {
-            NumeroDuplicado = false,
+            RemesaActual = Remesa(idProveedor: 1),
+            TieneDetalle = true,
         };
 
         var servicio = Servicio(repositorio, rol: Rol.Administrador);
-        var vencimientoValido = Hoy.AddMonths(12);
 
-        var excepcion = Assert.ThrowsAny<Exception>(() =>
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() =>
             servicio.Actualizar(
-                idLote: 1,
-                idProveedor: 99,
-                numeroLote: "LOT-2026-030",
-                fechaVencimiento: vencimientoValido,
-                stockActual: 100));
+                idLote: 10,
+                idProveedor: 2,
+                numeroLote: "PAR-001",
+                fechaVencimiento: Hoy.AddMonths(6),
+                stockActual: 10));
 
-        Assert.NotNull(excepcion);
+        Assert.Equal(MensajesLotes.ProveedorConDevolucion, excepcion.Message);
         Assert.Null(repositorio.UltimaActualizacion);
     }
 
@@ -1099,136 +1098,102 @@ public class LotesServicioPruebas
     [Trait("Tecnica", "T-003")]
     public void EliminarConDevolucionPendienteRechazaBaja()
     {
-        var repositorio = new RepositorioLotesFalso();
+        var repositorio = new RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(),
+            TienePendiente = true,
+        };
         var servicio = Servicio(repositorio, rol: Rol.Administrador);
 
-        Assert.ThrowsAny<Exception>(() => servicio.DarDeBaja(1));
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.DarDeBaja(10));
+
+        Assert.Equal(MensajesLotes.DevolucionPendiente, excepcion.Message);
         Assert.Null(repositorio.UltimaBaja);
     }
 
+    /// <summary>
+    /// Con movimientos la remesa no se borra: el repositorio la deja Agotada (DEC-009, DEC-029) y el servicio
+    /// devuelve ese resultado. El efecto en la base se comprueba contra SQL Server, no aquí.
+    /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0044")]
     [Trait("Tecnica", "T-003")]
-    public void EliminarConMovimientosAplicaBaja()
+    public void EliminarConMovimientosDevuelveLaRemesaAgotada()
     {
         var repositorio = new RepositorioLotesFalso
         {
-            RemesaActual = new RemesaConsulta
-            {
-                IdLote = 2,
-                IdProducto = 1,
-                NombreMedicamento = "Paracetamol 500 mg",
-                NumeroLote = "LOT-2026-002",
-                FechaVencimiento = Hoy.AddMonths(6),
-                StockActual = 20,
-                Estado = EstadoLote.Disponible,
-                FechaIngreso = Hoy.AddDays(-15),
-                IdProveedor = 1,
-            },
+            RemesaActual = Remesa(),
+            ResultadoBaja = ResultadoBajaRemesa.Agotada,
         };
 
-        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var resultado = Servicio(repositorio, rol: Rol.Administrador).DarDeBaja(10);
 
-        servicio.DarDeBaja(2);
-
-        Assert.Equal(2, repositorio.UltimaBaja);
+        Assert.Equal(ResultadoBajaRemesa.Agotada, resultado);
+        Assert.Equal(10, repositorio.UltimaBaja);
     }
 
+    /// <summary>
+    /// Sin movimientos el repositorio borra la remesa (DEC-009, DEC-029) y el servicio devuelve ese resultado.
+    /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0044")]
     [Trait("Tecnica", "T-003")]
-    public void EliminarSinMovimientosAplicaBaja()
+    public void EliminarSinMovimientosDevuelveLaRemesaEliminada()
     {
         var repositorio = new RepositorioLotesFalso
         {
-            RemesaActual = new RemesaConsulta
-            {
-                IdLote = 3,
-                IdProducto = 1,
-                NombreMedicamento = "Paracetamol 500 mg",
-                NumeroLote = "LOT-2026-003",
-                FechaVencimiento = Hoy.AddMonths(6),
-                StockActual = 50,
-                Estado = EstadoLote.Disponible,
-                FechaIngreso = Hoy.AddDays(-5),
-                IdProveedor = 1,
-            },
+            RemesaActual = Remesa(),
+            ResultadoBaja = ResultadoBajaRemesa.Eliminada,
         };
 
-        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var resultado = Servicio(repositorio, rol: Rol.Administrador).DarDeBaja(10);
 
-        servicio.DarDeBaja(3);
-
-        Assert.Equal(3, repositorio.UltimaBaja);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0044")]
-    [Trait("Tecnica", "T-003")]
-    public void EliminarConConfirmacionNegativaNoAplicaBaja()
-    {
-        var repositorio = new RepositorioLotesFalso();
-        _ = Servicio(repositorio, rol: Rol.Administrador);
-
-        Assert.Null(repositorio.UltimaBaja);
+        Assert.Equal(ResultadoBajaRemesa.Eliminada, resultado);
+        Assert.Equal(10, repositorio.UltimaBaja);
     }
 
 
+    /// <summary>
+    /// La baja lógica no borra la remesa, así que las ventas conservan su rastreo por lote. Aquí solo se comprueba que
+    /// el servicio delega en el repositorio y devuelve «Agotada»; el rastreo en la base se comprueba contra SQL Server.
+    /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0044")]
     [Trait("Tecnica", "T-012")]
-    public void EliminarBajaLogicaConservaRastreoPorLoteEnVentasHistoricas()
+    public void EliminarConVentasDelegaLaBajaLogicaEnElRepositorio()
     {
         var repositorio = new RepositorioLotesFalso
         {
-            RemesaActual = new RemesaConsulta
-            {
-                IdLote = 1,
-                IdProducto = 1,
-                NombreMedicamento = "Paracetamol 500 mg",
-                NumeroLote = "LOT-2026-001",
-                FechaVencimiento = Hoy.AddMonths(6),
-                StockActual = 50,
-                Estado = EstadoLote.Disponible,
-                FechaIngreso = Hoy.AddDays(-10),
-                IdProveedor = 1,
-            },
+            RemesaActual = Remesa(),
+            ResultadoBaja = ResultadoBajaRemesa.Agotada,
         };
 
-        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var resultado = Servicio(repositorio, rol: Rol.Administrador).DarDeBaja(10);
 
-        servicio.DarDeBaja(1);
-
-        Assert.Equal(1, repositorio.UltimaBaja);
-        Assert.NotNull(repositorio.UltimaBaja);
+        Assert.Equal(ResultadoBajaRemesa.Agotada, resultado);
+        Assert.Equal(10, repositorio.UltimaBaja);
     }
 
+    /// <summary>
+    /// Una remesa con un retiro pero sin ventas ni devoluciones se borra, y el retiro queda con id_lote nulo
+    /// (DEC-006). Aquí solo se comprueba que el servicio delega en el repositorio y devuelve «Eliminada»; el id_lote
+    /// nulo lo pone la clave foránea y se comprueba contra SQL Server.
+    /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0044")]
     [Trait("Tecnica", "T-007")]
-    public void EliminarConRetiroSinVentasNiDevolucionesAplicaBorradoFisicoYDejaIdLoteNuloEnHistorico()
+    public void EliminarConRetiroSinVentasNiDevolucionesDelegaElBorradoEnElRepositorio()
     {
         var repositorio = new RepositorioLotesFalso
         {
-            RemesaActual = new RemesaConsulta
-            {
-                IdLote = 1,
-                IdProducto = 1,
-                NombreMedicamento = "Paracetamol 500 mg",
-                NumeroLote = "LOT-2026-001",
-                FechaVencimiento = Hoy.AddMonths(6),
-                StockActual = 50,
-                Estado = EstadoLote.Disponible,
-                FechaIngreso = Hoy.AddDays(-10),
-                IdProveedor = 1,
-            },
+            RemesaActual = Remesa(),
+            ResultadoBaja = ResultadoBajaRemesa.Eliminada,
         };
 
-        var servicio = Servicio(repositorio, rol: Rol.Administrador);
+        var resultado = Servicio(repositorio, rol: Rol.Administrador).DarDeBaja(10);
 
-        servicio.DarDeBaja(1);
-
-        Assert.Equal(1, repositorio.UltimaBaja);
+        Assert.Equal(ResultadoBajaRemesa.Eliminada, resultado);
+        Assert.Equal(10, repositorio.UltimaBaja);
     }
 
 
@@ -1271,7 +1236,7 @@ public class LotesServicioPruebas
         var fechaIngreso = Hoy;
         var fechaVencimiento = Hoy.AddMonths(12);
 
-        Assert.ThrowsAny<Exception>(() =>
+        Assert.Throws<AccesoDenegadoException>(() =>
             servicio.Crear(1, 2, "LOT-2026-TEC-01", fechaVencimiento, 50, fechaIngreso));
 
         Assert.Null(repositorio.UltimaCreacion);
@@ -1285,7 +1250,7 @@ public class LotesServicioPruebas
         var repositorio = new RepositorioLotesFalso();
         var servicio = Servicio(repositorio, rol: Rol.Tecnico);
 
-        Assert.ThrowsAny<Exception>(() =>
+        Assert.Throws<AccesoDenegadoException>(() =>
             servicio.Actualizar(
                 idLote: 1,
                 idProveedor: 2,
@@ -1304,7 +1269,7 @@ public class LotesServicioPruebas
         var repositorio = new RepositorioLotesFalso();
         var servicio = Servicio(repositorio, rol: Rol.Tecnico);
 
-        Assert.ThrowsAny<Exception>(() => servicio.DarDeBaja(1));
+        Assert.Throws<AccesoDenegadoException>(() => servicio.DarDeBaja(1));
 
         Assert.Null(repositorio.UltimaBaja);
     }
@@ -1364,11 +1329,15 @@ public class LotesServicioPruebas
 
         public int? UltimaBaja { get; private set; }
 
+        /// <summary>Veces que se consultó: permite comprobar que la pantalla se refrescó.</summary>
+        public int Consultas { get; private set; }
+
         public IReadOnlyList<RemesaConsulta> Consultar(
             int? idProducto,
             string? numeroLote,
             EstadoLote? estado)
         {
+            Consultas++;
             UltimaConsulta =
                 (idProducto, numeroLote, estado);
 

@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 13.00 |
+| Versión | 14.00 |
 | Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -23,6 +23,7 @@
 | 11.00 | 06/12/2026 | Issue #190: se realiza la auditoría de los PR #145 a #211 que no tenían observaciones registradas. Se agregan OBS-043 a OBS-050. La sección 7 anota la fecha, el alcance, el resultado de cada PR y los límites, y la auditoría pasa a «realizada». Se retira el aviso de registro parcial. |
 | 12.00 | 06/12/2026 | Issue #212: OBS-004 cita su decisión (DEC-097, botón «Limpiar») y pasa a *En issue* con el issue que la aplica. |
 | 13.00 | 11/12/2026 | Issue #217: OBS-035 se cierra como Corregido; DEC-093 queda registrada y ESP-0042, ILA-0042 y el plan 09 se versionan con la búsqueda parcial. |
+| 14.00 | 11/12/2026 | Issue #241: OBS-012 se cierra como Descartado (DEC-107) y OBS-038 como Corregido. En LOT también se corrigen las pruebas del servicio que pasaban por otra regla. |
 
 ## 1. Para qué existe
 
@@ -77,7 +78,6 @@ No sustituye a otros documentos:
 | OBS-009 | `PagosSimulado` y `PagosSimuladoPruebas` siguen en el código sin uso en producción. Pasa lo mismo con `ProveedoresSimulado`. Se retiran cuando Ventas use las implementaciones reales. | PAG, PRV | Calidad | Baja | Nuevo | #186, #184 | #112 | |
 | OBS-010 | `ExigirRolDeConsulta` hace `ExigirRol(Administrador)` o `ExigirRol(Tecnico)` según el rol de la sesión, lo que equivale a «cualquiera de los dos roles». Un método de dos roles lo diría más claro. | PAG | Calidad | Baja | Nuevo | #186 | DEC-069 | |
 | OBS-011 | `AlertasServicio` tiene dos constructores públicos con `IDevoluciones?` opcional «por compatibilidad»: si falta la dependencia, `Eliminar` falla en ejecución. Un solo constructor con la dependencia obligatoria fallaría al construirse. | ALV | Calidad | Media | Nuevo | #187 | #109 | |
-| OBS-012 | `AlertasServicio.Consultar` lanza `ArgumentException` para un estado de filtro inválido, aunque DEC-072 y DEC-079 la reservan para errores de programación. El combo es cerrado, así que hoy no es alcanzable. Viene del #87. | ALV | Calidad | Baja | Nuevo | #187 | DEC-072, DEC-079, #87 | |
 | OBS-013 | La VistaModelo de DOC ejecuta SQL de forma síncrona en el hilo de la interfaz (`ConfirmarEmision`, `CargarVentasPendientes`, `Consultar`), a diferencia de los demás módulos, que usan `Task.Run`. | DOC | Calidad | Media | Nuevo | #189 | #109, #107 | |
 | OBS-014 | DOC muestra el éxito y los errores en una etiqueta (`Mensaje`) en lugar de `IMensajeServicio`, como hacen los demás módulos. Viene de la consulta (#169). | DOC | Calidad | Baja | Nuevo | #189, #169 | DEC-072 | |
 | OBS-015 | `MensajesComprobantes.AccesoDenegado` dice «no permite consultar comprobantes» y también se usa al registrar. | DOC | Calidad | Baja | Nuevo | #189 | ESP-0009 | |
@@ -101,7 +101,6 @@ No sustituye a otros documentos:
 | OBS-034 | La regla de estado de DEC-034 está escrita dos veces: en C# (`LotesServicio.DerivarEstado`, para ESP-0043) y en los `CASE` SQL de `LotesSql` (`Descontar`, `Restituir`, `Liberar`). Hoy coinciden; si una cambia, la otra queda distinta. | LOT | Defecto latente | Media | Nuevo | #198 | DEC-034, #101 |  |
 | OBS-036 | `AlertasRepositorio` y `DevolucionesRepositorio` conservan un constructor de un parámetro que crea su propio `ContextoTransaccionSql`. Si se usara, `ILotes` no vería la transacción y se rompería la atomicidad sin aviso. Hoy la inyección elige el de dos parámetros. Quitar ambos. | ALV, DEV | Defecto latente | Media | En issue | #198 | DEC-094, PEN-039 | #222 |
 | OBS-037 | Quedan comentarios desactualizados sobre PEN-039 en `src/FarmasilApp.Modelo/ALV/AlertasServicio.cs` (líneas 65 y 111) y en `tests/FarmasilApp.Pruebas/ALV/AlertasEscrituraPruebas.cs` (línea 44). Falta registrar DEC-094, cambiar en PEN-039 el criterio de cierre (T-012 contra la base en el #116) y el responsable (R8), y describir el mecanismo de DEC-094 en `Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md` §5.11. | ALV, GEN | Documento | Baja | En issue | #198 | DEC-094, PEN-039, #116 | #222 |
-| OBS-038 | `LotesViewModel` no tiene pruebas, y faltan filas del plan 09 que se pueden probar sin base: el mismo lote en otro medicamento (T-001), la partición del filtro de estado (T-001) y las ramas de la baja con confirmación negativa (T-003). | LOT | Cobertura | Media | Nuevo | #198 | Plan 09, módulo 11 |  |
 | OBS-039 | Las filas de ESP-0050 del plan 09 no mencionan la búsqueda `COT-SRH-PRODUCTO`, el selector por fila `COT-CMB-PROVEEDOR-SELECCIONADO` ni la cantidad sugerida que entrega REA. Igual que OBS-033 en DEV. | COT | Documento | Baja | Nuevo | #208 | ESP-0050, DEC-091 |  |
 | OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | REA, COT | Defecto latente | Media | Nuevo | #208 | DEC-091, PEN-033, #117, #119 |  |
 | OBS-041 | `VentaCompletaFlujoPruebas` agrega la venta a mano en el doble de `IVentas` porque el registro de venta no existe todavía. Al cerrar el #99, la prueba debe registrar la venta con `VentaServicio` y comprobar el descuento de stock. | VEN, DOC | Cobertura | Media | Nuevo | #209 | #99, #104 |  |
@@ -119,8 +118,10 @@ No sustituye a otros documentos:
 
 | Código | Observación | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
+| OBS-012 | `AlertasServicio.Consultar` lanza `ArgumentException` para un estado de filtro inválido, aunque DEC-072 y DEC-079 la reservan para errores de programación. | Descartado | 11/12/2026 | No se corrige: el estado viene de un combo cerrado; un valor inválido es un error de programación (DEC-107). PR #242 (#241) lo comenta en el código y prueba que la pantalla muestra el mensaje genérico. |
 | OBS-030 | La leyenda de GUI-01 describía el estado de la implementación («Modelo objetivo de 13 módulos; el código observado integra solo los registrados.»). | Corregido | 05/12/2026 | PR #219 (GUI-01 v01.01 retira la línea y regenera el PNG) |
 | OBS-035 | ESP-0042 v03.00 pedía igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. | Corregido | 11/12/2026 | PR #240 (#217); DEC-093 registrada, ESP-0042 v04.00, ILA-0042 v04.00 y plan 09 v17.00 |
+| OBS-038 | `LotesViewModel` no tenía pruebas, y faltaban filas del plan 09: el mismo lote en otro medicamento (T-001), la partición del filtro de estado (T-001) y las ramas de la baja con confirmación negativa (T-003). | Corregido | 11/12/2026 | PR #242 (#241); las dos filas de T-001 ya las cubrían el #209 y el #230. La baja se prueba en la VistaModelo con confirmación negativa, positiva y rechazo, y se corrigen diez pruebas del servicio que no ejecutaban la regla que nombran. T-007 y T-012 se comprobaron contra SQL Server. |
 
 ## 6. Origen de las observaciones de esta versión
 

@@ -156,14 +156,32 @@ public sealed class AlertasViewModelPruebas
         Assert.DoesNotContain(vistaModelo.LotesFicha, l => l.Descripcion.StartsWith("HIST-001", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// DEC-107: un estado fuera del combo cerrado es un error de programación. La pantalla muestra el mensaje
+    /// genérico, nunca el texto de la excepción (DEC-072).
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnEstadoFueraDelComboMuestraElMensajeGenerico()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearConUnRetiroAsync(mensajes: mensajes);
+
+        vistaModelo.EstadoSeleccionado = "Invalido";
+        await vistaModelo.ConsultarCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesAlertas.ErrorTecnico, Assert.Single(mensajes.Errores).Mensaje);
+    }
+
     private static async Task<AlertasViewModel> CrearConUnRetiroAsync(
-        Rol rol = Rol.Administrador, bool conRetiroSinRemesa = false)
+        Rol rol = Rol.Administrador, bool conRetiroSinRemesa = false, MensajeServicioFalso? mensajes = null)
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new AlertasServicio(
             new RepositorioConUnRetiro(conRetiroSinRemesa), new LotesSinRemesas(), sesion, new RelojFijo(),
             new DevolucionesSinPendientes());
-        var vistaModelo = new AlertasViewModel(servicio, new MensajeServicioFalso(), sesion);
+        var vistaModelo = new AlertasViewModel(servicio, mensajes ?? new MensajeServicioFalso(), sesion);
 
         await vistaModelo.InicializarCommand.ExecuteAsync();
 

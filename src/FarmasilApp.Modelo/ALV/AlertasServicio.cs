@@ -155,6 +155,9 @@ public sealed class AlertasServicio
             throw new AccesoDenegadoException("No tiene permisos para consultar alertas.");
 
         var estado = string.IsNullOrWhiteSpace(filtroEstado) ? "Todos" : filtroEstado.Trim();
+        // El estado viene de un combo cerrado: un valor fuera de él no lo escribe la usuaria, es un error de
+        // programación (DEC-107). Por eso es ArgumentException y no ReglaDeNegocioException, y ESP-0013 no define
+        // mensaje para él; la VistaModelo muestra el mensaje genérico (DEC-072).
         if (estado != "Todos" && estado != "Por vencer" && estado != "Retirados")
             throw new ArgumentException("El estado debe ser Todos, Por vencer o Retirados.", nameof(filtroEstado));
 
