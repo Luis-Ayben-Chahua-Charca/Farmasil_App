@@ -41,7 +41,7 @@ public sealed class AlertasEscrituraPruebas
         lotes.Items.Add(Remesa(3, Hoy.AddDays(20)));
         Assert.Throws<InvalidOperationException>(() => Servicio(r, lotes).Registrar(3, false, null));
         Assert.Empty(r.Retiros);
-        // Esto NO sustituye la prueba SQL de transacción compartida del PEN-039 (#99/#101).
+        // Esto NO sustituye la prueba SQL de atomicidad ALV–LOT de DEC-094: PEN-039 sigue abierto hasta automatizarla en el #116.
     }
 
     [Fact]
