@@ -128,7 +128,7 @@ public sealed class AlertasServicioPruebas
         var resultadoRetirados = Record.Exception(() => servicio.Consultar(filtroEstado: "Retirados"));
         Assert.Null(resultadoRetirados);
 
-        // Un estado fuera del combo es un error de programación (OBS-012).
+        // Un estado fuera del combo cerrado es un error de programación (DEC-107, OBS-012).
         Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Invalido"));
         Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Desconocido"));
     }
