@@ -2,7 +2,7 @@
 
 | Artefacto | Registro de pendientes y decisiones |
 | --- | --- |
-| Versión | 44.00 |
+| Versión | 45.00 |
 | Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -47,6 +47,7 @@
 | 42.00 | 06/12/2026 | Issue #216: se incorporan DEC-101 (fechas y montos visibles con un solo formato en `FormatoVisible`), DEC-102 (Ventas como pantalla inicial y retiro de la demostración de PDF), DEC-103 (`ALV-BTN-VER-ALERTAS` para el botón «Ver alertas» del aviso) y DEC-104 (`PanelIdentificado` para exponer los PNL y CRD a UI Automation). PEN-037 sigue abierto. |
 | 43.00 | 11/12/2026 | Issue #217: se incorpora DEC-093, la búsqueda parcial por número de lote en la consulta de remesas (ESP-0042 v04.00), que el Arquitecto decidió el 05/12/2026 y no se había registrado. |
 | 44.00 | 11/12/2026 | Issue #217: se incorpora DEC-106, el filtro de lote de ALV por número de lote y medicamento (ESP-0013 v06.00), con el que se pueden filtrar los retiros cuya remesa se eliminó. |
+| 45.00 | 11/12/2026 | Issue #241: se incorpora DEC-107. Un valor fuera de un combo cerrado es un error de programación con `ArgumentException`, salvo que la ESP defina un mensaje para él; con ella OBS-012 se descarta. |
 
 ## 1. Para qué existe y por qué tiene esta forma
 
@@ -241,6 +242,7 @@ Preguntas en el orden en que conviene hacerlas, para salir de la reunión con to
 | DEC-103 | 06/12/2026 | El botón «Ver alertas» del aviso de vencimientos se identifica ALV-BTN-VER-ALERTAS: pertenece a ALV porque abre ese módulo y el aviso sale de RNF-0010. La ventana principal no tiene prefijo propio, y el menú sigue en PEN-037 | AUD-PAN-002: el botón no tenía identificador y la guía no le asignaba uno | Arquitecto | diseno/06-guia-nomenclatura-mockups.md, MainWindow.xaml, #216 |
 | DEC-104 | 06/12/2026 | Los identificadores de panel (PNL) y tarjeta (CRD) se exponen a UI Automation con PanelIdentificado (Vista/Comun): un Border cuyo peer es de tipo Group y aparece en las vistas Raw y Control. Reemplaza al Border, o envuelve al panel, que lleva el identificador. No cambia el aspecto | AUD-PAN-003, 040 y 044: los PNL y CRD en Border, StackPanel o DockPanel no tienen peer y UI Automation no los encuentra | Arquitecto | Vista/Comun/PanelIdentificado.cs, VentaView, vistas de DOC, #216 |
 | DEC-106 | 11/12/2026 | El filtro ALV-CMB-FILTRO-LOTE de la consulta de alertas (ESP-0013) identifica el lote por el par número de lote y medicamento tal como se muestran (las copias del retiro o el nombre del producto de la remesa), no por id_lote. Así se pueden filtrar los retiros cuya remesa se eliminó | HAL-043: un retiro con id_lote NULL (DEC-006) aparecía en la tabla pero no se podía filtrar, y el número de lote solo no es único | Arquitecto | ESP-0013 v06.00, ILA-0013, diseno/06, AlertasServicio, #217 |
+| DEC-107 | 11/12/2026 | Un valor fuera de un combo cerrado de la interfaz (estados, tipos, filtros de lista fija) no es una entrada de la usuaria: el servicio lo trata como error de programación con `ArgumentException`, y la VistaModelo muestra el mensaje genérico (DEC-072). Solo se usa `ReglaDeNegocioException` cuando la ESP define un mensaje para ese valor, como en ESP-0010 (DEC-079). | OBS-012: el estado de ALV viene de un combo cerrado y ESP-0013 no define mensaje; DEC-079 dejaba en duda si un combo cerrado cuenta como entrada de la usuaria. | Arquitecto | `AlertasServicio`, `AlertasServicioPruebas`, `AlertasViewModelPruebas`, OBS-012, #241 |
 
 ## 6. Cuestiones cerradas
 
