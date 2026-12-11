@@ -1,3 +1,5 @@
+using FarmasilApp.Modelo.Comun;
+
 namespace FarmasilApp.Modelo.PRV;
 
 /// <summary>
@@ -59,7 +61,7 @@ public static class MensajesProveedores
     /// <summary>
     /// Lo que ve la pantalla si una operación llega al servicio sin permiso (AUD-PAN-010). Texto no fijado por la ESP.
     /// </summary>
-    public const string OperacionNoPermitida = "No tiene permisos para realizar esta operación.";
+    public const string OperacionNoPermitida = MensajesPermisos.OperacionNoPermitida;
 
     /// <summary>Error técnico al consultar. Texto no fijado por la ESP.</summary>
     public const string ErrorConsulta = "No se pudo consultar los proveedores. Inténtelo nuevamente.";

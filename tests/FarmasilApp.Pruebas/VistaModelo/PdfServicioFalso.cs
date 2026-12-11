@@ -9,7 +9,7 @@ namespace FarmasilApp.Pruebas.VistaModelo;
 /// </summary>
 internal sealed class PdfServicioFalso : IPdfServicio
 {
-    public string RutaGenerada { get; set; } = @"C:\Pruebas\Ejemplo-PDF-FarmasilApp.pdf";
+    public string RutaGenerada { get; set; } = @"C:\Pruebas\Borrador-PDF-FarmasilApp.pdf";
 
     public Exception? Excepcion { get; set; }
 
@@ -21,17 +21,6 @@ internal sealed class PdfServicioFalso : IPdfServicio
     {
         Llamadas++;
         UltimosDatosComprobante = datos ?? throw new ArgumentNullException(nameof(datos));
-        if (Excepcion is not null)
-        {
-            throw Excepcion;
-        }
-
-        return RutaGenerada;
-    }
-
-    public string GenerarEjemplo()
-    {
-        Llamadas++;
         if (Excepcion is not null)
         {
             throw Excepcion;

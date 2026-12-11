@@ -98,7 +98,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
     public string? MotivoAccionesAdministrador =>
         EsAdministrador
             ? null
-            : "Solo disponible para el Administrador.";
+            : MensajesPermisos.SoloAdministrador;
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
     public EstadoFicha Ficha { get; }

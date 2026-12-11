@@ -88,7 +88,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
     private bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
     public string? MotivoAccionesAdministrador =>
-        EsAdministrador ? null : "Solo disponible para el Administrador.";
+        EsAdministrador ? null : MensajesPermisos.SoloAdministrador;
 
     public ObservableCollection<OrdenDevolucion> Ordenes { get; } = new();
 
@@ -267,7 +267,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
     {
         if (!EsAdministrador)
         {
-            Mensaje = "Solo disponible para el Administrador.";
+            Mensaje = MensajesPermisos.SoloAdministrador;
             return;
         }
 
@@ -653,7 +653,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
             RegistrarError(operacion, ex);
             _mensajes.MostrarError(
                 MensajesDevolucion.Titulo,
-                "No tiene permisos para realizar esta operación.");
+                MensajesPermisos.OperacionNoPermitida);
         }
         catch (Exception ex)
         {

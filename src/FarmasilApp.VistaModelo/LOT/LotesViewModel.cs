@@ -98,7 +98,7 @@ public sealed class LotesViewModel : ViewModelBase
     public string? MotivoAccionesAdministrador =>
         EsAdministrador
             ? null
-            : "Solo disponible para el Administrador.";
+            : MensajesPermisos.SoloAdministrador;
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
     public EstadoFicha Ficha { get; }
@@ -608,7 +608,7 @@ public sealed class LotesViewModel : ViewModelBase
 
             _mensajes.MostrarError(
                 "Lotes",
-                "No tiene permisos para realizar esta operación.");
+                MensajesPermisos.OperacionNoPermitida);
         }
         catch (Exception ex)
         {
