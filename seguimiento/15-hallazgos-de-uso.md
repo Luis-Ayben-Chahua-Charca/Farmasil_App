@@ -18,7 +18,7 @@
 | 06.00 | 06/12/2026 | Issue #214: se cierran como Corregido HAL-004, HAL-005, HAL-013, HAL-020, HAL-026, HAL-027, HAL-028, HAL-031, HAL-033, HAL-034, HAL-036, HAL-037, HAL-042, HAL-045 y HAL-046, corregidos por el #213 (PR #230); la ficha queda protegida hasta «Actualizar» (DEC-098). |
 | 07.00 | 06/12/2026 | Issue #214: se registra HAL-056, el módulo abierto que queda vacío al pulsarlo de nuevo en el menú, visto al probar las pantallas para las capturas. |
 | 08.00 | 06/12/2026 | Issue #215: se cierran como Corregido HAL-010, HAL-011, HAL-018, HAL-019, HAL-032, HAL-040 y HAL-050, corregidos por el #215 (PR #233): la interfaz muestra los rótulos de dominio y los códigos visibles en lugar de los identificadores internos, los nombres de enum y los códigos de la documentación (DEC-100). HAL-011 se cierra por alineación con ESP-0042, que no incluye la columna «Proveedor» en la tabla de lotes. |
-| 09.00 | 06/12/2026 | Issue #216: se cierran como Corregido HAL-003, HAL-025, HAL-041, HAL-047, HAL-048, HAL-051 y HAL-055, corregidos por el #216 (PR #234): fechas y montos con un solo formato (DEC-101), Ventas como pantalla inicial (DEC-102), foco de la contraseña tras un intento fallido, motivos y rótulos de DEC-075 y DEC-046, y el texto completo de los combos en un tooltip. Se registran HAL-057 a HAL-059, vistos al aplicar DEC-102 y DEC-104. |
+| 09.00 | 06/12/2026 | Issue #216: se cierran como Corregido HAL-003, HAL-025, HAL-041, HAL-047, HAL-048, HAL-051 y HAL-055, corregidos por el #216 (PR #235): fechas y montos con un solo formato (DEC-101), Ventas como pantalla inicial (DEC-102), foco de la contraseña tras un intento fallido, motivos y rótulos de DEC-075 y DEC-046, y el texto completo de los combos en un tooltip. Se registran HAL-057 a HAL-059, vistos al aplicar DEC-102 y DEC-104. |
 
 ## 1. Para qué existe
 
@@ -97,7 +97,7 @@ No sustituye a otros documentos:
 | Código | Hallazgo | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
 | HAL-001 | El botón «Actualizar» (`USR-BTN-ACTUALIZAR-USUARIO`) parece innecesario, porque seleccionar una cuenta ya carga la ficha. | Descartado | 06/12/2026 | DEC-097: se mantiene «Actualizar» como paso previo a la edición (DEC-046); la confusión la resuelve #213, que deja la ficha de solo lectura hasta pulsarlo. |
-| HAL-003 | Al fallar un intento de inicio de sesión, la contraseña no recupera el foco y hay que hacer clic otra vez para escribir. | Corregido | 06/12/2026 | PR #234 (#216) |
+| HAL-003 | Al fallar un intento de inicio de sesión, la contraseña no recupera el foco y hay que hacer clic otra vez para escribir. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-004 | Con una remesa seleccionada, «Crear remesa» sigue habilitado y la ficha es editable sin pulsar «Actualizar». Pulsarlo sin cambios avisa que el lote ya existe, pero si se altera un carácter del número de lote (por error o descuido) se registra una remesa que no existe físicamente, con sus existencias. En LOT apareció con la subsanación del PR #198, que quitó «Nueva remesa» y dejó «Crear» siempre habilitado. Inventario y Proveedores habilitan «Crear» del mismo modo: en las capturas PRV-02 y PRV-03 de la guía exploratoria quedó un proveedor duplicado con otro RUC. Visto por Leyni como `admin_prueba` en Lotes. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-005 | Al seleccionar una remesa, la ficha queda editable (proveedor, número de lote, vencimiento y existencias) antes de pulsar «Actualizar», y durante la edición «Crear remesa» y «Dar de baja» siguen habilitados. Se esperaba la ficha en solo lectura hasta pulsar «Actualizar» y, en edición, solo «Guardar cambios». Métodos de pago ya deshabilita «Crear» mientras se edita. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-010 | Las tarjetas y la tabla muestran el estado como «BloqueadoPorDevolucion», el nombre interno del código, en vez de «Bloqueado por devolucion». La ficha sí lo muestra bien. | Corregido | 06/12/2026 | PR #233 (#215) |
@@ -106,7 +106,7 @@ No sustituye a otros documentos:
 | HAL-018 | La ficha del proveedor muestra «ID:» con el identificador interno («Nuevo» si está vacía), aunque DEC-063 decide no mostrar `id_proveedor`. Visto en la captura PRV-03. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-019 | Las tarjetas («ID: 3»), la tabla (columna «ID») y la ficha («ID: 6») de Inventario muestran el identificador interno del producto en vez del código con formato (`PROD-00842` en el mockup). Visto en las capturas INV-01 e INV-06. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-020 | Con un producto seleccionado, la ficha es editable sin pulsar «Actualizar producto»: el combo de proveedor se despliega y «Crear producto» y «Dar de baja» siguen habilitados. Es el caso de HAL-005 en Inventario. Visto en la captura INV-06. | Corregido | 06/12/2026 | PR #230 (#213) |
-| HAL-025 | Al iniciar sesión se abre la pantalla de demostración de PDF en vez de una pantalla del producto. | Corregido | 06/12/2026 | PR #234 (#216) |
+| HAL-025 | Al iniciar sesión se abre la pantalla de demostración de PDF en vez de una pantalla del producto. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-026 | Con una cuenta seleccionada, «Crear» registra otra cuenta a partir de la ficha: se cambió el nombre de `tecnico_prueba` sin pulsar «Actualizar» y se creó `tecnico_tecnico_copia` con su rol y estado. Es el caso de HAL-004 en Usuarios. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-027 | La ficha de una cuenta es editable sin pulsar «Actualizar», y durante la edición «Crear», «Actualizar» y «Eliminar» siguen habilitados. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-028 | La ficha del proveedor es editable sin pulsar «Actualizar proveedor» (se modificó el teléfono), y durante la edición «Crear proveedor» y «Dar de baja» siguen habilitados. | Corregido | 06/12/2026 | PR #230 (#213) |
@@ -117,15 +117,15 @@ No sustituye a otros documentos:
 | HAL-036 | Con una restricción seleccionada, «Crear» registra otra con sus datos: se cambió la condición de la de Ibuprofeno sin pulsar «Actualizar» y se creó una restricción nueva. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-037 | La ficha de la restricción es editable sin pulsar «Actualizar». | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-040 | La pantalla de alertas muestra códigos de la documentación: «ALV — Alertas de vencimiento», «Consulta y gestión ESP-0013 a ESP-0016» y la etiqueta «Conteo RNF-0010:». | Corregido | 06/12/2026 | PR #233 (#215) |
-| HAL-041 | El Administrador ve en «Modificar» deshabilitado el motivo «Solo disponible para el Administrador.», que es solo para la Técnica. | Corregido | 06/12/2026 | PR #234 (#216) |
+| HAL-041 | El Administrador ve en «Modificar» deshabilitado el motivo «Solo disponible para el Administrador.», que es solo para la Técnica. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-042 | «Registrar alerta» sigue habilitado con una alerta seleccionada, y al pulsar «Modificar» siguen habilitados «Registrar alerta» y «Eliminar alerta». | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-045 | Con una orden seleccionada, «Crear orden» registra otra con su proveedor, motivo y líneas: con ORD-2026-001 seleccionada se creó una orden nueva. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-046 | El comentario y las líneas de una orden se pueden modificar sin pulsar «Actualizar», y «Crear orden» y «Eliminar» siguen habilitados. | Corregido | 06/12/2026 | PR #230 (#213) |
-| HAL-047 | Al actualizar un comprobante, el botón dice «Confirmar actualización» y el bloque sigue titulado «Registrar comprobante». | Corregido | 06/12/2026 | PR #234 (#216) |
-| HAL-048 | El motivo de la Técnica en «Actualizar» y «Anular» de Comprobantes no es el de DEC-075. | Corregido | 06/12/2026 | PR #234 (#216) |
+| HAL-047 | Al actualizar un comprobante, el botón dice «Confirmar actualización» y el bloque sigue titulado «Registrar comprobante». | Corregido | 06/12/2026 | PR #235 (#216) |
+| HAL-048 | El motivo de la Técnica en «Actualizar» y «Anular» de Comprobantes no es el de DEC-075. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-050 | El rol se muestra con el nombre del enum, «Tecnico», sin tilde: en el pie del menú, en las tarjetas y la tabla de Usuarios y en el combo de rol. | Corregido | 06/12/2026 | PR #233 (#215) |
-| HAL-051 | Los formatos de fecha y número no son uniformes: mes/día en Alertas, «$» en Comprobantes y coma decimal en la ficha de Inventario. | Corregido | 06/12/2026 | PR #234 (#216) |
-| HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo. | Corregido | 06/12/2026 | PR #234 (#216) |
+| HAL-051 | Los formatos de fecha y número no son uniformes: mes/día en Alertas, «$» en Comprobantes y coma decimal en la ficha de Inventario. | Corregido | 06/12/2026 | PR #235 (#216) |
+| HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo. | Corregido | 06/12/2026 | PR #235 (#216) |
 
 ## 6. Origen de los hallazgos de esta versión
 
