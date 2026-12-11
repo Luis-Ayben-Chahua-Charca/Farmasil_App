@@ -26,11 +26,14 @@ public sealed class LotesViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
 
+    /// <summary>Opción «Todos» de <c>LOT-CMB-FILTRO-PRODUCTO</c> (HAL-012): no filtra por medicamento.</summary>
+    public static readonly MedicamentoDto TodosLosMedicamentos = new() { Nombre = Todos };
+
     private readonly LotesServicio _servicio;
     private readonly IMensajeServicio _mensajes;
     private readonly ISesion _sesion;
 
-    private MedicamentoDto? _medicamentoFiltro;
+    private MedicamentoDto? _medicamentoFiltro = TodosLosMedicamentos;
     private string? _numeroLoteFiltro;
     private string _estadoFiltro = Todos;
     private RemesaConsulta? _remesaSeleccionada;
@@ -45,6 +48,12 @@ public sealed class LotesViewModel : ViewModelBase
     private string _estadoFicha = "Disponible";
     private bool _proveedorFijoPorDevolucion;
     private string _mensaje = string.Empty;
+
+    // Medicamento descontinuado o proveedor dado de baja de la remesa seleccionada: la ficha los muestra aunque no se
+    // ofrezcan para registrar (AUD-PAN-014). Se agregan a su combo mientras la remesa está seleccionada.
+    private MedicamentoDto? _medicamentoAgregado;
+    private ProveedorDto? _proveedorAgregado;
+    private readonly Dictionary<int, ProveedorDto> _proveedoresDadosDeBaja = new();
 
     public LotesViewModel(
         LotesServicio servicio,
@@ -115,7 +124,11 @@ public sealed class LotesViewModel : ViewModelBase
 
     public ObservableCollection<RemesaConsulta> Remesas { get; } = new();
 
+    /// <summary>Medicamentos que se pueden elegir para registrar una remesa: solo los disponibles.</summary>
     public ObservableCollection<MedicamentoDto> Medicamentos { get; } = new();
+
+    /// <summary>Opciones de <c>LOT-CMB-FILTRO-PRODUCTO</c>: «Todos» y todos los medicamentos, también los descontinuados (HAL-012).</summary>
+    public ObservableCollection<MedicamentoDto> MedicamentosFiltro { get; } = new();
 
     public ObservableCollection<ProveedorDto> Proveedores { get; } = new();
 
@@ -165,6 +178,12 @@ public sealed class LotesViewModel : ViewModelBase
 
             _proveedorFijoPorDevolucion = false;
             Ficha.Seleccionar(value is not null);
+
+            if (value is null)
+            {
+                QuitarAgregados();
+            }
+
             CargarFicha(value);
         }
     }
@@ -247,15 +266,34 @@ public sealed class LotesViewModel : ViewModelBase
         var medicamentos = await Task.Run(
             () => _servicio.MedicamentosDisponibles());
 
+        var todosLosMedicamentos = await Task.Run(
+            () => _servicio.MedicamentosParaConsulta());
+
         var proveedores = await Task.Run(
             () => _servicio.ProveedoresActivos());
 
+        _medicamentoAgregado = null;
+        _proveedorAgregado = null;
         Medicamentos.Clear();
 
         foreach (var medicamento in medicamentos)
         {
             Medicamentos.Add(medicamento);
         }
+
+        // El filtro elegido se conserva por su identificador: la lista se vuelve a armar con objetos nuevos.
+        var idFiltroPrevio = MedicamentoFiltro?.IdProducto ?? 0;
+        MedicamentosFiltro.Clear();
+        MedicamentosFiltro.Add(TodosLosMedicamentos);
+
+        foreach (var medicamento in todosLosMedicamentos)
+        {
+            MedicamentosFiltro.Add(medicamento);
+        }
+
+        MedicamentoFiltro =
+            MedicamentosFiltro.FirstOrDefault(x => x.IdProducto == idFiltroPrevio && idFiltroPrevio > 0)
+            ?? TodosLosMedicamentos;
 
         Proveedores.Clear();
 
@@ -288,9 +326,11 @@ public sealed class LotesViewModel : ViewModelBase
 
             var resultados = await Task.Run(
                 () => _servicio.Consultar(
-                    MedicamentoFiltro?.IdProducto,
+                    MedicamentoFiltro is { IdProducto: > 0 } filtro ? filtro.IdProducto : null,
                     NumeroLoteFiltro,
                     estado));
+
+            await CargarProveedoresDadosDeBajaAsync(resultados);
 
             Remesas.Clear();
 
@@ -446,18 +486,22 @@ public sealed class LotesViewModel : ViewModelBase
             return;
         }
 
+        QuitarAgregados();
+
         IdLoteFicha =
             remesa.IdLote;
 
         MedicamentoFicha =
             Medicamentos.FirstOrDefault(
                 x => x.IdProducto
-                    == remesa.IdProducto);
+                    == remesa.IdProducto)
+            ?? AgregarMedicamentoDeLaRemesa(remesa.IdProducto);
 
         ProveedorFicha =
             Proveedores.FirstOrDefault(
                 x => x.IdProveedor
-                    == remesa.IdProveedor);
+                    == remesa.IdProveedor)
+            ?? AgregarProveedorDeLaRemesa(remesa.IdProveedor);
 
         NumeroLote =
             remesa.NumeroLote;
@@ -483,6 +527,7 @@ public sealed class LotesViewModel : ViewModelBase
     private void PrepararNueva()
     {
         RemesaSeleccionada = null;
+        QuitarAgregados();
         IdLoteFicha = null;
 
         MedicamentoFicha =
@@ -518,6 +563,88 @@ public sealed class LotesViewModel : ViewModelBase
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         EliminarCommand.NotificarPuedeEjecutar();
+    }
+
+    /// <summary>
+    /// Resuelve los proveedores dados de baja de las remesas consultadas, para que la ficha los muestre sin consultar la
+    /// base al seleccionar (AUD-PAN-014).
+    /// </summary>
+    private async Task CargarProveedoresDadosDeBajaAsync(IReadOnlyList<RemesaConsulta> remesas)
+    {
+        var faltantes = remesas
+            .Select(r => r.IdProveedor)
+            .Distinct()
+            .Where(id => Proveedores.All(p => p.IdProveedor != id) && !_proveedoresDadosDeBaja.ContainsKey(id))
+            .ToArray();
+
+        if (faltantes.Length == 0)
+        {
+            return;
+        }
+
+        var encontrados = await Task.Run(
+            () => faltantes
+                .Select(_servicio.ObtenerProveedor)
+                .OfType<ProveedorDto>()
+                .ToArray());
+
+        foreach (var proveedor in encontrados)
+        {
+            _proveedoresDadosDeBaja[proveedor.IdProveedor] = proveedor;
+        }
+    }
+
+    private MedicamentoDto? AgregarMedicamentoDeLaRemesa(int idProducto)
+    {
+        _medicamentoAgregado =
+            MedicamentosFiltro.FirstOrDefault(
+                x => x.IdProducto == idProducto && x.IdProducto > 0);
+
+        if (_medicamentoAgregado is not null)
+        {
+            Medicamentos.Add(_medicamentoAgregado);
+        }
+
+        return _medicamentoAgregado;
+    }
+
+    private ProveedorDto? AgregarProveedorDeLaRemesa(int idProveedor)
+    {
+        _proveedorAgregado =
+            _proveedoresDadosDeBaja.GetValueOrDefault(idProveedor);
+
+        if (_proveedorAgregado is not null)
+        {
+            Proveedores.Add(_proveedorAgregado);
+        }
+
+        return _proveedorAgregado;
+    }
+
+    private void QuitarAgregados()
+    {
+        // Sin la remesa, la ficha no puede quedarse con un medicamento o un proveedor que no se ofrece para registrar.
+        if (_medicamentoAgregado is not null)
+        {
+            if (MedicamentoFicha == _medicamentoAgregado)
+            {
+                MedicamentoFicha = null;
+            }
+
+            Medicamentos.Remove(_medicamentoAgregado);
+            _medicamentoAgregado = null;
+        }
+
+        if (_proveedorAgregado is not null)
+        {
+            if (ProveedorFicha == _proveedorAgregado)
+            {
+                ProveedorFicha = null;
+            }
+
+            Proveedores.Remove(_proveedorAgregado);
+            _proveedorAgregado = null;
+        }
     }
 
     private async Task RefrescarAsync()

@@ -144,14 +144,15 @@ public sealed class AlertasServicio
         return valor;
     }
 
-    public ResultadoAlertas Consultar(int? filtroLote = null, string? filtroEstado = null)
+    /// <summary>
+    /// ESP-0013. <paramref name="filtroLote"/> nulo equivale a «Todos los lotes»; si no, se comparan exactamente el
+    /// número de lote y el medicamento que muestra la consulta (DEC-106).
+    /// </summary>
+    public ResultadoAlertas Consultar(FiltroLoteAlerta? filtroLote = null, string? filtroEstado = null)
     {
         var rol = _sesion.UsuarioActual.Rol;
         if (rol != Rol.Administrador && rol != Rol.Tecnico)
             throw new AccesoDenegadoException("No tiene permisos para consultar alertas.");
-
-        if (filtroLote is <= 0)
-            throw new ArgumentOutOfRangeException(nameof(filtroLote), "La remesa debe ser positiva.");
 
         var estado = string.IsNullOrWhiteSpace(filtroEstado) ? "Todos" : filtroEstado.Trim();
         if (estado != "Todos" && estado != "Por vencer" && estado != "Retirados")
@@ -182,7 +183,9 @@ public sealed class AlertasServicio
         var alertas = Enumerable.Empty<AlertaConsulta>();
         if (estado is "Todos" or "Por vencer") alertas = alertas.Concat(proximas);
         if (estado is "Todos" or "Retirados") alertas = alertas.Concat(retiros);
-        if (filtroLote.HasValue) alertas = alertas.Where(a => a.IdLote == filtroLote.Value);
+        if (filtroLote is not null)
+            alertas = alertas.Where(a => string.Equals(a.NumeroLote, filtroLote.NumeroLote, StringComparison.Ordinal)
+                && string.Equals(a.Medicamento, filtroLote.Medicamento, StringComparison.Ordinal));
 
         return new ResultadoAlertas
         {

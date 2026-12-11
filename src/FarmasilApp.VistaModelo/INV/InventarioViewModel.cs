@@ -112,7 +112,13 @@ public sealed class InventarioViewModel : ViewModelBase
 
     public ObservableCollection<string> AccionesTerapeuticas { get; } = new();
 
+    /// <summary>
+    /// Proveedores que se pueden elegir en la ficha: los activos. Si el producto seleccionado es de un proveedor dado de
+    /// baja, se agrega mientras está seleccionado para que la ficha lo muestre (AUD-PAN-012).
+    /// </summary>
     public ObservableCollection<ProveedorDto> ProveedoresActivos { get; } = new();
+
+    private ProveedorDto? _proveedorAgregado;
 
     public AsyncRelayCommand InicializarCommand { get; }
 
@@ -259,6 +265,7 @@ public sealed class InventarioViewModel : ViewModelBase
                 AccionesTerapeuticas.Add(accion);
             }
 
+            _proveedorAgregado = null;
             ProveedoresActivos.Clear();
 
             foreach (var proveedor in proveedoresActivos)
@@ -473,13 +480,56 @@ public sealed class InventarioViewModel : ViewModelBase
             producto.StockMinimo.ToString(
                 CultureInfo.CurrentCulture);
 
+        QuitarProveedorAgregado();
+
         ProveedorFicha =
             ProveedoresActivos.FirstOrDefault(
-                p => p.IdProveedor == producto.IdProveedor);
+                p => p.IdProveedor == producto.IdProveedor)
+            ?? AgregarProveedorDadoDeBaja(producto.IdProveedor);
+    }
+
+    /// <summary>
+    /// El filtro de proveedor ya trae a todos los proveedores con productos, también los dados de baja; de ahí sale el
+    /// nombre que muestra la ficha (AUD-PAN-012).
+    /// </summary>
+    private ProveedorDto? AgregarProveedorDadoDeBaja(int idProveedor)
+    {
+        var delFiltro = Proveedores.FirstOrDefault(p => p.IdProveedor == idProveedor);
+
+        if (delFiltro is null)
+        {
+            return null;
+        }
+
+        _proveedorAgregado = new ProveedorDto
+        {
+            IdProveedor = idProveedor,
+            RazonSocial = delFiltro.Nombre,
+            Estado = EstadoRegistro.Inactivo,
+        };
+        ProveedoresActivos.Add(_proveedorAgregado);
+        return _proveedorAgregado;
+    }
+
+    private void QuitarProveedorAgregado()
+    {
+        if (_proveedorAgregado is null)
+        {
+            return;
+        }
+
+        if (ProveedorFicha == _proveedorAgregado)
+        {
+            ProveedorFicha = null;
+        }
+
+        ProveedoresActivos.Remove(_proveedorAgregado);
+        _proveedorAgregado = null;
     }
 
     private void LimpiarFicha()
     {
+        QuitarProveedorAgregado();
         IdProductoFicha = null;
         NombreProducto = string.Empty;
         AccionTerapeuticaFicha = string.Empty;

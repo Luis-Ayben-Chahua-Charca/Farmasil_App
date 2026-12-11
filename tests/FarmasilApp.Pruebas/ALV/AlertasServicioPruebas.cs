@@ -97,7 +97,7 @@ public sealed class AlertasServicioPruebas
         var lotes = new LotesFalsos();
         lotes.Items.Add(Remesa(1, "UNO", Hoy.AddMonths(1)));
         lotes.Items.Add(Remesa(2, "DOS", Hoy.AddMonths(1)));
-        var resultado = Servicio(new AlertasRepositorioFalso(), lotes).Consultar(1, "Por vencer");
+        var resultado = Servicio(new AlertasRepositorioFalso(), lotes).Consultar(new FiltroLoteAlerta("UNO", "Amoxicilina 500 mg"), "Por vencer");
         Assert.Single(resultado.Alertas);
         Assert.Equal(1, resultado.Alertas[0].IdLote);
         Assert.Equal(2, resultado.TotalProximasAVencer);
@@ -144,7 +144,7 @@ public sealed class AlertasServicioPruebas
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
         // Act: consulta de una remesa sin alertas ni retiros
-        var resultado = servicio.Consultar(filtroLote: 99, filtroEstado: "Todos");
+        var resultado = servicio.Consultar(filtroLote: new FiltroLoteAlerta("SIN-ALERTAS", "Ninguno"), filtroEstado: "Todos");
 
         // Assert: Valida que el resultado maneje la ausencia de alertas de forma segura
         Assert.Equal(2, resultado.UmbralMeses);
@@ -174,7 +174,8 @@ public sealed class AlertasServicioPruebas
         var lotes = new LotesFalsos();
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
-        var resultado = servicio.Consultar(filtroLote: 10, filtroEstado: "Retirados");
+        var resultado = servicio.Consultar(
+            filtroLote: new FiltroLoteAlerta("L-2026-01", "Amoxicilina 500 mg"), filtroEstado: "Retirados");
 
         var registro = Assert.Single(resultado.Alertas);
         Assert.Equal(5, registro.IdRetiro);
@@ -184,6 +185,45 @@ public sealed class AlertasServicioPruebas
         Assert.False(registro.EsLoteDefectuoso);
         Assert.Equal("DIG-001", registro.AlertaDigemid);
         Assert.Equal("Retirados", registro.Origen);
+    }
+
+    /// <summary>
+    /// DEC-106: el filtro de lote compara el número de lote y el medicamento que se muestran. Encuentra un retiro sin
+    /// remesa (id_lote nulo), no mezcla dos lotes con el mismo número de distinto medicamento y, nulo, no filtra.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-001")]
+    public void ElFiltroDeLoteUsaElNumeroYElMedicamentoQueSeMuestran()
+    {
+        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
+        repositorio.Retiros.Add(new AlertaConsulta
+        {
+            IdRetiro = 1, IdLote = null, Medicamento = "Medicamento historico retirado", NumeroLote = "HIST-001",
+            FechaVencimiento = new DateOnly(2026, 8, 16), EsLoteDefectuoso = true, Origen = "Retirado"
+        });
+        repositorio.Retiros.Add(new AlertaConsulta
+        {
+            IdRetiro = 2, IdLote = 20, Medicamento = "Ibuprofeno 400 mg", NumeroLote = "L-01",
+            FechaVencimiento = new DateOnly(2027, 1, 1), EsLoteDefectuoso = false, Origen = "Retirado"
+        });
+        repositorio.Retiros.Add(new AlertaConsulta
+        {
+            IdRetiro = 3, IdLote = 21, Medicamento = "Paracetamol 500 mg", NumeroLote = "L-01",
+            FechaVencimiento = new DateOnly(2027, 1, 2), EsLoteDefectuoso = false, Origen = "Retirado"
+        });
+        var servicio = Servicio(repositorio, new LotesFalsos(), Rol.Administrador);
+
+        var historico = Assert.Single(
+            servicio.Consultar(new FiltroLoteAlerta("HIST-001", "Medicamento historico retirado")).Alertas);
+        Assert.Null(historico.IdLote);
+        Assert.Equal(1, historico.IdRetiro);
+
+        var ibuprofeno = Assert.Single(servicio.Consultar(new FiltroLoteAlerta("L-01", "Ibuprofeno 400 mg")).Alertas);
+        Assert.Equal(2, ibuprofeno.IdRetiro);
+        Assert.Empty(servicio.Consultar(new FiltroLoteAlerta("L-0", "Ibuprofeno 400 mg")).Alertas);
+
+        Assert.Equal(3, servicio.Consultar(null).Alertas.Count);
     }
 
     private static AlertasServicio Servicio(AlertasRepositorioFalso repositorio, LotesFalsos lotes,

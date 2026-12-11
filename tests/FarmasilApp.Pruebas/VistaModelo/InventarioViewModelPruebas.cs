@@ -72,6 +72,42 @@ public class InventarioViewModelPruebas
             vistaModelo.ProveedorSeleccionado);
     }
 
+    /// <summary>
+    /// AUD-PAN-012: la ficha de un producto de un proveedor dado de baja muestra el proveedor, y deja de ofrecerlo al
+    /// quitar la selección.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaMuestraElProveedorDadoDeBajaDelProducto()
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        repositorio.IdsDeProveedor.AddRange(new[] { 1, 4 });
+        var vistaModelo = Crear(repositorio);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.DoesNotContain(vistaModelo.ProveedoresActivos, p => p.IdProveedor == 4);
+
+        vistaModelo.ProductoSeleccionado = new ProductoInventario
+        {
+            IdProducto = 9,
+            Nombre = "Producto de un proveedor dado de baja",
+            AccionTerapeutica = "Prueba",
+            PrecioVenta = 4.00m,
+            EstadoProducto = "Disponible",
+            IdProveedor = 4,
+            StockMinimo = 2,
+            StockFisico = 0
+        };
+
+        Assert.Equal("Proveedor Inactivo SAC", vistaModelo.ProveedorFicha?.RazonSocial);
+        Assert.Contains(vistaModelo.ProveedorFicha, vistaModelo.ProveedoresActivos);
+
+        vistaModelo.ProductoSeleccionado = null;
+
+        Assert.Null(vistaModelo.ProveedorFicha);
+        Assert.DoesNotContain(vistaModelo.ProveedoresActivos, p => p.IdProveedor == 4);
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0006")]
     [Trait("Tecnica", "T-001")]

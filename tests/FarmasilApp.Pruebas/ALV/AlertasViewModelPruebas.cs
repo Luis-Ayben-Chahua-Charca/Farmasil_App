@@ -109,11 +109,60 @@ public sealed class AlertasViewModelPruebas
         Assert.Equal(esperado, vistaModelo.MotivoSinPermiso);
     }
 
-    private static async Task<AlertasViewModel> CrearConUnRetiroAsync(Rol rol = Rol.Administrador)
+    /// <summary>
+    /// HAL-043: el filtro de lote ofrece todos los lotes con alertas, también el retiro sin remesa (DEC-106), los conserva
+    /// después de filtrar y sigue mostrando el lote elegido.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElFiltroDeLoteOfreceTodosLosLotesYConservaElElegido()
+    {
+        var vistaModelo = await CrearConUnRetiroAsync(conRetiroSinRemesa: true);
+
+        Assert.Same(AlertaFiltroLote.Todos, vistaModelo.LoteSeleccionado);
+        Assert.Equal(
+            new[] { "Todos los lotes", "HIST-001 — Medicamento historico retirado", "PAR-003 — Paracetamol" },
+            vistaModelo.Lotes.Select(l => l.Descripcion));
+
+        vistaModelo.LoteSeleccionado = vistaModelo.Lotes[1];
+        await vistaModelo.ConsultarCommand.ExecuteAsync();
+
+        Assert.Equal("HIST-001", Assert.Single(vistaModelo.Alertas).NumeroLote);
+        Assert.Equal(3, vistaModelo.Lotes.Count);
+        Assert.Equal("HIST-001 — Medicamento historico retirado", vistaModelo.LoteSeleccionado?.Descripcion);
+
+        vistaModelo.LoteSeleccionado = AlertaFiltroLote.Todos;
+        await vistaModelo.ConsultarCommand.ExecuteAsync();
+
+        Assert.Equal(2, vistaModelo.Alertas.Count);
+    }
+
+    /// <summary>HAL-043: la ficha de un retiro cuya remesa se eliminó muestra el lote que guardó el retiro.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0015")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaDeUnRetiroSinRemesaMuestraSuLote()
+    {
+        var vistaModelo = await CrearConUnRetiroAsync(conRetiroSinRemesa: true);
+
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas.Single(a => a.NumeroLote == "HIST-001");
+
+        Assert.Equal("HIST-001 — Medicamento historico retirado", vistaModelo.LoteFichaSeleccionado?.Descripcion);
+        Assert.Contains(vistaModelo.LoteFichaSeleccionado, vistaModelo.LotesFicha);
+
+        vistaModelo.AlertaSeleccionada = null;
+
+        Assert.DoesNotContain(vistaModelo.LotesFicha, l => l.Descripcion.StartsWith("HIST-001", StringComparison.Ordinal));
+    }
+
+    private static async Task<AlertasViewModel> CrearConUnRetiroAsync(
+        Rol rol = Rol.Administrador, bool conRetiroSinRemesa = false)
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new AlertasServicio(
-            new RepositorioConUnRetiro(), new LotesSinRemesas(), sesion, new RelojFijo(), new DevolucionesSinPendientes());
+            new RepositorioConUnRetiro(conRetiroSinRemesa), new LotesSinRemesas(), sesion, new RelojFijo(),
+            new DevolucionesSinPendientes());
         var vistaModelo = new AlertasViewModel(servicio, new MensajeServicioFalso(), sesion);
 
         await vistaModelo.InicializarCommand.ExecuteAsync();
@@ -157,13 +206,24 @@ public sealed class AlertasViewModelPruebas
         public void Liberar(int idLote) => throw new NotSupportedException();
     }
 
-    private sealed class RepositorioConUnRetiro : IAlertasRepositorio
+    /// <summary>Un retiro de PAR-003; con <c>conRetiroSinRemesa</c>, también el de HIST-001, cuya remesa se eliminó.</summary>
+    private sealed class RepositorioConUnRetiro(bool conRetiroSinRemesa = false) : IAlertasRepositorio
     {
         public int ObtenerUmbralMesesActivo() => 2;
         public void ActualizarFechaUltimaVerificacion(DateTime fechaHoraLocal) { }
 
         public IReadOnlyList<AlertaConsulta> ConsultarRetiros() => new[]
         {
+            new AlertaConsulta
+            {
+                IdRetiro = 8,
+                IdLote = null,
+                Medicamento = "Medicamento historico retirado",
+                NumeroLote = "HIST-001",
+                FechaVencimiento = new DateOnly(2026, 8, 23),
+                EsLoteDefectuoso = true,
+                Origen = "Retirado"
+            },
             new AlertaConsulta
             {
                 IdRetiro = 7,
@@ -174,7 +234,7 @@ public sealed class AlertasViewModelPruebas
                 EsLoteDefectuoso = false,
                 Origen = "Retirado"
             }
-        };
+        }.Where(a => conRetiroSinRemesa || a.IdLote is not null).ToArray();
 
         public T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion) => throw new NotSupportedException();
     }

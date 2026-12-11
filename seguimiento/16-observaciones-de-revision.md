@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 12.00 |
-| Fecha | 06/12/2026 |
+| Versión | 13.00 |
+| Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -22,6 +22,7 @@
 | 10.00 | 05/12/2026 | Issue #190: se agregan OBS-031 a OBS-042, de las revisiones de los PR #196 a #198, #208 y #209, y OBS-030 pasa a cerradas (PR #219). |
 | 11.00 | 06/12/2026 | Issue #190: se realiza la auditoría de los PR #145 a #211 que no tenían observaciones registradas. Se agregan OBS-043 a OBS-050. La sección 7 anota la fecha, el alcance, el resultado de cada PR y los límites, y la auditoría pasa a «realizada». Se retira el aviso de registro parcial. |
 | 12.00 | 06/12/2026 | Issue #212: OBS-004 cita su decisión (DEC-097, botón «Limpiar») y pasa a *En issue* con el issue que la aplica. |
+| 13.00 | 11/12/2026 | Issue #217: OBS-035 se cierra como Corregido; DEC-093 queda registrada y ESP-0042, ILA-0042 y el plan 09 se versionan con la búsqueda parcial. |
 
 ## 1. Para qué existe
 
@@ -98,7 +99,6 @@ No sustituye a otros documentos:
 | OBS-032 | En el mockup de DEV, el botón «Buscar» y el «Sí, Eliminar» del modal llevan la leyenda «Solo disponible para el Administrador». Las cuatro operaciones de DEV son exclusivas del Administrador y la Técnica no llega a la pantalla (el módulo se ve deshabilitado en el menú, DEC-075), así que la leyenda por botón sobra. | DEV | Documento | Baja | Nuevo | #196 | DEC-075, DEC-083 |  |
 | OBS-033 | La fila de ESP-0026 del plan 09 sigue diciendo «listar las órdenes, seleccionar una y desplegar cabecera y detalle» y no menciona la búsqueda ni el filtro por proveedor. Igual que OBS-007 en RES. | DEV | Documento | Baja | Nuevo | #196 | ESP-0026, #105 |  |
 | OBS-034 | La regla de estado de DEC-034 está escrita dos veces: en C# (`LotesServicio.DerivarEstado`, para ESP-0043) y en los `CASE` SQL de `LotesSql` (`Descontar`, `Restituir`, `Liberar`). Hoy coinciden; si una cambia, la otra queda distinta. | LOT | Defecto latente | Media | Nuevo | #198 | DEC-034, #101 |  |
-| OBS-035 | ESP-0042 v03.00 pide igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. DEC-093 adopta la búsqueda parcial: falta versionar ESP-0042 (v04.00), ILA-0042 y la fila de ESP-0042 del plan 09, y registrar DEC-093. El código no cambia. | LOT | Documento | Baja | En issue | #198 | DEC-093, DEC-061, ESP-0042 | #217 |
 | OBS-036 | `AlertasRepositorio` y `DevolucionesRepositorio` conservan un constructor de un parámetro que crea su propio `ContextoTransaccionSql`. Si se usara, `ILotes` no vería la transacción y se rompería la atomicidad sin aviso. Hoy la inyección elige el de dos parámetros. Quitar ambos. | ALV, DEV | Defecto latente | Media | En issue | #198 | DEC-094, PEN-039 | #222 |
 | OBS-037 | Quedan comentarios desactualizados sobre PEN-039 en `src/FarmasilApp.Modelo/ALV/AlertasServicio.cs` (líneas 65 y 111) y en `tests/FarmasilApp.Pruebas/ALV/AlertasEscrituraPruebas.cs` (línea 44). Falta registrar DEC-094, cambiar en PEN-039 el criterio de cierre (T-012 contra la base en el #116) y el responsable (R8), y describir el mecanismo de DEC-094 en `Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md` §5.11. | ALV, GEN | Documento | Baja | En issue | #198 | DEC-094, PEN-039, #116 | #222 |
 | OBS-038 | `LotesViewModel` no tiene pruebas, y faltan filas del plan 09 que se pueden probar sin base: el mismo lote en otro medicamento (T-001), la partición del filtro de estado (T-001) y las ramas de la baja con confirmación negativa (T-003). | LOT | Cobertura | Media | Nuevo | #198 | Plan 09, módulo 11 |  |
@@ -120,6 +120,7 @@ No sustituye a otros documentos:
 | Código | Observación | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
 | OBS-030 | La leyenda de GUI-01 describía el estado de la implementación («Modelo objetivo de 13 módulos; el código observado integra solo los registrados.»). | Corregido | 05/12/2026 | PR #219 (GUI-01 v01.01 retira la línea y regenera el PNG) |
+| OBS-035 | ESP-0042 v03.00 pedía igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. | Corregido | 11/12/2026 | PR #240 (#217); DEC-093 registrada, ESP-0042 v04.00, ILA-0042 v04.00 y plan 09 v17.00 |
 
 ## 6. Origen de las observaciones de esta versión
 

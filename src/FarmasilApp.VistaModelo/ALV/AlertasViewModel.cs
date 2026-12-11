@@ -166,10 +166,14 @@ public sealed class AlertasViewModel : ViewModelBase
 
     private Task ConsultarAsync() => EjecutarAsync("Consulta", async () =>
     {
-        var filtro = LoteSeleccionado?.IdLote;
+        var filtro = LoteSeleccionado?.Filtro;
         var estado = EstadoSeleccionado;
         var resultado = await Task.Run(() => _servicio.Consultar(filtro, estado));
-        MostrarResultado(resultado);
+        // El filtro de lote ofrece todos los lotes con alertas, no solo los del resultado filtrado (HAL-043).
+        var sinFiltros = filtro is null && estado == "Todos"
+            ? resultado
+            : await Task.Run(() => _servicio.Consultar());
+        MostrarResultado(resultado, sinFiltros.Alertas);
         // Remesas disponibles para nueva alerta: contrato de LOT, independiente del filtro de consulta.
         var remesas = await Task.Run(_servicio.RemesasParaRegistrar);
         _remesas = remesas;
@@ -180,24 +184,28 @@ public sealed class AlertasViewModel : ViewModelBase
         ActualizarBotones();
     });
 
-    private void MostrarResultado(ResultadoAlertas resultado)
+    private void MostrarResultado(ResultadoAlertas resultado, IReadOnlyList<AlertaConsulta> todasLasAlertas)
     {
         Alertas.Clear(); Tarjetas.Clear();
         foreach (var alerta in resultado.Alertas) { Alertas.Add(alerta); Tarjetas.Add(alerta); }
         UmbralMeses = resultado.UmbralMeses;
         FechaLimite = resultado.FechaLimite;
         TotalProximasAVencer = resultado.TotalProximasAVencer;
+        // Se guarda antes de vaciar la lista: al vaciarla, el combo deja la selección en nulo (HAL-043).
+        var filtroPrevio = LoteSeleccionado?.Filtro;
         Lotes.Clear();
         Lotes.Add(AlertaFiltroLote.Todos);
-        foreach (var grupo in resultado.Alertas.Where(a => a.IdLote.HasValue)
-            .GroupBy(a => a.IdLote!.Value).OrderBy(a => a.First().NumeroLote))
+        // Por número de lote y medicamento, también los retiros sin remesa (DEC-106).
+        foreach (var filtro in todasLasAlertas
+            .Select(a => new FiltroLoteAlerta(a.NumeroLote, a.Medicamento))
+            .Distinct()
+            .OrderBy(f => f.NumeroLote, StringComparer.CurrentCulture)
+            .ThenBy(f => f.Medicamento, StringComparer.CurrentCulture))
         {
-            var muestra = grupo.First();
-            Lotes.Add(new AlertaFiltroLote { IdLote = grupo.Key, Descripcion = $"{muestra.NumeroLote} — {muestra.Medicamento}" });
+            Lotes.Add(new AlertaFiltroLote { Filtro = filtro, Descripcion = $"{filtro.NumeroLote} — {filtro.Medicamento}" });
         }
-        if (LoteSeleccionado?.IdLote is int id)
-            LoteSeleccionado = Lotes.FirstOrDefault(x => x.IdLote == id) ?? Lotes[0];
-        else LoteSeleccionado = Lotes[0];
+        LoteSeleccionado = Lotes.FirstOrDefault(x => x.Filtro is not null && x.Filtro == filtroPrevio)
+            ?? AlertaFiltroLote.Todos;
         AlertaSeleccionada = null;
         LoteFichaSeleccionado = null;
         FechaFicha = string.Empty;
@@ -248,12 +256,15 @@ public sealed class AlertasViewModel : ViewModelBase
     /// </summary>
     private AlertaFiltroLote? BuscarOAgregarLoteDelRetiro(AlertaConsulta alerta)
     {
-        if (alerta.IdLote is not int idLote) return null;
-        var existente = LotesFicha.FirstOrDefault(l => l.IdLote == idLote);
-        if (existente is not null) return existente;
+        // Un retiro cuya remesa se eliminó no tiene id_lote: se muestra con las copias que guardó (HAL-043).
+        if (alerta.IdLote is int idLote)
+        {
+            var existente = LotesFicha.FirstOrDefault(l => l.IdLote == idLote);
+            if (existente is not null) return existente;
+        }
         _loteDelRetiro = new AlertaFiltroLote
         {
-            IdLote = idLote,
+            IdLote = alerta.IdLote,
             Descripcion = $"{alerta.NumeroLote} — {alerta.Medicamento}"
         };
         LotesFicha.Add(_loteDelRetiro);

@@ -2,8 +2,8 @@
 
 | Artefacto | Auditoría de pantallas |
 | --- | --- |
-| Versión | 02.00 |
-| Fecha | 05/12/2026 |
+| Versión | 03.00 |
+| Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 | Issue | #210 |
 
@@ -13,6 +13,7 @@
 | --- | --- | --- |
 | 01.00 | 04/12/2026 | Issue #210: primera versión. Revisión estática de las diez pantallas del menú, de la ventana principal y del inicio. Se leen las capturas de la guía exploratoria (#188) y se registran de ellas HAL-015 a HAL-025. La fase con la aplicación queda pendiente (sección 7). |
 | 02.00 | 05/12/2026 | Issue #210: recorrido con la aplicación contra `DB_FARMASIL_PRUEBAS` recién creada, con las cuentas de prueba, a 1180x720 y a 1080x600. Se confirman o descartan los hallazgos *por confirmar* de la versión anterior, se registran HAL-026 a HAL-055 y se agregan 34 capturas en `docs/pruebas/evidencias-pdf/auditoria/` (una de ellas tomada por Leyni). La sección 7 queda con lo que sigue sin verificar, y la 8 agrupa los issues por causa (DEC-092). |
+| 03.00 | 11/12/2026 | Issue #217: se resuelven los *por confirmar* del patrón P6 con una base recreada para la prueba (un proveedor dado de baja y un medicamento descontinuado). AUD-PAN-012, AUD-PAN-014 (resto) y AUD-PAN-037 se confirman y se registran como HAL-060 a HAL-062, corregidos en el mismo issue; AUD-PAN-033 se descarta. Salen de la sección 7. La matriz de la sección 3 conserva el resultado de la auditoría. |
 
 ## 1. Alcance y método
 
@@ -154,7 +155,7 @@ El motivo del menú para la Técnica cumple DEC-075: USR, PRV y DEV aparecen des
 | HAL-030 | P5 | Con el aviso visible, la tabla desaparece al tamaño inicial. Al mínimo, los campos y botones de la ficha quedan fuera de la ventana. | `InventarioView.xaml:6`; INV-01-inicial-aviso-sin-tabla, INV-02-minimo-aviso-ficha-fuera | Confirmado |
 | HAL-031 | P10 | Con `tecnico_prueba`, la ficha es editable (se modificó el precio). Los botones sí están deshabilitados, con el motivo de DEC-075. | INV-03-tecnica-ficha-editable | Confirmado (era AUD-PAN-013) |
 | AUD-PAN-011 | P4 | Tarjetas y tabla redundantes. | — | Pasa a HAL-053 |
-| AUD-PAN-012 | P6 | El combo de proveedor de la ficha solo ofrece proveedores activos. | `InventarioViewModel.cs:472-474` | Por confirmar (requiere dar de baja un proveedor con productos) |
+| AUD-PAN-012 | P6 | El combo de proveedor de la ficha solo ofrece proveedores activos. | `InventarioViewModel.cs:472-474` | Confirmado en el #217: HAL-060, corregido |
 | HAL-004, HAL-019, HAL-020, HAL-021, HAL-022 | Varios | Crear a partir del seleccionado, identificadores internos, ficha editable, disposición, tabla de una o dos filas. | Ya registrados; INV-01, INV-03 | Confirmado |
 
 ### 4.5 LOT: Lotes
@@ -162,7 +163,7 @@ El motivo del menú para la Técnica cumple DEC-075: USR, PRV y DEV aparecen des
 | Código | Patrón | Hallazgo | Evidencia | Estado |
 | --- | --- | --- | --- | --- |
 | HAL-032 | P7 | La ficha muestra el identificador interno de la remesa («ID: 6»; «Nuevo» si está vacía). | LOT-01-id-interno-en-ficha | Confirmado (primera parte de AUD-PAN-014) |
-| AUD-PAN-014 (resto) | P7 | Una remesa de un medicamento descontinuado mostraría el medicamento en blanco en la ficha. En los datos de prueba ningún medicamento con remesas está descontinuado, así que no se pudo ver. | `LotesViewModel.cs:240` | Por confirmar |
+| AUD-PAN-014 (resto) | P7 | Una remesa de un medicamento descontinuado mostraría el medicamento en blanco en la ficha. En los datos de prueba ningún medicamento con remesas está descontinuado, así que no se pudo ver. | `LotesViewModel.cs:240` | Confirmado en el #217: HAL-061, corregido |
 
 HAL-004 a HAL-013 ya cubren los demás patrones. Las tarjetas muestran también «BloqueadoPorDevolucion» (HAL-010).
 
@@ -195,7 +196,7 @@ Con la Técnica, la ficha es de solo lectura y los botones están deshabilitados
 | HAL-042 | P1, P2 | «Registrar alerta» sigue habilitado con una alerta seleccionada. Al pulsar «Modificar», «Registrar alerta» y «Eliminar alerta» siguen habilitados. | ALV-03-edicion-registrar-y-eliminar-activos | Confirmado (era AUD-PAN-024 y AUD-PAN-025) |
 | HAL-043 | P6 | El filtro de lote solo ofrece los lotes no retirados del resultado. Nunca aparece HIST-001, aunque esté en la tabla. Después de filtrar por IBU-VENC-001 desaparece AMO-PROX-001, y el combo vuelve a mostrar «Todos los lotes» aunque la tabla sigue filtrada. En la ficha, el combo de lote de una alerta de un lote retirado queda en blanco. | `AlertasViewModel.cs:180-190`; ALV-02, ALV-04-filtro-lote-pierde-lotes | Confirmado (era AUD-PAN-029) |
 | HAL-044 | P5 | Al mínimo con el aviso visible, los botones de la ficha se cortan y la tabla queda fuera. Al tamaño inicial, la tabla muestra una fila y media. | `AlertasView.xaml:5`; ALV-01, ALV-05-minimo-aviso-botones-y-tabla-fuera | Confirmado (era AUD-PAN-028) |
-| AUD-PAN-033 | P10 | Registrar una alerta sobre un lote retirado da el mensaje de remesa obligatoria. | `AlertasServicio.cs:50-51` | Por confirmar |
+| AUD-PAN-033 | P10 | Registrar una alerta sobre un lote retirado da el mensaje de remesa obligatoria. | `AlertasServicio.cs:50-51` | Descartado en el #217: la ficha solo ofrece remesas que admiten la alerta (ILotes.RemesasDisponibles), y una remesa ya retirada y bloqueada admite otra alerta, que se registra bien |
 
 ### 4.9 DEV: Devoluciones a proveedores
 
@@ -204,7 +205,7 @@ Con la Técnica, la ficha es de solo lectura y los botones están deshabilitados
 | HAL-045 | P1 | Con ORD-2026-001 seleccionada, «Crear orden» registró una orden nueva con su proveedor, su motivo y sus líneas. | DEV-03-crear-con-seleccion | Confirmado |
 | HAL-046 | P2 | El comentario y las líneas se pueden modificar antes de pulsar «Actualizar», y «Crear orden» y «Eliminar» siguen habilitados. | DEV-02-ficha-editable-sin-actualizar | Confirmado (era AUD-PAN-034; falta ver el aviso al cambiar el proveedor) |
 | AUD-PAN-036 | P5 | Al mínimo con el aviso visible, la barra propia permite llegar a los botones. La rueda del ratón sobre las tarjetas no desplaza la pantalla; hay que usar la barra. | DEV-01-minimo-aviso-botones-alcanzables | Descartado: cumple |
-| AUD-PAN-037 | P6 | El filtro de proveedor solo ofrece proveedores activos. | `DevolucionesViewModel.cs:280-291` | Por confirmar (requiere dar de baja un proveedor con órdenes) |
+| AUD-PAN-037 | P6 | El filtro de proveedor solo ofrece proveedores activos. | `DevolucionesViewModel.cs:280-291` | Confirmado en el #217: HAL-062, corregido |
 
 ### 4.10 DOC: Comprobantes tributarios
 
@@ -245,9 +246,6 @@ Al entrar, la tabla de comprobantes está vacía hasta pulsar «Consultar». El 
 | Código | Pantalla | Qué falta | Cómo comprobarlo |
 | --- | --- | --- | --- |
 | AUD-PAN-002, -003, -040, -044 | GEN, DOC, VEN | Si UI Automation ve los identificadores puestos en `StackPanel`, `Border`, `DockPanel` o `Run`, y el del botón «Ver alertas» | Con Accessibility Insights o `inspect.exe` sobre cada pantalla. No se pudo hacer con el control del escritorio, que solo ve la imagen |
-| AUD-PAN-012, -037 | INV, DEV | Si un producto o una orden de un proveedor dado de baja se puede ver y filtrar | Dar de baja un proveedor con productos y con órdenes, y revisar la ficha de INV y el filtro de DEV. Implica cambiar datos que otras pruebas usan; se dejó para una base que se vaya a recrear después |
-| AUD-PAN-014 (resto) | LOT | Si una remesa de un medicamento descontinuado muestra su medicamento | Descontinuar un medicamento con remesas en INV y abrir la remesa en LOT |
-| AUD-PAN-033 | ALV | Mensaje al registrar una alerta sobre un lote retirado | Registrar una alerta eligiendo un lote retirado |
 | AUD-PAN-010 | PRV | Calidad del código, sin efecto visible | No requiere la aplicación; se decide en la revisión de PRV |
 | P5 de DOC | DOC | La pantalla al tamaño mínimo | Abrir Comprobantes a 1080x600 con el aviso visible |
 | P10 de LOT | LOT | Permisos de la Técnica en Lotes | Entrar con `tecnico_prueba` y seleccionar una remesa |

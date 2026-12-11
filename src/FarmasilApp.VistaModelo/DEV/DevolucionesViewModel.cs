@@ -281,6 +281,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
         try
         {
             var proveedores = await Task.Run(() => _servicio.ProveedoresActivos());
+            var proveedoresFiltro = await Task.Run(() => _servicio.ProveedoresParaFiltro());
 
             var idFiltroPrevio = ProveedorFiltro?.IdProveedor;
 
@@ -291,6 +292,11 @@ public sealed class DevolucionesViewModel : ViewModelBase
             foreach (var proveedor in proveedores)
             {
                 Proveedores.Add(proveedor);
+            }
+
+            // El filtro también ofrece a los proveedores dados de baja que tienen órdenes (AUD-PAN-037).
+            foreach (var proveedor in proveedoresFiltro)
+            {
                 ProveedoresFiltro.Add(new ProveedorFiltroDevolucion(proveedor.IdProveedor, proveedor.RazonSocial));
             }
 

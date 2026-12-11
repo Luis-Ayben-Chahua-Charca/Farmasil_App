@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 16.00 |
-| Fecha | 28/11/2026 |
+| Versión | 17.00 |
+| Fecha | 11/12/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 17.00.** Issue #217 (DEC-093, OBS-035): la fila de ESP-0042 agrega el caso de búsqueda parcial por número de lote. No se añaden filas: siguen siendo 276 casos.
+>
 > **Versión 16.00.** Subsanación del PR #199 / issue #107 (DEC-090): se precisa la descarga del borrador PDF desde la previsualización, sin registro implícito, y la comunicación de errores de recarga tras actualizar o anular. No se añaden filas: siguen siendo 276 casos definidos, distintos de las ejecuciones unitarias.
 >
 > **Versión 15.00.** Subsanación del PR #176 / issue #80: se precisan la independencia de las guardas de ESP-0035, el contrato sin credenciales de ESP-0034 y la confirmación negativa de ESP-0036 en VistaModelo. Se corrige el resumen a 276 casos definidos; no se añaden filas al plan ni se confunde ese total con las ejecuciones unitarias.
@@ -343,7 +345,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Registrar tres remesas del mismo medicamento con vencimientos distintos y verificar que coexistan sin duplicar la fila del producto. | T-006 |
 |  |  | Verificar que el stock físico del medicamento se incremente en las unidades recibidas. | T-006 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
-| ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en las tarjetas **LOT-CRD-REMESA** de **LOT-PNL-REMESAS** y en **LOT-TBL-LOTES**; seleccionar una tarjeta o una fila carga la ficha. | T-002 |
+| ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en las tarjetas **LOT-CRD-REMESA** de **LOT-PNL-REMESAS** y en **LOT-TBL-LOTES**; seleccionar una tarjeta o una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
 |  |  | Verificar que el resultado se muestre ordenado por vencimiento ascendente, como contraparte visual del criterio FEFO. | T-004 |
 |  |  | Partición sobre el filtro de estado: 'Disponible', 'Bloqueado por devolucion', 'Agotado' y sin filtro. | T-001 |
 | ESP-0043 | Actualización de remesa (Actualizar) | Camino básico: seleccionar remesa (en una tarjeta **LOT-CRD-REMESA** o en una fila de **LOT-TBL-LOTES**), modificar lote, vencimiento, existencias o proveedor, y confirmar. | T-002 |

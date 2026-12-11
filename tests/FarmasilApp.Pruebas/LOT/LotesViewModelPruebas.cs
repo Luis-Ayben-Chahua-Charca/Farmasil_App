@@ -154,6 +154,67 @@ public class LotesViewModelPruebas
         Assert.Equal("Bloqueado por devolución", vistaModelo.EstadoFicha);
     }
 
+    /// <summary>HAL-012: el filtro de medicamento vuelve a «Todos» y ofrece también los descontinuados.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElFiltroDeMedicamentoTieneTodosYOfreceLosDescontinuados()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() };
+        var vistaModelo = await CrearAsync(repositorio);
+
+        Assert.Same(LotesViewModel.TodosLosMedicamentos, vistaModelo.MedicamentosFiltro[0]);
+        Assert.Same(LotesViewModel.TodosLosMedicamentos, vistaModelo.MedicamentoFiltro);
+        Assert.Equal(new[] { 2, 1 }, vistaModelo.MedicamentosFiltro.Skip(1).Select(x => x.IdProducto));
+        Assert.DoesNotContain(vistaModelo.Medicamentos, x => x.IdProducto == 2);
+
+        vistaModelo.MedicamentoFiltro = vistaModelo.MedicamentosFiltro.Single(x => x.IdProducto == 2);
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Assert.Equal(2, repositorio.UltimaConsulta!.Value.IdProducto);
+
+        vistaModelo.MedicamentoFiltro = LotesViewModel.TodosLosMedicamentos;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Assert.Null(repositorio.UltimaConsulta!.Value.IdProducto);
+    }
+
+    /// <summary>
+    /// AUD-PAN-014: la ficha muestra el medicamento descontinuado y el proveedor dado de baja de una remesa, y deja de
+    /// ofrecerlos al quitar la selección.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaMuestraElMedicamentoDescontinuadoYElProveedorDadoDeBaja()
+    {
+        var remesa = new RemesaConsulta
+        {
+            IdLote = 11,
+            IdProducto = 2,
+            NombreMedicamento = "Ibuprofeno 400 mg",
+            NumeroLote = "IBU-001",
+            FechaVencimiento = Hoy.AddMonths(6),
+            StockActual = 5,
+            Estado = EstadoLote.Disponible,
+            FechaIngreso = Hoy.AddMonths(-1),
+            IdProveedor = LotesServicioPruebas.ProveedoresFalso.DadoDeBaja.IdProveedor,
+        };
+        var vistaModelo = await CrearAsync(new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = remesa });
+
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        Assert.Equal(2, vistaModelo.MedicamentoFicha?.IdProducto);
+        Assert.Equal("Laboratorios Retirados SAC", vistaModelo.ProveedorFicha?.RazonSocial);
+        Assert.Contains(vistaModelo.MedicamentoFicha, vistaModelo.Medicamentos);
+        Assert.Contains(vistaModelo.ProveedorFicha, vistaModelo.Proveedores);
+
+        vistaModelo.RemesaSeleccionada = null;
+
+        Assert.DoesNotContain(vistaModelo.Medicamentos, x => x.IdProducto == 2);
+        Assert.DoesNotContain(vistaModelo.Proveedores, x => x.IdProveedor == 3);
+        Assert.Null(vistaModelo.MedicamentoFicha);
+        Assert.Null(vistaModelo.ProveedorFicha);
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
         Rol rol = Rol.Administrador)
