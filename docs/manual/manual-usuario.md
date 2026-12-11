@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.00 |
-| Fecha | 05/12/2026 |
+| Versión | 02.01 |
+| Fecha | 06/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -13,6 +13,7 @@
 | 01.00 | 25/11/2026 | Primera versión (issue #93): índice por módulo, inicio de sesión, ventana principal, Usuarios y Métodos de pago. El borrador estaba en la guía exploratoria (versión 02.00). |
 | 01.01 | 02/12/2026 | Issue #93: el menú pasa a diez módulos y se describe el aviso de vencimientos. |
 | 02.00 | 05/12/2026 | Issue #103: capítulos del núcleo de Ventas (sin el registro de la venta, pendiente del #99), Inventario, Proveedores y Lotes. |
+| 02.01 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102) y, tras un intento rechazado, el cursor vuelve a la contraseña (HAL-003). |
 
 ## Índice
 
@@ -55,7 +56,7 @@ Lo que tu rol no permite se ve deshabilitado. Si pasas el cursor por encima, dic
 
 1. Escribe tu nombre de usuario y tu contraseña. La contraseña se ve como puntos; el botón del ojo la muestra u oculta.
 2. Pulsa **Iniciar sesión**.
-3. Si los datos no coinciden, aparece «Usuario o contraseña incorrectos.» y la contraseña se borra. Vuelve a escribirla.
+3. Si los datos no coinciden, aparece «Usuario o contraseña incorrectos.» y la contraseña se borra. El cursor queda en la contraseña: vuelve a escribirla sin hacer clic.
 4. Si tu cuenta está inactiva, aparece «La cuenta está inactiva. Consulte con un administrador.».
 
 Para salir, pulsa **Cerrar sesión**, debajo de tu nombre en el menú. Vuelves a la pantalla de inicio de sesión.
@@ -64,7 +65,7 @@ Para salir, pulsa **Cerrar sesión**, debajo de tu nombre en el menú. Vuelves a
 
 ![Ventana principal con el menú del Administrador](img/ventana-principal.png)
 
-A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu rol y **Cerrar sesión**. Pulsa un módulo para abrirlo a la derecha.
+Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu rol y **Cerrar sesión**. Pulsa un módulo para abrirlo a la derecha.
 
 | Módulo | Administrador | Técnico |
 | --- | --- | --- |

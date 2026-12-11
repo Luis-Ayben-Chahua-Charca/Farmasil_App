@@ -27,6 +27,7 @@ public sealed class InicioSesionViewModel : ViewModelBase
     private string _mensaje = string.Empty;
     private bool _estaVerificando;
     private bool _contrasenaVisible;
+    private bool _enfocarContrasena;
 
     public InicioSesionViewModel(IAutenticacion autenticacion)
     {
@@ -90,6 +91,17 @@ public sealed class InicioSesionViewModel : ViewModelBase
         set => Establecer(ref _contrasenaVisible, value);
     }
 
+    /// <summary>
+    /// HAL-003: pasa a verdadero cuando un intento se rechaza, ya con el formulario habilitado, para que la Vista
+    /// devuelva el foco a la contraseña y se pueda escribir de nuevo sin hacer clic. Vuelve a falso al iniciar el
+    /// intento siguiente, así cada rechazo es un cambio.
+    /// </summary>
+    public bool EnfocarContrasena
+    {
+        get => _enfocarContrasena;
+        private set => Establecer(ref _enfocarContrasena, value);
+    }
+
     /// <summary>USR-BTN-INICIAR-SESION.</summary>
     public AsyncRelayCommand IniciarSesionCommand { get; }
 
@@ -98,7 +110,9 @@ public sealed class InicioSesionViewModel : ViewModelBase
         // Se copian los datos antes de salir del hilo de la interfaz: el intento no depende de lo que se escriba después.
         var (nombre, contrasena) = (NombreUsuario, Contrasena);
         Mensaje = string.Empty;
+        EnfocarContrasena = false;
         EstaVerificando = true;
+        var rechazado = false;
 
         try
         {
@@ -109,7 +123,7 @@ public sealed class InicioSesionViewModel : ViewModelBase
             Mensaje = ex.Message;
             Contrasena = string.Empty;
             ContrasenaVisible = false;
-            return;
+            rechazado = true;
         }
         catch (Exception ex)
         {
@@ -117,11 +131,18 @@ public sealed class InicioSesionViewModel : ViewModelBase
             Mensaje = MensajesSesion.ErrorInicio;
             Contrasena = string.Empty;
             ContrasenaVisible = false;
-            return;
+            rechazado = true;
         }
         finally
         {
             EstaVerificando = false;
+        }
+
+        if (rechazado)
+        {
+            // Después de habilitar el formulario: un control inhabilitado no puede recibir el foco.
+            EnfocarContrasena = true;
+            return;
         }
 
         Contrasena = string.Empty;

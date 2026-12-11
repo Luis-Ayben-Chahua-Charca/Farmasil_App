@@ -10,6 +10,8 @@ public static class MensajesComprobantes
     public const string FechaInvalida = "Ingrese una fecha de emisión válida.";
     public const string AccesoDenegado = "Su sesión no permite consultar comprobantes tributarios.";
     public const string AccesoAdministracionDenegado = "Solo el Administrador puede actualizar o anular comprobantes tributarios.";
+    /// <summary>Motivo de los botones deshabilitados para la Técnica, el mismo de todos los módulos (DEC-075).</summary>
+    public const string SoloAdministrador = "Solo disponible para el Administrador.";
     public const string IndicacionInicial = "Seleccione los filtros y presione Consultar. También puede consultar sin filtros.";
     public const string SinResultados = "No se encontraron comprobantes con los filtros indicados.";
     public const string CantidadEncontrada = "Se encontraron {0} comprobante(s).";

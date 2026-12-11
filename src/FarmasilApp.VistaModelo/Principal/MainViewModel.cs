@@ -3,6 +3,7 @@ using FarmasilApp.Modelo.ALV;
 using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
 using FarmasilApp.VistaModelo.USR;
+using FarmasilApp.VistaModelo.VEN;
 
 namespace FarmasilApp.VistaModelo.Principal;
 
@@ -83,7 +84,7 @@ public class MainViewModel : ViewModelBase
 
     public string TextoAvisoVencimientos => _ultimoAviso is null ? string.Empty
         : $"Se encontraron {_ultimoAviso.CantidadRemesas} remesas próximas a vencer " +
-          $"(hasta {_ultimoAviso.FechaLimite:dd/MM/yyyy}).";
+          $"(hasta {FormatoVisible.Fecha(_ultimoAviso.FechaLimite)}).";
 
     public RelayCommand AbrirAvisoVencimientosCommand { get; }
 
@@ -139,7 +140,8 @@ public class MainViewModel : ViewModelBase
         UsuarioSesion = $"{usuario.NombreUsuario} · {EtiquetasDominio.Rotulo(usuario.Rol)}";
         NotificarSesion();
 
-        Navegacion.NavegarA<InicioViewModel>();
+        // DEC-102: la sesión entra a Ventas, la operación diaria que los dos roles pueden abrir.
+        Navegacion.NavegarA<VentaViewModel>();
     }
 
     private void CerrarSesion()

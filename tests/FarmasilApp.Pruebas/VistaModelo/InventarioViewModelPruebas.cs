@@ -1,3 +1,4 @@
+using System.Globalization;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.PRV;
@@ -374,6 +375,62 @@ public class InventarioViewModelPruebas
         vistaModelo.ProductoSeleccionado = null;
 
         Assert.Null(vistaModelo.CodigoProductoFicha);
+    }
+
+    /// <summary>HAL-051: la ficha muestra el precio con punto decimal, sea cual sea la cultura del equipo (DEC-101).</summary>
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("en-US")]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-002")]
+    public void LaFichaMuestraElPrecioConPuntoDecimal(string culturaEquipo)
+    {
+        var anterior = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culturaEquipo);
+            var vistaModelo = Crear(new RepositorioDeInventarioFalso());
+
+            vistaModelo.ProductoSeleccionado = new ProductoInventario
+            {
+                IdProducto = 1,
+                Nombre = "Producto",
+                AccionTerapeutica = "Prueba",
+                PrecioVenta = 5m,
+                EstadoProducto = "Disponible",
+                IdProveedor = 1,
+                StockMinimo = 1,
+                StockFisico = 0
+            };
+
+            Assert.Equal("5.00", vistaModelo.PrecioVentaTexto);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = anterior;
+        }
+    }
+
+    /// <summary>HAL-051: el precio escrito se lee con punto o con coma decimal (DEC-101).</summary>
+    [Theory]
+    [InlineData("5.50")]
+    [InlineData("5,50")]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Tecnica", "T-001")]
+    public async Task ElPrecioEscritoSeLeeConPuntoOComa(string precio)
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        var (vistaModelo, mensajes) = CrearConMensajes(repositorio);
+        vistaModelo.NombreProducto = "Producto de prueba";
+        vistaModelo.AccionTerapeuticaFicha = "Prueba";
+        vistaModelo.PrecioVentaTexto = precio;
+        vistaModelo.ProveedorFicha = new ProveedoresSimulado().ProveedoresActivos().First();
+        vistaModelo.StockMinimoTexto = "2";
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Empty(mensajes.Errores);
+        Assert.Equal(5.5m, repositorio.UltimoProductoCreado?.PrecioVenta);
     }
 
     /// <summary>HAL-020: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>

@@ -141,7 +141,7 @@
 
                                 <TextBlock Margin="0,5,0,0">
                                     <Run Text="Precio: S/ "/>
-                                    <Run Text="{Binding PrecioVenta, StringFormat=N2}"/>
+                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
                                 </TextBlock>
 
                                 <TextBlock>
@@ -206,7 +206,7 @@
                                     Width="2*"/>
 
                 <DataGridTextColumn Header="Precio (S/)"
-                                    Binding="{Binding PrecioVenta, StringFormat=N2}"
+                                    Binding="{Binding PrecioVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
                                     Width="105"/>
 
                 <DataGridTextColumn Header="Estado"

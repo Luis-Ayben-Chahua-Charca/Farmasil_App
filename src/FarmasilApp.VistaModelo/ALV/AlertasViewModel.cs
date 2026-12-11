@@ -81,7 +81,11 @@ public sealed class AlertasViewModel : ViewModelBase
     public bool PuedeModificar => Ficha.PuedeIniciarEdicion && EsRetiroSeleccionado;
     public bool PuedeEliminar => Ficha.PuedeDarDeBaja && EsRetiroSeleccionado;
     public bool PuedeElegirRemesa => !EnEdicion;
-    public string MotivoSinPermiso => MensajesAlertas.SoloAdministrador;
+    /// <summary>
+    /// Por qué «Modificar», «Guardar cambios» y «Eliminar alerta» están deshabilitados para la Técnica (DEC-075).
+    /// Al Administrador no se le muestra (HAL-041): si los ve deshabilitados es por la selección, no por el rol.
+    /// </summary>
+    public string? MotivoSinPermiso => EsAdministrador ? null : MensajesAlertas.SoloAdministrador;
 
     public AlertaFiltroLote? LoteSeleccionado
     {
@@ -101,7 +105,7 @@ public sealed class AlertasViewModel : ViewModelBase
             if (Establecer(ref _loteFichaSeleccionado, value) && !EnEdicion)
             {
                 var remesa = _remesas.FirstOrDefault(r => r.IdLote == value?.IdLote);
-                FechaFicha = remesa is null ? string.Empty : remesa.FechaVencimiento.ToString("dd/MM/yyyy");
+                FechaFicha = remesa is null ? string.Empty : FormatoVisible.Fecha(remesa.FechaVencimiento);
             }
         }
     }
@@ -118,7 +122,7 @@ public sealed class AlertasViewModel : ViewModelBase
             if (value != null)
             {
                 LoteFichaSeleccionado = BuscarOAgregarLoteDelRetiro(value);
-                FechaFicha = value.FechaVencimiento.ToString("dd/MM/yyyy");
+                FechaFicha = FormatoVisible.Fecha(value.FechaVencimiento);
             }
             ActualizarBotones();
         }

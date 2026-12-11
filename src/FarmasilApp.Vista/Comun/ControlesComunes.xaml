@@ -7,6 +7,9 @@
     <comun:EtiquetaDominioConverter x:Key="EtiquetaDominio"/>
     <!-- Código visible del medicamento, como «PROD-00842» (DEC-048). Solo delega en CodigoVisible (DEC-100). -->
     <comun:CodigoProductoConverter x:Key="CodigoProducto"/>
+    <!-- Fecha o monto con el formato común: ConverterParameter Fecha, FechaHora, Monto o Moneda (DEC-101).
+         Solo delega en FormatoVisible. -->
+    <comun:FormatoVisibleConverter x:Key="FormatoVisible"/>
     <Style x:Key="EstiloListaComun" TargetType="{x:Type comun:ListaComun}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>

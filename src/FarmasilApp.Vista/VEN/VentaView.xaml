@@ -65,7 +65,7 @@
                                         <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
                                         <TextBlock Margin="0,5,0,0">
                                             <Run Text="S/ "/>
-                                            <Run Text="{Binding PrecioVenta, StringFormat=N2, Mode=OneWay}"/>
+                                            <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
                                         </TextBlock>
                                         <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
                                                 Content="Añadir"
@@ -101,7 +101,7 @@
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
-                    <Run Text="Precio: S/ "/><Run Text="{Binding MedicamentoSeleccionado.PrecioVenta, StringFormat=N2, Mode=OneWay}"/>
+                    <Run Text="Precio: S/ "/><Run Text="{Binding MedicamentoSeleccionado.PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
                     <Run Text="  ·  Stock vendible: "/><Run Text="{Binding MedicamentoSeleccionado.StockVendible, Mode=OneWay}"/>
                 </TextBlock>
 
@@ -142,15 +142,19 @@
             </StackPanel>
 
             <!-- Detalle de la venta: líneas, total, método de pago y registro (DEC-066). -->
-            <DockPanel Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA">
+            <!-- PanelIdentificado para que UI Automation vea el identificador del panel (DEC-104). -->
+            <comun:PanelIdentificado Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA">
+            <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <TextBlock FontSize="16" FontWeight="Bold">
-                        <Run Text="Total: S/ "/>
-                        <Run AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
-                             Text="{Binding MontoTotal, StringFormat=N2, Mode=OneWay}"/>
-                    </TextBlock>
+                    <!-- Los valores van en su propio TextBlock: un Run no se ve en UI Automation (AUD-PAN-044). -->
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Total: S/ " FontSize="16" FontWeight="Bold"/>
+                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
+                                   FontSize="16" FontWeight="Bold"
+                                   Text="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                    </StackPanel>
 
                     <TextBlock Text="Método de pago" Margin="0,10,0,0"/>
                     <ComboBox AutomationProperties.AutomationId="VEN-CMB-METODO-PAGO"
@@ -169,11 +173,11 @@
                             Padding="12,8"
                             Margin="0,12,0,0"/>
 
-                    <TextBlock Margin="0,10,0,0">
-                        <Run Text="Fecha: "/>
-                        <Run AutomationProperties.AutomationId="VEN-LBL-FECHA-VENTA"
-                             Text="{Binding FechaVenta, StringFormat='dd/MM/yyyy HH:mm', Mode=OneWay}"/>
-                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Fecha: "/>
+                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-FECHA-VENTA"
+                                   Text="{Binding FechaVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"/>
+                    </StackPanel>
                 </StackPanel>
 
                 <Button DockPanel.Dock="Bottom"
@@ -198,11 +202,12 @@
                         <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
                         <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
                         <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
-                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, StringFormat=N2}" Width="105"/>
-                        <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, StringFormat=N2}" Width="75"/>
+                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="105"/>
+                        <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="75"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
+            </comun:PanelIdentificado>
         </Grid>
     </Grid>
 </UserControl>

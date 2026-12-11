@@ -61,7 +61,9 @@
                     BorderThickness="1"
                     Visibility="{Binding HayAvisoVencimientos, Converter={StaticResource BooleanAVisibilidad}}">
                 <DockPanel LastChildFill="True">
+                    <!-- DEC-103: el botón es de ALV porque abre ese módulo; no ejecuta la consulta de ESP-0013. -->
                     <Button DockPanel.Dock="Right" Content="Ver alertas"
+                            AutomationProperties.AutomationId="ALV-BTN-VER-ALERTAS"
                             Margin="12,0,0,0" Padding="12,5"
                             Command="{Binding AbrirAvisoVencimientosCommand}" />
                     <TextBlock Text="{Binding TextoAvisoVencimientos}" TextWrapping="Wrap"

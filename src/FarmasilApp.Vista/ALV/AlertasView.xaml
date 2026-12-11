@@ -46,7 +46,7 @@
             <TextBlock Text="Umbral activo (meses): " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding UmbralMeses}" Margin="0,0,20,0"/>
             <TextBlock Text="Fecha límite: " FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding FechaLimite}" Margin="0,0,20,0"/>
+            <TextBlock Text="{Binding FechaLimite, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Margin="0,0,20,0"/>
             <TextBlock Text="Próximas a vencer: " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding TotalProximasAVencer}"/>
         </StackPanel>
@@ -69,7 +69,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Medicamento}" FontWeight="Bold" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding NumeroLote}"/>
-                                    <TextBlock Text="{Binding FechaVencimiento}"/>
+                                    <TextBlock Text="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                                     <TextBlock Text="{Binding Origen}" FontWeight="SemiBold"/>
                                 </StackPanel>
                               </Border>
@@ -139,7 +139,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Medicamento" Binding="{Binding Medicamento}" Width="2*"/>
                     <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*"/>
-                    <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento}" Width="*"/>
+                    <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Width="*"/>
                     <DataGridCheckBoxColumn Header="Defectuoso" Binding="{Binding EsLoteDefectuoso}" Width="*"/>
                     <DataGridTextColumn Header="Origen" Binding="{Binding Origen}" Width="*"/>
                     <DataGridTextColumn Header="DIGEMID" Binding="{Binding AlertaDigemid}" Width="*"/>

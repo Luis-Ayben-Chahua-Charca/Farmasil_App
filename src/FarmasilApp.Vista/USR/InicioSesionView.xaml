@@ -6,11 +6,12 @@
 <UserControl x:Class="FarmasilApp.Vista.USR.InicioSesionView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun">
+             xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
+             AutomationProperties.AutomationId="USR-FRM-INICIO-SESION">
+    <!-- El identificador del formulario va en el UserControl: un StackPanel no se ve en UI Automation (AUD-PAN-003). -->
     <Grid>
         <!-- Durante la verificación todo el formulario queda inhabilitado: lo escrito no puede cambiar el intento en curso. -->
-        <StackPanel AutomationProperties.AutomationId="USR-FRM-INICIO-SESION"
-                    IsEnabled="{Binding PuedeEditar}"
+        <StackPanel IsEnabled="{Binding PuedeEditar}"
                     Width="340"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
@@ -36,6 +37,7 @@
                 <PasswordBox Grid.Column="0"
                              AutomationProperties.AutomationId="USR-PWD-CONTRASENA-SESION"
                              comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                             comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}"
                              Height="32"
                              VerticalContentAlignment="Center">
                     <PasswordBox.Style>

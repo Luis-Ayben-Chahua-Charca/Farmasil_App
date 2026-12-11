@@ -2,8 +2,8 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.01 |
-| Fecha | 02/12/2026 |
+| Versión | 03.02 |
+| Fecha | 06/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
 ## Historial de versiones
@@ -15,6 +15,7 @@
 | 02.01 | 25/11/2026 | Issue #93: capturas de los recorridos en `evidencias-pdf/`. |
 | 03.00 | 25/11/2026 | Issue #93 (revisión del PR #188): se alinea con `main`. PAG tiene alta, actualización y baja (#186) y el menú tiene siete módulos. Los recorridos llevan los datos de prueba de cada rama. Se agregan los hallazgos de la revisión estática y la lista de capturas por repetir. El índice y el manual de USR y PAG pasan a [docs/manual/manual-usuario.md](../manual/manual-usuario.md). |
 | 03.01 | 02/12/2026 | Issue #93: se alinea con `main` antes de la sesión. El menú pasa a diez módulos (Lotes, Restricciones de venta y Devoluciones a proveedores) y aparece el aviso de vencimientos sobre el contenido. Las cuatro pantallas de esta guía y los datos de prueba no cambian. |
+| 03.02 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102), y tras un rechazo el cursor vuelve a la contraseña (HAL-003). |
 
 ## Propósito
 
@@ -111,8 +112,8 @@ Se aplica a cualquier pantalla, antes de su recorrido. Para leer el identificado
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Inicio de sesión correcto | Entrar con `admin_prueba`. Se abre la ventana principal con el menú y el pie «admin_prueba · Administrador»; la contraseña queda vacía. Repetir con `tecnico_prueba`. | | COM-01, COM-02; Técnico: COM-03 |
-| Rechazo | Usuario inexistente y contraseña errónea muestran el mismo mensaje, `Usuario o contraseña incorrectos.`; la contraseña se borra. | | |
+| Inicio de sesión correcto | Entrar con `admin_prueba`. Se abre la ventana principal con el menú, la pantalla de Ventas y el pie «admin_prueba · Administrador»; la contraseña queda vacía. Repetir con `tecnico_prueba`. | | COM-01, COM-02; Técnico: COM-03 |
+| Rechazo | Usuario inexistente y contraseña errónea muestran el mismo mensaje, `Usuario o contraseña incorrectos.`; la contraseña se borra y el cursor queda en ella, listo para escribir. | | |
 | Menú del Administrador | Los diez módulos están habilitados. | | COM-02 |
 | Menú del Técnico | Usuarios, Proveedores y Devoluciones a proveedores se ven deshabilitados y, al pasar el cursor, dicen `Solo disponible para el Administrador.`; los otros siete están habilitados. | | COM-04 |
 | Cierre de sesión | `USR-BTN-CERRAR-SESION` vacía el menú y vuelve al inicio de sesión. | | |

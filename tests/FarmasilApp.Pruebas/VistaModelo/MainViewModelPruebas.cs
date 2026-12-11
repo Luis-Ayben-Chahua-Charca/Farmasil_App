@@ -137,7 +137,7 @@ public class MainViewModelPruebas
     [Fact]
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
-    public async Task AlIniciarSesionPasaALaPantallaDeInicioYNotificaElMenu()
+    public async Task AlIniciarSesionPasaAVentasYNotificaElMenu()
     {
         using var proveedor = CrearProveedor(out var navegacion);
         var principal = proveedor.GetRequiredService<MainViewModel>();
@@ -146,7 +146,8 @@ public class MainViewModelPruebas
 
         await IniciarSesionAsync(principal, "admin");
 
-        Assert.Equal(typeof(InicioViewModel), navegacion.Destino);
+        // DEC-102: la sesión entra a Ventas, no a la demostración de PDF (HAL-025).
+        Assert.Equal(typeof(VentaViewModel), navegacion.Destino);
         Assert.True(principal.HaySesion);
         Assert.True(principal.CerrarSesionCommand.CanExecute(null));
         Assert.Contains(nameof(MainViewModel.HaySesion), cambios);
@@ -228,7 +229,7 @@ public class MainViewModelPruebas
         Assert.False(modulo.AbrirCommand.CanExecute(null));
         Assert.Equal("Solo disponible para el Administrador.", modulo.Motivo);
 
-        Assert.Equal(typeof(InicioViewModel), navegacion.Destino);
+        Assert.Equal(typeof(VentaViewModel), navegacion.Destino);
     }
 
     [Theory]

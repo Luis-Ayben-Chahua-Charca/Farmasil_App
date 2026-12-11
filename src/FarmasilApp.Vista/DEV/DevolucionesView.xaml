@@ -6,6 +6,22 @@
              Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
+    <UserControl.Resources>
+        <!-- Remesa del proveedor en DEV-CMB-LOTE-DEVOLUCION: la usan la lista y el tooltip del combo (HAL-055). -->
+        <DataTemplate x:Key="PlantillaRemesaDevolucion">
+            <TextBlock>
+                <Run Text="{Binding NumeroLote, Mode=OneWay}" FontWeight="SemiBold"/>
+                <Run Text=" — "/>
+                <Run Text="{Binding NombreMedicamento, Mode=OneWay}"/>
+                <Run Text=" (Stock: "/>
+                <Run Text="{Binding StockActual, Mode=OneWay}"/>
+                <Run Text=", Vence: "/>
+                <Run Text="{Binding FechaVencimiento, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
+                <Run Text=")"/>
+            </TextBlock>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid Margin="24">
             <Grid.RowDefinitions>
@@ -117,7 +133,7 @@
                                 </TextBlock>
                                 <TextBlock Foreground="Gray">
                                     <Run Text="Fecha: "/>
-                                    <Run Text="{Binding FechaCreacion, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}"/>
+                                    <Run Text="{Binding FechaCreacion, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -191,7 +207,7 @@
                                       Height="32"
                                       Margin="0,5,0,0">
                                 <ComboBox.Style>
-                                    <Style TargetType="ComboBox">
+                                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                                         <Setter Property="IsEnabled" Value="True"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding EnEdicion}" Value="True">
@@ -276,22 +292,14 @@
                             <ComboBox AutomationProperties.AutomationId="DEV-CMB-LOTE-DEVOLUCION"
                                       ItemsSource="{Binding RemesasDisponibles}"
                                       SelectedItem="{Binding RemesaFicha}"
+                                      ItemTemplate="{StaticResource PlantillaRemesaDevolucion}"
                                       Height="32"
                                       Margin="0,5,0,0">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock>
-                                            <Run Text="{Binding NumeroLote, Mode=OneWay}" FontWeight="SemiBold"/>
-                                            <Run Text=" — "/>
-                                            <Run Text="{Binding NombreMedicamento, Mode=OneWay}"/>
-                                            <Run Text=" (Stock: "/>
-                                            <Run Text="{Binding StockActual, Mode=OneWay}"/>
-                                            <Run Text=", Vence: "/>
-                                            <Run Text="{Binding FechaVencimiento, Mode=OneWay, StringFormat={}{0:dd/MM/yyyy}}"/>
-                                            <Run Text=")"/>
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
+                                <!-- HAL-055: la remesa elegida se lee completa en el tooltip, con la misma plantilla. -->
+                                <ComboBox.ToolTip>
+                                    <ToolTip Content="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource Self}}"
+                                             ContentTemplate="{StaticResource PlantillaRemesaDevolucion}"/>
+                                </ComboBox.ToolTip>
                             </ComboBox>
                         </StackPanel>
 

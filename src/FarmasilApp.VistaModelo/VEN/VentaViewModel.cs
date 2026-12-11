@@ -147,7 +147,7 @@ public sealed class VentaViewModel : ViewModelBase
     public string FechaVencimientoRemesa =>
         RemesaSeleccionada is null
             ? string.Empty
-            : RemesaSeleccionada.FechaVencimiento.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            : FormatoVisible.Fecha(RemesaSeleccionada.FechaVencimiento);
 
     /// <summary><c>VEN-NUM-CANTIDAD-VENTA</c>. Es texto: la validación de entero positivo es del servicio.</summary>
     public string Cantidad
