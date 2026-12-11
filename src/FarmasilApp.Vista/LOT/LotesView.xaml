@@ -49,7 +49,7 @@
                 <TextBlock Text="Medicamento"/>
 
                 <ComboBox AutomationProperties.AutomationId="LOT-CMB-FILTRO-PRODUCTO"
-                          ItemsSource="{Binding Medicamentos}"
+                          ItemsSource="{Binding MedicamentosFiltro}"
                           SelectedItem="{Binding MedicamentoFiltro}"
                           DisplayMemberPath="Nombre"
                           Height="32"

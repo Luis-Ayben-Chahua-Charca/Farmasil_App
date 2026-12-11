@@ -1476,13 +1476,21 @@ public class LotesServicioPruebas
             },
         };
 
+        /// <summary>Dado de baja: no está entre los activos, pero <see cref="ObtenerProveedor"/> lo devuelve.</summary>
+        public static readonly ProveedorDto DadoDeBaja = new()
+        {
+            IdProveedor = 3,
+            Ruc = "20100000003",
+            RazonSocial = "Laboratorios Retirados SAC",
+        };
+
         public IReadOnlyList<ProveedorDto>
             ProveedoresActivos() =>
             _proveedores;
 
         public ProveedorDto? ObtenerProveedor(
             int idProveedor) =>
-            _proveedores.SingleOrDefault(
+            _proveedores.Append(DadoDeBaja).SingleOrDefault(
                 x => x.IdProveedor == idProveedor);
     }
 }

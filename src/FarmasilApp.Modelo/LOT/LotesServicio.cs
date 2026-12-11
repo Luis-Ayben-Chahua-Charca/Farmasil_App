@@ -55,6 +55,30 @@ public sealed class LotesServicio
     }
 
     /// <summary>
+    /// Todos los medicamentos, también los descontinuados, para el filtro de la consulta (ESP-0042, HAL-012) y para
+    /// mostrar el medicamento de una remesa ya registrada (AUD-PAN-014).
+    /// </summary>
+    public IReadOnlyList<MedicamentoDto> MedicamentosParaConsulta()
+    {
+        ExigirRolConsulta();
+
+        return _inventario.Medicamentos()
+            .OrderBy(x => x.Nombre)
+            .ThenBy(x => x.IdProducto)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Proveedor de una remesa ya registrada, aunque esté dado de baja, o <c>null</c> si no existe. Sirve para mostrarlo
+    /// en la ficha; registrar o modificar sigue exigiendo un proveedor activo.
+    /// </summary>
+    public ProveedorDto? ObtenerProveedor(int idProveedor)
+    {
+        ExigirRolConsulta();
+        return _proveedores.ObtenerProveedor(idProveedor);
+    }
+
+    /// <summary>
     /// Proveedores activos disponibles para registrar o modificar una remesa.
     /// </summary>
     public IReadOnlyList<ProveedorDto> ProveedoresActivos()
