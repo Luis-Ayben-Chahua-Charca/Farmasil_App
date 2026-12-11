@@ -240,6 +240,25 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Empty(mensajes.Errores);
     }
 
+    /// <summary>AUD-PAN-037: las órdenes de un proveedor dado de baja se pueden buscar con el filtro de proveedor.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0026")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElFiltroDeProveedorPermiteBuscarLasOrdenesDeUnProveedorDadoDeBaja()
+    {
+        var dadoDeBaja = ProveedoresFalso.DadoDeBaja.IdProveedor;
+        var (vistaModelo, _, _, _) = await CrearAsync(idProveedorSegunda: dadoDeBaja);
+
+        Assert.DoesNotContain(vistaModelo.Proveedores, p => p.IdProveedor == dadoDeBaja);
+        var opcion = Assert.Single(vistaModelo.ProveedoresFiltro, p => p.IdProveedor == dadoDeBaja);
+        Assert.Equal("Farmacorp Retirada SAC", opcion.RazonSocial);
+
+        vistaModelo.ProveedorFiltro = opcion;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(2, Assert.Single(vistaModelo.Ordenes).IdDevolucion);
+    }
+
     private static async Task<(
         DevolucionesViewModel VistaModelo,
         RepositorioDevolucionesFalso Repositorio,

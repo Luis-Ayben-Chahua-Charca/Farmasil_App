@@ -545,6 +545,23 @@ public sealed class DevolucionesServicioPruebas
         Assert.Empty(Servicio(repositorio).Consultar(null, null));
     }
 
+    /// <summary>AUD-PAN-037: el filtro ofrece al proveedor dado de baja que tiene órdenes, después de los activos.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0026")]
+    [Trait("Tecnica", "T-002")]
+    public void ElFiltroOfreceLosProveedoresDadosDeBajaConOrdenes()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        var servicio = Servicio(repositorio);
+        Assert.Equal(new[] { 1, 3 }, servicio.ProveedoresParaFiltro().Select(p => p.IdProveedor));
+
+        repositorio.SembrarOrden(1, ProveedoresFalso.DadoDeBaja.IdProveedor, OrdenDevolucion.EstadoCompletada, Hoy, (3, 1));
+
+        Assert.Equal(new[] { 1, 3, 5 }, servicio.ProveedoresParaFiltro().Select(p => p.IdProveedor));
+        Assert.Equal(new[] { 1, 3 }, servicio.ProveedoresActivos().Select(p => p.IdProveedor));
+        Assert.Equal(5, Assert.Single(servicio.Consultar(5, null)).IdProveedor);
+    }
+
     // =============================
     // RNF-0006: Solo Administrador
     // =============================
@@ -558,6 +575,7 @@ public sealed class DevolucionesServicioPruebas
         var servicio = Servicio(repositorio, rol: Rol.Tecnico);
 
         Assert.Throws<AccesoDenegadoException>(() => servicio.ProveedoresActivos());
+        Assert.Throws<AccesoDenegadoException>(() => servicio.ProveedoresParaFiltro());
         Assert.Throws<AccesoDenegadoException>(() => servicio.RemesasDevolvibles(1));
         Assert.Throws<AccesoDenegadoException>(() => servicio.Consultar(null, null));
         Assert.Throws<AccesoDenegadoException>(() => servicio.Obtener(1));
@@ -1461,10 +1479,14 @@ public sealed class DevolucionesServicioPruebas
             new() { IdProveedor = 3, Ruc = "20555555555", RazonSocial = "Laboratorios Norte SRL", Estado = EstadoRegistro.Activo },
         ];
 
+        /// <summary>Dado de baja: no está entre los activos, pero <see cref="ObtenerProveedor"/> lo devuelve.</summary>
+        public static readonly ProveedorDto DadoDeBaja =
+            new() { IdProveedor = 5, Ruc = "20666666666", RazonSocial = "Farmacorp Retirada SAC", Estado = EstadoRegistro.Inactivo };
+
         public IReadOnlyList<ProveedorDto> ProveedoresActivos() => _proveedores;
 
         public ProveedorDto? ObtenerProveedor(int idProveedor) =>
-            _proveedores.FirstOrDefault(p => p.IdProveedor == idProveedor);
+            _proveedores.Append(DadoDeBaja).FirstOrDefault(p => p.IdProveedor == idProveedor);
     }
 
     internal sealed class LotesFalso : ILotes

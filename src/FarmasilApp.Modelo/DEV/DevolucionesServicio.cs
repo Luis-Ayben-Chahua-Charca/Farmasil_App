@@ -35,11 +35,31 @@ public sealed class DevolucionesServicio
     /// <summary>Fecha actual del sistema para inicializar <c>DEV-FEC-FECHA-DEVOLUCION</c>.</summary>
     public DateOnly FechaActual() => DateOnly.FromDateTime(_reloj.GetLocalNow().DateTime);
 
-    /// <summary>Proveedores activos para <c>DEV-CMB-PROVEEDOR</c> y <c>DEV-CMB-FILTRO-PROVEEDOR</c>.</summary>
+    /// <summary>Proveedores activos para <c>DEV-CMB-PROVEEDOR</c>: con ellos se registra una orden.</summary>
     public IReadOnlyList<ProveedorDto> ProveedoresActivos()
     {
         _sesion.ExigirRol(Rol.Administrador);
         return _proveedores.ProveedoresActivos();
+    }
+
+    /// <summary>
+    /// Opciones de <c>DEV-CMB-FILTRO-PROVEEDOR</c> (ESP-0026): los proveedores activos y, después, por razón social, los
+    /// dados de baja que tienen órdenes, para que esas órdenes se puedan seguir buscando (AUD-PAN-037).
+    /// </summary>
+    public IReadOnlyList<ProveedorDto> ProveedoresParaFiltro()
+    {
+        _sesion.ExigirRol(Rol.Administrador);
+        var activos = _proveedores.ProveedoresActivos();
+
+        var dadosDeBaja = _repositorio.Consultar(null)
+            .Select(o => o.IdProveedor)
+            .Distinct()
+            .Where(id => activos.All(p => p.IdProveedor != id))
+            .Select(_proveedores.ObtenerProveedor)
+            .OfType<ProveedorDto>()
+            .OrderBy(p => p.RazonSocial, StringComparer.CurrentCulture);
+
+        return activos.Concat(dadosDeBaja).ToArray();
     }
 
     /// <summary>
