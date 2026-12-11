@@ -10,11 +10,10 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
     private readonly OpcionesBaseDatos _opciones;
     private readonly ContextoTransaccionSql _contextoTransaccion;
 
-    public AlertasRepositorio(OpcionesBaseDatos opciones)
-        : this(opciones, new ContextoTransaccionSql())
-    {
-    }
-
+    /// <summary>
+    /// El contexto llega solo por inyección (DEC-094): es el singleton que comparte la transacción con
+    /// <c>ILotes.Bloquear</c> y <c>ILotes.Liberar</c>. Un contexto propio dejaría esas escrituras fuera de ella.
+    /// </summary>
     public AlertasRepositorio(
         OpcionesBaseDatos opciones,
         ContextoTransaccionSql contextoTransaccion)

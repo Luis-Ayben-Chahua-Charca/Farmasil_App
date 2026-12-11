@@ -14,11 +14,10 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
     private readonly OpcionesBaseDatos _opciones;
     private readonly ContextoTransaccionSql _contextoTransaccion;
 
-    public DevolucionesRepositorio(OpcionesBaseDatos opciones)
-        : this(opciones, new ContextoTransaccionSql())
-    {
-    }
-
+    /// <summary>
+    /// El contexto llega solo por inyección (DEC-094): es el singleton que comparte la transacción con
+    /// <c>ILotes.Descontar</c>. Un contexto propio dejaría esa escritura fuera de ella.
+    /// </summary>
     public DevolucionesRepositorio(
         OpcionesBaseDatos opciones,
         ContextoTransaccionSql contextoTransaccion)
