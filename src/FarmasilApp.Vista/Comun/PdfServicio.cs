@@ -11,38 +11,6 @@ namespace FarmasilApp.Vista.Comun;
 /// <summary>Implementación WPF de IPdfServicio con PDFsharp + MigraDoc 6.2.4 (DEC-078).</summary>
 public sealed class PdfServicio : IPdfServicio
 {
-    public string GenerarEjemplo()
-    {
-        var documento = CrearDocumentoBase(
-            "Ejemplo de generación PDF — FarmasilApp",
-            "Prueba técnica de PDFsharp + MigraDoc 6.2.4");
-        var seccion = documento.AddSection();
-        seccion.PageSetup.TopMargin = Unit.FromCentimeter(2);
-        seccion.PageSetup.BottomMargin = Unit.FromCentimeter(2);
-
-        AgregarTitulo(seccion, "Ejemplo de generación de PDF");
-        var aviso = seccion.AddParagraph("Documento demostrativo — datos ficticios");
-        aviso.Format.Font.Bold = true;
-        aviso.Format.SpaceAfter = Unit.FromCentimeter(0.5);
-
-        var tabla = seccion.AddTable();
-        tabla.Borders.Width = 0.5;
-        tabla.AddColumn(Unit.FromCentimeter(5));
-        tabla.AddColumn(Unit.FromCentimeter(10));
-        AgregarFila(tabla, "Campo", "Valor", encabezado: true);
-        AgregarFila(tabla, "Aplicación", "FarmasilApp");
-        AgregarFila(tabla, "Biblioteca", "PDFsharp + MigraDoc");
-        AgregarFila(tabla, "Versión", "6.2.4 (MIT; fijada por DEC-078)");
-        AgregarFila(tabla, "Propósito", "Demostrar la generación de un archivo PDF desde WPF");
-
-        seccion.AddParagraph().Format.SpaceAfter = Unit.FromCentimeter(0.4);
-        var pie = seccion.AddParagraph("Esta salida es una prueba técnica. No es un comprobante tributario.");
-        pie.Format.Font.Italic = true;
-        pie.Format.Font.Size = 8;
-
-        return Guardar(documento, $"Ejemplo-PDF-FarmasilApp-{DateTime.Now:yyyyMMdd-HHmmss}.pdf");
-    }
-
     public string GenerarComprobanteBorrador(DatosComprobantePdf datos)
     {
         ArgumentNullException.ThrowIfNull(datos);
