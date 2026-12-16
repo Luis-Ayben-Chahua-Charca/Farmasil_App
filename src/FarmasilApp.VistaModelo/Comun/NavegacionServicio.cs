@@ -21,6 +21,13 @@ public class NavegacionServicio : ViewModelBase, INavegacionServicio
 
     public void NavegarA<TViewModel>() where TViewModel : ViewModelBase
     {
+        // HAL-056: pulsar en el menú el módulo abierto no lo reemplaza. Una VistaModelo nueva del mismo tipo reutilizaría
+        // la vista ya cargada, que no vuelve a inicializarse, y se perderían los datos y la ficha en edición.
+        if (Actual?.GetType() == typeof(TViewModel))
+        {
+            return;
+        }
+
         Actual = _proveedor.GetRequiredService<TViewModel>();
     }
 }

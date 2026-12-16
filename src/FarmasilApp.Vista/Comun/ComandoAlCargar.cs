@@ -7,6 +7,11 @@ namespace FarmasilApp.Vista.Comun;
 /// Ejecuta un comando cuando el elemento se carga.
 /// Permite mantener las vistas sin lógica en el code-behind.
 /// </summary>
+/// <remarks>
+/// Si el comando cambia con el elemento ya cargado, por ejemplo porque la vista se reutiliza con otra VistaModelo del
+/// mismo tipo, se ejecuta el comando nuevo: <c>Loaded</c> no se repite y la VistaModelo nueva quedaría sin inicializar
+/// (HAL-056). En la carga normal el comando llega antes de <c>Loaded</c> y se ejecuta una sola vez.
+/// </remarks>
 public static class ComandoAlCargar
 {
     public static readonly DependencyProperty CommandProperty =
@@ -40,9 +45,16 @@ public static class ComandoAlCargar
 
         elemento.Loaded -= AlCargar;
 
-        if (evento.NewValue is ICommand)
+        if (evento.NewValue is not ICommand comando)
         {
-            elemento.Loaded += AlCargar;
+            return;
+        }
+
+        elemento.Loaded += AlCargar;
+
+        if (elemento.IsLoaded && comando.CanExecute(null))
+        {
+            comando.Execute(null);
         }
     }
 

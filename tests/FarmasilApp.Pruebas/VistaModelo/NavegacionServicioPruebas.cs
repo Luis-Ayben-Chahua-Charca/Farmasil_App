@@ -79,6 +79,37 @@ public class NavegacionServicioPruebas
     }
 
     [Fact]
+    [Trait("Hallazgo", "HAL-056")]
+    public void NavegarAlModuloAbiertoConservaSuVistaModeloSinAvisar()
+    {
+        var navegacion = CrearServicio();
+        navegacion.NavegarA<PantallaA>();
+        var abierta = navegacion.Actual;
+        var notificadas = new List<string?>();
+        navegacion.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        navegacion.NavegarA<PantallaA>();
+
+        Assert.Same(abierta, navegacion.Actual);
+        Assert.Empty(notificadas);
+    }
+
+    [Fact]
+    [Trait("Hallazgo", "HAL-056")]
+    public void NavegarAOtroModuloCreaSuVistaModeloYAvisa()
+    {
+        var navegacion = CrearServicio();
+        navegacion.NavegarA<PantallaA>();
+        var notificadas = new List<string?>();
+        navegacion.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
+
+        navegacion.NavegarA<PantallaB>();
+
+        Assert.IsType<PantallaB>(navegacion.Actual);
+        Assert.Equal(new[] { nameof(INavegacionServicio.Actual) }, notificadas);
+    }
+
+    [Fact]
     public void NavegarAUnaPantallaNoRegistradaFalla()
     {
         var navegacion = CrearServicio();
