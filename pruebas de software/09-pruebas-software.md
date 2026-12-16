@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 17.00 |
-| Fecha | 11/12/2026 |
+| Versión | 18.00 |
+| Fecha | 16/12/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 18.00.** Issue #225 (DEC-096): en USR, PRV, INV y LOT las filas de consulta, actualización y baja cargan y seleccionan solo en la tabla del módulo; las tarjetas se retiran. No se añaden filas: siguen siendo 276 casos.
+>
 > **Versión 17.00.** Issue #217 (DEC-093, OBS-035): la fila de ESP-0042 agrega el caso de búsqueda parcial por número de lote. No se añaden filas: siguen siendo 276 casos.
 >
 > **Versión 16.00.** Subsanación del PR #199 / issue #107 (DEC-090): se precisa la descarga del borrador PDF desde la previsualización, sin registro implícito, y la comunicación de errores de recarga tras actualizar o anular. No se añaden filas: siguen siendo 276 casos definidos, distintos de las ejecuciones unitarias.
@@ -128,12 +130,12 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Partición sobre el precio: positivo, cero, negativo y no numérico; y sobre el nombre vacío. | T-001 |
 |  |  | Verificar que el identificador se genere automáticamente y se muestre sin permitir edición. | T-004 |
 |  |  | Verificar que un medicamento recién creado, sin remesas, no se ofrezca en el módulo de ventas. | T-006 |
-| ESP-0006 | Consulta del producto de inventario (Leer) | Camino básico: búsqueda por identificador o nombre mediante **INV-SRH-PRODUCTO**, aplicación opcional de filtros por proveedor y categoría, y despliegue del resultado con stock físico en las tarjetas **INV-CRD-PRODUCTO** de **INV-PNL-CATALOGO** y en **INV-TBL-PRODUCTOS**; seleccionar una tarjeta con **INV-BTN-SELECCIONAR-PRODUCTO** o una fila carga la ficha. | T-002 |
+| ESP-0006 | Consulta del producto de inventario (Leer) | Camino básico: búsqueda por identificador o nombre mediante **INV-SRH-PRODUCTO**, aplicación opcional de filtros por proveedor y categoría, y despliegue del resultado con stock físico en **INV-TBL-PRODUCTOS**; seleccionar una fila carga la ficha. | T-002 |
 |  |  | Partición sobre los criterios: identificador existente e inexistente, nombre parcial, proveedor, categoría mediante `accion_terapeutica`, combinación de filtros y filtros vacíos. | T-001 |
 |  |  | Verificar que el stock físico se obtenga mediante **VW_STOCK_FISICO**, corresponda a la suma de las existencias de todas las remesas y que un medicamento sin remesas muestre stock 0. | T-006 |
 |  |  | Crear una segunda remesa y verificar que el stock físico se actualice sin duplicar la fila del producto. | T-007 |
 |  |  | Con una remesa bloqueada y otra vencida, verificar que el stock mostrado sea el físico (incluye ambas), distinto del stock vendible. | T-006 |
-| ESP-0007 | Actualización del producto de inventario (Actualizar) | Camino básico: seleccionar producto (en su tarjeta con **INV-BTN-SELECCIONAR-PRODUCTO** o en una fila de **INV-TBL-PRODUCTOS**), iniciar la edición, modificar los campos de catálogo y confirmar los cambios mediante **INV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
+| ESP-0007 | Actualización del producto de inventario (Actualizar) | Camino básico: seleccionar producto en una fila de **INV-TBL-PRODUCTOS**, iniciar la edición, modificar los campos de catálogo y confirmar los cambios mediante **INV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
 |  |  | Verificar que el identificador permanezca inalterado y que las referencias desde lotes y restricciones sigan siendo válidas. | T-007 |
 |  |  | Modificar el precio y verificar que las ventas ya registradas conserven el precio vigente al momento de la venta. | T-006 |
 | ESP-0008 | Eliminación del producto de inventario (Eliminar) | Camino básico: seleccionar producto, confirmar y verificar la baja aplicada. | T-002 |
@@ -293,7 +295,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Verificar que el campo de contraseña enmascare el contenido y que la tabla de la interfaz no tenga columna de contraseña. | T-012 |
 |  |  | Crear una cuenta 'Activo' y verificar que pueda iniciar sesión; crearla 'Inactivo' y verificar que no pueda. | T-006 |
 |  |  | Crear dos cuentas con la misma contraseña y verificar que sus hashes almacenados sean distintos, lo que confirma la sal individual. | T-012 |
-| ESP-0034 | Consulta de usuarios (Leer) | Camino básico: aplicar filtros por nombre y rol y desplegar el resultado en las tarjetas y en la tabla, sin mostrar el identificador. | T-002 |
+| ESP-0034 | Consulta de usuarios (Leer) | Camino básico: aplicar filtros por nombre y rol y desplegar el resultado en **USR-TBL-USUARIOS**, sin mostrar el identificador. | T-002 |
 |  |  | Inspeccionar la respuesta y verificar que no incluya el campo de contraseña ni su hash. | T-012 |
 |  |  | Verificar que el resultado muestre el estado de cada cuenta, para distinguir activas de dadas de baja. | T-004 |
 | ESP-0035 | Actualización de usuario (Actualizar) | Camino básico: seleccionar cuenta, modificar nombre, rol o estado y confirmar. | T-002 |
@@ -321,7 +323,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Verificar que un RUC con ceros a la izquierda se conserve íntegro, dado que el campo es de texto. | T-004 |
 |  |  | Registrar un proveedor 'Activo' y verificar que aparezca en los combos de inventario y devoluciones. | T-006 |
 |  |  | Registrar un proveedor sin teléfono y verificar que la operación se complete, por ser campo opcional. | T-001 |
-| ESP-0038 | Consulta de proveedores (Leer) | Camino básico: buscar por RUC o razón social en **PRV-SRH-PROVEEDOR**, aplicar opcionalmente **PRV-CMB-FILTRO-ESTADO** y desplegar el resultado en **PRV-TBL-PROVEEDORES** (con teléfono) y en **PRV-PNL-PROVEEDORES**. | T-002 |
+| ESP-0038 | Consulta de proveedores (Leer) | Camino básico: buscar por RUC o razón social en **PRV-SRH-PROVEEDOR**, aplicar opcionalmente **PRV-CMB-FILTRO-ESTADO** y desplegar el resultado en **PRV-TBL-PROVEEDORES** (con teléfono); seleccionar una fila carga la ficha. | T-002 |
 |  |  | Partición sobre los criterios: RUC exacto, razón social parcial, estado 'Activo', estado 'Inactivo', búsqueda combinada con estado, sin criterios (lista todos) y sin resultados. | T-001 |
 | ESP-0039 | Actualización de proveedor (Actualizar) | Camino básico: seleccionar proveedor, iniciar la edición con **PRV-BTN-ACTUALIZAR-PROVEEDOR**, modificar sus datos en la ficha y confirmar con **PRV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
 |  |  | Intentar asignar un RUC que ya pertenece a otro proveedor y verificar el rechazo. | T-001 |
@@ -345,10 +347,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Registrar tres remesas del mismo medicamento con vencimientos distintos y verificar que coexistan sin duplicar la fila del producto. | T-006 |
 |  |  | Verificar que el stock físico del medicamento se incremente en las unidades recibidas. | T-006 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
-| ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en las tarjetas **LOT-CRD-REMESA** de **LOT-PNL-REMESAS** y en **LOT-TBL-LOTES**; seleccionar una tarjeta o una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
+| ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
 |  |  | Verificar que el resultado se muestre ordenado por vencimiento ascendente, como contraparte visual del criterio FEFO. | T-004 |
 |  |  | Partición sobre el filtro de estado: 'Disponible', 'Bloqueado por devolucion', 'Agotado' y sin filtro. | T-001 |
-| ESP-0043 | Actualización de remesa (Actualizar) | Camino básico: seleccionar remesa (en una tarjeta **LOT-CRD-REMESA** o en una fila de **LOT-TBL-LOTES**), modificar lote, vencimiento, existencias o proveedor, y confirmar. | T-002 |
+| ESP-0043 | Actualización de remesa (Actualizar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, modificar lote, vencimiento, existencias o proveedor, y confirmar. | T-002 |
 |  |  | Verificar que el medicamento esté en solo lectura y que no exista ruta alguna para reasignar la remesa a otro. | T-012 |
 |  |  | Reducir las existencias por debajo de lo comprometido en una devolución pendiente y verificar que se cancele la operación. | T-006 |
 |  |  | Intentar asignar un número de lote que ya existe para el mismo medicamento y verificar el rechazo. | T-001 |
@@ -356,7 +358,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Verificar que el estado se muestre en solo lectura y que no exista ruta para modificarlo. | T-012 |
 |  |  | Cambiar la fecha de vencimiento a una fecha pasada y verificar el rechazo; editar otro campo de una remesa ya vencida sin tocar su fecha y verificar que se acepte. | T-001 |
 |  |  | Cambiar el proveedor de una remesa que figura en una orden de devolución (de cualquier estado) y verificar el rechazo; cambiarlo en una remesa sin devoluciones y verificar que se acepte. | T-001 |
-| ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa (en una tarjeta **LOT-CRD-REMESA** o en una fila de **LOT-TBL-LOTES**), confirmar y verificar la baja aplicada. | T-002 |
+| ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, confirmar y verificar la baja aplicada. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, con movimientos, sin movimientos y confirmación negativa. | T-003 |
 |  |  | Intentar dar de baja una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
 |  |  | Dar de baja una remesa con ventas y verificar que se aplique baja lógica con estado 'Agotado' y existencias en cero. | T-006 |

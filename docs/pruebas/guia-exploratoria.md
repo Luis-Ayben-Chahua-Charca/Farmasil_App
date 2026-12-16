@@ -2,7 +2,7 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.03 |
+| Versión | 03.04 |
 | Fecha | 16/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
@@ -17,6 +17,7 @@
 | 03.01 | 02/12/2026 | Issue #93: se alinea con `main` antes de la sesión. El menú pasa a diez módulos (Lotes, Restricciones de venta y Devoluciones a proveedores) y aparece el aviso de vencimientos sobre el contenido. Las cuatro pantallas de esta guía y los datos de prueba no cambian. |
 | 03.02 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102), y tras un rechazo el cursor vuelve a la contraseña (HAL-003). |
 | 03.03 | 16/12/2026 | Issue #237: los botones del menú tienen identificador, `<MOD>-MNU-MODULO`, y el del módulo abierto queda marcado (DEC-105, HAL-057). |
+| 03.04 | 16/12/2026 | Issue #225 (DEC-096): en USR, PRV, INV y PAG la tabla es la única lista de resultados; se quitan las tarjetas de la revisión común, de los recorridos y de las tablas de controles, y E1 queda resuelto. |
 
 ## Propósito
 
@@ -101,7 +102,7 @@ Se aplica a cualquier pantalla, antes de su recorrido. Para leer el identificado
 | --- | --- | --- |
 | Identificadores | Cada control que nombra la especificación existe y su `AutomationId` es exactamente el de la [guía de nomenclatura](../../diseno/06-guia-nomenclatura-mockups.md). No hay controles con identificadores inventados. | DEC-060 |
 | Búsqueda y filtros | El buscador se llama `<MOD>-SRH-…` y los filtros de lista cerrada `<MOD>-CMB-FILTRO-…`. Cada filtro permite volver a «Todos». Sin criterios, la consulta hace lo que dice su especificación. | DEC-061 |
-| Tarjetas y tabla | Las tarjetas (`<MOD>-CRD-…` dentro de `<MOD>-PNL-…`) y la tabla (`<MOD>-TBL-…`) muestran el mismo resultado. Seleccionar una tarjeta o una fila carga la ficha. | DEC-062 |
+| Lista de resultados | La tabla (`<MOD>-TBL-…`) es la única lista: no hay tarjetas en estos cuatro módulos. Seleccionar una fila carga la ficha. | DEC-096 |
 | Actualización | La actualización tiene dos pasos: el botón que la inicia y `<MOD>-BTN-CONFIRMAR-ACTUALIZACION`, con el rótulo «Guardar cambios». | DEC-046 |
 | Baja | La baja pide confirmación en el modal `<MOD>-MDL-CONFIRMAR-ELIMINACION`, con el texto `<MOD>-TXT-MSJ` exacto de la especificación y los botones `<MOD>-BTN-CONFIRMAR-SI` («Sí, Confirmar Acción») y `<MOD>-BTN-CONFIRMAR-NO` («Cancelar»). Escape cancela y Enter no confirma. | DEC-047 |
 | Mensajes | Los mensajes de éxito y de las reglas de negocio son los de la especificación, palabra por palabra. Cuando la especificación no fija el texto, el mensaje es claro y no muestra detalles técnicos. | Especificación de la operación |
@@ -138,7 +139,7 @@ Administrador: las cuatro operaciones. Técnico: solo la consulta (ESP-0006); cr
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Consulta (ESP-0006) | Sin criterios: 7 productos. Buscar «ibu» (parcial), el ID 3 (exacto), el proveedor Laboratorios del Pacífico y la acción terapéutica «Antiinflamatorio», por separado y combinados. Tarjetas y tabla muestran lo mismo. Omeprazol 20 mg muestra stock físico 0. Seleccionar una tarjeta o una fila carga la ficha. | | INV-01 |
+| Consulta (ESP-0006) | Sin criterios: 7 productos. Buscar «ibu» (parcial), el ID 3 (exacto), el proveedor Laboratorios del Pacífico y la acción terapéutica «Antiinflamatorio», por separado y combinados. Omeprazol 20 mg muestra stock físico 0. Seleccionar una fila carga la ficha. | | INV-01 |
 | Alta (ESP-0005) | Crear «Cetirizina 10 mg», «Antihistaminico», precio 3.50, Droguería Andina, stock mínimo 5: `Producto registrado correctamente`, ID generado y estado 'Disponible'. Probar también nombre vacío, precio negativo, precio con letras y stock mínimo negativo. El combo de proveedor no ofrece Proveedor Inactivo SAC. | | INV-02 |
 | Actualización (ESP-0007) | Seleccionar Amoxicilina 500 mg, «Actualizar producto», cambiar el precio a 7.00 y «Guardar cambios»: `Producto actualizado correctamente`; el ID no cambia. | | INV-03 |
 | Baja (ESP-0008) | Con «Cetirizina 10 mg» (sin remesas): confirmar y el producto desaparece. Con Paracetamol 500 mg (con remesas): queda 'Descontinuado'. En el modal, Cancelar y Escape no cambian nada; Enter no confirma. | | INV-04, INV-05 |
@@ -147,7 +148,7 @@ Administrador: las cuatro operaciones. Técnico: solo la consulta (ESP-0006); cr
 | Control | Rótulo o uso |
 | --- | --- |
 | `INV-SRH-PRODUCTO`, `INV-CMB-FILTRO-PROVEEDOR`, `INV-CMB-FILTRO-ACCION-TERAPEUTICA`, `INV-BTN-LEER-PRODUCTO` | Búsqueda, filtros y «Buscar». |
-| `INV-PNL-CATALOGO`, `INV-CRD-PRODUCTO`, `INV-BTN-SELECCIONAR-PRODUCTO`, `INV-TBL-PRODUCTOS` | Tarjetas con «Seleccionar» y tabla. |
+| `INV-TBL-PRODUCTOS` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `INV-LBL-ID-PRODUCTO`, `INV-TXT-NOMBRE-PRODUCTO`, `INV-TXT-ACCION-TERAPEUTICA`, `INV-NUM-PRECIO-PRODUCTO`, `INV-CMB-PROVEEDOR`, `INV-NUM-STOCK-MINIMO` | Ficha; el ID es de solo lectura. |
 | `INV-BTN-CREAR-PRODUCTO`, `INV-BTN-ACTUALIZAR-PRODUCTO`, `INV-BTN-CONFIRMAR-ACTUALIZACION`, `INV-BTN-ELIMINAR-PRODUCTO` | «Crear producto», «Actualizar producto», «Guardar cambios» y «Dar de baja». |
 
@@ -175,7 +176,7 @@ Solo el Administrador.
 | Control | Rótulo o uso |
 | --- | --- |
 | `PRV-SRH-PROVEEDOR`, `PRV-CMB-FILTRO-ESTADO`, `PRV-BTN-LEER-PROVEEDOR` | Búsqueda, filtro de estado y «Buscar». |
-| `PRV-PNL-PROVEEDORES`, `PRV-CRD-PROVEEDOR`, `PRV-TBL-PROVEEDORES` | Tarjetas y tabla. La vista agrega `PRV-BTN-SELECCIONAR-PROVEEDOR`, que la guía no define (ver [E1](#hallazgos-de-la-revision-estatica)). |
+| `PRV-TBL-PROVEEDORES` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `PRV-TXT-RUC`, `PRV-TXT-RAZON-SOCIAL`, `PRV-TXT-TELEFONO`, `PRV-CMB-ESTADO-PROVEEDOR` | Ficha. |
 | `PRV-BTN-CREAR-PROVEEDOR`, `PRV-BTN-ACTUALIZAR-PROVEEDOR`, `PRV-BTN-CONFIRMAR-ACTUALIZACION`, `PRV-BTN-ELIMINAR-PROVEEDOR` | «Crear proveedor», «Actualizar proveedor», «Guardar cambios» y «Dar de baja». |
 
@@ -195,7 +196,7 @@ Solo el Administrador.
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Consulta (ESP-0034) | Sin criterios: 2 cuentas. Buscar «admin» y filtrar por rol «Tecnico» y «Todos». Tarjetas y tabla muestran usuario, rol y estado; nunca la contraseña. Anota si la búsqueda es exacta o parcial (`ILA-0034-R01`). | | USR-01 |
+| Consulta (ESP-0034) | Sin criterios: 2 cuentas. Buscar «admin» y filtrar por rol «Tecnico» y «Todos». La tabla muestra usuario, rol y estado; nunca la contraseña. Anota si la búsqueda es exacta o parcial (`ILA-0034-R01`). | | USR-01 |
 | Alta (ESP-0033) | Crear `cajero_prueba`, una contraseña cualquiera, 'Tecnico', 'Activo': `Usuario registrado correctamente`. Probar nombre vacío, solo espacios, más de 50 caracteres y repetido con otras mayúsculas (`ADMIN_PRUEBA`). | | USR-02 |
 | Actualización (ESP-0035) | Seleccionar `cajero_prueba`, «Actualizar», cambiar el rol a 'Administrador' sin escribir contraseña y «Guardar cambios»: `Usuario actualizado correctamente` y la contraseña anterior sigue sirviendo. Con la cuenta de la sesión, cambiar su rol o estado: rechazo. | | USR-03 |
 | Baja (ESP-0036) | `admin_prueba` (la sesión): `No es posible dar de baja la cuenta con la que se encuentra abierta la sesión`. `cajero_prueba` (sin operaciones): confirmar y desaparece. `tecnico_prueba` (con ventas): confirmar y queda 'Inactivo'. Cancelar y Escape no cambian nada. | | USR-04, USR-05 |
@@ -204,7 +205,7 @@ Solo el Administrador.
 | Control | Rótulo o uso |
 | --- | --- |
 | `USR-SRH-USUARIO`, `USR-CMB-FILTRO-ROL`, `USR-BTN-LEER-USUARIO` | Búsqueda, filtro de rol y «Buscar». |
-| `USR-PNL-CUENTAS`, `USR-CRD-USUARIO`, `USR-TBL-USUARIOS` | Tarjetas (sin botón: se seleccionan con un clic) y tabla. |
+| `USR-TBL-USUARIOS` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `USR-TXT-NOMBRE-USUARIO`, `USR-PWD-CONTRASENA`, `USR-CMB-ROL`, `USR-CMB-ESTADO-USUARIO` | Ficha; la contraseña va enmascarada. |
 | `USR-BTN-CREAR-USUARIO`, `USR-BTN-ACTUALIZAR-USUARIO`, `USR-BTN-CONFIRMAR-ACTUALIZACION`, `USR-BTN-ELIMINAR-USUARIO` | «Crear», «Actualizar», «Guardar cambios» y «Eliminar». |
 
@@ -224,7 +225,7 @@ Administrador: las cuatro operaciones (#186). Técnico: solo la consulta (ESP-00
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Consulta (ESP-0018) | Sin criterios: 3 métodos. Buscar «ya» (parcial) y filtrar por «Activo», «Inactivo» y «Todos», solo y con texto. Tarjetas y tabla muestran lo mismo. | | PAG-01 |
+| Consulta (ESP-0018) | Sin criterios: 3 métodos. Buscar «ya» (parcial) y filtrar por «Activo», «Inactivo» y «Todos», solo y con texto. | | PAG-01 |
 | Alta (ESP-0017) | Crear «Plin», 'Activo': `Método de pago registrado correctamente`; aparece en el combo de método de la pantalla de Ventas. Probar nombre vacío, más de 50 caracteres y repetido («yape»). | | PAG-03 |
 | Actualización (ESP-0019) | Seleccionar «Plin», «Modificar», cambiarlo a 'Inactivo' y «Guardar cambios»: `Método de pago actualizado correctamente`; deja de ofrecerse en Ventas. Probar renombrarlo a «Efectivo»: rechazo. | | PAG-04 |
 | Baja (ESP-0020) | Tarjeta (sin ventas): confirmar y desaparece. Yape (con ventas): confirmar y queda 'Inactivo'. Cancelar y Escape no cambian nada. | | PAG-05, PAG-06 |
@@ -233,7 +234,7 @@ Administrador: las cuatro operaciones (#186). Técnico: solo la consulta (ESP-00
 | Control | Rótulo o uso |
 | --- | --- |
 | `PAG-SRH-METODO`, `PAG-CMB-FILTRO-ESTADO`, `PAG-BTN-LEER-METODO` | Búsqueda, filtro de estado y «Buscar». |
-| `PAG-PNL-METODOS-PAGO`, `PAG-CRD-METODO-PAGO`, `PAG-TBL-METODOS-PAGO` | Tarjetas y tabla. |
+| `PAG-TBL-METODOS-PAGO` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `PAG-TXT-METODO-PAGO`, `PAG-CMB-ESTADO-METODO` | Ficha. |
 | `PAG-BTN-CREAR-METODO`, `PAG-BTN-ACTUALIZAR-METODO`, `PAG-BTN-CONFIRMAR-ACTUALIZACION`, `PAG-BTN-ELIMINAR-METODO` | «Crear», «Modificar», «Guardar cambios» y «Eliminar». |
 
@@ -251,7 +252,7 @@ Revisión del XAML, las VistaModelos y los mensajes contra las especificaciones,
 
 | Código | Hallazgo | Estado |
 | --- | --- | --- |
-| E1 | La tarjeta de Proveedores tiene un botón «Seleccionar» con `PRV-BTN-SELECCIONAR-PROVEEDOR`, que no está en la guía de nomenclatura. ESP-0038 a ESP-0040 seleccionan el proveedor en `PRV-TBL-PROVEEDORES` o en `PRV-PNL-PROVEEDORES`, sin botón (DEC-060). | Confirmado en el código: registrar como issue. |
+| E1 | La tarjeta de Proveedores tiene un botón «Seleccionar» con `PRV-BTN-SELECCIONAR-PROVEEDOR`, que no está en la guía de nomenclatura. ESP-0038 a ESP-0040 seleccionan el proveedor en `PRV-TBL-PROVEEDORES` o en `PRV-PNL-PROVEEDORES`, sin botón (DEC-060). | Resuelto por DEC-096 (HAL-015): se retiran las tarjetas de Proveedores y su botón. |
 | C1 | En las capturas, las tablas de Inventario y de Proveedores muestran una o dos filas con la ventana a su tamaño normal. | Confirmar en la sesión. |
 | C2 | En las capturas, la columna «Estado» de la tabla de Usuarios queda cortada a la derecha. | Confirmar en la sesión. |
 
