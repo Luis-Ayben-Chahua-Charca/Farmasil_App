@@ -5,7 +5,8 @@ namespace FarmasilApp.Pruebas.VEN;
 
 /// <summary>
 /// Doble de <see cref="IVentasRepositorio"/> que imita la transacción: la venta queda en <see cref="Confirmadas"/> solo si
-/// la operación termina sin excepción; si lanza, se cuenta en <see cref="Revertidas"/> y no queda nada.
+/// la operación termina sin excepción; si lanza, se cuenta en <see cref="Revertidas"/> y no queda nada. Para la lectura
+/// (ESP-0002, <see cref="IVentas"/>) devuelve <see cref="Guardadas"/>, a las que se suman las ventas confirmadas.
 /// </summary>
 internal sealed class RepositorioVentasFalso : IVentasRepositorio
 {
@@ -20,6 +21,59 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
     /// <summary>Si es verdadero, <c>Registrar</c> falla como una base caída.</summary>
     public bool FallarAlRegistrar { get; set; }
 
+    /// <summary>Ventas que ya están en la base, como las de <c>database/002_datos_prueba.sql</c>.</summary>
+    public List<VentaGuardada> Guardadas { get; } = new();
+
+    /// <summary>Intervalos pedidos a <see cref="Consultar"/>.</summary>
+    public List<(DateTime? Desde, DateTime? Hasta)> Consultas { get; } = new();
+
+    /// <summary>Si es verdadero, la lectura falla como una base caída.</summary>
+    public bool FallarAlLeer { get; set; }
+
+    public IReadOnlyList<VentaGuardada> Consultar(DateTime? desde, DateTime? hasta)
+    {
+        Consultas.Add((desde, hasta));
+        ExigirLectura();
+        return Guardadas
+            .Where(venta => (desde is null || venta.FechaHora >= desde) && (hasta is null || venta.FechaHora < hasta))
+            .OrderBy(venta => venta.IdVenta)
+            .ToArray();
+    }
+
+    public VentaGuardada? Obtener(int idVenta)
+    {
+        ExigirLectura();
+        return Guardadas.SingleOrDefault(venta => venta.IdVenta == idVenta);
+    }
+
+    public IReadOnlyList<int> LotesVendidos()
+    {
+        ExigirLectura();
+        return Guardadas.SelectMany(venta => venta.Lineas).Select(linea => linea.IdLote).Distinct().Order().ToArray();
+    }
+
+    /// <summary>Agrega una venta guardada con una línea por remesa: (id_lote, cantidad, precio).</summary>
+    public VentaGuardada Guardar(int idVenta, DateTime fechaHora, params (int IdLote, int Cantidad, decimal Precio)[] lineas)
+    {
+        var venta = new VentaGuardada(
+            idVenta,
+            fechaHora,
+            lineas.Sum(linea => linea.Cantidad * linea.Precio),
+            1,
+            2,
+            lineas.Select(linea => new LineaGuardada(linea.IdLote, linea.Cantidad, linea.Precio)).ToArray());
+        Guardadas.Add(venta);
+        return venta;
+    }
+
+    private void ExigirLectura()
+    {
+        if (FallarAlLeer)
+        {
+            throw new InvalidOperationException("Falla simulada de la base: Secreto");
+        }
+    }
+
     public T EjecutarTransaccion<T>(Func<IVentasUnidadTrabajo, T> operacion)
     {
         ArgumentNullException.ThrowIfNull(operacion);
@@ -32,6 +86,13 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
             if (unidad.Registrada is { } registrada)
             {
                 Confirmadas.Add(registrada);
+                Guardadas.Add(new VentaGuardada(
+                    registrada.Item1,
+                    registrada.Item2.FechaHora,
+                    registrada.Item2.MontoTotal,
+                    registrada.Item2.IdMetodoPago,
+                    registrada.Item2.IdUsuario,
+                    registrada.Item2.Lineas.Select(l => new LineaGuardada(l.IdLote, l.Cantidad, l.PrecioUnitario)).ToArray()));
             }
 
             return resultado;
@@ -110,7 +171,17 @@ internal sealed class LotesVentaFalso : ILotes
             .ToArray();
     }
 
-    public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote) => _base.DatosRemesas(idsLote);
+    /// <summary>Cada llamada a <see cref="DatosRemesas"/>, con los identificadores pedidos.</summary>
+    public List<int[]> ConsultasDatosRemesas { get; } = new();
+
+    /// <summary>Remesas que <see cref="DatosRemesas"/> no devuelve, como si se hubieran borrado.</summary>
+    public HashSet<int> SinDatos { get; } = new();
+
+    public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote)
+    {
+        ConsultasDatosRemesas.Add(idsLote.ToArray());
+        return _base.DatosRemesas(idsLote).Where(r => !SinDatos.Contains(r.IdLote)).ToArray();
+    }
 
     public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => _base.RemesasDevolvibles(idProveedor);
 
