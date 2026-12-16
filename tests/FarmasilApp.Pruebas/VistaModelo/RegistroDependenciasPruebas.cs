@@ -105,6 +105,38 @@ public class RegistroDependenciasPruebas
     }
 
     [Fact]
+    [Trait("Decision", "DEC-105")]
+    public void CadaModuloDelMenuSeIdentificaConElPrefijoDeSuModulo()
+    {
+        // Prefijos oficiales de la guía de nomenclatura, por pantalla que abre cada opción del menú.
+        var equivalencias = new Dictionary<Type, string>
+        {
+            [typeof(VentaViewModel)] = "VEN",
+            [typeof(ComprobantesViewModel)] = "DOC",
+            [typeof(InventarioViewModel)] = "INV",
+            [typeof(LotesViewModel)] = "LOT",
+            [typeof(AlertasViewModel)] = "ALV",
+            [typeof(MetodosPagoViewModel)] = "PAG",
+            [typeof(RestriccionesViewModel)] = "RES",
+            [typeof(UsuariosViewModel)] = "USR",
+            [typeof(ProveedoresViewModel)] = "PRV",
+            [typeof(DevolucionesViewModel)] = "DEV",
+        };
+        using var proveedor = CrearProveedor();
+
+        var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
+
+        Assert.Equal(10, modulos.Length);
+        Assert.All(modulos, modulo =>
+        {
+            Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);
+            Assert.True(equivalencias.TryGetValue(modulo.Pantalla, out var prefijo), modulo.Nombre);
+            Assert.Equal($"{prefijo}-MNU-MODULO", modulo.AutomationId);
+        });
+        Assert.Equal(modulos.Length, modulos.Select(modulo => modulo.AutomationId).Distinct().Count());
+    }
+
+    [Fact]
     public void LaVentanaPrincipalArrancaEnElInicioDeSesion()
     {
         using var proveedor = CrearProveedor();

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Seguridad;
@@ -261,7 +262,7 @@ public class MainViewModelPruebas
     {
         using var proveedor = CrearProveedor(
             out _,
-            servicios => servicios.AgregarModuloNavegable<PantallaPruebaViewModel>("Módulo de prueba", Rol.Tecnico));
+            servicios => servicios.AgregarModuloNavegable<PantallaPruebaViewModel>("PRU", "Módulo de prueba", Rol.Tecnico));
         var principal = proveedor.GetRequiredService<MainViewModel>();
 
         await IniciarSesionAsync(principal, "tecnico");
@@ -275,8 +276,124 @@ public class MainViewModelPruebas
     [Trait("Tecnica", "T-012")]
     public void UnModuloSinRolesNoSePuedeRegistrar()
     {
-        Assert.Throws<ArgumentException>(() => new ModuloMenu("Sin roles", () => { }));
+        Assert.Throws<ArgumentException>(
+            () => new ModuloMenu("PRU", "Sin roles", typeof(PantallaPruebaViewModel), () => { }));
     }
+
+    [Theory]
+    [Trait("Decision", "DEC-105")]
+    [InlineData("")]
+    [InlineData("ve")]
+    [InlineData("VENT")]
+    [InlineData("V1N")]
+    public void UnModuloConUnPrefijoInvalidoNoSePuedeRegistrar(string prefijo)
+    {
+        Assert.Throws<ArgumentException>(
+            () => new ModuloMenu(prefijo, "Módulo", typeof(PantallaPruebaViewModel), () => { }, Rol.Tecnico));
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-105")]
+    public void LaPantallaDelModuloDebeSerUnaVistaModelo()
+    {
+        Assert.Throws<ArgumentException>(
+            () => new ModuloMenu("PRU", "Módulo", typeof(string), () => { }, Rol.Tecnico));
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-105")]
+    public async Task CadaOpcionDelMenuLlevaElIdentificadorDeSuModulo()
+    {
+        using var proveedor = CrearProveedor(out _);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+
+        await IniciarSesionAsync(principal, "tecnico");
+
+        Assert.Equal("VEN-MNU-MODULO", Assert.Single(principal.Modulos, m => m.Nombre == "Ventas").AutomationId);
+        Assert.Equal("USR-MNU-MODULO", Assert.Single(principal.Modulos, m => m.Nombre == "Usuarios").AutomationId);
+    }
+
+    [Theory]
+    [Trait("Hallazgo", "HAL-057")]
+    [InlineData("admin")]
+    [InlineData("tecnico")]
+    public async Task AlIniciarSesionSoloVentasQuedaAbierto(string usuario)
+    {
+        using var proveedor = CrearProveedor(out _);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+
+        await IniciarSesionAsync(principal, usuario);
+
+        Assert.Equal(new[] { "Ventas" }, Abiertos(principal));
+    }
+
+    [Fact]
+    [Trait("Hallazgo", "HAL-057")]
+    public async Task AlNavegarSoloElModuloAbiertoQuedaMarcado()
+    {
+        using var proveedor = CrearProveedor(out _);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        await IniciarSesionAsync(principal, "admin");
+        var avisos = new List<string?>();
+        var lotes = Assert.Single(principal.Modulos, m => m.Nombre == "Lotes");
+        lotes.PropertyChanged += (_, e) => avisos.Add(e.PropertyName);
+
+        lotes.AbrirCommand.Execute(null);
+        Assert.Equal(new[] { "Lotes" }, Abiertos(principal));
+        Assert.Contains(nameof(ModuloMenuViewModel.Abierto), avisos);
+
+        Assert.Single(principal.Modulos, m => m.Nombre == "Usuarios").AbrirCommand.Execute(null);
+        Assert.Equal(new[] { "Usuarios" }, Abiertos(principal));
+        Assert.False(lotes.Abierto);
+    }
+
+    [Fact]
+    [Trait("Hallazgo", "HAL-057")]
+    public async Task PulsarDeNuevoElModuloAbiertoConservaLaMarca()
+    {
+        using var proveedor = CrearProveedor(out _);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        await IniciarSesionAsync(principal, "admin");
+        var lotes = Assert.Single(principal.Modulos, m => m.Nombre == "Lotes");
+        lotes.AbrirCommand.Execute(null);
+
+        lotes.AbrirCommand.Execute(null);
+
+        Assert.Equal(new[] { "Lotes" }, Abiertos(principal));
+    }
+
+    [Fact]
+    [Trait("Hallazgo", "HAL-057")]
+    public async Task VerAlertasMarcaElModuloDeAlertas()
+    {
+        using var proveedor = CrearProveedor(out _, servicios => servicios.AddSingleton<CanalAvisosVencimientos>());
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        proveedor.GetRequiredService<CanalAvisosVencimientos>().Publicar(new AvisoVencimientos(
+            2, new DateOnly(2027, 1, 26), new DateTimeOffset(2026, 12, 16, 9, 0, 0, TimeSpan.Zero)));
+        await IniciarSesionAsync(principal, "tecnico");
+
+        principal.AbrirAvisoVencimientosCommand.Execute(null);
+
+        Assert.Equal(new[] { "Alertas de vencimiento" }, Abiertos(principal));
+    }
+
+    [Fact]
+    [Trait("Hallazgo", "HAL-057")]
+    public async Task DespuesDeCerrarSesionElMenuNuevoMarcaVentas()
+    {
+        using var proveedor = CrearProveedor(out _);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        await IniciarSesionAsync(principal, "admin");
+        Assert.Single(principal.Modulos, m => m.Nombre == "Lotes").AbrirCommand.Execute(null);
+        principal.CerrarSesionCommand.Execute(null);
+
+        await IniciarSesionAsync(principal, "tecnico");
+
+        Assert.Equal(new[] { "Ventas" }, Abiertos(principal));
+    }
+
+    private static string[] Abiertos(MainViewModel principal) =>
+        principal.Modulos.Where(modulo => modulo.Abierto).Select(modulo => modulo.Nombre).ToArray();
 
     private static async Task IniciarSesionAsync(MainViewModel principal, string usuario)
     {
@@ -321,8 +438,9 @@ public class MainViewModelPruebas
     }
 
     /// <summary>
-    /// Navegación de prueba: anota el destino y solo crea la pantalla de inicio de sesión, que es la única cuyo
-    /// objeto necesita la ventana principal. Las demás pantallas dependen de repositorios y servicios que no hacen falta aquí.
+    /// Navegación de prueba: anota el destino y solo crea de verdad la pantalla de inicio de sesión, que es la única
+    /// cuyo objeto necesita la ventana principal. Las demás pantallas dependen de repositorios y servicios que no hacen
+    /// falta aquí: se deja un objeto de su tipo sin construir, que basta para saber qué módulo está abierto (HAL-057).
     /// </summary>
     private sealed class NavegacionFalsa : INavegacionServicio
     {
@@ -340,7 +458,7 @@ public class MainViewModelPruebas
             Destino = typeof(TViewModel);
             Actual = typeof(TViewModel) == typeof(InicioSesionViewModel)
                 ? Proveedor?.GetRequiredService<TViewModel>()
-                : null;
+                : (ViewModelBase)RuntimeHelpers.GetUninitializedObject(typeof(TViewModel));
 
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Actual)));
         }

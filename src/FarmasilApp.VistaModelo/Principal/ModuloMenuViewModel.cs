@@ -6,14 +6,20 @@ namespace FarmasilApp.VistaModelo.Principal;
 /// <summary>
 /// Opción del menú principal para el rol de la sesión. Todos los módulos aparecen en el menú, pero solo se
 /// pueden abrir con los roles que la matriz de permisos les concede. Para los demás la opción queda
-/// deshabilitada y <see cref="Motivo"/> explica por qué (RNF-0006, condición 4; DEC-075).
+/// deshabilitada y <see cref="Motivo"/> explica por qué (RNF-0006, condición 4; DEC-075). <see cref="Abierto"/> marca
+/// el módulo que está en pantalla (HAL-057).
 /// </summary>
-public sealed class ModuloMenuViewModel
+public sealed class ModuloMenuViewModel : ViewModelBase
 {
+    private readonly Type _pantalla;
+    private bool _abierto;
+
     public ModuloMenuViewModel(ModuloMenu modulo, Rol rolDeLaSesion)
     {
         ArgumentNullException.ThrowIfNull(modulo);
 
+        _pantalla = modulo.Pantalla;
+        AutomationId = modulo.AutomationId;
         Nombre = modulo.Nombre;
         Habilitado = modulo.PuedeAbrirsePara(rolDeLaSesion);
         Motivo = Habilitado ? null : $"Solo disponible para {DescribirRoles(modulo.RolesPermitidos)}.";
@@ -31,9 +37,22 @@ public sealed class ModuloMenuViewModel
             () => Habilitado);
     }
 
+    /// <summary>Identificador del botón para UI Automation, <c>&lt;MOD&gt;-MNU-MODULO</c> (DEC-105).</summary>
+    public string AutomationId { get; }
+
     public string Nombre { get; }
 
     public bool Habilitado { get; }
+
+    /// <summary>Si el módulo es el que está en pantalla; el menú lo distingue de los demás (HAL-057).</summary>
+    public bool Abierto
+    {
+        get => _abierto;
+        private set => Establecer(ref _abierto, value);
+    }
+
+    /// <summary>Marca el módulo como abierto si <paramref name="actual"/> es su pantalla, y lo desmarca si no.</summary>
+    public void MarcarSegun(ViewModelBase? actual) => Abierto = actual?.GetType() == _pantalla;
 
     /// <summary>Por qué el rol de la sesión no puede abrir el módulo; <c>null</c> si puede.</summary>
     public string? Motivo { get; }

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.VistaModelo.ALV;
@@ -44,6 +45,7 @@ public class MainViewModel : ViewModelBase
         _modulosRegistrados = modulosRegistrados.ToArray();
         _contextoInterfaz = SynchronizationContext.Current;
         if (avisos is not null) avisos.AvisoPublicado += AlRecibirAviso;
+        Navegacion.PropertyChanged += AlCambiarPantalla;
 
         CerrarSesionCommand = new RelayCommand(CerrarSesion, () => HaySesion);
         AbrirAvisoVencimientosCommand = new RelayCommand(
@@ -110,6 +112,26 @@ public class MainViewModel : ViewModelBase
 
     public string Titulo => "FARMASIL";
 
+    private void AlCambiarPantalla(object? emisor, PropertyChangedEventArgs argumentos)
+    {
+        if (argumentos.PropertyName is nameof(INavegacionServicio.Actual) or null or "")
+        {
+            MarcarModuloAbierto();
+        }
+    }
+
+    /// <summary>
+    /// HAL-057: solo el módulo que está en pantalla queda marcado en el menú, también al iniciar sesión (DEC-102) y al
+    /// abrir Alertas desde el aviso de vencimientos.
+    /// </summary>
+    private void MarcarModuloAbierto()
+    {
+        foreach (var modulo in Modulos)
+        {
+            modulo.MarcarSegun(Navegacion.Actual);
+        }
+    }
+
     private void MostrarInicioSesion()
     {
         Navegacion.NavegarA<InicioSesionViewModel>();
@@ -138,6 +160,7 @@ public class MainViewModel : ViewModelBase
             .Select(modulo => new ModuloMenuViewModel(modulo, usuario.Rol))
             .ToArray();
         UsuarioSesion = $"{usuario.NombreUsuario} · {EtiquetasDominio.Rotulo(usuario.Rol)}";
+        MarcarModuloAbierto();
         NotificarSesion();
 
         // DEC-102: la sesión entra a Ventas, la operación diaria que los dos roles pueden abrir.

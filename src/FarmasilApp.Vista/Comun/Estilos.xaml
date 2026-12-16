@@ -11,6 +11,8 @@
     <SolidColorBrush x:Key="PincelSecundario" Color="#64748B" />
     <SolidColorBrush x:Key="PincelMenuSobre" Color="#20FFFFFF" />
     <SolidColorBrush x:Key="PincelMenuPresionado" Color="#40FFFFFF" />
+    <!-- DEC-105: el módulo abierto oscurece el fondo; el blanco sobre el azul bajaría el contraste del texto. -->
+    <SolidColorBrush x:Key="PincelMenuActivo" Color="#0A58CA" />
 
     <Style x:Key="EstiloVentanaPrincipal" TargetType="{x:Type Window}">
         <Setter Property="Background" Value="{StaticResource PincelFondoAplicacion}" />
@@ -45,9 +47,27 @@
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="Margin" Value="0,0,0,6" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="{StaticResource PincelSuperficie}" />
         <!-- Un módulo que el rol no puede usar se ve deshabilitado y explica el motivo al pasar el cursor
              (RNF-0006, condición 4; DEC-075). -->
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <!-- Plantilla propia: la de Windows pinta su propio resaltado con el puntero encima y taparía el fondo que
+             fijan los disparadores de este estilo. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{StaticResource PincelMenuSobre}" />
@@ -58,6 +78,15 @@
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.55" />
             </Trigger>
+            <!-- HAL-057 (DEC-105): el módulo en pantalla se distingue por el fondo, la barra lateral, la negrita y su
+                 estado para UI Automation, no solo por el color. Va después de los anteriores para ganarles con el
+                 puntero encima. Los botones sin la propiedad Abierto, como «Cerrar sesión», no lo activan. -->
+            <DataTrigger Binding="{Binding Abierto, FallbackValue=False}" Value="True">
+                <Setter Property="Background" Value="{StaticResource PincelMenuActivo}" />
+                <Setter Property="BorderThickness" Value="4,0,0,0" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="AutomationProperties.ItemStatus" Value="Abierto" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
