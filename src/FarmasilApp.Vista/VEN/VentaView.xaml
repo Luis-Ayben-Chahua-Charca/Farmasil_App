@@ -1,5 +1,6 @@
 <!--
     Pantalla de venta, ART-MKP-VEN-0001 (ESP-0001; DEC-066, DEC-067): catálogo, detalle del medicamento y detalle de la venta.
+    La pestaña «Ventas registradas» es la consulta de ESP-0002 (DEC-110).
     Cada componente lleva en AutomationProperties.AutomationId el identificador de la guía de nomenclatura (DEC-060).
     La pantalla no tiene lógica: todo se enlaza con VentaViewModel y el code-behind solo tiene el constructor.
     Fuera de alcance (C3 de DEC-067): Cancelar, los botones - y + de la tabla, Total Items, visor 3D, sugerencias y ubicación.
@@ -20,191 +21,282 @@
 
         <TextBlock Grid.Row="0" Text="Venta" FontSize="28" FontWeight="Bold" Margin="0,0,0,16"/>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.7*"/>
-                <ColumnDefinition Width="220"/>
-                <ColumnDefinition Width="1.7*"/>
-            </Grid.ColumnDefinitions>
+        <!-- Dos pestañas en la misma pantalla (DEC-110): la venta en curso y la consulta de ventas registradas (ESP-0002). -->
+        <TabControl Grid.Row="1">
+            <TabItem Header="Nueva venta" AutomationProperties.AutomationId="VEN-PNL-NUEVA-VENTA">
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.7*"/>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="1.7*"/>
+                    </Grid.ColumnDefinitions>
 
-            <!-- Vista del inventario: catálogo de medicamentos vendibles (ILotes, DEC-044). -->
-            <DockPanel Grid.Column="0" Margin="0,0,20,0">
-                <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="Catálogo" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <!-- Vista del inventario: catálogo de medicamentos vendibles (ILotes, DEC-044). -->
+                    <DockPanel Grid.Column="0" Margin="0,0,20,0">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="Catálogo" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
-                    <TextBlock Text="Medicamento"/>
-                    <comun:BusquedaComun AutomationProperties.AutomationId="VEN-SRH-PRODUCTO"
-                                         Style="{StaticResource EstiloBusquedaComun}"
-                                         ToolTip="Buscar por nombre"
-                                         Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Medicamento"/>
+                            <comun:BusquedaComun AutomationProperties.AutomationId="VEN-SRH-PRODUCTO"
+                                                 Style="{StaticResource EstiloBusquedaComun}"
+                                                 ToolTip="Buscar por nombre"
+                                                 Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"/>
 
-                    <TextBlock Text="Acción terapéutica" Margin="0,10,0,0"/>
-                    <comun:FiltroComun AutomationProperties.AutomationId="VEN-CMB-FILTRO-ACCION-TERAPEUTICA"
-                                       Style="{StaticResource EstiloFiltroComun}"
-                                       ItemsSource="{Binding AccionesTerapeuticas}"
-                                       SelectedItem="{Binding AccionSeleccionada}"/>
-                </StackPanel>
+                            <TextBlock Text="Acción terapéutica" Margin="0,10,0,0"/>
+                            <comun:FiltroComun AutomationProperties.AutomationId="VEN-CMB-FILTRO-ACCION-TERAPEUTICA"
+                                               Style="{StaticResource EstiloFiltroComun}"
+                                               ItemsSource="{Binding AccionesTerapeuticas}"
+                                               SelectedItem="{Binding AccionSeleccionada}"/>
+                        </StackPanel>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0" MaxHeight="420">
-                    <ItemsControl AutomationProperties.AutomationId="VEN-PNL-CATALOGO"
-                                  ItemsSource="{Binding Medicamentos}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
-                                        BorderBrush="#D0D0D0"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Padding="12"
-                                        Margin="0,0,10,10">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                                        <TextBlock Margin="0,5,0,0">
-                                            <Run Text="S/ "/>
-                                            <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
-                                        </TextBlock>
-                                        <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
-                                                Content="Añadir"
-                                                Margin="0,10,0,0"
-                                                Padding="10,4"
-                                                Command="{Binding DataContext.SeleccionarProductoCommand,
-                                                          RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                                CommandParameter="{Binding}"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0" MaxHeight="420">
+                            <ItemsControl AutomationProperties.AutomationId="VEN-PNL-CATALOGO"
+                                          ItemsSource="{Binding Medicamentos}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
+                                                BorderBrush="#D0D0D0"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="12"
+                                                Margin="0,0,10,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                <TextBlock Margin="0,5,0,0">
+                                                    <Run Text="S/ "/>
+                                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                                                </TextBlock>
+                                                <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
+                                                        Content="Añadir"
+                                                        Margin="0,10,0,0"
+                                                        Padding="10,4"
+                                                        Command="{Binding DataContext.SeleccionarProductoCommand,
+                                                                  RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
 
-            <!-- Detalle del medicamento elegido, con la remesa FEFO propuesta. -->
-            <StackPanel Grid.Column="1"
-                        AutomationProperties.AutomationId="VEN-PNL-DETALLE-MEDICAMENTO"
-                        Margin="0,0,20,0">
-                <TextBlock Text="Opciones de selección" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <!-- Detalle del medicamento elegido, con la remesa FEFO propuesta. -->
+                    <StackPanel Grid.Column="1"
+                                AutomationProperties.AutomationId="VEN-PNL-DETALLE-MEDICAMENTO"
+                                Margin="0,0,20,0">
+                        <TextBlock Text="Opciones de selección" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
-                <TextBlock Text="{Binding MedicamentoSeleccionado.Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding MedicamentoSeleccionado.AccionTerapeutica}" Foreground="Gray" TextWrapping="Wrap"/>
-                <TextBlock Margin="0,4,0,0">
-                    <TextBlock.Style>
-                        <Style TargetType="{x:Type TextBlock}">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding HayMedicamentoSeleccionado}" Value="False">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                    <Run Text="Precio: S/ "/><Run Text="{Binding MedicamentoSeleccionado.PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
-                    <Run Text="  ·  Stock vendible: "/><Run Text="{Binding MedicamentoSeleccionado.StockVendible, Mode=OneWay}"/>
-                </TextBlock>
+                        <TextBlock Text="{Binding MedicamentoSeleccionado.Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding MedicamentoSeleccionado.AccionTerapeutica}" Foreground="Gray" TextWrapping="Wrap"/>
+                        <TextBlock Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HayMedicamentoSeleccionado}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                            <Run Text="Precio: S/ "/><Run Text="{Binding MedicamentoSeleccionado.PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                            <Run Text="  ·  Stock vendible: "/><Run Text="{Binding MedicamentoSeleccionado.StockVendible, Mode=OneWay}"/>
+                        </TextBlock>
 
-                <TextBlock Text="Lote" Margin="0,12,0,0"/>
-                <ComboBox AutomationProperties.AutomationId="VEN-CMB-LOTE-VENTA"
-                          ItemsSource="{Binding Remesas}"
-                          SelectedItem="{Binding RemesaSeleccionada}"
-                          DisplayMemberPath="NumeroLote"
-                          Height="32"
-                          Margin="0,5,0,0"/>
+                        <TextBlock Text="Lote" Margin="0,12,0,0"/>
+                        <ComboBox AutomationProperties.AutomationId="VEN-CMB-LOTE-VENTA"
+                                  ItemsSource="{Binding Remesas}"
+                                  SelectedItem="{Binding RemesaSeleccionada}"
+                                  DisplayMemberPath="NumeroLote"
+                                  Height="32"
+                                  Margin="0,5,0,0"/>
 
-                <TextBlock Text="Vencimiento" Margin="0,10,0,0"/>
-                <TextBlock AutomationProperties.AutomationId="VEN-LBL-FECHA-VENCIMIENTO"
-                           Text="{Binding FechaVencimientoRemesa}"
-                           MinHeight="20"
-                           Margin="0,5,0,0"/>
+                        <TextBlock Text="Vencimiento" Margin="0,10,0,0"/>
+                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-FECHA-VENCIMIENTO"
+                                   Text="{Binding FechaVencimientoRemesa}"
+                                   MinHeight="20"
+                                   Margin="0,5,0,0"/>
 
-                <TextBlock Text="Cantidad" Margin="0,10,0,0"/>
-                <TextBox AutomationProperties.AutomationId="VEN-NUM-CANTIDAD-VENTA"
-                         Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}"
-                         MaxLength="9"
-                         Height="32"
-                         Margin="0,5,0,0"
-                         VerticalContentAlignment="Center"/>
+                        <TextBlock Text="Cantidad" Margin="0,10,0,0"/>
+                        <TextBox AutomationProperties.AutomationId="VEN-NUM-CANTIDAD-VENTA"
+                                 Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}"
+                                 MaxLength="9"
+                                 Height="32"
+                                 Margin="0,5,0,0"
+                                 VerticalContentAlignment="Center"/>
 
-                <Button AutomationProperties.AutomationId="VEN-BTN-AGREGAR-PRODUCTO"
-                        Content="Agregar producto"
-                        Command="{Binding AgregarProductoCommand}"
-                        Padding="12,8"
-                        Margin="0,14,0,0"/>
+                        <Button AutomationProperties.AutomationId="VEN-BTN-AGREGAR-PRODUCTO"
+                                Content="Agregar producto"
+                                Command="{Binding AgregarProductoCommand}"
+                                Padding="12,8"
+                                Margin="0,14,0,0"/>
 
-                <TextBlock AutomationProperties.AutomationId="VEN-LBL-ADVERTENCIAS"
-                           Text="{Binding Advertencias}"
-                           Foreground="#B00020"
-                           TextWrapping="Wrap"
-                           MinHeight="20"
-                           Margin="0,12,0,0"/>
-            </StackPanel>
-
-            <!-- Detalle de la venta: líneas, total, método de pago y registro (DEC-066). -->
-            <!-- PanelIdentificado para que UI Automation vea el identificador del panel (DEC-104). -->
-            <comun:PanelIdentificado Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
-
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <!-- Los valores van en su propio TextBlock: un Run no se ve en UI Automation (AUD-PAN-044). -->
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Total: S/ " FontSize="16" FontWeight="Bold"/>
-                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
-                                   FontSize="16" FontWeight="Bold"
-                                   Text="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-ADVERTENCIAS"
+                                   Text="{Binding Advertencias}"
+                                   Foreground="#B00020"
+                                   TextWrapping="Wrap"
+                                   MinHeight="20"
+                                   Margin="0,12,0,0"/>
                     </StackPanel>
 
-                    <TextBlock Text="Método de pago" Margin="0,10,0,0"/>
-                    <ComboBox AutomationProperties.AutomationId="VEN-CMB-METODO-PAGO"
-                              ItemsSource="{Binding MetodosPago}"
-                              SelectedItem="{Binding MetodoPagoSeleccionado}"
-                              DisplayMemberPath="Nombre"
-                              Height="32"
-                              Margin="0,5,0,0"/>
+                    <!-- Detalle de la venta: líneas, total, método de pago y registro (DEC-066). -->
+                    <!-- PanelIdentificado para que UI Automation vea el identificador del panel (DEC-104). -->
+                    <comun:PanelIdentificado Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
-                    <Button AutomationProperties.AutomationId="VEN-BTN-CREAR-VENTA"
-                            Content="Registrar venta"
-                            Command="{Binding CrearVentaCommand}"
-                            Padding="12,8"
-                            Margin="0,12,0,0"/>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <!-- Los valores van en su propio TextBlock: un Run no se ve en UI Automation (AUD-PAN-044). -->
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Total: S/ " FontSize="16" FontWeight="Bold"/>
+                                <TextBlock AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
+                                           FontSize="16" FontWeight="Bold"
+                                           Text="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                            </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <TextBlock Text="Fecha: "/>
-                        <TextBlock AutomationProperties.AutomationId="VEN-LBL-FECHA-VENTA"
-                                   Text="{Binding FechaVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"/>
-                    </StackPanel>
-                </StackPanel>
+                            <TextBlock Text="Método de pago" Margin="0,10,0,0"/>
+                            <ComboBox AutomationProperties.AutomationId="VEN-CMB-METODO-PAGO"
+                                      ItemsSource="{Binding MetodosPago}"
+                                      SelectedItem="{Binding MetodoPagoSeleccionado}"
+                                      DisplayMemberPath="Nombre"
+                                      Height="32"
+                                      Margin="0,5,0,0"/>
 
-                <Button DockPanel.Dock="Bottom"
-                        AutomationProperties.AutomationId="VEN-BTN-QUITAR-PRODUCTO"
-                        Content="Quitar producto"
-                        Command="{Binding QuitarProductoCommand}"
-                        HorizontalAlignment="Left"
-                        Padding="12,6"
-                        Margin="0,8,0,0"/>
+                            <Button AutomationProperties.AutomationId="VEN-BTN-CREAR-VENTA"
+                                    Content="Registrar venta"
+                                    Command="{Binding CrearVentaCommand}"
+                                    Padding="12,8"
+                                    Margin="0,12,0,0"/>
 
-                <DataGrid AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA"
-                          ItemsSource="{Binding Lineas}"
-                          SelectedItem="{Binding LineaSeleccionada}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal"
-                          MinHeight="150" MaxHeight="420">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
-                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
-                        <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
-                        <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="105"/>
-                        <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="75"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </DockPanel>
-            </comun:PanelIdentificado>
-        </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="Fecha: "/>
+                                <TextBlock AutomationProperties.AutomationId="VEN-LBL-FECHA-VENTA"
+                                           Text="{Binding FechaVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button DockPanel.Dock="Bottom"
+                                AutomationProperties.AutomationId="VEN-BTN-QUITAR-PRODUCTO"
+                                Content="Quitar producto"
+                                Command="{Binding QuitarProductoCommand}"
+                                HorizontalAlignment="Left"
+                                Padding="12,6"
+                                Margin="0,8,0,0"/>
+
+                        <DataGrid AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA"
+                                  ItemsSource="{Binding Lineas}"
+                                  SelectedItem="{Binding LineaSeleccionada}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  SelectionMode="Single"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  MinHeight="150" MaxHeight="420">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
+                                <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
+                                <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
+                                <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="105"/>
+                                <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="75"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                    </comun:PanelIdentificado>
+                </Grid>
+            </TabItem>
+
+            <!-- Consulta de ventas registradas (ESP-0002): solo lectura, no toca la venta en curso. -->
+            <TabItem Header="Ventas registradas" AutomationProperties.AutomationId="VEN-PNL-VENTAS-REGISTRADAS">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Fecha"/>
+                            <DatePicker AutomationProperties.AutomationId="VEN-FEC-FECHA-VENTA"
+                                        SelectedDate="{Binding FechaConsulta}"
+                                        Width="160"
+                                        Height="32"
+                                        Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Medicamento"/>
+                            <ComboBox AutomationProperties.AutomationId="VEN-CMB-PRODUCTO-VENTA"
+                                      ItemsSource="{Binding MedicamentosConsulta}"
+                                      SelectedValuePath="IdProducto"
+                                      SelectedValue="{Binding IdProductoConsulta}"
+                                      DisplayMemberPath="Nombre"
+                                      Width="240"
+                                      Height="32"
+                                      Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <Button AutomationProperties.AutomationId="VEN-BTN-LEER-VENTA"
+                                Content="Consultar"
+                                Command="{Binding LeerVentasCommand}"
+                                VerticalAlignment="Bottom"
+                                Padding="16,7"/>
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding MensajeConsulta}"
+                               TextWrapping="Wrap"
+                               Margin="0,10,0,6"/>
+
+                    <DataGrid Grid.Row="2"
+                              AutomationProperties.AutomationId="VEN-TBL-REGISTRO-VENTAS"
+                              ItemsSource="{Binding VentasRegistradas}"
+                              SelectedItem="{Binding VentaRegistradaSeleccionada}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              MinHeight="120">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="N.º de venta" Binding="{Binding Codigo}" Width="140"/>
+                            <DataGridTextColumn Header="Fecha y hora" Binding="{Binding FechaHora}" Width="160"/>
+                            <DataGridTextColumn Header="Monto total" Binding="{Binding MontoTotal}" Width="*" MinWidth="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="3" Text="Detalle de la venta seleccionada" FontSize="16" FontWeight="Bold" Margin="0,14,0,6"/>
+
+                    <DataGrid Grid.Row="4"
+                              AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA-REGISTRADA"
+                              ItemsSource="{Binding DetalleVentaRegistrada}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              MinHeight="120">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="80"/>
+                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
+                            <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="110"/>
+                            <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

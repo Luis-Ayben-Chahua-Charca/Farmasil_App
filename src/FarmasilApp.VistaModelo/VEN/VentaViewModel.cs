@@ -25,11 +25,18 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle, se recarga el catálogo, cuyo
 /// stock cambió, y se informa con <see cref="IMensajeServicio.MostrarExito"/>, como en los demás módulos; si no, el
 /// motivo va a <c>VEN-LBL-ADVERTENCIAS</c> y el detalle se conserva (VP-01).</para>
+/// <para><b>Ventas registradas (ESP-0002, DEC-110).</b> La segunda pestaña filtra por día y por medicamento con
+/// <c>VEN-BTN-LEER-VENTA</c>, carga <c>VEN-TBL-REGISTRO-VENTAS</c> y muestra el detalle de la venta elegida en
+/// <c>VEN-TBL-DETALLE-VENTA-REGISTRADA</c>, sin tocar la venta en curso. Sus mensajes van a <see cref="MensajeConsulta"/>.
+/// Después de registrar una venta, la consulta ya hecha se repite con los mismos filtros (ESP-0001).</para>
 /// </remarks>
 public sealed class VentaViewModel : ViewModelBase
 {
     /// <summary>Opción del filtro de acción terapéutica que no filtra.</summary>
     public const string TodasLasAcciones = "Todas";
+
+    /// <summary>Opción de <c>VEN-CMB-PRODUCTO-VENTA</c> que no filtra por medicamento.</summary>
+    public static readonly MedicamentoConVentasDto TodosLosMedicamentos = new(0, "Todos");
 
     private readonly VentaServicio _servicio;
     private readonly IMensajeServicio _mensajes;
@@ -45,6 +52,11 @@ public sealed class VentaViewModel : ViewModelBase
     private MetodoPagoDto? _metodoPagoSeleccionado;
     private DateTime _fechaVenta;
     private string _advertencias = string.Empty;
+    private DateTime? _fechaConsulta;
+    private int _idProductoConsulta;
+    private VentaRegistradaFila? _ventaRegistradaSeleccionada;
+    private string _mensajeConsulta = string.Empty;
+    private bool _consultaRealizada;
 
     public VentaViewModel(VentaServicio servicio, IMensajeServicio mensajes)
     {
@@ -56,6 +68,7 @@ public sealed class VentaViewModel : ViewModelBase
         AgregarProductoCommand = new AsyncRelayCommand(AgregarProductoAsync, () => RemesaSeleccionada is not null);
         QuitarProductoCommand = new RelayCommand(QuitarProducto, () => LineaSeleccionada is not null);
         CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync);
+        LeerVentasCommand = new AsyncRelayCommand(LeerVentasAsync);
     }
 
     /// <summary>Tarjetas de <c>VEN-PNL-CATALOGO</c>: el catálogo con el buscador y el filtro aplicados.</summary>
@@ -86,6 +99,59 @@ public sealed class VentaViewModel : ViewModelBase
 
     /// <summary><c>VEN-BTN-CREAR-VENTA</c>: registra la venta (ESP-0001).</summary>
     public AsyncRelayCommand CrearVentaCommand { get; }
+
+    /// <summary><c>VEN-BTN-LEER-VENTA</c>: consulta las ventas registradas (ESP-0002).</summary>
+    public AsyncRelayCommand LeerVentasCommand { get; }
+
+    /// <summary>Opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>: «Todos» y los medicamentos con ventas (DEC-110).</summary>
+    public ObservableCollection<MedicamentoConVentasDto> MedicamentosConsulta { get; } = new() { TodosLosMedicamentos };
+
+    /// <summary>Filas de <c>VEN-TBL-REGISTRO-VENTAS</c>.</summary>
+    public ObservableCollection<VentaRegistradaFila> VentasRegistradas { get; } = new();
+
+    /// <summary>Filas de <c>VEN-TBL-DETALLE-VENTA-REGISTRADA</c>: el detalle de la venta elegida.</summary>
+    public ObservableCollection<LineaVentaRegistradaFila> DetalleVentaRegistrada { get; } = new();
+
+    /// <summary><c>VEN-FEC-FECHA-VENTA</c>: día de la consulta; al abrir la pantalla, el de hoy.</summary>
+    public DateTime? FechaConsulta
+    {
+        get => _fechaConsulta;
+        set => Establecer(ref _fechaConsulta, value);
+    }
+
+    /// <summary>
+    /// <c>VEN-CMB-PRODUCTO-VENTA</c>: el medicamento elegido, o 0 para «Todos». Se enlaza por valor
+    /// (<c>SelectedValue</c>): así el combo encuentra la opción aunque sus elementos lleguen después del enlace.
+    /// </summary>
+    public int IdProductoConsulta
+    {
+        get => _idProductoConsulta;
+        set => Establecer(ref _idProductoConsulta, value);
+    }
+
+    /// <summary>Venta elegida en <c>VEN-TBL-REGISTRO-VENTAS</c>; carga su detalle.</summary>
+    public VentaRegistradaFila? VentaRegistradaSeleccionada
+    {
+        get => _ventaRegistradaSeleccionada;
+        set
+        {
+            if (Establecer(ref _ventaRegistradaSeleccionada, value))
+            {
+                DetalleVentaRegistrada.Clear();
+                foreach (var linea in value?.Detalle ?? Array.Empty<LineaVentaRegistradaFila>())
+                {
+                    DetalleVentaRegistrada.Add(linea);
+                }
+            }
+        }
+    }
+
+    /// <summary>Resultado o motivo de la última consulta de ventas registradas.</summary>
+    public string MensajeConsulta
+    {
+        get => _mensajeConsulta;
+        private set => Establecer(ref _mensajeConsulta, value);
+    }
 
     /// <summary><c>VEN-SRH-PRODUCTO</c>: filtra el catálogo por nombre mientras se escribe.</summary>
     public string? Busqueda
@@ -196,8 +262,9 @@ public sealed class VentaViewModel : ViewModelBase
     {
         await EjecutarAsync("Carga", MensajesVentas.ErrorCarga, async () =>
         {
-            var (catalogo, metodos, fecha) = await Task.Run(() =>
-                (_servicio.MedicamentosVendibles(), _servicio.MetodosPagoActivos(), _servicio.FechaHoraSistema()));
+            var (catalogo, metodos, fecha, vendidos) = await Task.Run(() =>
+                (_servicio.MedicamentosVendibles(), _servicio.MetodosPagoActivos(), _servicio.FechaHoraSistema(),
+                    _servicio.MedicamentosConVentas()));
 
             _catalogo = catalogo;
             AccionesTerapeuticas.Clear();
@@ -215,8 +282,68 @@ public sealed class VentaViewModel : ViewModelBase
 
             MetodoPagoSeleccionado = metodos.FirstOrDefault();
             FechaVenta = fecha;
+            FechaConsulta ??= fecha.Date;
+            CargarMedicamentosConsulta(vendidos);
             AplicarFiltro();
         });
+    }
+
+    private void CargarMedicamentosConsulta(IReadOnlyList<MedicamentoConVentasDto> vendidos)
+    {
+
+        MedicamentosConsulta.Clear();
+        MedicamentosConsulta.Add(TodosLosMedicamentos);
+        foreach (var medicamento in vendidos)
+        {
+            MedicamentosConsulta.Add(medicamento);
+        }
+
+        // Al vaciar la lista, el combo pierde su selección: se avisa para que vuelva a mostrar la elegida, o «Todos» si
+        // ese medicamento ya no figura.
+        if (MedicamentosConsulta.All(m => m.IdProducto != _idProductoConsulta))
+        {
+            _idProductoConsulta = TodosLosMedicamentos.IdProducto;
+        }
+
+        Notificar(nameof(IdProductoConsulta));
+    }
+
+    private async Task LeerVentasAsync()
+    {
+        var fecha = FechaConsulta is { } dia ? DateOnly.FromDateTime(dia) : (DateOnly?)null;
+        var idProducto = IdProductoConsulta == TodosLosMedicamentos.IdProducto ? (int?)null : IdProductoConsulta;
+
+        VentaRegistradaSeleccionada = null;
+        VentasRegistradas.Clear();
+
+        try
+        {
+            var ventas = await Task.Run(() => _servicio.ConsultarVentas(fecha, idProducto));
+
+            foreach (var venta in ventas)
+            {
+                VentasRegistradas.Add(new VentaRegistradaFila(venta));
+            }
+
+            _consultaRealizada = true;
+            MensajeConsulta = ventas.Count == 0
+                ? MensajesVentas.SinVentas
+                : string.Format(CultureInfo.CurrentCulture, MensajesVentas.VentasEncontradas, ventas.Count);
+        }
+        catch (ReglaDeNegocioException ex)
+        {
+            MensajeConsulta = ex.Message;
+        }
+        catch (AccesoDenegadoException ex)
+        {
+            Registrar("Consultar ventas", ex);
+            MensajeConsulta = MensajesVentas.AccesoDenegado;
+        }
+        catch (Exception ex)
+        {
+            Registrar("Consultar ventas", ex);
+            MensajeConsulta = MensajesVentas.ErrorConsulta;
+        }
     }
 
     private void AplicarFiltro()
@@ -315,15 +442,23 @@ public sealed class VentaViewModel : ViewModelBase
         // El stock vendible cambió. Si la recarga falla, la venta ya quedó registrada: el aviso de éxito se muestra igual.
         try
         {
-            var (catalogo, fecha) = await Task.Run(() => (_servicio.MedicamentosVendibles(), _servicio.FechaHoraSistema()));
+            var (catalogo, fecha, vendidos) = await Task.Run(() =>
+                (_servicio.MedicamentosVendibles(), _servicio.FechaHoraSistema(), _servicio.MedicamentosConVentas()));
             _catalogo = catalogo;
             FechaVenta = fecha;
+            CargarMedicamentosConsulta(vendidos);
             AplicarFiltro();
         }
         catch (Exception ex)
         {
             Registrar("Recarga tras la venta", ex);
             Advertencias = MensajesVentas.ErrorCarga;
+        }
+
+        // ESP-0001 actualiza VEN-TBL-REGISTRO-VENTAS: si ya se consultó, se repite la consulta con los mismos filtros.
+        if (_consultaRealizada)
+        {
+            await LeerVentasAsync();
         }
 
         _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaRegistrada);

@@ -170,6 +170,7 @@ public sealed class LotesSimulado : ILotes
             IdProveedor = lote.IdProveedor,
             EstadoLote = lote.Estado,
             StockActual = lote.StockActual,
+            IdProducto = lote.IdProducto,
         };
     }
 }

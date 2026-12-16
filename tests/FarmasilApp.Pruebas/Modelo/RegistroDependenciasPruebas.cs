@@ -15,6 +15,7 @@ using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
 using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
+using FarmasilApp.Pruebas.VEN;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,7 +31,7 @@ public class RegistroDependenciasPruebas
         { typeof(IProveedores), typeof(ProveedoresContrato) },
         { typeof(IInventario), typeof(InventarioContrato) },
         { typeof(ILotes), typeof(LotesSimulado) },
-        { typeof(IVentas), typeof(VentasSimulado) },
+        { typeof(IVentas), typeof(VentasContrato) },
         { typeof(IDevoluciones), typeof(DevolucionesSimulado) },
         { typeof(IReabastecimiento), typeof(ReabastecimientoSimulado) },
     };
@@ -45,6 +46,7 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
         servicios.AddSingleton<IProveedoresRepositorio, RepositorioDeProveedoresFalso>();
         servicios.AddSingleton<IUsuariosRepositorio, RepositorioDeUsuariosFalso>();
+        servicios.AddSingleton<IVentasRepositorio, RepositorioVentasFalso>();
         return servicios.BuildServiceProvider();
     }
 

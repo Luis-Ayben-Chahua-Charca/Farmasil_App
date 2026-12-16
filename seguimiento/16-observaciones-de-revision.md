@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 15.00 |
+| Versión | 16.00 |
 | Fecha | 16/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -25,6 +25,7 @@
 | 13.00 | 11/12/2026 | Issue #217: OBS-035 se cierra como Corregido; DEC-093 queda registrada y ESP-0042, ILA-0042 y el plan 09 se versionan con la búsqueda parcial. |
 | 14.00 | 11/12/2026 | Issue #241: OBS-012 se cierra como Descartado (DEC-107) y OBS-038 como Corregido. En LOT también se corrigen las pruebas del servicio que pasaban por otra regla. |
 | 15.00 | 16/12/2026 | Issue #99: OBS-041 se cierra como Corregido; la prueba de la venta completa registra la venta con `VentaServicio`. |
+| 16.00 | 16/12/2026 | Issue #100: se agrega OBS-051, el costo de las ventas pendientes de DOC con las ventas reales. |
 
 ## 1. Para qué existe
 
@@ -113,6 +114,7 @@ No sustituye a otros documentos:
 | OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | Nuevo | #148 | DEC-043, DEC-077 |  |
 | OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | REP, USR | Defecto latente | Media | Nuevo | #165 | DEC-059, DEC-069, #118 |  |
 | OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | Nuevo | #164 | ESP-0001, DEC-054, DEC-067, #99 |  |
+| OBS-051 | Desde el #100, `IVentas` lee las ventas reales. `ComprobanteServicio.ConsultarVentasPendientes` pide todas las ventas con su detalle (`FiltroVentas` vacío) y filtra en memoria las que no tienen comprobante emitido. Con un año de ventas, la lista de Comprobantes puede superar el tiempo de RNF-0005. No bloquea: con los datos actuales responde al instante. | DOC | Defecto latente | Media | Nuevo | PR del #100 | RNF-0005, DEC-059, DEC-110 |  |
 
 ## 5. Observaciones cerradas
 

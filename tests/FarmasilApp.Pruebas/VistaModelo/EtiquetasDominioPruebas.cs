@@ -82,4 +82,13 @@ public class EtiquetasDominioPruebas
     {
         Assert.Equal(esperado, CodigoVisible.Producto(idProducto));
     }
+
+    [Theory]
+    [InlineData(5, 2026, "VEN-2026-005")]
+    [InlineData(91, 2026, "VEN-2026-091")]
+    [InlineData(1234, 2027, "VEN-2027-1234")]
+    public void ElCodigoDeLaVentaLlevaElAnioYAlMenosTresDigitos(int idVenta, int anio, string esperado)
+    {
+        Assert.Equal(esperado, CodigoVisible.Venta(idVenta, new DateTime(anio, 12, 31, 23, 59, 0)));
+    }
 }
