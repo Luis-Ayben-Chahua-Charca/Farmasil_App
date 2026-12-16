@@ -57,11 +57,9 @@ public sealed class AlertasViewModel : ViewModelBase
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => PuedeModificar);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(GuardarAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeEliminar);
-        SeleccionarAlertaCommand = new RelayCommand<AlertaConsulta>(a => AlertaSeleccionada = a);
     }
 
     public ObservableCollection<AlertaConsulta> Alertas { get; } = new();
-    public ObservableCollection<AlertaConsulta> Tarjetas { get; } = new();
     public ObservableCollection<AlertaFiltroLote> Lotes { get; } = new();
     public ObservableCollection<AlertaFiltroLote> LotesFicha { get; } = new();
     public ObservableCollection<string> Estados { get; } = new();
@@ -71,7 +69,6 @@ public sealed class AlertasViewModel : ViewModelBase
     public RelayCommand ActualizarCommand { get; }
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
     public AsyncRelayCommand EliminarCommand { get; }
-    public RelayCommand<AlertaConsulta> SeleccionarAlertaCommand { get; }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
     public EstadoFicha Ficha { get; }
@@ -186,8 +183,8 @@ public sealed class AlertasViewModel : ViewModelBase
 
     private void MostrarResultado(ResultadoAlertas resultado, IReadOnlyList<AlertaConsulta> todasLasAlertas)
     {
-        Alertas.Clear(); Tarjetas.Clear();
-        foreach (var alerta in resultado.Alertas) { Alertas.Add(alerta); Tarjetas.Add(alerta); }
+        Alertas.Clear();
+        foreach (var alerta in resultado.Alertas) { Alertas.Add(alerta); }
         UmbralMeses = resultado.UmbralMeses;
         FechaLimite = resultado.FechaLimite;
         TotalProximasAVencer = resultado.TotalProximasAVencer;

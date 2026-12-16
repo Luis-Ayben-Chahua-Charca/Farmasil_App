@@ -10,7 +10,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
@@ -50,36 +49,7 @@
             <TextBlock Text="Próximas a vencer: " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding TotalProximasAVencer}"/>
         </StackPanel>
-        <StackPanel Grid.Row="3" Margin="0,0,0,12">
-            <TextBlock Text="Lotes en riesgo" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="135">
-                <ItemsControl AutomationProperties.AutomationId="ALV-PNL-LOTES-RIESGO"
-                              ItemsSource="{Binding Tarjetas}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button AutomationProperties.AutomationId="ALV-CRD-LOTE"
-                                    Command="{Binding DataContext.SeleccionarAlertaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                    CommandParameter="{Binding}" Padding="0" Margin="0,0,10,8">
-                              <Border
-                                    BorderBrush="#CCD3DD" BorderThickness="1" CornerRadius="5"
-                                    Padding="10" Width="225">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Medicamento}" FontWeight="Bold" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding NumeroLote}"/>
-                                    <TextBlock Text="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
-                                    <TextBlock Text="{Binding Origen}" FontWeight="SemiBold"/>
-                                </StackPanel>
-                              </Border>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </StackPanel>
-        <Border Grid.Row="4" Margin="0,0,0,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
+        <Border Grid.Row="3" Margin="0,0,0,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
             <StackPanel>
                 <TextBlock Text="Control sanitario de lote" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
                 <!-- Campos de solo lectura con una alerta seleccionada hasta «Modificar» (DEC-098). -->
@@ -126,7 +96,7 @@
                 </WrapPanel>
             </StackPanel>
         </Border>
-        <Grid Grid.Row="5">
+        <Grid Grid.Row="4">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
             </Grid.RowDefinitions>
