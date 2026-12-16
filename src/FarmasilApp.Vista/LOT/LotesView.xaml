@@ -12,7 +12,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -100,72 +99,8 @@
                    Margin="0,0,0,10"
                    Foreground="Gray"/>
 
-        <!-- Tarjetas de remesas -->
-        <!-- Las tarjetas no tienen botón: un clic selecciona la remesa y carga la ficha (DEC-062).
-             ListaComun es un ListBox, así que cada tarjeta es un ListBoxItem visible en UI Automation. -->
-        <comun:ListaComun Grid.Row="3"
-                          AutomationProperties.AutomationId="LOT-PNL-REMESAS"
-                          ItemsSource="{Binding Remesas}"
-                          SelectedItem="{Binding RemesaSeleccionada, Mode=TwoWay}"
-                          Style="{StaticResource EstiloListaComun}"
-                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                          MaxHeight="190"
-                          Margin="0,0,0,14">
-
-            <comun:ListaComun.ItemContainerStyle>
-                <Style TargetType="{x:Type ListBoxItem}">
-                    <Setter Property="AutomationProperties.AutomationId" Value="LOT-CRD-REMESA"/>
-                </Style>
-            </comun:ListaComun.ItemContainerStyle>
-
-            <comun:ListaComun.ItemTemplate>
-                <DataTemplate>
-
-                    <Border BorderBrush="#D0D0D0"
-                            BorderThickness="1"
-                            CornerRadius="6"
-                            Padding="12"
-                            Margin="0,0,10,10"
-                            Width="250">
-
-                        <StackPanel>
-
-                            <TextBlock Text="{Binding NombreMedicamento}"
-                                       FontWeight="Bold"
-                                       FontSize="15"
-                                       TextWrapping="Wrap"/>
-
-                            <TextBlock Margin="0,5,0,0">
-                                <Run Text="Lote: "/>
-                                <Run Text="{Binding NumeroLote}"/>
-                            </TextBlock>
-
-                            <TextBlock>
-                                <Run Text="Vence: "/>
-                                <Run Text="{Binding FechaVencimiento, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
-                            </TextBlock>
-
-                            <TextBlock>
-                                <Run Text="Stock: "/>
-                                <Run Text="{Binding StockActual}"/>
-                            </TextBlock>
-
-                            <TextBlock>
-                                <Run Text="Estado: "/>
-                                <Run Text="{Binding Estado, Mode=OneWay, Converter={StaticResource EtiquetaDominio}}"/>
-                            </TextBlock>
-
-                        </StackPanel>
-
-                    </Border>
-
-                </DataTemplate>
-            </comun:ListaComun.ItemTemplate>
-
-        </comun:ListaComun>
-
         <!-- Tabla ESP-0042 -->
-        <DataGrid Grid.Row="4"
+        <DataGrid Grid.Row="3"
                   AutomationProperties.AutomationId="LOT-TBL-LOTES"
                   ItemsSource="{Binding Remesas}"
                   SelectedItem="{Binding RemesaSeleccionada}"
@@ -204,7 +139,7 @@
         </DataGrid>
 
         <!-- Ficha ESP-0041 / ESP-0043 / ESP-0044 -->
-        <Border Grid.Row="5"
+        <Border Grid.Row="4"
                 BorderBrush="#D0D0D0"
                 BorderThickness="1"
                 CornerRadius="6"
