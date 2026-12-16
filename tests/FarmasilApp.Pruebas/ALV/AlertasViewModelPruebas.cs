@@ -174,6 +174,58 @@ public sealed class AlertasViewModelPruebas
         Assert.Equal(MensajesAlertas.ErrorTecnico, Assert.Single(mensajes.Errores).Mensaje);
     }
 
+    /// <summary>HAL-052 (DEC-097): «Limpiar» quita el retiro seleccionado y su remesa de la ficha.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0014")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var vistaModelo = await CrearConUnRetiroAsync();
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas[0];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.AlertaSeleccionada);
+        Assert.Null(vistaModelo.LoteFichaSeleccionado);
+        Assert.Empty(vistaModelo.LotesFicha);
+        Assert.Equal(string.Empty, vistaModelo.FechaFicha);
+        Assert.False(vistaModelo.Defectuoso);
+        Assert.Equal(string.Empty, vistaModelo.CodigoDigemid);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.True(vistaModelo.PuedeElegirRemesa);
+    }
+
+    /// <summary>
+    /// HAL-052 (DEC-097): «Limpiar» cancela la modificación sin guardar. El repositorio de prueba rechaza cualquier
+    /// escritura, así que un intento de guardar dejaría un error.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0015")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearConUnRetiroAsync(mensajes: mensajes);
+        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas[0];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.Defectuoso = true;
+        vistaModelo.CodigoDigemid = "CAMBIO-SIN-GUARDAR";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.Defectuoso);
+        Assert.Equal(string.Empty, vistaModelo.CodigoDigemid);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static async Task<AlertasViewModel> CrearConUnRetiroAsync(
         Rol rol = Rol.Administrador, bool conRetiroSinRemesa = false, MensajeServicioFalso? mensajes = null)
     {

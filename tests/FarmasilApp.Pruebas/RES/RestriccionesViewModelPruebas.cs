@@ -190,6 +190,56 @@ public class RestriccionesViewModelPruebas
         Assert.True(vistaModelo.Ficha.Editable);
     }
 
+    /// <summary>HAL-052 (DEC-097): «Limpiar» quita la selección y vuelve a habilitar «Crear».</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Restriccion(1));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.Seleccionada = vistaModelo.Restricciones[0];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.Seleccionada);
+        Assert.Null(vistaModelo.MedicamentoFicha);
+        Assert.Equal("Informativa", vistaModelo.TipoFicha);
+        Assert.Equal(string.Empty, vistaModelo.CondicionCliente);
+        Assert.Equal(string.Empty, vistaModelo.MotivoAdvertencia);
+        Assert.Equal("Activo", vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-052 (DEC-097): «Limpiar» cancela la actualización sin guardar ni pedir confirmación.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0031")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var (vistaModelo, repositorio, mensajes) = Crear();
+        repositorio.Agregar(Restriccion(1));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.Seleccionada = vistaModelo.Restricciones[0];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.MotivoAdvertencia = "Cambio sin guardar";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.MotivoAdvertencia);
+        Assert.Null(repositorio.UltimaActualizacion);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static (RestriccionesViewModel VistaModelo, RepositorioDeRestriccionesFalso Repositorio, MensajeServicioFalso Mensajes) Crear(
         Rol rol = Rol.Administrador,
         bool respuestaConfirmacion = true)

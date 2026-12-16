@@ -180,6 +180,80 @@ public class UsuariosViewModelPruebas
         Assert.Equal(esperado, repositorio.UltimaConsulta?.Rol);
     }
 
+    // =============================
+    // «Limpiar» (DEC-097, HAL-052)
+    // =============================
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0033")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[1];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.CuentaSeleccionada);
+        Assert.Equal(string.Empty, vistaModelo.NombreUsuario);
+        Assert.Null(vistaModelo.RolFicha);
+        Assert.Equal(EstadoRegistro.Activo, vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.Equal(2, vistaModelo.Cuentas.Count);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0035")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var repositorio = new RepositorioDeUsuariosFalso();
+        repositorio.Agregar("admin_prueba", Rol.Administrador);
+        repositorio.Agregar("tecnico", Rol.Tecnico);
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = Crear(repositorio, mensajes);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.CuentaSeleccionada = vistaModelo.Cuentas[1];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.NombreUsuario = "cambio_sin_guardar";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.NombreUsuario);
+        Assert.Null(repositorio.UltimoActualizar);
+        Assert.Contains(repositorio.Cuentas, cuenta => cuenta.NombreUsuario == "tecnico");
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    /// <summary>Sin selección, «Limpiar» también vacía un alta a medio escribir.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0033")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarVaciaUnAltaAMedioEscribir()
+    {
+        var vistaModelo = await CrearConDosCuentasAsync();
+        vistaModelo.NombreUsuario = "nueva_cuenta";
+        vistaModelo.Contrasena = "texto";
+        vistaModelo.RolFicha = Rol.Tecnico;
+        vistaModelo.EstadoFicha = EstadoRegistro.Inactivo;
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Equal(string.Empty, vistaModelo.NombreUsuario);
+        Assert.Equal(string.Empty, vistaModelo.Contrasena);
+        Assert.Null(vistaModelo.RolFicha);
+        Assert.Equal(EstadoRegistro.Activo, vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+    }
+
     private static async Task<UsuariosViewModel> CrearConDosCuentasAsync()
     {
         var repositorio = new RepositorioDeUsuariosFalso();

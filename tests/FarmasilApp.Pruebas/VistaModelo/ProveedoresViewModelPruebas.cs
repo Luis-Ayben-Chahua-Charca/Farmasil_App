@@ -494,6 +494,66 @@ public class ProveedoresViewModelPruebas
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
+    // =============================
+    // «Limpiar» (DEC-097, HAL-052)
+    // =============================
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0037")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var vistaModelo = await CrearConUnProveedorAsync();
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.ProveedorSeleccionado);
+        Assert.Null(vistaModelo.IdProveedorFicha);
+        Assert.Equal(string.Empty, vistaModelo.Ruc);
+        Assert.Equal(string.Empty, vistaModelo.RazonSocial);
+        Assert.Equal(string.Empty, vistaModelo.Telefono);
+        Assert.Equal("Activo", vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.Single(vistaModelo.Proveedores);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0039")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var repositorio = new RepositorioDeProveedoresFalso();
+        repositorio.Resultados.Add(new ProveedorConsulta
+        {
+            IdProveedor = 1,
+            Ruc = "20100070970",
+            RazonSocial = "Drogueria Andina SAC",
+            Telefono = "054223344",
+            Estado = "Activo"
+        });
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = Crear(repositorio, mensajes);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.RazonSocial = "Cambio sin guardar";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.RazonSocial);
+        Assert.Null(repositorio.UltimaActualizacion);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static async Task<ProveedoresViewModel> CrearConUnProveedorAsync(Rol rol = Rol.Administrador)
     {
         var repositorio = new RepositorioDeProveedoresFalso();
