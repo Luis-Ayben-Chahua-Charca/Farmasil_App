@@ -230,7 +230,8 @@ public sealed class LotesSql : ILotes
                    p.nombre,
                    l.id_proveedor,
                    l.estado_lote,
-                   l.stock_actual
+                   l.stock_actual,
+                   l.id_producto
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -307,7 +308,8 @@ public sealed class LotesSql : ILotes
                    p.nombre,
                    l.id_proveedor,
                    l.estado_lote,
-                   l.stock_actual
+                   l.stock_actual,
+                   l.id_producto
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -350,7 +352,8 @@ public sealed class LotesSql : ILotes
                    p.nombre,
                    l.id_proveedor,
                    l.estado_lote,
-                   l.stock_actual
+                   l.stock_actual,
+                   l.id_producto
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -391,7 +394,8 @@ public sealed class LotesSql : ILotes
                    p.nombre,
                    l.id_proveedor,
                    l.estado_lote,
-                   l.stock_actual
+                   l.stock_actual,
+                   l.id_producto
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -649,6 +653,9 @@ public sealed class LotesSql : ILotes
 
             StockActual =
                 lector.GetInt32(6),
+
+            IdProducto =
+                lector.GetInt32(7),
         };
     }
 
