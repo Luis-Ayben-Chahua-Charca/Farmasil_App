@@ -1,8 +1,9 @@
 @startuml GUI-06_InteraccionAlertas
-' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
-' Fuentes: ESP-0013..0016, RNF-0010, DEC-021/034/042/046/075/076, permisos.
+' FARMASIL_APP | GUIs | v01.02 | 16/12/2026 | paquete B aprobado.
+' Fuentes: ESP-0013..0016, RNF-0010, DEC-021/034/042/046/075/076/096, permisos.
 ' El aviso es un evento de presentacion; no crea retiros ni bloquea remesas.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-034.
+' v01.02: issue #225, DEC-096. Los resultados se muestran solo en la tabla; se retiran las tarjetas de remesas en riesgo.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -45,7 +46,7 @@ legend bottom
   E1 ALV-BTN-LEER-ALERTA | E2 ALV-BTN-CREAR-ALERTA.
   E3 ALV-BTN-ACTUALIZAR-ALERTA | E4 ALV-BTN-CONFIRMAR-ACTUALIZACION.
   E5 [A, R] ALV-BTN-ELIMINAR-ALERTA | E6/E7 ALV-BTN-CONFIRMAR-NO/SI.
-  Resultados: ALV-PNL-LOTES-RIESGO, ALV-CRD-LOTE y ALV-TBL-ALERTAS-VENCIMIENTO.
+  Resultados: ALV-TBL-ALERTAS-VENCIMIENTO.
   Filtros: lote y Todos / Por vencer / Retirados. T consulta y registra; no edita ni elimina.
   Una fila Por vencer es calculada: no se modifica ni elimina como retiro registrado.
   ALV-CHK-LOTE-DEFECTUOSO indica defecto físico; no es el estado de bloqueo.
