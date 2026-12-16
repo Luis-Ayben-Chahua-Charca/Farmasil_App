@@ -17,7 +17,7 @@ skinparam ranksep 35
 title GUI-06 Aviso y operación en ART-MKP-ALV-0001
 
 state "Pantalla Alertas de Vencimiento" as ALV {
-  state "Consulta y selección\nTarjetas y tabla con origen\nPor vencer / Retirado" as LISTA
+  state "Consulta y selección\nTabla con origen\nPor vencer / Retirado" as LISTA
   state "Ficha sanitaria de alta\nLote, defecto físico y alerta DIGEMID" as ALTA
   state "Ficha sanitaria en edición\nDatos del retiro seleccionado\nLote de solo lectura" as EDIT
   state "Confirmación de eliminación\nModal de la misma pantalla" as MODAL #F0F0F0
