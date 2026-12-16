@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 14.00 |
-| Fecha | 11/12/2026 |
+| Versión | 15.00 |
+| Fecha | 16/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -24,6 +24,7 @@
 | 12.00 | 06/12/2026 | Issue #212: OBS-004 cita su decisión (DEC-097, botón «Limpiar») y pasa a *En issue* con el issue que la aplica. |
 | 13.00 | 11/12/2026 | Issue #217: OBS-035 se cierra como Corregido; DEC-093 queda registrada y ESP-0042, ILA-0042 y el plan 09 se versionan con la búsqueda parcial. |
 | 14.00 | 11/12/2026 | Issue #241: OBS-012 se cierra como Descartado (DEC-107) y OBS-038 como Corregido. En LOT también se corrigen las pruebas del servicio que pasaban por otra regla. |
+| 15.00 | 16/12/2026 | Issue #99: OBS-041 se cierra como Corregido; la prueba de la venta completa registra la venta con `VentaServicio`. |
 
 ## 1. Para qué existe
 
@@ -103,7 +104,6 @@ No sustituye a otros documentos:
 | OBS-037 | Quedan comentarios desactualizados sobre PEN-039 en `src/FarmasilApp.Modelo/ALV/AlertasServicio.cs` (líneas 65 y 111) y en `tests/FarmasilApp.Pruebas/ALV/AlertasEscrituraPruebas.cs` (línea 44). Falta registrar DEC-094, cambiar en PEN-039 el criterio de cierre (T-012 contra la base en el #116) y el responsable (R8), y describir el mecanismo de DEC-094 en `Contexto_Arquitectura_FARMASIL_ParaAgentesIA.md` §5.11. | ALV, GEN | Documento | Baja | En issue | #198 | DEC-094, PEN-039, #116 | #222 |
 | OBS-039 | Las filas de ESP-0050 del plan 09 no mencionan la búsqueda `COT-SRH-PRODUCTO`, el selector por fila `COT-CMB-PROVEEDOR-SELECCIONADO` ni la cantidad sugerida que entrega REA. Igual que OBS-033 en DEV. | COT | Documento | Baja | Nuevo | #208 | ESP-0050, DEC-091 |  |
 | OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | REA, COT | Defecto latente | Media | Nuevo | #208 | DEC-091, PEN-033, #117, #119 |  |
-| OBS-041 | `VentaCompletaFlujoPruebas` agrega la venta a mano en el doble de `IVentas` porque el registro de venta no existe todavía. Al cerrar el #99, la prueba debe registrar la venta con `VentaServicio` y comprobar el descuento de stock. | VEN, DOC | Cobertura | Media | Nuevo | #209 | #99, #104 |  |
 | OBS-042 | No se revisó prueba por prueba si las nuevas de LOT, DEV, DOC y RES repiten las de `main` (como pasó en ALV y en #197, OBS-031), ni se hicieron mutaciones en DEV, RES y ALV. | LOT, DEV, DOC, RES | Cobertura | Baja | Nuevo | #209 | OBS-031 |  |
 | OBS-043 | La tabla de documentos del `README.md` cita versiones antiguas: el diccionario en v09.00, la guía de nomenclatura en v05.00, el plan 09 en v05.00 y el registro de pendientes en v03.00, entre otras. El PR #155 lo dejó fuera de alcance para «un issue aparte», que no se abrió. | GEN | Documento | Baja | Nuevo | #155 | `README.md` |  |
 | OBS-044 | `database/001_esquema.sql` no termina con salto de línea. La revisión del #156 lo pidió para los dos archivos del PR, y solo `recrear.ps1` quedó corregido. | GEN (BD) | Calidad | Baja | Nuevo | #156 | `database/001_esquema.sql` |  |
@@ -122,6 +122,7 @@ No sustituye a otros documentos:
 | OBS-030 | La leyenda de GUI-01 describía el estado de la implementación («Modelo objetivo de 13 módulos; el código observado integra solo los registrados.»). | Corregido | 05/12/2026 | PR #219 (GUI-01 v01.01 retira la línea y regenera el PNG) |
 | OBS-035 | ESP-0042 v03.00 pedía igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. | Corregido | 11/12/2026 | PR #240 (#217); DEC-093 registrada, ESP-0042 v04.00, ILA-0042 v04.00 y plan 09 v17.00 |
 | OBS-038 | `LotesViewModel` no tenía pruebas, y faltaban filas del plan 09: el mismo lote en otro medicamento (T-001), la partición del filtro de estado (T-001) y las ramas de la baja con confirmación negativa (T-003). | Corregido | 11/12/2026 | PR #242 (#241); las dos filas de T-001 ya las cubrían el #209 y el #230. La baja se prueba en la VistaModelo con confirmación negativa, positiva y rechazo, y se corrigen diez pruebas del servicio que no ejecutaban la regla que nombran. T-007 y T-012 se comprobaron contra SQL Server. |
+| OBS-041 | `VentaCompletaFlujoPruebas` agrega la venta a mano en el doble de `IVentas` porque el registro de venta no existe todavía. Al cerrar el #99, la prueba debe registrar la venta con `VentaServicio` y comprobar el descuento de stock. | Corregido | 16/12/2026 | PR del #99: la prueba registra la venta con `VentaServicio`, comprueba la cabecera, el usuario y el descuento de la remesa FEFO antes de emitir el comprobante. El registro se comprobó además contra SQL Server: una venta de cuatro remesas, la remesa en cero pasa a 'Agotado' y una remesa bloqueada antes de confirmar se rechaza sin grabar nada. |
 
 ## 6. Origen de las observaciones de esta versión
 
