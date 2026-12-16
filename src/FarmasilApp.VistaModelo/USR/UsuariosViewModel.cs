@@ -20,7 +20,7 @@ namespace FarmasilApp.VistaModelo.USR;
 /// <item><see cref="AccesoDenegadoException"/>: se registra y se muestra <see cref="MensajesUsuarios.AccesoDenegado"/>.</item>
 /// <item>Cualquier otra: se registra con <see cref="Trace"/> y se muestra un mensaje genérico, nunca el texto técnico.</item>
 /// </list></para>
-/// <para><b>Ficha (DEC-098).</b> Seleccionar una tarjeta o una fila carga la ficha en solo lectura (ESP-0034). «Actualizar»
+/// <para><b>Ficha (DEC-098).</b> Seleccionar una fila carga la ficha en solo lectura (ESP-0034). «Actualizar»
 /// la pasa a edición y limpia la contraseña (ESP-0035); en edición solo queda habilitado «Guardar cambios». «Crear»
 /// registra lo que tenga la ficha (ESP-0033) y solo se habilita sin selección (HAL-026, HAL-027). Los estados los decide
 /// <see cref="EstadoFicha"/>; la pantalla es exclusiva del Administrador, que puede crear y modificar.</para>
@@ -62,7 +62,7 @@ public sealed class UsuariosViewModel : ViewModelBase
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
     public EstadoFicha Ficha { get; }
 
-    /// <summary>Resultado de la consulta: alimenta a la vez USR-PNL-CUENTAS y USR-TBL-USUARIOS.</summary>
+    /// <summary>Resultado de la consulta: alimenta a USR-TBL-USUARIOS.</summary>
     public ObservableCollection<CuentaUsuario> Cuentas { get; } = new();
 
     /// <summary>
@@ -103,7 +103,7 @@ public sealed class UsuariosViewModel : ViewModelBase
         set => Establecer(ref _filtroRolSeleccionado, value);
     }
 
-    /// <summary>Cuenta elegida en una tarjeta o en una fila. Al cambiar, carga la ficha y sale de la edición.</summary>
+    /// <summary>Cuenta elegida en una fila de la tabla. Al cambiar, carga la ficha y sale de la edición.</summary>
     public CuentaUsuario? CuentaSeleccionada
     {
         get => _cuentaSeleccionada;
@@ -229,7 +229,7 @@ public sealed class UsuariosViewModel : ViewModelBase
     private Rol? RolDelFiltro() =>
         EtiquetasDominio.TryValor<Rol>(FiltroRolSeleccionado, out var rol) ? rol : null;
 
-    /// <summary>Vuelve a consultar con los filtros vigentes y deja la ficha vacía (ACTUALIZAR USR-PNL-CUENTAS Y USR-TBL-USUARIOS).</summary>
+    /// <summary>Vuelve a consultar con los filtros vigentes y deja la ficha vacía (ACTUALIZAR USR-TBL-USUARIOS).</summary>
     private async Task RefrescarAsync()
     {
         var nombre = Busqueda;
