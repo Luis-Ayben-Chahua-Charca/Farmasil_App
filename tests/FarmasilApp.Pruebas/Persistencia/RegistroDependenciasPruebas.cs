@@ -4,6 +4,7 @@ using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
+using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.ALV;
 using FarmasilApp.Persistencia.DEV;
@@ -12,6 +13,7 @@ using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
 using FarmasilApp.Persistencia.RES;
 using FarmasilApp.Persistencia.USR;
+using FarmasilApp.Persistencia.VEN;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -182,6 +184,21 @@ public class RegistroDependenciasPruebas
         Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
     }
 
+    [Fact]
+    public void AgregarPersistenciaRegistraVentasRepositorio()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarPersistencia(Configuracion("Server=prueba"));
+
+        var registro = Assert.Single(
+            servicios,
+            servicio => servicio.ServiceType == typeof(IVentasRepositorio));
+
+        Assert.Equal(typeof(VentasRepositorio), registro.ImplementationType);
+        Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
     /// <summary>
     /// DEC-094: los repositorios que coordinan una transacción con ILotes reciben ContextoTransaccionSql solo por
     /// inyección. Un constructor que creara su propio contexto rompería la atomicidad sin aviso.
@@ -189,6 +206,7 @@ public class RegistroDependenciasPruebas
     [Theory]
     [InlineData(typeof(AlertasRepositorio))]
     [InlineData(typeof(DevolucionesRepositorio))]
+    [InlineData(typeof(VentasRepositorio))]
     public void LosRepositoriosCoordinadoresSoloRecibenElContextoPorInyeccion(Type repositorio)
     {
         var constructor = Assert.Single(repositorio.GetConstructors());

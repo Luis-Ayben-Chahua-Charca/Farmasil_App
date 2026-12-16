@@ -21,7 +21,8 @@ public class VentaServicioPruebas
     private static VentaServicio CrearServicio(Rol rol = Rol.Administrador)
     {
         var reloj = new RelojFijo(Hoy);
-        return new VentaServicio(new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), reloj);
+        return new VentaServicio(
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), reloj);
     }
 
     private static RemesaVendibleDto RemesaDe(int idLote, int idProducto, decimal precio = 2.50m) => new()
@@ -233,7 +234,7 @@ public class VentaServicioPruebas
 
         var reloj = new RelojFijo(Hoy);
         var sinSesion = new VentaServicio(
-            new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SinSesionFalsa(), reloj);
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SinSesionFalsa(), reloj);
         Assert.Throws<AccesoDenegadoException>(() => sinSesion.MedicamentosVendibles());
         Assert.Throws<AccesoDenegadoException>(() => sinSesion.MetodosPagoActivos());
     }
@@ -249,12 +250,203 @@ public class VentaServicioPruebas
     {
         var reloj = new RelojFijo(Hoy);
         var lotes = new LotesSimulado(reloj);
+        var repositorio = new RepositorioVentasFalso();
 
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(null!, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(lotes, null!, new PagosSimulado(), new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(lotes, new RestriccionesSimulado(), null!, new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(lotes, new RestriccionesSimulado(), new PagosSimulado(), null!, reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), null!));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(null!, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, null!, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, null!, new PagosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), null!, new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), null!, reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), null!));
+    }
+
+    // ---- Registro de la venta (ESP-0001, VP-01, DEC-108) ----
+
+    private static readonly MetodoPagoDto Efectivo = new() { IdMetodoPago = 1, Nombre = "Efectivo" };
+
+    private static (VentaServicio Servicio, RepositorioVentasFalso Repositorio, LotesVentaFalso Lotes) CrearParaRegistrar(
+        Rol rol = Rol.Tecnico)
+    {
+        var reloj = new RelojFijo(Hoy);
+        var repositorio = new RepositorioVentasFalso();
+        var lotes = new LotesVentaFalso(reloj);
+        var servicio = new VentaServicio(
+            repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), reloj);
+        return (servicio, repositorio, lotes);
+    }
+
+    // Remesa 1 (Paracetamol, PAR-001) y la remesa vendible de Amoxicilina, tal como las devuelve Lotes.
+    private static CarritoVenta CarritoConDosRemesas(LotesVentaFalso lotes)
+    {
+        var carrito = new CarritoVenta();
+        carrito.Agregar(lotes.SugerirFefo(3).First(), 2);
+        carrito.Agregar(lotes.SugerirFefo(1).First(), 3);
+        lotes.ProductosConsultados.Clear();
+        return carrito;
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-006")]
+    public void UnaVentaValidaGrabaCabeceraYDetalleYDescuentaCadaRemesaEnOrdenDeIdentificador()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        var carrito = CarritoConDosRemesas(lotes);
+
+        var idVenta = servicio.RegistrarVenta(carrito, Efectivo);
+
+        var (idConfirmado, venta) = Assert.Single(repositorio.Confirmadas);
+        Assert.Equal(idConfirmado, idVenta);
+        Assert.Equal(Hoy, DateOnly.FromDateTime(venta.FechaHora));
+        Assert.Equal(carrito.MontoTotal, venta.MontoTotal);
+        Assert.Equal(1, venta.IdMetodoPago);
+        Assert.Equal(carrito.Lineas.Select(l => l.IdLote), venta.Lineas.Select(l => l.IdLote));
+        var ordenados = carrito.Lineas.OrderBy(l => l.IdLote).Select(l => (l.IdLote, l.Cantidad));
+        Assert.Equal(ordenados, lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-012")]
+    public void LaVentaRegistraElUsuarioDeLaSesion()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar(Rol.Tecnico);
+
+        servicio.RegistrarVenta(CarritoConDosRemesas(lotes), Efectivo);
+
+        Assert.Equal(2, Assert.Single(repositorio.Confirmadas).Venta.IdUsuario);
+    }
+
+    [Fact]
+    public void LaVendibilidadSeConsultaUnaVezPorMedicamentoAntesDeLaTransaccion()
+    {
+        var (servicio, _, lotes) = CrearParaRegistrar();
+        var carrito = CarritoConDosRemesas(lotes);
+
+        servicio.RegistrarVenta(carrito, Efectivo);
+
+        Assert.Equal(new[] { 3, 1 }, lotes.ProductosConsultados);
+    }
+
+    [Fact]
+    public void SinLineasSeRechazaSinAbrirLaTransaccion()
+    {
+        var (servicio, repositorio, _) = CrearParaRegistrar();
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(new CarritoVenta(), Efectivo));
+
+        Assert.Equal(MensajesVentas.SinDetalle, excepcion.Message);
+        Assert.Equal(0, repositorio.Transacciones);
+    }
+
+    [Fact]
+    public void SinMetodoDePagoSeRechaza()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(CarritoConDosRemesas(lotes), null));
+
+        Assert.Equal(MensajesVentas.SinMetodoPago, excepcion.Message);
+        Assert.Equal(0, repositorio.Transacciones);
+    }
+
+    [Fact]
+    public void UnMetodoDePagoQueYaNoEstaActivoSeRechaza()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        var inactivo = new MetodoPagoDto { IdMetodoPago = 99, Nombre = "Tarjeta" };
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(CarritoConDosRemesas(lotes), inactivo));
+
+        Assert.Equal(MensajesVentas.MetodoPagoInactivo, excepcion.Message);
+        Assert.Equal(0, repositorio.Transacciones);
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-006")]
+    public void UnaRemesaQueDejoDeSerVendibleSeRechazaSinAbrirLaTransaccion()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        var carrito = CarritoConDosRemesas(lotes);
+        var linea = carrito.Lineas.Single(l => l.IdLote == 1);
+
+        // Una alerta o el vencimiento la sacan de SugerirFefo (DEC-033).
+        lotes.NoVendibles.Add(1);
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(carrito, Efectivo));
+
+        Assert.Equal(MensajesVentas.RemesaYaNoDisponible(linea.NumeroLote), excepcion.Message);
+        Assert.Equal(0, repositorio.Transacciones);
+        Assert.Empty(lotes.Descuentos);
+        Assert.Equal(2, carrito.Lineas.Count);
+    }
+
+    [Theory]
+    [InlineData(14, false)]
+    [InlineData(15, true)]
+    public void ElStockVigenteSeComparaConLaSumaDeLoPedidoDeLaRemesa(int stockVigente, bool seRegistra)
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        var remesa = lotes.SugerirFefo(1).First();
+        var carrito = new CarritoVenta();
+        carrito.Agregar(remesa, 10);
+        carrito.Agregar(remesa, 5);
+
+        lotes.StockVigente[1] = stockVigente;
+
+        if (seRegistra)
+        {
+            servicio.RegistrarVenta(carrito, Efectivo);
+            Assert.Single(repositorio.Confirmadas);
+        }
+        else
+        {
+            var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(carrito, Efectivo));
+            Assert.Equal(MensajesVentas.RemesaYaNoDisponible(remesa.NumeroLote), excepcion.Message);
+            Assert.Equal(0, repositorio.Transacciones);
+        }
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-012")]
+    public void SiUnDescuentoFallaPorStockSeRevierteTodaLaVentaConElMensajeDeLaRemesa()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        var carrito = CarritoConDosRemesas(lotes);
+        var ultima = carrito.Lineas.MaxBy(l => l.IdLote)!;
+        lotes.FallaStockEn = ultima.IdLote;
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.RegistrarVenta(carrito, Efectivo));
+
+        Assert.Equal(MensajesVentas.RemesaYaNoDisponible(ultima.NumeroLote), excepcion.Message);
+        Assert.Empty(repositorio.Confirmadas);
+        Assert.Equal(1, repositorio.Revertidas);
+        Assert.Equal(2, carrito.Lineas.Count);
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-012")]
+    public void UnFalloTecnicoAlGrabarSePropagaYRevierteLaVenta()
+    {
+        var (servicio, repositorio, lotes) = CrearParaRegistrar();
+        repositorio.FallarAlRegistrar = true;
+
+        Assert.Throws<InvalidOperationException>(() => servicio.RegistrarVenta(CarritoConDosRemesas(lotes), Efectivo));
+
+        Assert.Empty(repositorio.Confirmadas);
+        Assert.Equal(1, repositorio.Revertidas);
+        Assert.Empty(lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public void UnaSesionSinRolNoRegistraVentas()
+    {
+        var reloj = new RelojFijo(Hoy);
+        var repositorio = new RepositorioVentasFalso();
+        var servicio = new VentaServicio(
+            repositorio, new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SinSesionFalsa(), reloj);
+
+        Assert.Throws<AccesoDenegadoException>(() => servicio.RegistrarVenta(new CarritoVenta(), Efectivo));
+        Assert.Equal(0, repositorio.Transacciones);
     }
 
     /// <summary>Sesión sin usuario: <see cref="ISesion.UsuarioActual"/> lanza, como la sesión real antes de iniciar sesión.</summary>
