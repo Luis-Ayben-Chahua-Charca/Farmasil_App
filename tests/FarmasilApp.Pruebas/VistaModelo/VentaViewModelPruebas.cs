@@ -18,7 +18,10 @@ public class VentaViewModelPruebas
 {
     private static readonly DateOnly Hoy = new(2026, 11, 14);
 
-    private static async Task<VentaViewModel> CrearAsync(RepositorioVentasFalso? repositorio = null, ILotes? lotes = null)
+    private static async Task<VentaViewModel> CrearAsync(
+        RepositorioVentasFalso? repositorio = null,
+        ILotes? lotes = null,
+        MensajeServicioFalso? mensajes = null)
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
@@ -28,7 +31,7 @@ public class VentaViewModelPruebas
             new PagosSimulado(),
             new SesionSimulada(),
             reloj);
-        var vistaModelo = new VentaViewModel(servicio);
+        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }
@@ -197,7 +200,8 @@ public class VentaViewModelPruebas
     public async Task RegistrarVentaGuardaLaVentaVaciaElDetalleYLoInforma()
     {
         var repositorio = new RepositorioVentasFalso();
-        var vm = await CrearAsync(repositorio);
+        var mensajes = new MensajeServicioFalso();
+        var vm = await CrearAsync(repositorio, mensajes: mensajes);
         vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
         vm.Cantidad = "4";
         await vm.AgregarProductoCommand.ExecuteAsync();
@@ -208,7 +212,8 @@ public class VentaViewModelPruebas
         var (_, venta) = Assert.Single(repositorio.Confirmadas);
         Assert.Equal(10.00m, venta.MontoTotal);
         Assert.Equal(1, venta.IdMetodoPago);
-        Assert.Equal(MensajesVentas.VentaRegistrada, vm.Advertencias);
+        Assert.Equal((MensajesVentas.Titulo, MensajesVentas.VentaRegistrada), Assert.Single(mensajes.Exitos));
+        Assert.Equal(string.Empty, vm.Advertencias);
         Assert.Empty(vm.Lineas);
         Assert.Equal(0m, vm.MontoTotal);
         Assert.False(vm.HayMedicamentoSeleccionado);
@@ -268,7 +273,7 @@ public class VentaViewModelPruebas
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
             new RepositorioVentasFalso(), new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
-        var vm = new VentaViewModel(servicio);
+        var vm = new VentaViewModel(servicio, new MensajeServicioFalso());
 
         await vm.InicializarCommand.ExecuteAsync();
 
@@ -277,9 +282,14 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
-    public void ElConstructorRechazaUnServicioNulo()
+    public void ElConstructorRechazaDependenciasNulas()
     {
-        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!));
+        var reloj = new RelojFijo(Hoy);
+        var servicio = new VentaServicio(
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!, new MensajeServicioFalso()));
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, null!));
     }
 
     /// <summary>Lotes que falla como una base no disponible, con un texto técnico que no debe llegar a la pantalla.</summary>

@@ -22,8 +22,9 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <c>VEN-LBL-ADVERTENCIAS</c>. <see cref="AccesoDenegadoException"/> y cualquier otra excepción se registran con
 /// <see cref="Trace"/> y muestran un mensaje de <see cref="MensajesVentas"/>, nunca el texto técnico.</para>
 /// <para><b>Registrar la venta.</b> <c>VEN-BTN-CREAR-VENTA</c> llama a <see cref="VentaServicio.RegistrarVenta"/>, que
-/// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle y se recarga el catálogo, cuyo
-/// stock cambió; si no, el detalle se conserva (VP-01).</para>
+/// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle, se recarga el catálogo, cuyo
+/// stock cambió, y se informa con <see cref="IMensajeServicio.MostrarExito"/>, como en los demás módulos; si no, el
+/// motivo va a <c>VEN-LBL-ADVERTENCIAS</c> y el detalle se conserva (VP-01).</para>
 /// </remarks>
 public sealed class VentaViewModel : ViewModelBase
 {
@@ -31,6 +32,7 @@ public sealed class VentaViewModel : ViewModelBase
     public const string TodasLasAcciones = "Todas";
 
     private readonly VentaServicio _servicio;
+    private readonly IMensajeServicio _mensajes;
     private readonly CarritoVenta _carrito = new();
 
     private IReadOnlyList<MedicamentoVendibleDto> _catalogo = Array.Empty<MedicamentoVendibleDto>();
@@ -44,9 +46,10 @@ public sealed class VentaViewModel : ViewModelBase
     private DateTime _fechaVenta;
     private string _advertencias = string.Empty;
 
-    public VentaViewModel(VentaServicio servicio)
+    public VentaViewModel(VentaServicio servicio, IMensajeServicio mensajes)
     {
         _servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
+        _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
 
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         SeleccionarProductoCommand = new RelayCommand<MedicamentoVendibleDto>(SeleccionarProducto);
@@ -307,9 +310,9 @@ public sealed class VentaViewModel : ViewModelBase
         Remesas.Clear();
         RemesaSeleccionada = null;
         Cantidad = string.Empty;
-        Advertencias = MensajesVentas.VentaRegistrada;
+        Advertencias = string.Empty;
 
-        // El stock vendible cambió. Si la recarga falla, la venta ya quedó registrada: se dice así.
+        // El stock vendible cambió. Si la recarga falla, la venta ya quedó registrada: el aviso de éxito se muestra igual.
         try
         {
             var (catalogo, fecha) = await Task.Run(() => (_servicio.MedicamentosVendibles(), _servicio.FechaHoraSistema()));
@@ -320,8 +323,10 @@ public sealed class VentaViewModel : ViewModelBase
         catch (Exception ex)
         {
             Registrar("Recarga tras la venta", ex);
-            Advertencias = MensajesVentas.VentaRegistrada + Environment.NewLine + MensajesVentas.ErrorCarga;
+            Advertencias = MensajesVentas.ErrorCarga;
         }
+
+        _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaRegistrada);
     }
 
     private void ActualizarDetalle()
