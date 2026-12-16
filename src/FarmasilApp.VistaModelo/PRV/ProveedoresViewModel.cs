@@ -81,11 +81,6 @@ public sealed class ProveedoresViewModel : ViewModelBase
             new AsyncRelayCommand(
                 DarDeBajaAsync,
                 () => Ficha.PuedeDarDeBaja);
-
-        SeleccionarProveedorCommand =
-            new RelayCommand<ProveedorConsulta>(
-                SeleccionarProveedor,
-                proveedor => proveedor is not null);
     }
 
     private bool EsAdministrador =>
@@ -122,7 +117,6 @@ public sealed class ProveedoresViewModel : ViewModelBase
 
     public AsyncRelayCommand EliminarCommand { get; }
 
-    public RelayCommand<ProveedorConsulta> SeleccionarProveedorCommand { get; }
 
     public string? Busqueda
     {
@@ -355,14 +349,6 @@ public sealed class ProveedoresViewModel : ViewModelBase
             || EstadoSeleccionado == Todos
                 ? null
                 : EstadoSeleccionado;
-    }
-
-    private void SeleccionarProveedor(ProveedorConsulta? proveedor)
-    {
-        if (proveedor is not null)
-        {
-            ProveedorSeleccionado = proveedor;
-        }
     }
 
     private void CargarFicha(ProveedorConsulta? proveedor)

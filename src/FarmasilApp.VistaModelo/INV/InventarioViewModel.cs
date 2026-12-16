@@ -84,11 +84,6 @@ public sealed class InventarioViewModel : ViewModelBase
             new AsyncRelayCommand(
                 DarDeBajaAsync,
                 () => Ficha.PuedeDarDeBaja);
-
-        SeleccionarProductoCommand =
-            new RelayCommand<ProductoInventario>(
-                SeleccionarProducto,
-                producto => producto is not null);
     }
 
     private bool EsAdministrador =>
@@ -132,7 +127,6 @@ public sealed class InventarioViewModel : ViewModelBase
 
     public AsyncRelayCommand EliminarCommand { get; }
 
-    public RelayCommand<ProductoInventario> SeleccionarProductoCommand { get; }
 
     public string? Busqueda
     {
@@ -451,15 +445,6 @@ public sealed class InventarioViewModel : ViewModelBase
         await CargarFiltrosYProveedoresAsync();
         await ConsultarAsync();
         LimpiarFicha();
-    }
-
-    private void SeleccionarProducto(
-        ProductoInventario? producto)
-    {
-        if (producto is not null)
-        {
-            ProductoSeleccionado = producto;
-        }
     }
 
     private void CargarFicha(

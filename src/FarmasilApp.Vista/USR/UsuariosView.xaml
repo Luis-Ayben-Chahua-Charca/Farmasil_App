@@ -29,7 +29,7 @@
                 <ColumnDefinition Width="300"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Consulta (ESP-0034): búsqueda, filtro y lista de tarjetas. -->
+            <!-- Consulta (ESP-0034): búsqueda y filtro. El resultado se muestra solo en la tabla (DEC-096). -->
             <DockPanel Grid.Column="0" Margin="0,0,20,0">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="Nombre de usuario"/>
@@ -51,42 +51,7 @@
                             Padding="12,6"
                             HorizontalAlignment="Left"/>
 
-                    <TextBlock Text="Cuentas de Usuario" FontSize="16" FontWeight="Bold" Margin="0,16,0,8"/>
                 </StackPanel>
-
-                <!-- Las tarjetas no tienen botón: un clic selecciona la cuenta y carga la ficha (DEC-062, DEC-068).
-                     ListaComun es un ListBox, así que cada tarjeta es un ListBoxItem visible en UI Automation. -->
-                <comun:ListaComun AutomationProperties.AutomationId="USR-PNL-CUENTAS"
-                                  Style="{StaticResource EstiloListaComun}"
-                                  ItemsSource="{Binding Cuentas}"
-                                  SelectedItem="{Binding CuentaSeleccionada}"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="420">
-                    <comun:ListaComun.ItemContainerStyle>
-                        <Style TargetType="{x:Type ListBoxItem}">
-                            <Setter Property="AutomationProperties.AutomationId" Value="USR-CRD-USUARIO"/>
-                            <Setter Property="Margin" Value="0,0,0,10"/>
-                        </Style>
-                    </comun:ListaComun.ItemContainerStyle>
-                    <comun:ListaComun.ItemTemplate>
-                        <DataTemplate>
-                            <Border Width="190"
-                                    Padding="10"
-                                    BorderBrush="#DDDDDD"
-                                    BorderThickness="4,1,1,1"
-                                    CornerRadius="4"
-                                    Background="#FAFAFA">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding NombreUsuario}" FontWeight="Bold"/>
-                                    <TextBlock>
-                                        <Run Text="{Binding Rol, Mode=OneWay, Converter={StaticResource EtiquetaDominio}}"/>
-                                        <Run Text=" · "/>
-                                        <Run Text="{Binding Estado, Mode=OneWay}"/>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </comun:ListaComun.ItemTemplate>
-                </comun:ListaComun>
             </DockPanel>
 
             <!-- Ficha (ESP-0033 y ESP-0035) y botones de las cuatro operaciones. -->

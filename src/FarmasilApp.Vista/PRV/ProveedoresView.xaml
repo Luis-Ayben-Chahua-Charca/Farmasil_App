@@ -12,7 +12,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -82,69 +81,7 @@
                    Margin="0,0,0,10"
                    Foreground="Gray"/>
 
-        <ScrollViewer Grid.Row="3"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      MaxHeight="190"
-                      Margin="0,0,0,14">
-
-            <ItemsControl AutomationProperties.AutomationId="PRV-PNL-PROVEEDORES"
-                          ItemsSource="{Binding Proveedores}">
-
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-
-                        <Border AutomationProperties.AutomationId="PRV-CRD-PROVEEDOR"
-                                BorderBrush="#D0D0D0"
-                                BorderThickness="1"
-                                CornerRadius="6"
-                                Padding="12"
-                                Margin="0,0,10,10"
-                                Width="230">
-
-                            <StackPanel>
-
-                                <TextBlock Text="{Binding RazonSocial}"
-                                           FontWeight="Bold"
-                                           FontSize="15"
-                                           TextWrapping="Wrap"/>
-
-                                <TextBlock Margin="0,5,0,0">
-                                    <Run Text="RUC: "/>
-                                    <Run Text="{Binding Ruc}"/>
-                                </TextBlock>
-
-                                <TextBlock>
-                                    <Run Text="Estado: "/>
-                                    <Run Text="{Binding Estado}"/>
-                                </TextBlock>
-
-                                <Button AutomationProperties.AutomationId="PRV-BTN-SELECCIONAR-PROVEEDOR"
-                                        Content="Seleccionar"
-                                        Margin="0,10,0,0"
-                                        Padding="10,4"
-                                        Command="{Binding DataContext.SeleccionarProveedorCommand,
-                                                  RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        CommandParameter="{Binding}"/>
-
-                            </StackPanel>
-
-                        </Border>
-
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-
-            </ItemsControl>
-
-        </ScrollViewer>
-
-        <DataGrid Grid.Row="4"
+        <DataGrid Grid.Row="3"
                   AutomationProperties.AutomationId="PRV-TBL-PROVEEDORES"
                   ItemsSource="{Binding Proveedores}"
                   SelectedItem="{Binding ProveedorSeleccionado}"
@@ -179,7 +116,7 @@
         </DataGrid>
 
         <!-- Ficha del proveedor -->
-        <Border Grid.Row="5"
+        <Border Grid.Row="4"
                 BorderBrush="#D0D0D0"
                 BorderThickness="1"
                 CornerRadius="6"

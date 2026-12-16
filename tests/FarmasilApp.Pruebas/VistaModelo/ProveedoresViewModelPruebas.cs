@@ -146,7 +146,7 @@ public class ProveedoresViewModelPruebas
         var vistaModelo = Crear(repositorio);
         await vistaModelo.InicializarCommand.ExecuteAsync();
 
-        vistaModelo.SeleccionarProveedorCommand.Execute(vistaModelo.Proveedores[0]);
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
 
         Assert.NotNull(vistaModelo.ProveedorSeleccionado);
         Assert.Equal("Drogueria Andina SAC", vistaModelo.ProveedorSeleccionado.RazonSocial);
@@ -452,7 +452,7 @@ public class ProveedoresViewModelPruebas
         Assert.True(vistaModelo.CrearCommand.CanExecute(null));
         Assert.True(vistaModelo.Ficha.Editable);
 
-        vistaModelo.SeleccionarProveedorCommand.Execute(vistaModelo.Proveedores[0]);
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
 
         Assert.False(vistaModelo.CrearCommand.CanExecute(null));
         Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
@@ -468,7 +468,7 @@ public class ProveedoresViewModelPruebas
     public async Task AlPulsarActualizarSoloQuedaHabilitadoGuardarCambios()
     {
         var vistaModelo = await CrearConUnProveedorAsync();
-        vistaModelo.SeleccionarProveedorCommand.Execute(vistaModelo.Proveedores[0]);
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
 
         vistaModelo.ActualizarCommand.Execute(null);
 
