@@ -12,7 +12,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -100,86 +99,8 @@
                    Margin="0,0,0,10"
                    Foreground="Gray"/>
 
-        <!-- Tarjetas -->
-        <ScrollViewer Grid.Row="3"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      MaxHeight="175"
-                      Margin="0,0,0,14">
-
-            <ItemsControl AutomationProperties.AutomationId="INV-PNL-CATALOGO"
-                          ItemsSource="{Binding Productos}">
-
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-
-                        <Border AutomationProperties.AutomationId="INV-CRD-PRODUCTO"
-                                BorderBrush="#D0D0D0"
-                                BorderThickness="1"
-                                CornerRadius="6"
-                                Padding="12"
-                                Margin="0,0,10,10"
-                                Width="230">
-
-                            <StackPanel>
-
-                                <TextBlock Text="{Binding Nombre}"
-                                           FontWeight="Bold"
-                                           FontSize="15"
-                                           TextWrapping="Wrap"/>
-
-                                <TextBlock Text="{Binding AccionTerapeutica}"
-                                           Margin="0,5,0,0"
-                                           Foreground="Gray"
-                                           TextWrapping="Wrap"/>
-
-                                <TextBlock Margin="0,5,0,0">
-                                    <Run Text="Precio: S/ "/>
-                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
-                                </TextBlock>
-
-                                <TextBlock>
-                                    <Run Text="Código: "/>
-                                    <Run Text="{Binding IdProducto, Mode=OneWay, Converter={StaticResource CodigoProducto}}"/>
-                                </TextBlock>
-
-                                <TextBlock>
-                                    <Run Text="Stock físico: "/>
-                                    <Run Text="{Binding StockFisico}"/>
-                                </TextBlock>
-
-                                <TextBlock>
-                                    <Run Text="Estado: "/>
-                                    <Run Text="{Binding EstadoProducto}"/>
-                                </TextBlock>
-
-                                <Button AutomationProperties.AutomationId="INV-BTN-SELECCIONAR-PRODUCTO"
-                                        Content="Seleccionar"
-                                        Margin="0,10,0,0"
-                                        Padding="10,4"
-                                        Command="{Binding DataContext.SeleccionarProductoCommand,
-                                                  RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        CommandParameter="{Binding}"/>
-
-                            </StackPanel>
-
-                        </Border>
-
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-
-            </ItemsControl>
-
-        </ScrollViewer>
-
         <!-- Tabla -->
-        <DataGrid Grid.Row="4"
+        <DataGrid Grid.Row="3"
                   AutomationProperties.AutomationId="INV-TBL-PRODUCTOS"
                   ItemsSource="{Binding Productos}"
                   SelectedItem="{Binding ProductoSeleccionado}"
@@ -222,7 +143,7 @@
         </DataGrid>
 
         <!-- Ficha de alta / actualización / baja -->
-        <Border Grid.Row="5"
+        <Border Grid.Row="4"
                 BorderBrush="#D0D0D0"
                 BorderThickness="1"
                 CornerRadius="7"
