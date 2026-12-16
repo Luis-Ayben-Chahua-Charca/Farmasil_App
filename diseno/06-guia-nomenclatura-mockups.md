@@ -31,6 +31,7 @@
 | 06/12/2026 | 25.00 | Issue #216 (AUD-PAN-002, DEC-103): se incorpora en ALV **ALV-BTN-VER-ALERTAS**, el botón «Ver alertas» del aviso de vencimientos de la ventana principal. Pertenece a ALV porque abre ese módulo y el aviso sale de RNF-0010. La ventana principal no tiene prefijo propio, y los botones del menú siguen sin identificador (PEN-037). | AUT-0001 |
 | 11/12/2026 | 26.00 | Issue #217 (HAL-043, DEC-106): **ALV-CMB-FILTRO-LOTE** ofrece todos los lotes con alertas, incluidos los retirados, y se elige por número de lote y medicamento. | AUT-0001 |
 | 16/12/2026 | 27.00 | Issue #100 (DEC-110): la pantalla de ventas tiene dos pestañas, **VEN-PNL-NUEVA-VENTA** y **VEN-PNL-VENTAS-REGISTRADAS**. Se agregan al inventario de VEN **VEN-TBL-REGISTRO-VENTAS**, la nueva **VEN-TBL-DETALLE-VENTA-REGISTRADA** y los filtros y el botón de la consulta (ESP-0002). | AUT-0001 |
+| 16/12/2026 | 28.00 | Issue #237 (PEN-037, DEC-105): se incorporan los identificadores de los botones del menú de la ventana principal, **VEN-MNU-MODULO**, **DOC-MNU-MODULO**, **INV-MNU-MODULO**, **LOT-MNU-MODULO**, **ALV-MNU-MODULO**, **PAG-MNU-MODULO**, **RES-MNU-MODULO**, **USR-MNU-MODULO**, **PRV-MNU-MODULO** y **DEV-MNU-MODULO**, una fila en el inventario de cada módulo, y se describe el tipo **MNU** con el estado del módulo abierto (HAL-057). REP, REA y COT seguirán el mismo formato cuando entren al menú. | AUT-0001 |
 
 ---
 
@@ -110,6 +111,8 @@ El inicio y cierre de sesión no constituyen un módulo funcional: están cubier
 Tres tipos se incorporan en esta versión. **FEC** ya se usaba en `DOC-FEC-FECHA-EMISION` sin estar documentado. **NUM** distingue los campos que solo admiten valores numéricos, que en WPF requieren validación y formato distintos a un TextBox común. **PWD** corresponde al control PasswordBox de WPF, que enmascara el contenido y no expone el texto en claro; usar TXT para una contraseña contradice el atributo de seguridad de RNF-0006.
 
 **LBL** se reserva para valores calculados o generados por el sistema que el usuario no edita, como `VEN-LBL-MONTO-TOTAL` o `INV-LBL-ID-PRODUCTO`.
+
+**MNU** identifica cada botón del menú de la ventana principal como `<MOD>-MNU-MODULO`, con el prefijo oficial del módulo que abre (DEC-105). La barra de módulos no lleva identificador y la ventana principal no tiene prefijo propio (DEC-103). El botón del módulo abierto se marca con fondo más oscuro, barra blanca a la izquierda, texto en negrita y el estado «Abierto» para UI Automation.
 
 ### 3.1 Regla de correspondencia con el tipo del dato
 
@@ -231,6 +234,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 | USR-LBL-ERROR-SESION | Etiqueta | Motivo del rechazo del inicio de sesión («Usuario o contraseña incorrectos.» o «La cuenta está inactiva. Consulte con un administrador.»); vacía si no hay rechazo. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-BTN-VER-CONTRASENA-SESION | Botón | Botón del ojo junto a **USR-PWD-CONTRASENA-SESION**: alterna entre la contraseña enmascarada y en claro. Por defecto está enmascarada y vuelve a enmascararse después de cada intento. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-BTN-CERRAR-SESION | Botón | Borra la sesión, vacía el menú y vuelve a la pantalla de inicio de sesión. Está en la barra de menú de la ventana principal y solo se ve con sesión. | Sin mockup (pantalla mínima, DEC-080) |
+| USR-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 ### Módulo 10 — Proveedores (PRV) · nuevo
 
@@ -254,6 +258,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 | PRV-TXT-MSJ | Campo de texto | Mensaje del modal. | ART-MKP-PRV-0001 |
 | PRV-BTN-CONFIRMAR-SI | Botón | Confirma la baja. | ART-MKP-PRV-0001 |
 | PRV-BTN-CONFIRMAR-NO | Botón | Cancela la baja. | ART-MKP-PRV-0001 |
+| PRV-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 ### Correcciones de tipo aplicadas
 
@@ -306,6 +311,7 @@ Al contrastar cada componente contra el tipo de su campo aparecieron estas incoh
 | LOT-TXT-MSJ | Campo de texto | Mensaje del modal. | ART-MKP-LOT-0001 |
 | LOT-BTN-CONFIRMAR-SI | Botón | Confirma la baja. | ART-MKP-LOT-0001 |
 | LOT-BTN-CONFIRMAR-NO | Botón | Cancela la baja. | ART-MKP-LOT-0001 |
+| LOT-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 ### Reasignación de componentes por la incorporación de lotes
 
@@ -338,6 +344,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | PAG-BTN-LEER-METODO | Botón | Ejecuta la consulta con los filtros opcionales de nombre y estado. | ART-MKP-PAG-0001 |
 | PAG-BTN-ACTUALIZAR-METODO | Botón | «Modificar»: inicia la edición del método seleccionado. | ART-MKP-PAG-0001 |
 | PAG-BTN-CONFIRMAR-ACTUALIZACION | Botón | «Guardar cambios» confirma la edición (DEC-046); se agrega al mockup en el #76. | ART-MKP-PAG-0001 |
+| PAG-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### VEN
 
@@ -363,6 +370,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | VEN-BTN-LEER-VENTA | Botón | «Consultar»: ejecuta la consulta de ventas registradas con la fecha y el medicamento elegidos (ESP-0002). | ART-MKP-VEN-0001 |
 | VEN-TBL-REGISTRO-VENTAS | Tabla | Ventas encontradas por la consulta, con las columnas N.º de venta (código visible, DEC-048), Fecha y hora, y Monto total. Al registrar una venta, se repite la consulta ya hecha (ESP-0001). | ART-MKP-VEN-0001 |
 | VEN-TBL-DETALLE-VENTA-REGISTRADA | Tabla | Líneas de la venta elegida en **VEN-TBL-REGISTRO-VENTAS**, de solo lectura, con las columnas de DEC-051: Medicamento, Lote, Cantidad, Precio unitario y Subtotal. Separada de **VEN-TBL-DETALLE-VENTA** para no pisar la venta en curso (DEC-110). | ART-MKP-VEN-0001 |
+| VEN-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### INV
 
@@ -376,6 +384,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | INV-PNL-CATALOGO | Panel | Catálogo general en tarjetas: contiene una tarjeta **INV-CRD-PRODUCTO** por medicamento (DEC-062). | ART-MKP-INV-0001 |
 | INV-CRD-PRODUCTO | Tarjeta | Tarjeta de un medicamento: nombre, acción terapéutica y precio. Sus textos no llevan identificador propio; la imagen queda fuera del alcance (PEN-027). | ART-MKP-INV-0001 |
 | INV-BTN-SELECCIONAR-PRODUCTO | Botón | «Seleccionar» de la tarjeta: carga la ficha del producto. No ejecuta la consulta, que corresponde a **INV-BTN-LEER-PRODUCTO**. | ART-MKP-INV-0001 |
+| INV-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### DEV
 
@@ -392,6 +401,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | DEV-CMB-ESTADO-ORDEN | ComboBox | Estado de la orden ('Pendiente', 'Completada') para la transición según EST-02. | ART-MKP-DEV-0001 |
 | DEV-TXA-COMENTARIO | Área de texto | Observaciones de la orden. Obligatorio cuando el motivo es la depuración de un error. | ART-MKP-DEV-0001 |
 | DEV-BTN-CONFIRMAR-ACTUALIZACION | Botón | «Guardar cambios»: confirma la edición de la orden en dos pasos (DEC-046). | ART-MKP-DEV-0001 |
+| DEV-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### ALV
 
@@ -406,8 +416,21 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | ALV-CHK-LOTE-DEFECTUOSO | Casilla | Indica exclusivamente defecto físico (`es_lote_defectuoso`). El bloqueo lo causa el registro de la alerta, no la casilla. | ART-MKP-ALV-0001 |
 | ALV-TBL-ALERTAS-VENCIMIENTO | Tabla | Medicamento, lote, vencimiento, defecto y origen. Identifica solo la tabla, no la lista de tarjetas. | ART-MKP-ALV-0001 |
 | ALV-BTN-VER-ALERTAS | Botón | En el aviso de vencimientos de la ventana principal (RNF-0010); abre Alertas de vencimiento. No ejecuta la consulta de ESP-0013 | Ventana principal (sin mockup) |
+| ALV-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 Modificar, confirmar y eliminar se habilitan solo para el Administrador y para alertas registradas; para la Técnica quedan visibles y deshabilitados con el motivo (RNF-0006, DEC-075). La implementación en WPF usa estos identificadores en `AutomationProperties.AutomationId` (DEC-060).
+
+#### DOC
+
+| Componente | Tipo | Función | Mockup afectado |
+| --- | --- | --- | --- |
+| DOC-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
+
+#### RES
+
+| Componente | Tipo | Función | Mockup afectado |
+| --- | --- | --- | --- |
+| RES-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### REA — Reabastecimiento (issue #110)
 
@@ -470,15 +493,15 @@ Los componentes ya definidos en las especificaciones se mantienen. El inventario
 
 | Módulo | Componentes |
 | --- | --- |
-| **VEN** | VEN-TBL-REGISTRO-VENTAS, VEN-PNL-CATALOGO, VEN-CRD-PRODUCTO, VEN-BTN-SELECCIONAR-PRODUCTO, VEN-SRH-PRODUCTO, VEN-CMB-FILTRO-ACCION-TERAPEUTICA, VEN-PNL-DETALLE-MEDICAMENTO, VEN-LBL-FECHA-VENCIMIENTO, VEN-PNL-DETALLE-VENTA, VEN-TBL-DETALLE-VENTA, VEN-LBL-ADVERTENCIAS, VEN-PNL-NUEVA-VENTA, VEN-PNL-VENTAS-REGISTRADAS, VEN-TBL-DETALLE-VENTA-REGISTRADA, VEN-CMB-PRODUCTO-VENTA (filtro de la consulta, ESP-0002), VEN-CMB-LOTE-VENTA, VEN-CMB-METODO-PAGO, VEN-NUM-CANTIDAD-VENTA, VEN-LBL-FECHA-VENTA, VEN-FEC-FECHA-VENTA, VEN-LBL-MONTO-TOTAL, VEN-BTN-AGREGAR-PRODUCTO, VEN-BTN-QUITAR-PRODUCTO, VEN-BTN-CREAR-VENTA, VEN-BTN-LEER-VENTA, VEN-BTN-ACTUALIZAR-VENTA, VEN-BTN-CONFIRMAR-ACTUALIZACION, VEN-BTN-ELIMINAR-VENTA, VEN-MDL-CONFIRMAR-ELIMINACION, VEN-TXT-MSJ, VEN-BTN-CONFIRMAR-SI, VEN-BTN-CONFIRMAR-NO |
-| **INV** | INV-PNL-CATALOGO, INV-CRD-PRODUCTO, INV-TBL-PRODUCTOS, INV-LBL-ID-PRODUCTO, INV-SRH-PRODUCTO, INV-TXT-NOMBRE-PRODUCTO, INV-TXT-ACCION-TERAPEUTICA, INV-NUM-PRECIO-PRODUCTO, INV-CMB-PROVEEDOR, INV-NUM-STOCK-MINIMO, INV-CMB-FILTRO-PROVEEDOR, INV-CMB-FILTRO-ACCION-TERAPEUTICA, INV-BTN-CREAR-PRODUCTO, INV-BTN-LEER-PRODUCTO, INV-BTN-SELECCIONAR-PRODUCTO, INV-BTN-ACTUALIZAR-PRODUCTO, INV-BTN-CONFIRMAR-ACTUALIZACION, INV-BTN-ELIMINAR-PRODUCTO, INV-MDL-CONFIRMAR-ELIMINACION, INV-TXT-MSJ, INV-BTN-CONFIRMAR-SI, INV-BTN-CONFIRMAR-NO |
-| **DOC** | DOC-TBL-COMPROBANTES, DOC-CMB-FILTRO-TIPO, DOC-SRH-NUMERO-COMPROBANTE, DOC-FEC-FILTRO-EMISION, DOC-SRH-VENTA, DOC-FEC-FILTRO-VENTA, DOC-PNL-VENTAS, DOC-CRD-VENTA, DOC-BTN-SELECCIONAR-VENTA, DOC-TXT-NUMERO-COMPROBANTE, DOC-CMB-TIPO-COMPROBANTE, DOC-CMB-CODIGO-VENTA, DOC-LBL-MONTO-TOTAL, DOC-FEC-FECHA-EMISION, DOC-BTN-CREAR-COMPROBANTE, DOC-BTN-LEER-COMPROBANTE, DOC-BTN-ACTUALIZAR-COMPROBANTE, DOC-BTN-CONFIRMAR-ACTUALIZACION, DOC-BTN-ELIMINAR-COMPROBANTE, DOC-BTN-CONFIRMAR-EMISION, DOC-BTN-CANCELAR-EMISION, DOC-BTN-DESCARGAR-PDF, DOC-MDL-PREVISUALIZAR-COMPROBANTE, DOC-MDL-CONFIRMAR-ELIMINACION, DOC-TXT-MSJ, DOC-BTN-CONFIRMAR-SI, DOC-BTN-CONFIRMAR-NO |
-| **ALV** | ALV-CMB-FILTRO-LOTE, ALV-CMB-FILTRO-ESTADO-VENCIMIENTO, ALV-PNL-LOTES-RIESGO, ALV-CRD-LOTE, ALV-TBL-ALERTAS-VENCIMIENTO, ALV-CMB-LOTE-ALERTA, ALV-LBL-FECHA-VENCIMIENTO, ALV-CHK-LOTE-DEFECTUOSO, ALV-TXT-ALERTA-DIGEMID, ALV-BTN-CREAR-ALERTA, ALV-BTN-LEER-ALERTA, ALV-BTN-ACTUALIZAR-ALERTA, ALV-BTN-CONFIRMAR-ACTUALIZACION, ALV-BTN-ELIMINAR-ALERTA, ALV-MDL-CONFIRMAR-ELIMINACION, ALV-TXT-MSJ, ALV-BTN-CONFIRMAR-SI, ALV-BTN-CONFIRMAR-NO, ALV-BTN-VER-ALERTAS |
-| **PAG** | PAG-PNL-METODOS-PAGO, PAG-CRD-METODO-PAGO, PAG-SRH-METODO, PAG-CMB-FILTRO-ESTADO, PAG-TBL-METODOS-PAGO, PAG-TXT-METODO-PAGO, PAG-CMB-ESTADO-METODO, PAG-BTN-CREAR-METODO, PAG-BTN-LEER-METODO, PAG-BTN-ACTUALIZAR-METODO, PAG-BTN-CONFIRMAR-ACTUALIZACION, PAG-BTN-ELIMINAR-METODO, PAG-MDL-CONFIRMAR-ELIMINACION, PAG-TXT-MSJ, PAG-BTN-CONFIRMAR-SI, PAG-BTN-CONFIRMAR-NO |
+| **VEN** | VEN-TBL-REGISTRO-VENTAS, VEN-PNL-CATALOGO, VEN-CRD-PRODUCTO, VEN-BTN-SELECCIONAR-PRODUCTO, VEN-SRH-PRODUCTO, VEN-CMB-FILTRO-ACCION-TERAPEUTICA, VEN-PNL-DETALLE-MEDICAMENTO, VEN-LBL-FECHA-VENCIMIENTO, VEN-PNL-DETALLE-VENTA, VEN-TBL-DETALLE-VENTA, VEN-LBL-ADVERTENCIAS, VEN-PNL-NUEVA-VENTA, VEN-PNL-VENTAS-REGISTRADAS, VEN-TBL-DETALLE-VENTA-REGISTRADA, VEN-CMB-PRODUCTO-VENTA (filtro de la consulta, ESP-0002), VEN-CMB-LOTE-VENTA, VEN-CMB-METODO-PAGO, VEN-NUM-CANTIDAD-VENTA, VEN-LBL-FECHA-VENTA, VEN-FEC-FECHA-VENTA, VEN-LBL-MONTO-TOTAL, VEN-BTN-AGREGAR-PRODUCTO, VEN-BTN-QUITAR-PRODUCTO, VEN-BTN-CREAR-VENTA, VEN-BTN-LEER-VENTA, VEN-BTN-ACTUALIZAR-VENTA, VEN-BTN-CONFIRMAR-ACTUALIZACION, VEN-BTN-ELIMINAR-VENTA, VEN-MDL-CONFIRMAR-ELIMINACION, VEN-TXT-MSJ, VEN-BTN-CONFIRMAR-SI, VEN-BTN-CONFIRMAR-NO, VEN-MNU-MODULO |
+| **INV** | INV-PNL-CATALOGO, INV-CRD-PRODUCTO, INV-TBL-PRODUCTOS, INV-LBL-ID-PRODUCTO, INV-SRH-PRODUCTO, INV-TXT-NOMBRE-PRODUCTO, INV-TXT-ACCION-TERAPEUTICA, INV-NUM-PRECIO-PRODUCTO, INV-CMB-PROVEEDOR, INV-NUM-STOCK-MINIMO, INV-CMB-FILTRO-PROVEEDOR, INV-CMB-FILTRO-ACCION-TERAPEUTICA, INV-BTN-CREAR-PRODUCTO, INV-BTN-LEER-PRODUCTO, INV-BTN-SELECCIONAR-PRODUCTO, INV-BTN-ACTUALIZAR-PRODUCTO, INV-BTN-CONFIRMAR-ACTUALIZACION, INV-BTN-ELIMINAR-PRODUCTO, INV-MDL-CONFIRMAR-ELIMINACION, INV-TXT-MSJ, INV-BTN-CONFIRMAR-SI, INV-BTN-CONFIRMAR-NO, INV-MNU-MODULO |
+| **DOC** | DOC-TBL-COMPROBANTES, DOC-CMB-FILTRO-TIPO, DOC-SRH-NUMERO-COMPROBANTE, DOC-FEC-FILTRO-EMISION, DOC-SRH-VENTA, DOC-FEC-FILTRO-VENTA, DOC-PNL-VENTAS, DOC-CRD-VENTA, DOC-BTN-SELECCIONAR-VENTA, DOC-TXT-NUMERO-COMPROBANTE, DOC-CMB-TIPO-COMPROBANTE, DOC-CMB-CODIGO-VENTA, DOC-LBL-MONTO-TOTAL, DOC-FEC-FECHA-EMISION, DOC-BTN-CREAR-COMPROBANTE, DOC-BTN-LEER-COMPROBANTE, DOC-BTN-ACTUALIZAR-COMPROBANTE, DOC-BTN-CONFIRMAR-ACTUALIZACION, DOC-BTN-ELIMINAR-COMPROBANTE, DOC-BTN-CONFIRMAR-EMISION, DOC-BTN-CANCELAR-EMISION, DOC-BTN-DESCARGAR-PDF, DOC-MDL-PREVISUALIZAR-COMPROBANTE, DOC-MDL-CONFIRMAR-ELIMINACION, DOC-TXT-MSJ, DOC-BTN-CONFIRMAR-SI, DOC-BTN-CONFIRMAR-NO, DOC-MNU-MODULO |
+| **ALV** | ALV-CMB-FILTRO-LOTE, ALV-CMB-FILTRO-ESTADO-VENCIMIENTO, ALV-PNL-LOTES-RIESGO, ALV-CRD-LOTE, ALV-TBL-ALERTAS-VENCIMIENTO, ALV-CMB-LOTE-ALERTA, ALV-LBL-FECHA-VENCIMIENTO, ALV-CHK-LOTE-DEFECTUOSO, ALV-TXT-ALERTA-DIGEMID, ALV-BTN-CREAR-ALERTA, ALV-BTN-LEER-ALERTA, ALV-BTN-ACTUALIZAR-ALERTA, ALV-BTN-CONFIRMAR-ACTUALIZACION, ALV-BTN-ELIMINAR-ALERTA, ALV-MDL-CONFIRMAR-ELIMINACION, ALV-TXT-MSJ, ALV-BTN-CONFIRMAR-SI, ALV-BTN-CONFIRMAR-NO, ALV-BTN-VER-ALERTAS, ALV-MNU-MODULO |
+| **PAG** | PAG-PNL-METODOS-PAGO, PAG-CRD-METODO-PAGO, PAG-SRH-METODO, PAG-CMB-FILTRO-ESTADO, PAG-TBL-METODOS-PAGO, PAG-TXT-METODO-PAGO, PAG-CMB-ESTADO-METODO, PAG-BTN-CREAR-METODO, PAG-BTN-LEER-METODO, PAG-BTN-ACTUALIZAR-METODO, PAG-BTN-CONFIRMAR-ACTUALIZACION, PAG-BTN-ELIMINAR-METODO, PAG-MDL-CONFIRMAR-ELIMINACION, PAG-TXT-MSJ, PAG-BTN-CONFIRMAR-SI, PAG-BTN-CONFIRMAR-NO, PAG-MNU-MODULO |
 | **REP** | REP-TBL-REPORTES, REP-PNL-VISTA-PREVIA, REP-TBL-DETALLE-REPORTE, REP-SRH-REPORTE, REP-CMB-TIPO-REPORTE, REP-CMB-FORMATO-REPORTE, REP-FEC-FECHA-INICIO, REP-FEC-FECHA-FIN, REP-BTN-GENERAR-REPORTE, REP-BTN-LEER-REPORTE, REP-BTN-ACTUALIZAR-REPORTE, REP-BTN-CONFIRMAR-ACTUALIZACION, REP-BTN-ELIMINAR-REPORTE, REP-MDL-CONFIRMAR-ELIMINACION, REP-TXT-MSJ, REP-BTN-CONFIRMAR-SI, REP-BTN-CONFIRMAR-NO |
-| **DEV** | DEV-PNL-ORDENES, DEV-CRD-ORDEN, DEV-CMB-FILTRO-PROVEEDOR, DEV-SRH-ORDEN, DEV-BTN-LEER-DEVOLUCION, DEV-CMB-PROVEEDOR, DEV-FEC-FECHA-DEVOLUCION, DEV-CMB-MOTIVO-DEVOLUCION, DEV-CMB-LOTE-DEVOLUCION, DEV-NUM-CANTIDAD-DEVOLVER, DEV-BTN-AGREGAR-LINEA, DEV-BTN-QUITAR-LINEA, DEV-CMB-ESTADO-ORDEN, DEV-TXA-COMENTARIO, DEV-TBL-DETALLE-DEVOLUCION, DEV-BTN-CREAR-DEVOLUCION, DEV-BTN-ACTUALIZAR-DEVOLUCION, DEV-BTN-CONFIRMAR-ACTUALIZACION, DEV-BTN-ELIMINAR-DEVOLUCION, DEV-MDL-CONFIRMAR-ELIMINACION, DEV-TXT-MSJ, DEV-BTN-CONFIRMAR-SI, DEV-BTN-CONFIRMAR-NO |
-| **LOT** | LOT-PNL-REMESAS, LOT-CRD-REMESA, LOT-TBL-LOTES, LOT-CMB-PRODUCTO, LOT-CMB-PROVEEDOR-LOTE, LOT-TXT-NUMERO-LOTE, LOT-FEC-FECHA-VENCIMIENTO, LOT-NUM-STOCK-LOTE, LOT-FEC-FECHA-INGRESO, LOT-CMB-ESTADO-LOTE, LOT-CMB-FILTRO-PRODUCTO, LOT-SRH-NUMERO-LOTE, LOT-CMB-FILTRO-ESTADO-LOTE, LOT-BTN-CREAR-LOTE, LOT-BTN-LEER-LOTE, LOT-BTN-ACTUALIZAR-LOTE, LOT-BTN-CONFIRMAR-ACTUALIZACION, LOT-BTN-ELIMINAR-LOTE, LOT-MDL-CONFIRMAR-ELIMINACION, LOT-TXT-MSJ, LOT-BTN-CONFIRMAR-SI, LOT-BTN-CONFIRMAR-NO |
-| **RES** | RES-SRH-MEDICAMENTO, RES-CMB-FILTRO-TIPO, RES-CMB-FILTRO-ESTADO, RES-PNL-RESTRICCIONES, RES-CRD-RESTRICCION, RES-TBL-RESTRICCIONES-VENTA, RES-CMB-MEDICAMENTO, RES-CMB-TIPO-RESTRICCION, RES-TXT-CONDICION-CLIENTE, RES-TXA-MOTIVO-ADVERTENCIA, RES-CMB-ESTADO-ALERTA, RES-BTN-CREAR-RESTRICCION, RES-BTN-LEER-RESTRICCION, RES-BTN-ACTUALIZAR-RESTRICCION, RES-BTN-CONFIRMAR-ACTUALIZACION, RES-BTN-ELIMINAR-RESTRICCION, RES-MDL-CONFIRMAR-ELIMINACION, RES-TXT-MSJ, RES-BTN-CONFIRMAR-SI, RES-BTN-CONFIRMAR-NO |
+| **DEV** | DEV-PNL-ORDENES, DEV-CRD-ORDEN, DEV-CMB-FILTRO-PROVEEDOR, DEV-SRH-ORDEN, DEV-BTN-LEER-DEVOLUCION, DEV-CMB-PROVEEDOR, DEV-FEC-FECHA-DEVOLUCION, DEV-CMB-MOTIVO-DEVOLUCION, DEV-CMB-LOTE-DEVOLUCION, DEV-NUM-CANTIDAD-DEVOLVER, DEV-BTN-AGREGAR-LINEA, DEV-BTN-QUITAR-LINEA, DEV-CMB-ESTADO-ORDEN, DEV-TXA-COMENTARIO, DEV-TBL-DETALLE-DEVOLUCION, DEV-BTN-CREAR-DEVOLUCION, DEV-BTN-ACTUALIZAR-DEVOLUCION, DEV-BTN-CONFIRMAR-ACTUALIZACION, DEV-BTN-ELIMINAR-DEVOLUCION, DEV-MDL-CONFIRMAR-ELIMINACION, DEV-TXT-MSJ, DEV-BTN-CONFIRMAR-SI, DEV-BTN-CONFIRMAR-NO, DEV-MNU-MODULO |
+| **LOT** | LOT-PNL-REMESAS, LOT-CRD-REMESA, LOT-TBL-LOTES, LOT-CMB-PRODUCTO, LOT-CMB-PROVEEDOR-LOTE, LOT-TXT-NUMERO-LOTE, LOT-FEC-FECHA-VENCIMIENTO, LOT-NUM-STOCK-LOTE, LOT-FEC-FECHA-INGRESO, LOT-CMB-ESTADO-LOTE, LOT-CMB-FILTRO-PRODUCTO, LOT-SRH-NUMERO-LOTE, LOT-CMB-FILTRO-ESTADO-LOTE, LOT-BTN-CREAR-LOTE, LOT-BTN-LEER-LOTE, LOT-BTN-ACTUALIZAR-LOTE, LOT-BTN-CONFIRMAR-ACTUALIZACION, LOT-BTN-ELIMINAR-LOTE, LOT-MDL-CONFIRMAR-ELIMINACION, LOT-TXT-MSJ, LOT-BTN-CONFIRMAR-SI, LOT-BTN-CONFIRMAR-NO, LOT-MNU-MODULO |
+| **RES** | RES-SRH-MEDICAMENTO, RES-CMB-FILTRO-TIPO, RES-CMB-FILTRO-ESTADO, RES-PNL-RESTRICCIONES, RES-CRD-RESTRICCION, RES-TBL-RESTRICCIONES-VENTA, RES-CMB-MEDICAMENTO, RES-CMB-TIPO-RESTRICCION, RES-TXT-CONDICION-CLIENTE, RES-TXA-MOTIVO-ADVERTENCIA, RES-CMB-ESTADO-ALERTA, RES-BTN-CREAR-RESTRICCION, RES-BTN-LEER-RESTRICCION, RES-BTN-ACTUALIZAR-RESTRICCION, RES-BTN-CONFIRMAR-ACTUALIZACION, RES-BTN-ELIMINAR-RESTRICCION, RES-MDL-CONFIRMAR-ELIMINACION, RES-TXT-MSJ, RES-BTN-CONFIRMAR-SI, RES-BTN-CONFIRMAR-NO, RES-MNU-MODULO |
 | **COT** | COT-CMB-FILTRO-PRODUCTO, COT-SRH-PRODUCTO, COT-BTN-LEER-COTIZACION, COT-TBL-COMPARATIVA-PRECIOS, COT-CMB-PROVEEDOR-SELECCIONADO, COT-CMB-PROVEEDOR-EXPORTAR, COT-BTN-EXPORTAR-PROVEEDOR, COT-TBL-COTIZACIONES, COT-CMB-PRODUCTO, COT-CMB-PROVEEDOR, COT-NUM-PRECIO-COTIZADO, COT-FEC-FECHA-COTIZACION, COT-TXA-PROMOCION, COT-BTN-CREAR-COTIZACION, COT-BTN-ACTUALIZAR-COTIZACION, COT-BTN-CONFIRMAR-ACTUALIZACION, COT-BTN-ELIMINAR-COTIZACION, COT-MDL-CONFIRMAR-ELIMINACION, COT-TXT-MSJ, COT-BTN-CONFIRMAR-SI, COT-BTN-CONFIRMAR-NO |
 
 En REP, **REP-TBL-REPORTES** identifica exclusivamente el historial/índice; **REP-PNL-VISTA-PREVIA** identifica el panel que muestra el archivo seleccionado y **REP-TBL-DETALLE-REPORTE** la tabla de contenido dentro de ese panel. **REP-SRH-REPORTE** es el campo de búsqueda y **REP-BTN-LEER-REPORTE** es la acción que aplica el filtro. El único botón de generación es **REP-BTN-GENERAR-REPORTE**.
