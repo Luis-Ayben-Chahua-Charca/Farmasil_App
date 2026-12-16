@@ -7,9 +7,9 @@ using FarmasilApp.Modelo.Seguridad;
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Reglas de la pantalla de venta (ESP-0001): catálogo, remesa FEFO, método de pago y validación de cada línea.
-/// Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, que hoy son simulados (plan,
-/// sección 10). No guarda nada: el registro de la venta es el #99.
+/// Reglas de la pantalla de venta (ESP-0001): catálogo, remesa FEFO, método de pago, validación de cada línea y registro
+/// de la venta. Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, y guarda la
+/// venta con <see cref="IVentasRepositorio"/>.
 /// </summary>
 /// <remarks>
 /// <para><b>Vendibilidad (DEC-033).</b> La aplica <see cref="ILotes"/>: el catálogo y la remesa FEFO nunca traen un
@@ -19,17 +19,27 @@ namespace FarmasilApp.Modelo.VEN;
 /// <para><b>Cómo se informa un rechazo (DEC-072).</b> Toda línea rechazada lanza <see cref="ReglaDeNegocioException"/> con
 /// el texto de <see cref="MensajesVentas"/>; la pantalla lo muestra en <c>VEN-LBL-ADVERTENCIAS</c>. Una sesión sin rol de
 /// venta recibe <see cref="AccesoDenegadoException"/>.</para>
+/// <para><b>Registro (VP-01).</b> <see cref="RegistrarVenta"/> vuelve a verificar la vendibilidad antes de abrir la
+/// transacción (DEC-108) y graba la cabecera, el detalle y el descuento de stock como una unidad (DEC-094).</para>
 /// </remarks>
 public sealed class VentaServicio
 {
+    private readonly IVentasRepositorio _repositorio;
     private readonly ILotes _lotes;
     private readonly IRestricciones _restricciones;
     private readonly IPagos _pagos;
     private readonly ISesion _sesion;
     private readonly TimeProvider _reloj;
 
-    public VentaServicio(ILotes lotes, IRestricciones restricciones, IPagos pagos, ISesion sesion, TimeProvider reloj)
+    public VentaServicio(
+        IVentasRepositorio repositorio,
+        ILotes lotes,
+        IRestricciones restricciones,
+        IPagos pagos,
+        ISesion sesion,
+        TimeProvider reloj)
     {
+        _repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
         _lotes = lotes ?? throw new ArgumentNullException(nameof(lotes));
         _restricciones = restricciones ?? throw new ArgumentNullException(nameof(restricciones));
         _pagos = pagos ?? throw new ArgumentNullException(nameof(pagos));
@@ -141,6 +151,95 @@ public sealed class VentaServicio
             .Where(r => r.Tipo == TipoRestriccion.Informativa)
             .Select(r => r.MotivoAdvertencia)
             .ToArray();
+    }
+
+    /// <summary>
+    /// ESP-0001, registrar la venta (VP-01). Valida el detalle y el método de pago, vuelve a verificar que cada remesa siga
+    /// vendible (DEC-108) y, en una sola transacción, graba la cabecera con el usuario de la sesión, las líneas y el
+    /// descuento de stock de cada remesa, en orden de <c>id_lote</c>. Devuelve el <c>id_venta</c> generado.
+    /// </summary>
+    /// <remarks>
+    /// La fecha y hora es la del sistema al confirmar. Si algo falla, no se guarda nada y el carrito queda igual: vaciarlo
+    /// después del registro es de la pantalla.
+    /// </remarks>
+    /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o ya no está activo, o una
+    /// remesa ya no se puede vender en esa cantidad.</exception>
+    public int RegistrarVenta(CarritoVenta carrito, MetodoPagoDto? metodoPago)
+    {
+        ArgumentNullException.ThrowIfNull(carrito);
+        ExigirAcceso();
+
+        var lineas = carrito.Lineas.ToArray();
+        if (lineas.Length == 0)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinDetalle);
+        }
+
+        if (metodoPago is null)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinMetodoPago);
+        }
+
+        if (_pagos.MetodosActivos().All(m => m.IdMetodoPago != metodoPago.IdMetodoPago))
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.MetodoPagoInactivo);
+        }
+
+        // DEC-108: fuera de la transacción, porque SugerirFefo abre su propia conexión y podría quedar bloqueada por ella.
+        VerificarVendibilidad(lineas);
+
+        var venta = new NuevaVenta
+        {
+            FechaHora = FechaHoraSistema(),
+            MontoTotal = lineas.Sum(linea => linea.Subtotal),
+            IdMetodoPago = metodoPago.IdMetodoPago,
+            IdUsuario = _sesion.UsuarioActual.IdUsuario,
+            Lineas = lineas,
+        };
+
+        return _repositorio.EjecutarTransaccion(unidad =>
+        {
+            var idVenta = unidad.Registrar(venta);
+
+            // Las remesas se actualizan en orden de identificador (VP-01).
+            foreach (var linea in lineas.OrderBy(linea => linea.IdLote))
+            {
+                try
+                {
+                    _lotes.Descontar(linea.IdLote, linea.Cantidad);
+                }
+                catch (InvalidOperationException)
+                {
+                    // ILotes lanza InvalidOperationException cuando la remesa no existe o el stock no alcanza: se revierte todo.
+                    throw new ReglaDeNegocioException(MensajesVentas.RemesaYaNoDisponible(linea.NumeroLote));
+                }
+            }
+
+            return idVenta;
+        });
+    }
+
+    // DEC-108: una línea es vendible si su remesa sigue en SugerirFefo, que aplica el predicado de DEC-033, con stock
+    // suficiente para la suma de lo pedido de esa remesa. Se consulta una vez por medicamento.
+    private void VerificarVendibilidad(IReadOnlyList<LineaVenta> lineas)
+    {
+        var pedidoPorRemesa = lineas
+            .GroupBy(linea => linea.IdLote)
+            .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(linea => linea.Cantidad));
+
+        var vendiblesPorProducto = lineas
+            .Select(linea => linea.IdProducto)
+            .Distinct()
+            .ToDictionary(id => id, id => _lotes.SugerirFefo(id));
+
+        foreach (var linea in lineas)
+        {
+            var remesa = vendiblesPorProducto[linea.IdProducto].FirstOrDefault(r => r.IdLote == linea.IdLote);
+            if (remesa is null || remesa.StockActual < pedidoPorRemesa[linea.IdLote])
+            {
+                throw new ReglaDeNegocioException(MensajesVentas.RemesaYaNoDisponible(linea.NumeroLote));
+            }
+        }
     }
 
     // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.

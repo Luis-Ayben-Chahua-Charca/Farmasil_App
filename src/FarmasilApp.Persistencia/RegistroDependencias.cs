@@ -7,6 +7,7 @@ using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
+using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia.ALV;
 using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.DOC;
@@ -16,6 +17,7 @@ using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
 using FarmasilApp.Persistencia.RES;
 using FarmasilApp.Persistencia.USR;
+using FarmasilApp.Persistencia.VEN;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -49,6 +51,7 @@ public static class RegistroDependencias
         servicios.AddTransient<IProveedoresRepositorio, ProveedoresRepositorio>();
         servicios.AddTransient<IRestriccionesRepositorio, RestriccionesRepositorio>();
         servicios.AddTransient<IUsuariosRepositorio, UsuariosRepositorio>();
+        servicios.AddTransient<IVentasRepositorio, VentasRepositorio>();
         return servicios;
     }
 }

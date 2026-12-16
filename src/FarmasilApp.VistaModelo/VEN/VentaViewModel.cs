@@ -21,8 +21,9 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <para><b>Errores (DEC-072).</b> Una línea rechazada muestra el mensaje de <see cref="ReglaDeNegocioException"/> en
 /// <c>VEN-LBL-ADVERTENCIAS</c>. <see cref="AccesoDenegadoException"/> y cualquier otra excepción se registran con
 /// <see cref="Trace"/> y muestran un mensaje de <see cref="MensajesVentas"/>, nunca el texto técnico.</para>
-/// <para><b>Registrar la venta.</b> <c>VEN-BTN-CREAR-VENTA</c> se muestra deshabilitado con su motivo (RNF-0006,
-/// condición 4; DEC-075): el registro todavía no está conectado.</para>
+/// <para><b>Registrar la venta.</b> <c>VEN-BTN-CREAR-VENTA</c> llama a <see cref="VentaServicio.RegistrarVenta"/>, que
+/// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle y se recarga el catálogo, cuyo
+/// stock cambió; si no, el detalle se conserva (VP-01).</para>
 /// </remarks>
 public sealed class VentaViewModel : ViewModelBase
 {
@@ -51,9 +52,7 @@ public sealed class VentaViewModel : ViewModelBase
         SeleccionarProductoCommand = new RelayCommand<MedicamentoVendibleDto>(SeleccionarProducto);
         AgregarProductoCommand = new AsyncRelayCommand(AgregarProductoAsync, () => RemesaSeleccionada is not null);
         QuitarProductoCommand = new RelayCommand(QuitarProducto, () => LineaSeleccionada is not null);
-
-        // Deshabilitado hasta que el registro de la venta esté conectado: nunca se puede ejecutar.
-        CrearVentaCommand = new RelayCommand(() => { }, () => false);
+        CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync);
     }
 
     /// <summary>Tarjetas de <c>VEN-PNL-CATALOGO</c>: el catálogo con el buscador y el filtro aplicados.</summary>
@@ -82,11 +81,8 @@ public sealed class VentaViewModel : ViewModelBase
     /// <summary><c>VEN-BTN-QUITAR-PRODUCTO</c>.</summary>
     public RelayCommand QuitarProductoCommand { get; }
 
-    /// <summary><c>VEN-BTN-CREAR-VENTA</c>: deshabilitado; su motivo es <see cref="MotivoRegistro"/>.</summary>
-    public RelayCommand CrearVentaCommand { get; }
-
-    /// <summary>Motivo temporal por el que <c>VEN-BTN-CREAR-VENTA</c> está deshabilitado.</summary>
-    public string MotivoRegistro => MensajesVentas.RegistroNoDisponible;
+    /// <summary><c>VEN-BTN-CREAR-VENTA</c>: registra la venta (ESP-0001).</summary>
+    public AsyncRelayCommand CrearVentaCommand { get; }
 
     /// <summary><c>VEN-SRH-PRODUCTO</c>: filtra el catálogo por nombre mientras se escribe.</summary>
     public string? Busqueda
@@ -287,6 +283,45 @@ public sealed class VentaViewModel : ViewModelBase
         _carrito.Quitar(linea.IdLote);
         Advertencias = string.Empty;
         ActualizarDetalle();
+    }
+
+    private async Task CrearVentaAsync()
+    {
+        var metodo = MetodoPagoSeleccionado;
+        var registrada = false;
+
+        await EjecutarAsync("Registrar venta", MensajesVentas.ErrorRegistro, async () =>
+        {
+            await Task.Run(() => _servicio.RegistrarVenta(_carrito, metodo));
+            registrada = true;
+        });
+
+        if (!registrada)
+        {
+            return;
+        }
+
+        _carrito.Vaciar();
+        ActualizarDetalle();
+        MedicamentoSeleccionado = null;
+        Remesas.Clear();
+        RemesaSeleccionada = null;
+        Cantidad = string.Empty;
+        Advertencias = MensajesVentas.VentaRegistrada;
+
+        // El stock vendible cambió. Si la recarga falla, la venta ya quedó registrada: se dice así.
+        try
+        {
+            var (catalogo, fecha) = await Task.Run(() => (_servicio.MedicamentosVendibles(), _servicio.FechaHoraSistema()));
+            _catalogo = catalogo;
+            FechaVenta = fecha;
+            AplicarFiltro();
+        }
+        catch (Exception ex)
+        {
+            Registrar("Recarga tras la venta", ex);
+            Advertencias = MensajesVentas.VentaRegistrada + Environment.NewLine + MensajesVentas.ErrorCarga;
+        }
     }
 
     private void ActualizarDetalle()

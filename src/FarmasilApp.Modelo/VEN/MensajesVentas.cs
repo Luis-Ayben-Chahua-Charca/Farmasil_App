@@ -36,11 +36,24 @@ public static class MensajesVentas
     /// <summary>Sesión sin rol de venta (RNF-0006, condición 3). Texto no fijado por la ESP.</summary>
     public const string AccesoDenegado = "Su sesión no permite registrar ventas.";
 
-    /// <summary>
-    /// Motivo temporal del botón «Registrar venta», que queda deshabilitado (RNF-0006, condición 4; DEC-075). Se quita
-    /// cuando el botón se conecte.
-    /// </summary>
-    public const string RegistroNoDisponible = "El registro de la venta todavía no está disponible";
+    /// <summary>ESP-0001, venta guardada.</summary>
+    public const string VentaRegistrada = "Venta registrada correctamente";
+
+    /// <summary>ESP-0001: <c>VALIDAR detalle &lt;&gt; VACIA</c>. Texto no fijado por la ESP.</summary>
+    public const string SinDetalle = "Agregue al menos un producto a la venta.";
+
+    /// <summary>ESP-0001: <c>VALIDAR metodoPago</c>. Texto no fijado por la ESP.</summary>
+    public const string SinMetodoPago = "Seleccione un método de pago.";
+
+    /// <summary>El método elegido se desactivó mientras se armaba la venta. Texto no fijado por la ESP.</summary>
+    public const string MetodoPagoInactivo = "El método de pago ya no está activo. Seleccione otro.";
+
+    /// <summary>Error técnico al registrar la venta: no se guardó nada y el detalle se conserva (VP-01). Texto no fijado por la ESP.</summary>
+    public const string ErrorRegistro = "No se pudo registrar la venta. Inténtelo nuevamente.";
+
+    /// <summary>ESP-0001, remesa que dejó de ser vendible o sin stock suficiente al confirmar (DEC-108).</summary>
+    public static string RemesaYaNoDisponible(string numeroLote) =>
+        $"La remesa {numeroLote} ya no está disponible para la venta. Retire la línea";
 
     /// <summary>Error técnico al cargar el catálogo o las remesas. Texto no fijado por la ESP.</summary>
     public const string ErrorCarga = "No se pudo cargar la información de venta. Inténtelo nuevamente.";
