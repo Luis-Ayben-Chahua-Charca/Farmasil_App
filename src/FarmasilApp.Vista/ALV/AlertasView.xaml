@@ -92,6 +92,10 @@
                     <Button AutomationProperties.AutomationId="ALV-BTN-ELIMINAR-ALERTA"
                             Content="Eliminar alerta" Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoSinPermiso}" ToolTipService.ShowOnDisabled="True"
+                            Margin="0,0,8,0" Padding="12,5"/>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="ALV-BTN-LIMPIAR-ALERTA"
+                            Style="{StaticResource EstiloBotonLimpiar}" Command="{Binding LimpiarCommand}"
                             Padding="12,5"/>
                 </WrapPanel>
             </StackPanel>

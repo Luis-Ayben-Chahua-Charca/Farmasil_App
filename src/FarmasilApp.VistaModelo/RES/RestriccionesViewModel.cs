@@ -61,6 +61,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(DesactivarAsync, () => Ficha.PuedeDarDeBaja);
+        LimpiarCommand = new RelayCommand(Limpiar);
     }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
@@ -93,6 +94,9 @@ public sealed class RestriccionesViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>RES-BTN-LIMPIAR-RESTRICCION: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
@@ -321,6 +325,17 @@ public sealed class RestriccionesViewModel : ViewModelBase
         Restricciones.Clear();
         Seleccionada = null;
         CargarFicha(null);
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        Seleccionada = null;
+        CargarFicha(null);
+        Ficha.Reiniciar();
     }
 
     private void NotificarComandos()

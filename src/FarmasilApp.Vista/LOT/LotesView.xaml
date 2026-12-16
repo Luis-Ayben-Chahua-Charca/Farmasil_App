@@ -403,6 +403,15 @@
                                 Height="34"
                                 Padding="12,0"/>
 
+                        <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                        <Button AutomationProperties.AutomationId="LOT-BTN-LIMPIAR-LOTE"
+                                Style="{StaticResource EstiloBotonLimpiar}"
+                                Command="{Binding LimpiarCommand}"
+                                MinWidth="90"
+                                Height="34"
+                                Margin="8,0,0,0"
+                                Padding="12,0"/>
+
                     </StackPanel>
 
                 </Grid>

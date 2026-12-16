@@ -55,4 +55,10 @@
         <Setter Property="Content" Value="Guardar cambios"/>
         <Setter Property="Padding" Value="12,6"/>
     </Style>
+
+    <!-- «Limpiar» de las pantallas de mantenimiento (DEC-097): el mismo rótulo en todas. Cada vista le da el
+         tamaño y el margen de los botones vecinos. -->
+    <Style x:Key="EstiloBotonLimpiar" TargetType="{x:Type Button}">
+        <Setter Property="Content" Value="Limpiar"/>
+    </Style>
 </ResourceDictionary>

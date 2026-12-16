@@ -80,6 +80,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
             ConfirmarActualizacionAsync,
             PuedeConfirmarActualizacion);
         EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => Ficha.PuedeDarDeBaja);
+        LimpiarCommand = new AsyncRelayCommand(LimpiarAsync);
     }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
@@ -129,6 +130,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>DEV-BTN-LIMPIAR-DEVOLUCION: vuelve a la ficha en blanco (DEC-097).</summary>
+    public AsyncRelayCommand LimpiarCommand { get; }
 
     public ProveedorFiltroDevolucion? ProveedorFiltro
     {
@@ -633,6 +637,20 @@ public sealed class DevolucionesViewModel : ViewModelBase
         && _idDevolucionEnEdicion is int idDevolucion
         && OrdenSeleccionada?.IdDevolucion == idDevolucion
         && IdDevolucionFicha == idDevolucion;
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    /// <remarks>Cambiar la selección invalida una carga de la edición que siga en curso.</remarks>
+    private Task LimpiarAsync() =>
+        EjecutarAsync(
+            "Limpiar la ficha",
+            async () =>
+            {
+                await PrepararNuevaAsync();
+                Ficha.Reiniciar();
+            });
 
     private void NotificarComandosAccion()
     {

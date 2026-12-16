@@ -155,6 +155,12 @@
                             Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
+                            Height="36"
+                            Margin="0,0,0,8"/>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="PAG-BTN-LIMPIAR-METODO"
+                            Style="{StaticResource EstiloBotonLimpiar}"
+                            Command="{Binding LimpiarCommand}"
                             Height="36"/>
                 </StackPanel>
             </Grid>
