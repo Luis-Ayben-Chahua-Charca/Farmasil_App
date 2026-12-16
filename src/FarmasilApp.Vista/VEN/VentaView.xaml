@@ -164,12 +164,9 @@
                               Height="32"
                               Margin="0,5,0,0"/>
 
-                    <!-- Deshabilitado con su motivo (RNF-0006, condición 4; DEC-075): el registro todavía no está conectado. -->
                     <Button AutomationProperties.AutomationId="VEN-BTN-CREAR-VENTA"
                             Content="Registrar venta"
                             Command="{Binding CrearVentaCommand}"
-                            ToolTip="{Binding MotivoRegistro}"
-                            ToolTipService.ShowOnDisabled="True"
                             Padding="12,8"
                             Margin="0,12,0,0"/>
 

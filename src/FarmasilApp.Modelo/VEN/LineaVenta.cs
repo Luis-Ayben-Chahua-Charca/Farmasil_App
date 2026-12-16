@@ -1,7 +1,7 @@
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Línea del detalle de la venta en curso: una por remesa (DEC-036). Todavía no se guarda; el registro es del #99.
+/// Línea del detalle de la venta en curso: una por remesa (DEC-036). Se guarda en <c>TBL_DETALLE_VENTAS</c> al registrar la venta (<see cref="VentaServicio.RegistrarVenta"/>).
 /// </summary>
 public sealed class LineaVenta
 {

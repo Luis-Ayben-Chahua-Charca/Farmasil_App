@@ -3,6 +3,7 @@ using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
+using FarmasilApp.Pruebas.VEN;
 using FarmasilApp.VistaModelo.VEN;
 
 namespace FarmasilApp.Pruebas.VistaModelo;
@@ -17,12 +18,20 @@ public class VentaViewModelPruebas
 {
     private static readonly DateOnly Hoy = new(2026, 11, 14);
 
-    private static async Task<VentaViewModel> CrearAsync()
+    private static async Task<VentaViewModel> CrearAsync(
+        RepositorioVentasFalso? repositorio = null,
+        ILotes? lotes = null,
+        MensajeServicioFalso? mensajes = null)
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
-            new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
-        var vistaModelo = new VentaViewModel(servicio);
+            repositorio ?? new RepositorioVentasFalso(),
+            lotes ?? new LotesSimulado(reloj),
+            new RestriccionesSimulado(),
+            new PagosSimulado(),
+            new SesionSimulada(),
+            reloj);
+        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }
@@ -188,14 +197,74 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
-    public async Task RegistrarVentaQuedaDeshabilitadoConSuMotivo()
+    public async Task RegistrarVentaGuardaLaVentaVaciaElDetalleYLoInforma()
     {
-        var vm = await CrearAsync();
+        var repositorio = new RepositorioVentasFalso();
+        var mensajes = new MensajeServicioFalso();
+        var vm = await CrearAsync(repositorio, mensajes: mensajes);
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        vm.Cantidad = "4";
+        await vm.AgregarProductoCommand.ExecuteAsync();
+
+        Assert.True(vm.CrearVentaCommand.CanExecute(null));
+        await vm.CrearVentaCommand.ExecuteAsync();
+
+        var (_, venta) = Assert.Single(repositorio.Confirmadas);
+        Assert.Equal(10.00m, venta.MontoTotal);
+        Assert.Equal(1, venta.IdMetodoPago);
+        Assert.Equal((MensajesVentas.Titulo, MensajesVentas.VentaRegistrada), Assert.Single(mensajes.Exitos));
+        Assert.Equal(string.Empty, vm.Advertencias);
+        Assert.Empty(vm.Lineas);
+        Assert.Equal(0m, vm.MontoTotal);
+        Assert.False(vm.HayMedicamentoSeleccionado);
+        Assert.Empty(vm.Remesas);
+        Assert.Equal(2, vm.Medicamentos.Count);
+    }
+
+    [Fact]
+    public async Task RegistrarSinProductosMuestraElDatoFaltante()
+    {
+        var repositorio = new RepositorioVentasFalso();
+        var vm = await CrearAsync(repositorio);
+
+        await vm.CrearVentaCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesVentas.SinDetalle, vm.Advertencias);
+        Assert.Equal(0, repositorio.Transacciones);
+    }
+
+    [Fact]
+    [Trait("Tecnica", "T-012")]
+    public async Task UnaVentaRechazadaConservaElDetalleYMuestraElMotivo()
+    {
+        var reloj = new RelojFijo(Hoy);
+        var lotes = new LotesVentaFalso(reloj);
+        var vm = await CrearAsync(lotes: lotes);
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        var numeroLote = Assert.Single(vm.Lineas).NumeroLote;
+
+        lotes.NoVendibles.Add(1);
+        await vm.CrearVentaCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesVentas.RemesaYaNoDisponible(numeroLote), vm.Advertencias);
+        Assert.Single(vm.Lineas);
+    }
+
+    [Fact]
+    public async Task UnErrorTecnicoAlRegistrarMuestraUnMensajeGenericoYConservaElDetalle()
+    {
+        var repositorio = new RepositorioVentasFalso { FallarAlRegistrar = true };
+        var vm = await CrearAsync(repositorio);
         vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
         await vm.AgregarProductoCommand.ExecuteAsync();
 
-        Assert.False(vm.CrearVentaCommand.CanExecute(null));
-        Assert.Equal(MensajesVentas.RegistroNoDisponible, vm.MotivoRegistro);
+        await vm.CrearVentaCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesVentas.ErrorRegistro, vm.Advertencias);
+        Assert.DoesNotContain("Secreto", vm.Advertencias);
+        Assert.Single(vm.Lineas);
+        Assert.Equal(1, repositorio.Revertidas);
     }
 
     [Fact]
@@ -203,8 +272,8 @@ public class VentaViewModelPruebas
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
-            new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
-        var vm = new VentaViewModel(servicio);
+            new RepositorioVentasFalso(), new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+        var vm = new VentaViewModel(servicio, new MensajeServicioFalso());
 
         await vm.InicializarCommand.ExecuteAsync();
 
@@ -213,9 +282,14 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
-    public void ElConstructorRechazaUnServicioNulo()
+    public void ElConstructorRechazaDependenciasNulas()
     {
-        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!));
+        var reloj = new RelojFijo(Hoy);
+        var servicio = new VentaServicio(
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!, new MensajeServicioFalso()));
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, null!));
     }
 
     /// <summary>Lotes que falla como una base no disponible, con un texto técnico que no debe llegar a la pantalla.</summary>

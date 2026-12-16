@@ -11,8 +11,8 @@ namespace FarmasilApp.Pruebas.VEN;
 
 /// <summary>
 /// Venta completa con datos de prueba (issue #104): carrito con remesa FEFO, aviso de restricción y método de pago,
-/// y emisión del comprobante en DOC. Mientras el registro de la venta no exista (#99), la venta se agrega a mano
-/// en el doble de IVentas; #99 debe ampliar esta prueba con el registro y el descuento de stock.
+/// registro de la venta con descuento de stock (#99, OBS-041) y emisión del comprobante en DOC. La venta registrada
+/// se lee desde el doble de IVentas como la leería DOC de la base.
 /// </summary>
 public class VentaCompletaFlujoPruebas
 {
@@ -27,13 +27,14 @@ public class VentaCompletaFlujoPruebas
         // 1. Arrange: simuladores con datos de prueba (Hoy = 2026-11-14)
         var reloj = new RelojFijo(Hoy);
         var sesion = new SesionSimulada(Rol.Administrador);
-        var lotes = new LotesSimulado(reloj);
+        var lotes = new LotesVentaFalso(reloj);
         var restricciones = new RestriccionesSimulado();
         var pagos = new PagosSimulado();
         var ventas = new VentasFalsas();
+        var repositorioVentas = new RepositorioVentasFalso();
         var repositorioComprobantes = new ComprobanteRepositorioFalso();
 
-        var servicioVentas = new VentaServicio(lotes, restricciones, pagos, sesion, reloj);
+        var servicioVentas = new VentaServicio(repositorioVentas, lotes, restricciones, pagos, sesion, reloj);
         var servicioDoc = new ComprobanteServicio(repositorioComprobantes, ventas, sesion);
 
         // 2. Act - Fase 1: Seleccionar remesa FEFO, método de pago y armar carrito
@@ -46,27 +47,32 @@ public class VentaCompletaFlujoPruebas
         Assert.Equal(new[] { "Consultar dosis recomendada antes de la venta." }, avisos);
         Assert.Equal(10.00m, carrito.MontoTotal);
 
-        // 3. Act - Fase 2: Registrar venta con datos de prueba en IVentas
-        const int idVenta = 5001;
-        var detalle = carrito.Lineas
-            .Select(l => new DetalleVentaDto
-            {
-                IdLote = l.IdLote,
-                NombreProducto = l.NombreMedicamento,
-                NumeroLote = l.NumeroLote,
-                Cantidad = l.Cantidad,
-                PrecioUnitario = l.PrecioUnitario
-            })
-            .ToArray();
+        // 3. Act - Fase 2: Registrar la venta: una cabecera, una línea y el descuento de la remesa FEFO
+        var idVenta = servicioVentas.RegistrarVenta(carrito, metodoPago);
 
+        var (_, venta) = Assert.Single(repositorioVentas.Confirmadas);
+        Assert.Equal(10.00m, venta.MontoTotal);
+        Assert.Equal(sesion.UsuarioActual.IdUsuario, venta.IdUsuario);
+        Assert.Equal(new[] { (remesaFefo.IdLote, 4) }, lotes.Descuentos);
+
+        // Lo que DOC leerá de IVentas una vez guardada la venta.
         ventas.Agregar(new VentaDto
         {
             IdVenta = idVenta,
-            FechaHora = servicioVentas.FechaHoraSistema(),
-            MontoTotal = carrito.MontoTotal,
-            IdMetodoPago = metodoPago.IdMetodoPago,
-            IdUsuario = sesion.UsuarioActual.IdUsuario,
-            Detalle = detalle
+            FechaHora = venta.FechaHora,
+            MontoTotal = venta.MontoTotal,
+            IdMetodoPago = venta.IdMetodoPago,
+            IdUsuario = venta.IdUsuario,
+            Detalle = venta.Lineas
+                .Select(l => new DetalleVentaDto
+                {
+                    IdLote = l.IdLote,
+                    NombreProducto = l.NombreMedicamento,
+                    NumeroLote = l.NumeroLote,
+                    Cantidad = l.Cantidad,
+                    PrecioUnitario = l.PrecioUnitario
+                })
+                .ToArray()
         });
 
         // 4. Act - Fase 3: Consultar venta pendiente y emitir comprobante en DOC
