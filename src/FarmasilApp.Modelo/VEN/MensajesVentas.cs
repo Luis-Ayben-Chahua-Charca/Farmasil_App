@@ -1,7 +1,7 @@
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Textos de la pantalla de venta (ESP-0001). Son constantes públicas para que la VistaModelo y las pruebas usen
+/// Textos de la pantalla de venta (ESP-0001) y de su consulta (ESP-0002). Son constantes públicas para que la VistaModelo y las pruebas usen
 /// exactamente el mismo texto (DEC-072).
 /// </summary>
 /// <remarks>
@@ -60,4 +60,16 @@ public static class MensajesVentas
 
     /// <summary>Error técnico al agregar una línea. Texto no fijado por la ESP.</summary>
     public const string ErrorOperacion = "No se pudo completar la operación. Inténtelo nuevamente.";
+
+    /// <summary>ESP-0002: <c>VALIDAR fecha</c>. Texto no fijado por la ESP.</summary>
+    public const string SinFechaConsulta = "Seleccione la fecha de las ventas que desea consultar.";
+
+    /// <summary>ESP-0002, consulta sin resultados. Texto no fijado por la ESP.</summary>
+    public const string SinVentas = "No se encontraron ventas con los filtros indicados.";
+
+    /// <summary>ESP-0002, consulta con resultados. Texto no fijado; {0} es la cantidad de ventas.</summary>
+    public const string VentasEncontradas = "Se encontraron {0} venta(s).";
+
+    /// <summary>Error técnico al consultar las ventas registradas. Texto no fijado por la ESP.</summary>
+    public const string ErrorConsulta = "No se pudo consultar las ventas. Inténtelo nuevamente.";
 }

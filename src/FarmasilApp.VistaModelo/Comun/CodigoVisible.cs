@@ -17,4 +17,14 @@ public static class CodigoVisible
     {
         return "PROD-" + idProducto.ToString("D5", CultureInfo.InvariantCulture);
     }
+
+    /// <summary>
+    /// Código de la venta: «VEN-», el año de <c>fecha_hora</c>, «-» y el identificador con al menos tres dígitos
+    /// (<c>VEN-2026-091</c>).
+    /// </summary>
+    public static string Venta(int idVenta, DateTime fechaHora)
+    {
+        return "VEN-" + fechaHora.Year.ToString("D4", CultureInfo.InvariantCulture)
+            + "-" + idVenta.ToString("D3", CultureInfo.InvariantCulture);
+    }
 }

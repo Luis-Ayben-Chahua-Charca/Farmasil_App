@@ -3,7 +3,8 @@ using FarmasilApp.Modelo.Comun;
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Implementación simulada de <see cref="IVentas"/> mientras VEN no esté listo (plan, sección 10).
+/// Implementación simulada de <see cref="IVentas"/>. Desde el #100 la aplicación registra <see cref="VentasContrato"/>; esta
+/// queda solo para las pruebas.
 /// Devuelve siempre las tres ventas históricas de database/002_datos_prueba.sql, con los mismos ids, hechas 10, 40 y 5 días
 /// antes de hoy. No tiene estado: no registra ventas.
 /// </summary>

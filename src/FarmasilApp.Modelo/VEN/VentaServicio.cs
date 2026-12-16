@@ -8,7 +8,7 @@ namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
 /// Reglas de la pantalla de venta (ESP-0001): catálogo, remesa FEFO, método de pago, validación de cada línea y registro
-/// de la venta. Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, y guarda la
+/// de la venta; y la consulta de las ventas registradas (ESP-0002). Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, y guarda la
 /// venta con <see cref="IVentasRepositorio"/>.
 /// </summary>
 /// <remarks>
@@ -21,6 +21,9 @@ namespace FarmasilApp.Modelo.VEN;
 /// venta recibe <see cref="AccesoDenegadoException"/>.</para>
 /// <para><b>Registro (VP-01).</b> <see cref="RegistrarVenta"/> vuelve a verificar la vendibilidad antes de abrir la
 /// transacción (DEC-108) y graba la cabecera, el detalle y el descuento de stock como una unidad (DEC-094).</para>
+/// <para><b>Consulta (ESP-0002).</b> <see cref="ConsultarVentas"/> lee con el repositorio propio de VEN, no con
+/// <see cref="IVentas"/>, que es para otros módulos; el medicamento y el lote de cada línea los da
+/// <see cref="ILotes.DatosRemesas"/> (DEC-110).</para>
 /// </remarks>
 public sealed class VentaServicio
 {
@@ -30,6 +33,7 @@ public sealed class VentaServicio
     private readonly IPagos _pagos;
     private readonly ISesion _sesion;
     private readonly TimeProvider _reloj;
+    private readonly LecturaVentas _lectura;
 
     public VentaServicio(
         IVentasRepositorio repositorio,
@@ -45,6 +49,7 @@ public sealed class VentaServicio
         _pagos = pagos ?? throw new ArgumentNullException(nameof(pagos));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
         _reloj = reloj ?? throw new ArgumentNullException(nameof(reloj));
+        _lectura = new LecturaVentas(repositorio, lotes);
     }
 
     /// <summary>Fecha y hora del sistema para <c>VEN-LBL-FECHA-VENTA</c>.</summary>
@@ -243,6 +248,32 @@ public sealed class VentaServicio
     }
 
     // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.
+    /// <summary>Opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>: los medicamentos con alguna venta registrada (DEC-110).</summary>
+    public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas()
+    {
+        ExigirAcceso();
+        return _lectura.MedicamentosConVentas();
+    }
+
+    /// <summary>
+    /// ESP-0002: ventas del día <paramref name="fecha"/> (intervalo semiabierto, DEC-037), por identificador y con su
+    /// detalle; si se indica <paramref name="idProducto"/>, solo las que tienen alguna línea de ese medicamento. No
+    /// modifica nada.
+    /// </summary>
+    /// <exception cref="ReglaDeNegocioException">Falta la fecha.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="idProducto"/> no es positivo (DEC-107).</exception>
+    public IReadOnlyList<VentaDto> ConsultarVentas(DateOnly? fecha, int? idProducto)
+    {
+        ExigirAcceso();
+
+        if (fecha is not { } dia)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinFechaConsulta);
+        }
+
+        return _lectura.Consultar(new FiltroVentas { Desde = dia, Hasta = dia, IdProducto = idProducto });
+    }
+
     private void ExigirAcceso()
     {
         var rol = _sesion.UsuarioActual.Rol;

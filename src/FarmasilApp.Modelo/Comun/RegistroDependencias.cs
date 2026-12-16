@@ -57,7 +57,8 @@ public static class RegistroDependencias
         servicios.AddSingleton<IInventario, InventarioContrato>();
         // ILotes real (LotesSql) vive en Persistencia, que el Modelo no ve: la reemplaza AgregarLotesSql (#101).
         servicios.AddSingleton<ILotes, LotesSimulado>();
-        servicios.AddSingleton<IVentas, VentasSimulado>();
+        // IVentas real (#100): lee con IVentasRepositorio, que aporta la Persistencia. VentasSimulado queda en las pruebas.
+        servicios.AddSingleton<IVentas, VentasContrato>();
         servicios.AddSingleton<IDevoluciones, DevolucionesSimulado>();
         servicios.AddSingleton<IReabastecimiento, ReabastecimientoSimulado>();
 
