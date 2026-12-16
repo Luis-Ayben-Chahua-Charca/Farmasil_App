@@ -94,7 +94,7 @@ public class MetodosPagoViewModelPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0017")]
     [Trait("Tecnica", "T-002")]
-    public async Task CrearGuardaElMetodoYRefrescaLaColeccionCompartidaPorTarjetasYTabla()
+    public async Task CrearGuardaElMetodoYRefrescaLaColeccionDeLaTabla()
     {
         var (vistaModelo, repositorio, mensajes) = Crear();
         vistaModelo.NombreMetodo = "  Tarjeta  ";
