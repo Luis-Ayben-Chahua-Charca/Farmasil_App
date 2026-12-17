@@ -97,6 +97,72 @@
         <Setter Property="CornerRadius" Value="6" />
     </Style>
 
+    <!-- DEC-099: ficha de las pantallas de mantenimiento. Toma el aspecto de la ficha «Control sanitario de lote» de
+         ALV con los pinceles compartidos. Cambia solo el aspecto: la posición de la ficha y de los botones la fija la
+         disposición de cada vista (DEC-095). -->
+    <Style x:Key="EstiloFicha" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{StaticResource PincelSuperficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PincelBorde}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style x:Key="EstiloTituloFicha" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <!-- DEC-095: color del estado o del tipo en la celda de la tabla. Es el único estilo de todas las pantallas y se
+         aplica como ElementStyle de la columna. Depende del rótulo que la celda ya muestra (estado de la cuenta, del
+         proveedor, del producto, de la remesa y del método, y tipo de restricción); no colorea por cercanía al
+         vencimiento. Un rótulo que no figura aquí se ve sin color. -->
+    <Style x:Key="EstiloTextoEstado" TargetType="{x:Type TextBlock}">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style.Triggers>
+            <!-- Verde: en uso. -->
+            <Trigger Property="Text" Value="Activo">
+                <Setter Property="Foreground" Value="#166534" />
+                <Setter Property="Background" Value="#DCFCE7" />
+            </Trigger>
+            <Trigger Property="Text" Value="Disponible">
+                <Setter Property="Foreground" Value="#166534" />
+                <Setter Property="Background" Value="#DCFCE7" />
+            </Trigger>
+            <!-- Gris: fuera de uso. -->
+            <Trigger Property="Text" Value="Inactivo">
+                <Setter Property="Foreground" Value="#475569" />
+                <Setter Property="Background" Value="#E2E8F0" />
+            </Trigger>
+            <Trigger Property="Text" Value="Descontinuado">
+                <Setter Property="Foreground" Value="#475569" />
+                <Setter Property="Background" Value="#E2E8F0" />
+            </Trigger>
+            <Trigger Property="Text" Value="Agotado">
+                <Setter Property="Foreground" Value="#475569" />
+                <Setter Property="Background" Value="#E2E8F0" />
+            </Trigger>
+            <!-- Rojo: impide operar. -->
+            <Trigger Property="Text" Value="Bloqueado por devolución">
+                <Setter Property="Foreground" Value="#991B1B" />
+                <Setter Property="Background" Value="#FEE2E2" />
+            </Trigger>
+            <Trigger Property="Text" Value="Bloqueante">
+                <Setter Property="Foreground" Value="#991B1B" />
+                <Setter Property="Background" Value="#FEE2E2" />
+            </Trigger>
+            <!-- Ámbar: solo informa. -->
+            <Trigger Property="Text" Value="Informativa">
+                <Setter Property="Foreground" Value="#92400E" />
+                <Setter Property="Background" Value="#FEF3C7" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!--
         HAL-055: todo combo ofrece en un tooltip el texto elegido, para leerlo completo cuando el ancho lo corta,
         también si la ficha está de solo lectura. Sin selección no hay tooltip. Un combo con su propio estilo lo toma con BasedOn="{StaticResource {x:Type ComboBox}}";
