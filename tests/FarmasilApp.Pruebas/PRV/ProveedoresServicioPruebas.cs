@@ -550,6 +550,25 @@ public class ProveedoresServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0040")]
+    [Trait("Tecnica", "T-001")]
+    public void DarDeBajaConOrdenPendienteCreadaTrasVerificarLanzaReglaDeNegocio()
+    {
+        // OBS-005: VerificarBaja no vio órdenes, pero el repositorio encontró una dentro de la transacción.
+        var repositorio = new RepositorioDeProveedoresFalso
+        {
+            OrdenesDevPendientes = false,
+            ResultadoBajaADevolver = ResultadoBajaProveedor.TieneOrdenesPendientes
+        };
+        var servicio = Servicio(repositorio);
+        servicio.VerificarBaja(1);
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.DarDeBaja(1));
+
+        Assert.Equal(MensajesProveedores.OrdenesPendientes, excepcion.Message);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0040")]
     [Trait("Tecnica", "T-002")]
     public void DarDeBajaComoTecnicoLanzaAccesoDenegado()
     {

@@ -329,12 +329,23 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
 
     /// <summary>
     /// ESP-0040. Baja condicional según VP-10 y DEC-029.
-    /// Primero intenta el borrado físico. Si una clave foránea lo impide
+    /// Dentro de la misma transacción vuelve a verificar las órdenes de devolución
+    /// pendientes, con UPDLOCK y HOLDLOCK, para que no se cree una entre la
+    /// verificación y la baja (OBS-005); si las hay, revierte y devuelve
+    /// <see cref="ResultadoBajaProveedor.TieneOrdenesPendientes"/>.
+    /// Después intenta el borrado físico. Si una clave foránea lo impide
     /// mediante el error 547 y la transacción sigue confirmable, vuelve
     /// al punto de guardado y marca el proveedor como Inactivo.
     /// </summary>
     public ResultadoBajaProveedor DarDeBaja(int idProveedor)
     {
+        const string sqlPendientes = """
+            SELECT COUNT(*)
+            FROM dbo.TBL_ORDENES_DEVOLUCION WITH (UPDLOCK, HOLDLOCK)
+            WHERE id_proveedor = @idProveedor
+              AND estado_orden = N'Pendiente';
+            """;
+
         const string sqlBorrar = """
             DELETE FROM dbo.TBL_PROVEEDORES
             WHERE id_proveedor = @idProveedor;
@@ -355,6 +366,25 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
         }
 
         using var transaccion = conexion.BeginTransaction();
+
+        using (var pendientes =
+               new SqlCommand(sqlPendientes, conexion, transaccion))
+        {
+            pendientes.Parameters.Add(
+                new SqlParameter("@idProveedor", SqlDbType.Int)
+                {
+                    Value = idProveedor
+                });
+
+            if (Convert.ToInt32(
+                    pendientes.ExecuteScalar(),
+                    CultureInfo.InvariantCulture) > 0)
+            {
+                transaccion.Rollback();
+
+                return ResultadoBajaProveedor.TieneOrdenesPendientes;
+            }
+        }
 
         transaccion.Save(PuntoDeGuardado);
 
