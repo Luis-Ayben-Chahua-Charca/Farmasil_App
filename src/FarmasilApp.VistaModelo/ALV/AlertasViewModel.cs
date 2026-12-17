@@ -57,6 +57,7 @@ public sealed class AlertasViewModel : ViewModelBase
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => PuedeModificar);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(GuardarAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeEliminar);
+        LimpiarCommand = new RelayCommand(Limpiar);
     }
 
     public ObservableCollection<AlertaConsulta> Alertas { get; } = new();
@@ -69,6 +70,8 @@ public sealed class AlertasViewModel : ViewModelBase
     public RelayCommand ActualizarCommand { get; }
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
     public AsyncRelayCommand EliminarCommand { get; }
+    /// <summary>ALV-BTN-LIMPIAR-ALERTA: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
     public EstadoFicha Ficha { get; }
@@ -276,6 +279,20 @@ public sealed class AlertasViewModel : ViewModelBase
         var lote = _loteDelRetiro;
         _loteDelRetiro = null;
         LotesFicha.Remove(lote);
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        AlertaSeleccionada = null;
+        LoteFichaSeleccionado = null;
+        FechaFicha = string.Empty;
+        Defectuoso = false;
+        CodigoDigemid = string.Empty;
+        Ficha.Reiniciar();
     }
 
     private void ActualizarBotones()

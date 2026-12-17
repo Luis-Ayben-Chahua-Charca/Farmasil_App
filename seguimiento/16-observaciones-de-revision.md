@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 16.00 |
+| Versión | 17.00 |
 | Fecha | 16/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -26,6 +26,7 @@
 | 14.00 | 11/12/2026 | Issue #241: OBS-012 se cierra como Descartado (DEC-107) y OBS-038 como Corregido. En LOT también se corrigen las pruebas del servicio que pasaban por otra regla. |
 | 15.00 | 16/12/2026 | Issue #99: OBS-041 se cierra como Corregido; la prueba de la venta completa registra la venta con `VentaServicio`. |
 | 16.00 | 16/12/2026 | Issue #100: se agrega OBS-051, el costo de las ventas pendientes de DOC con las ventas reales. |
+| 17.00 | 16/12/2026 | Issue #228: OBS-004 se cierra como Corregido; Inventario tiene el botón «Limpiar» (DEC-097). |
 
 ## 1. Para qué existe
 
@@ -72,7 +73,6 @@ No sustituye a otros documentos:
 | OBS-001 | `MotivoAccionesAdministrador` no notifica cambios: si la sesión cambia con la pantalla abierta, el `ToolTip` y la habilitación de los botones conservan el rol anterior. Hoy no se manifiesta porque las vistas se crean al abrir el módulo. | GEN (INV, PRV, PAG) | Defecto latente | Baja | Nuevo | #182, #184, #186 | #88 (fusionado en #183), DEC-075 | |
 | OBS-002 | El SQL de `InventarioRepositorio` no tiene pruebas automáticas; solo lo cubren las manuales. | INV | Cobertura | Media | Nuevo | #182 | #94 | |
 | OBS-003 | Los filtros de la consulta se reinician después de cada alta, actualización o baja, y la persona pierde el contexto de lo que estaba mirando. | INV | Diseño | Baja | Nuevo | #182 | #93 | |
-| OBS-004 | No hay un botón «Nuevo» para volver a la ficha en blanco después de seleccionar un producto. Ni la ESP ni el mockup lo prevén, así que agregarlo exige decidir. | INV | Diseño | Baja | En issue | #182 | DEC-097, #93 | #228 |
 | OBS-005 | `VerificarBaja` y `DarDeBaja` no son atómicas: una orden de devolución pendiente creada entre las dos no se detectaría. Riesgo bajo. Si se decide cerrarlo, va como `PEN`. | PRV | Defecto latente | Baja | Nuevo | #184 | ESP-0040, DEC-029 | |
 | OBS-006 | En el PNG de `ART-MKP-RES-0001` la tabla de restricciones desborda la tarjeta por la derecha y la columna «Estado» queda cortada. | RES | Documento | Baja | Nuevo | #185 | #92 | |
 | OBS-007 | La fila de ESP-0030 en el plan de pruebas 09 sigue diciendo «seleccionar medicamento, consultar…» y no menciona la búsqueda ni los filtros nuevos. | RES | Documento | Baja | Nuevo | #185 | ESP-0030, DEC-082, #102, #104 | |
@@ -120,6 +120,7 @@ No sustituye a otros documentos:
 
 | Código | Observación | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
+| OBS-004 | No había un botón para volver a la ficha en blanco de Inventario después de seleccionar un producto. | Corregido | 16/12/2026 | PR del #228; `INV-BTN-LIMPIAR-PRODUCTO` (DEC-097) |
 | OBS-012 | `AlertasServicio.Consultar` lanza `ArgumentException` para un estado de filtro inválido, aunque DEC-072 y DEC-079 la reservan para errores de programación. | Descartado | 11/12/2026 | No se corrige: el estado viene de un combo cerrado; un valor inválido es un error de programación (DEC-107). PR #242 (#241) lo comenta en el código y prueba que la pantalla muestra el mensaje genérico. |
 | OBS-030 | La leyenda de GUI-01 describía el estado de la implementación («Modelo objetivo de 13 módulos; el código observado integra solo los registrados.»). | Corregido | 05/12/2026 | PR #219 (GUI-01 v01.01 retira la línea y regenera el PNG) |
 | OBS-035 | ESP-0042 v03.00 pedía igualdad exacta en el número de lote y el código del PR #198 busca por coincidencia parcial. | Corregido | 11/12/2026 | PR #240 (#217); DEC-093 registrada, ESP-0042 v04.00, ILA-0042 v04.00 y plan 09 v17.00 |

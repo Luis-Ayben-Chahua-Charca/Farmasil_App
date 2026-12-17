@@ -57,6 +57,7 @@ public sealed class UsuariosViewModel : ViewModelBase
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(DarDeBajaAsync, () => Ficha.PuedeDarDeBaja);
+        LimpiarCommand = new RelayCommand(Limpiar);
     }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> al panel de campos.</summary>
@@ -88,6 +89,9 @@ public sealed class UsuariosViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>USR-BTN-LIMPIAR-USUARIO: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
     /// <summary>USR-SRH-USUARIO.</summary>
     public string? Busqueda
@@ -260,6 +264,17 @@ public sealed class UsuariosViewModel : ViewModelBase
         Mensaje = Cuentas.Count == 0
             ? "No se encontraron cuentas."
             : $"Cuentas encontradas: {Cuentas.Count}.";
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        CuentaSeleccionada = null;
+        CargarFicha(null);
+        Ficha.Reiniciar();
     }
 
     private void AlCambiarFicha()

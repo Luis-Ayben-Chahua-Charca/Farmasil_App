@@ -119,6 +119,12 @@
                             Command="{Binding EliminarCommand}"
                             Padding="12,6"
                             Margin="0,0,10,10"/>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="USR-BTN-LIMPIAR-USUARIO"
+                            Style="{StaticResource EstiloBotonLimpiar}"
+                            Command="{Binding LimpiarCommand}"
+                            Padding="12,6"
+                            Margin="0,0,10,10"/>
                 </WrapPanel>
             </StackPanel>
 

@@ -259,6 +259,54 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Equal(2, Assert.Single(vistaModelo.Ordenes).IdDevolucion);
     }
 
+    /// <summary>HAL-052 (DEC-097): «Limpiar» quita la orden seleccionada y vuelve a la ficha de registro.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var (vistaModelo, _, _, _) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+
+        await vistaModelo.LimpiarCommand.ExecuteAsync();
+
+        Assert.Null(vistaModelo.OrdenSeleccionada);
+        Assert.Null(vistaModelo.IdDevolucionFicha);
+        Assert.Equal("Nueva", vistaModelo.CodigoVisibleFicha);
+        Assert.Empty(vistaModelo.LineasDetalle);
+        Assert.Equal(string.Empty, vistaModelo.Comentario);
+        Assert.Equal(OrdenDevolucion.MotivoPorVencimiento, vistaModelo.MotivoFicha);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+        Assert.Equal(2, vistaModelo.Ordenes.Count);
+    }
+
+    /// <summary>HAL-052 (DEC-097): «Limpiar» cancela la actualización de la orden sin guardar.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var (vistaModelo, repositorio, _, mensajes) = await CrearAsync();
+        await SeleccionarAsync(vistaModelo, vistaModelo.Ordenes.Single(o => o.IdDevolucion == 1));
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        vistaModelo.Comentario = "Cambio sin guardar";
+
+        await vistaModelo.LimpiarCommand.ExecuteAsync();
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.Comentario);
+        Assert.Null(repositorio.ObtenerPorId(1)!.Comentario);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static async Task<(
         DevolucionesViewModel VistaModelo,
         RepositorioDevolucionesFalso Repositorio,

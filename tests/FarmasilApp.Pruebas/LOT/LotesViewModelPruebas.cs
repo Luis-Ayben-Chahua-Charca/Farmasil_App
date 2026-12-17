@@ -274,6 +274,57 @@ public class LotesViewModelPruebas
         Assert.Empty(mensajes.Exitos);
     }
 
+    /// <summary>HAL-006 (DEC-097): «Limpiar» vuelve a la ficha de una remesa nueva.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var vistaModelo = await CrearAsync(new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() });
+        var medicamentoInicial = vistaModelo.MedicamentoFicha;
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.RemesaSeleccionada);
+        Assert.True(vistaModelo.EsNueva);
+        Assert.Null(vistaModelo.IdLoteFicha);
+        Assert.Equal(string.Empty, vistaModelo.NumeroLote);
+        Assert.Null(vistaModelo.FechaVencimiento);
+        Assert.Equal(string.Empty, vistaModelo.Stock);
+        Assert.Same(medicamentoInicial, vistaModelo.MedicamentoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-006 (DEC-097): «Limpiar» cancela la actualización sin guardar y libera el proveedor fijo (HAL-013).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa(), TieneDetalle = true };
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        vistaModelo.NumeroLote = "CAMBIO-SIN-GUARDAR";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.PuedeCambiarProveedor);
+        Assert.Equal(string.Empty, vistaModelo.NumeroLote);
+        Assert.Null(repositorio.UltimaActualizacion);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
         Rol rol = Rol.Administrador,

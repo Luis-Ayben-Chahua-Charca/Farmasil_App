@@ -2,7 +2,7 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.04 |
+| Versión | 03.05 |
 | Fecha | 16/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
@@ -18,6 +18,7 @@
 | 03.02 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102), y tras un rechazo el cursor vuelve a la contraseña (HAL-003). |
 | 03.03 | 16/12/2026 | Issue #237: los botones del menú tienen identificador, `<MOD>-MNU-MODULO`, y el del módulo abierto queda marcado (DEC-105, HAL-057). |
 | 03.04 | 16/12/2026 | Issue #225 (DEC-096): en USR, PRV, INV y PAG la tabla es la única lista de resultados; se quitan las tarjetas de la revisión común, de los recorridos y de las tablas de controles, y E1 queda resuelto. |
+| 03.05 | 16/12/2026 | Issue #228 (DEC-097): la revisión común y las tablas de controles de USR, PRV, INV y PAG incluyen el botón «Limpiar». |
 
 ## Propósito
 
@@ -104,6 +105,7 @@ Se aplica a cualquier pantalla, antes de su recorrido. Para leer el identificado
 | Búsqueda y filtros | El buscador se llama `<MOD>-SRH-…` y los filtros de lista cerrada `<MOD>-CMB-FILTRO-…`. Cada filtro permite volver a «Todos». Sin criterios, la consulta hace lo que dice su especificación. | DEC-061 |
 | Lista de resultados | La tabla (`<MOD>-TBL-…`) es la única lista: no hay tarjetas en estos cuatro módulos. Seleccionar una fila carga la ficha. | DEC-096 |
 | Actualización | La actualización tiene dos pasos: el botón que la inicia y `<MOD>-BTN-CONFIRMAR-ACTUALIZACION`, con el rótulo «Guardar cambios». | DEC-046 |
+| Limpiar | `<MOD>-BTN-LIMPIAR-<ENTIDAD>` («Limpiar») quita la selección de la tabla, vacía la ficha y vuelve a habilitar la creación. Durante una actualización la cancela sin guardar. No pide confirmación ni cambia datos. | DEC-097 |
 | Baja | La baja pide confirmación en el modal `<MOD>-MDL-CONFIRMAR-ELIMINACION`, con el texto `<MOD>-TXT-MSJ` exacto de la especificación y los botones `<MOD>-BTN-CONFIRMAR-SI` («Sí, Confirmar Acción») y `<MOD>-BTN-CONFIRMAR-NO` («Cancelar»). Escape cancela y Enter no confirma. | DEC-047 |
 | Mensajes | Los mensajes de éxito y de las reglas de negocio son los de la especificación, palabra por palabra. Cuando la especificación no fija el texto, el mensaje es claro y no muestra detalles técnicos. | Especificación de la operación |
 | Permisos | Lo reservado al Administrador se ve deshabilitado para el Técnico y explica el motivo al pasar el cursor: «Solo disponible para el Administrador.». | RNF-0006, DEC-075 |
@@ -150,7 +152,7 @@ Administrador: las cuatro operaciones. Técnico: solo la consulta (ESP-0006); cr
 | `INV-SRH-PRODUCTO`, `INV-CMB-FILTRO-PROVEEDOR`, `INV-CMB-FILTRO-ACCION-TERAPEUTICA`, `INV-BTN-LEER-PRODUCTO` | Búsqueda, filtros y «Buscar». |
 | `INV-TBL-PRODUCTOS` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `INV-LBL-ID-PRODUCTO`, `INV-TXT-NOMBRE-PRODUCTO`, `INV-TXT-ACCION-TERAPEUTICA`, `INV-NUM-PRECIO-PRODUCTO`, `INV-CMB-PROVEEDOR`, `INV-NUM-STOCK-MINIMO` | Ficha; el ID es de solo lectura. |
-| `INV-BTN-CREAR-PRODUCTO`, `INV-BTN-ACTUALIZAR-PRODUCTO`, `INV-BTN-CONFIRMAR-ACTUALIZACION`, `INV-BTN-ELIMINAR-PRODUCTO` | «Crear producto», «Actualizar producto», «Guardar cambios» y «Dar de baja». |
+| `INV-BTN-CREAR-PRODUCTO`, `INV-BTN-ACTUALIZAR-PRODUCTO`, `INV-BTN-CONFIRMAR-ACTUALIZACION`, `INV-BTN-ELIMINAR-PRODUCTO`, `INV-BTN-LIMPIAR-PRODUCTO` | «Crear producto», «Actualizar producto», «Guardar cambios», «Dar de baja» y «Limpiar». |
 
 | Situación | Mensaje |
 | --- | --- |
@@ -178,7 +180,7 @@ Solo el Administrador.
 | `PRV-SRH-PROVEEDOR`, `PRV-CMB-FILTRO-ESTADO`, `PRV-BTN-LEER-PROVEEDOR` | Búsqueda, filtro de estado y «Buscar». |
 | `PRV-TBL-PROVEEDORES` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `PRV-TXT-RUC`, `PRV-TXT-RAZON-SOCIAL`, `PRV-TXT-TELEFONO`, `PRV-CMB-ESTADO-PROVEEDOR` | Ficha. |
-| `PRV-BTN-CREAR-PROVEEDOR`, `PRV-BTN-ACTUALIZAR-PROVEEDOR`, `PRV-BTN-CONFIRMAR-ACTUALIZACION`, `PRV-BTN-ELIMINAR-PROVEEDOR` | «Crear proveedor», «Actualizar proveedor», «Guardar cambios» y «Dar de baja». |
+| `PRV-BTN-CREAR-PROVEEDOR`, `PRV-BTN-ACTUALIZAR-PROVEEDOR`, `PRV-BTN-CONFIRMAR-ACTUALIZACION`, `PRV-BTN-ELIMINAR-PROVEEDOR`, `PRV-BTN-LIMPIAR-PROVEEDOR` | «Crear proveedor», «Actualizar proveedor», «Guardar cambios», «Dar de baja» y «Limpiar». |
 
 | Situación | Mensaje |
 | --- | --- |
@@ -207,7 +209,7 @@ Solo el Administrador.
 | `USR-SRH-USUARIO`, `USR-CMB-FILTRO-ROL`, `USR-BTN-LEER-USUARIO` | Búsqueda, filtro de rol y «Buscar». |
 | `USR-TBL-USUARIOS` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `USR-TXT-NOMBRE-USUARIO`, `USR-PWD-CONTRASENA`, `USR-CMB-ROL`, `USR-CMB-ESTADO-USUARIO` | Ficha; la contraseña va enmascarada. |
-| `USR-BTN-CREAR-USUARIO`, `USR-BTN-ACTUALIZAR-USUARIO`, `USR-BTN-CONFIRMAR-ACTUALIZACION`, `USR-BTN-ELIMINAR-USUARIO` | «Crear», «Actualizar», «Guardar cambios» y «Eliminar». |
+| `USR-BTN-CREAR-USUARIO`, `USR-BTN-ACTUALIZAR-USUARIO`, `USR-BTN-CONFIRMAR-ACTUALIZACION`, `USR-BTN-ELIMINAR-USUARIO`, `USR-BTN-LIMPIAR-USUARIO` | «Crear», «Actualizar», «Guardar cambios», «Eliminar» y «Limpiar». |
 
 | Situación | Mensaje |
 | --- | --- |
@@ -236,7 +238,7 @@ Administrador: las cuatro operaciones (#186). Técnico: solo la consulta (ESP-00
 | `PAG-SRH-METODO`, `PAG-CMB-FILTRO-ESTADO`, `PAG-BTN-LEER-METODO` | Búsqueda, filtro de estado y «Buscar». |
 | `PAG-TBL-METODOS-PAGO` | Tabla de resultados; seleccionar una fila carga la ficha. |
 | `PAG-TXT-METODO-PAGO`, `PAG-CMB-ESTADO-METODO` | Ficha. |
-| `PAG-BTN-CREAR-METODO`, `PAG-BTN-ACTUALIZAR-METODO`, `PAG-BTN-CONFIRMAR-ACTUALIZACION`, `PAG-BTN-ELIMINAR-METODO` | «Crear», «Modificar», «Guardar cambios» y «Eliminar». |
+| `PAG-BTN-CREAR-METODO`, `PAG-BTN-ACTUALIZAR-METODO`, `PAG-BTN-CONFIRMAR-ACTUALIZACION`, `PAG-BTN-ELIMINAR-METODO`, `PAG-BTN-LIMPIAR-METODO` | «Crear», «Modificar», «Guardar cambios», «Eliminar» y «Limpiar». |
 
 | Situación | Mensaje |
 | --- | --- |

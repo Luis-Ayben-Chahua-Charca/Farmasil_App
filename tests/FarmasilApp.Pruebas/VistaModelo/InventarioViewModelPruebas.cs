@@ -505,6 +505,56 @@ public class InventarioViewModelPruebas
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
+    // =============================
+    // «Limpiar» (DEC-097, OBS-004)
+    // =============================
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Tecnica", "T-016")]
+    public void LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso());
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.ProductoSeleccionado);
+        Assert.Null(vistaModelo.CodigoProductoFicha);
+        Assert.Equal(string.Empty, vistaModelo.NombreProducto);
+        Assert.Equal(string.Empty, vistaModelo.AccionTerapeuticaFicha);
+        Assert.Equal(string.Empty, vistaModelo.PrecioVentaTexto);
+        Assert.Equal(string.Empty, vistaModelo.StockMinimoTexto);
+        Assert.Null(vistaModelo.ProveedorFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-016")]
+    public void LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        var (vistaModelo, mensajes) = CrearConMensajes(repositorio);
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.NombreProducto = "Cambio sin guardar";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.NombreProducto);
+        Assert.Null(repositorio.UltimaActualizacion);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static ProductoInventario ProductoDePrueba() =>
         new()
         {

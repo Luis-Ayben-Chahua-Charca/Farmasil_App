@@ -99,6 +99,9 @@ public sealed class LotesViewModel : ViewModelBase
             new AsyncRelayCommand(
                 DarDeBajaAsync,
                 () => Ficha.PuedeDarDeBaja);
+
+        LimpiarCommand =
+            new RelayCommand(Limpiar);
     }
 
     private bool EsAdministrador =>
@@ -146,6 +149,9 @@ public sealed class LotesViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>LOT-BTN-LIMPIAR-LOTE: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
 
     public MedicamentoDto? MedicamentoFiltro
@@ -552,6 +558,16 @@ public sealed class LotesViewModel : ViewModelBase
         Stock = string.Empty;
         FechaIngreso = DateTime.Today;
         EstadoFicha = EtiquetasDominio.Rotulo(EstadoLote.Disponible);
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-006): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        PrepararNueva();
+        Ficha.Reiniciar();
     }
 
     private void AlCambiarFicha()

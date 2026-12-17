@@ -168,6 +168,11 @@
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
                             MinWidth="95" Height="34" Margin="0,0,8,8"/>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="RES-BTN-LIMPIAR-RESTRICCION"
+                            Style="{StaticResource EstiloBotonLimpiar}"
+                            Command="{Binding LimpiarCommand}"
+                            MinWidth="78" Height="34" Margin="0,0,8,8"/>
                 </UniformGrid>
             </Grid>
         </Grid>

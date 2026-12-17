@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 12.00 |
+| Versión | 13.00 |
 | Fecha | 16/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -22,6 +22,7 @@
 | 10.00 | 11/12/2026 | Issue #217: se cierran como Corregido HAL-012 y HAL-043 (DEC-106), y se registran ya corregidos HAL-060 a HAL-062, que confirman AUD-PAN-012, AUD-PAN-014 y AUD-PAN-037 de la auditoría de pantallas. AUD-PAN-033 se descarta: cumple. |
 | 11.00 | 16/12/2026 | Issue #231: se cierra como Corregido HAL-056. Pulsar en el menú el módulo abierto ya no lo reemplaza, y `ComandoAlCargar` inicializa la VistaModelo nueva si la vista se reutiliza ya cargada. |
 | 12.00 | 16/12/2026 | Issue #237: se cierra como Corregido HAL-057; el menú marca el módulo abierto (DEC-105). HAL-056 cita su PR, #246. |
+| 13.00 | 16/12/2026 | Issue #228: se cierran como Corregido HAL-006 y HAL-052. Las ocho pantallas de mantenimiento tienen el botón «Limpiar» (DEC-097). |
 
 ## 1. Para qué existe
 
@@ -66,7 +67,6 @@ No sustituye a otros documentos:
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HAL-002 | Las tarjetas de cuentas (`USR-PNL-CUENTAS`) y la tabla (`USR-TBL-USUARIOS`) muestran los mismos datos: nombre de usuario, rol y estado. Son dos listas redundantes de la misma consulta. Quitar una contradice DEC-062 y el mockup `ART-MKP-USR-0001`, así que antes del issue hace falta una `DEC` nueva y, de preferencia, la opinión de la dueña (agenda de la sección 4 del registro). | USR | Diseño | Baja | En issue | 22/11/2026 | DEC-096, DEC-062, DEC-068, ART-MKP-USR-0001 | #226 |
-| HAL-006 | No hay forma de vaciar la ficha después de seleccionar una remesa para digitar una nueva desde cero, ni de cancelar una edición. Posible solución: un botón dedicado («Nueva remesa») que limpie la ficha y habilite «Crear remesa». Necesita una `DEC` y su identificador en la guía de nomenclatura. | LOT | Usabilidad | Media | En issue | 03/12/2026 | DEC-097, ESP-0041, DEC-060, PR #198 | #228 |
 | HAL-007 | Con la ventana pequeña la pantalla de Lotes no tiene barra de desplazamiento: la tabla desaparece y la ficha y sus botones quedan cortados, así que no se pueden usar. El aviso de vencimientos resta todavía más alto. Revisar las demás pantallas con la ventana al tamaño mínimo. | LOT | Defecto | Alta | En issue | 03/12/2026 | ART-MKP-LOT-0001, #109; INV y PRV | #214 |
 | HAL-008 | La disposición no coincide con el mockup aprobado: este tiene los filtros arriba y tres columnas (tarjetas con color según el caso, ficha en vertical, y tabla con los botones), y la pantalla apila todo en vertical, con tarjetas sin color. | LOT | Diseño | Media | En issue | 03/12/2026 | DEC-095, DEC-096, ART-MKP-LOT-0001, DEC-054 | #227 |
 | HAL-009 | Las tarjetas (`LOT-PNL-REMESAS`) y la tabla (`LOT-TBL-LOTES`) muestran el mismo resultado de la consulta y casi los mismos datos: se perciben como dos listas redundantes. Quitar una o darle otro contenido contradice DEC-062 y ESP-0042, así que antes del issue hace falta una `DEC`. | LOT | Diseño | Baja | En issue | 03/12/2026 | DEC-096, ESP-0042, DEC-062, HAL-002 | #226 |
@@ -85,7 +85,6 @@ No sustituye a otros documentos:
 | HAL-039 | Las tarjetas de restricciones no tienen el color por tipo del mockup. | RES | Diseño | Baja | En issue | 05/12/2026 | DEC-095, DEC-096, ART-MKP-RES-0001, DEC-054, #210 | #227 |
 | HAL-044 | Al tamaño mínimo con el aviso visible, los botones de la ficha se cortan y la tabla queda fuera de la ventana; al tamaño inicial la tabla muestra una fila y media. | ALV | Defecto | Alta | En issue | 05/12/2026 | HAL-007, #210 | #214 |
 | HAL-049 | Ya al tamaño inicial, la columna «Detalle de la venta» se corta por la derecha: la columna «Subtotal», el combo de método de pago y «Registrar venta». En la tabla de detalle se lee «Parac» y «PA» en vez del medicamento y el lote. | VEN | Defecto | Alta | En issue | 05/12/2026 | ART-MKP-VEN-0001, HAL-007, #99, #210 | #214 |
-| HAL-052 | Ninguna pantalla de mantenimiento (Usuarios, Proveedores, Métodos de pago, Restricciones, Alertas, Devoluciones) tiene forma de vaciar la ficha ni de cancelar una edición. Es lo mismo que HAL-006 en Lotes y OBS-004 en Inventario; la solución necesita una `DEC` común. | GEN | Usabilidad | Media | En issue | 05/12/2026 | DEC-097, HAL-006, OBS-004, DEC-060, DEC-077, #210 | #228 |
 | HAL-053 | Tarjetas y tabla muestran el mismo resultado también en Proveedores, Inventario, Métodos de pago, Restricciones y Alertas, como HAL-002 (Usuarios) y HAL-009 (Lotes). | GEN | Diseño | Baja | En issue | 05/12/2026 | DEC-096, DEC-062, HAL-002, HAL-009, #210 | #226 |
 | HAL-054 | Alertas, Devoluciones y Comprobantes apilan sus bloques en vertical; sus mockups aprobados tienen tres columnas. Es lo mismo que HAL-008, HAL-016 y HAL-021. | GEN | Diseño | Media | En issue | 05/12/2026 | DEC-095, DEC-054, ART-MKP-ALV-0001, ART-MKP-DEV-0001, ART-MKP-DOC-0001, #210 | #227 |
 | HAL-058 | La tarjeta de Ventas `VEN-CRD-PRODUCTO` está en un `Border`, que no tiene par de automatización: UI Automation no encuentra su identificador. Se corrige con `PanelIdentificado` (DEC-104). `DEV-CRD-ORDEN` va en el `ListBoxItem`, que sí tiene par, y no se comprobó con UI Automation. | GEN | Defecto | Baja | En issue | 06/12/2026 | DEC-104, AUD-PAN-003, #216 | #236 |
@@ -99,6 +98,7 @@ No sustituye a otros documentos:
 | HAL-003 | Al fallar un intento de inicio de sesión, la contraseña no recupera el foco y hay que hacer clic otra vez para escribir. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-004 | Con una remesa seleccionada, «Crear remesa» sigue habilitado y la ficha es editable sin pulsar «Actualizar». Pulsarlo sin cambios avisa que el lote ya existe, pero si se altera un carácter del número de lote (por error o descuido) se registra una remesa que no existe físicamente, con sus existencias. En LOT apareció con la subsanación del PR #198, que quitó «Nueva remesa» y dejó «Crear» siempre habilitado. Inventario y Proveedores habilitan «Crear» del mismo modo: en las capturas PRV-02 y PRV-03 de la guía exploratoria quedó un proveedor duplicado con otro RUC. Visto por Leyni como `admin_prueba` en Lotes. | Corregido | 06/12/2026 | PR #230 (#213) |
 | HAL-005 | Al seleccionar una remesa, la ficha queda editable (proveedor, número de lote, vencimiento y existencias) antes de pulsar «Actualizar», y durante la edición «Crear remesa» y «Dar de baja» siguen habilitados. Se esperaba la ficha en solo lectura hasta pulsar «Actualizar» y, en edición, solo «Guardar cambios». Métodos de pago ya deshabilita «Crear» mientras se edita. | Corregido | 06/12/2026 | PR #230 (#213) |
+| HAL-006 | No había forma de vaciar la ficha de Lotes después de seleccionar una remesa para digitar una nueva, ni de cancelar una edición. | Corregido | 16/12/2026 | PR del #228; `LOT-BTN-LIMPIAR-LOTE` vuelve a la ficha de una remesa nueva y cancela la edición sin guardar (DEC-097) |
 | HAL-010 | Las tarjetas y la tabla muestran el estado como «BloqueadoPorDevolucion», el nombre interno del código, en vez de «Bloqueado por devolucion». La ficha sí lo muestra bien. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-011 | La columna «Proveedor» de la tabla de lotes muestra el identificador (1, 2, 3) en vez de la razón social. | Corregido | 06/12/2026 | PR #233 (#215); la columna se retira por ESP-0042; la razón social se ve en LOT-CMB-PROVEEDOR-LOTE. |
 | HAL-012 | El filtro «Medicamento» de Lotes no tenía la opción «Todos» y solo ofrecía medicamentos «Disponible», así que no se podían filtrar las remesas de uno descontinuado. | Corregido | 11/12/2026 | PR #240 (#217); el filtro tiene «Todos» y todos los medicamentos |
@@ -126,6 +126,7 @@ No sustituye a otros documentos:
 | HAL-048 | El motivo de la Técnica en «Actualizar» y «Anular» de Comprobantes no es el de DEC-075. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-050 | El rol se muestra con el nombre del enum, «Tecnico», sin tilde: en el pie del menú, en las tarjetas y la tabla de Usuarios y en el combo de rol. | Corregido | 06/12/2026 | PR #233 (#215) |
 | HAL-051 | Los formatos de fecha y número no son uniformes: mes/día en Alertas, «$» en Comprobantes y coma decimal en la ficha de Inventario. | Corregido | 06/12/2026 | PR #235 (#216) |
+| HAL-052 | Ninguna pantalla de mantenimiento (Usuarios, Proveedores, Métodos de pago, Restricciones, Alertas, Devoluciones) tenía forma de vaciar la ficha ni de cancelar una edición. | Corregido | 16/12/2026 | PR del #228; cada pantalla tiene su `<MOD>-BTN-LIMPIAR-<ENTIDAD>` (DEC-097) |
 | HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-056 | Al pulsar en el menú el módulo que ya está abierto, los datos desaparecían y quedaba solo la plantilla vacía, porque la navegación creaba otra VistaModelo que la vista reutilizada nunca inicializaba. Pasaba también con el aviso de vencimientos estando en Alertas. | Corregido | 16/12/2026 | PR #246 (#231); el módulo abierto conserva su tabla, su selección y la ficha en edición |
 | HAL-057 | El menú no indicaba qué módulo estaba abierto: ningún botón quedaba marcado, tampoco Ventas al iniciar sesión (DEC-102). El resaltado que se veía era solo el del puntero. | Corregido | 16/12/2026 | PR del #237; el botón del módulo abierto lleva fondo más oscuro, barra blanca, negrita y el estado «Abierto» (DEC-105) |

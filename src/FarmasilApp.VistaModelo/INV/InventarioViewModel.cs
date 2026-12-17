@@ -84,6 +84,9 @@ public sealed class InventarioViewModel : ViewModelBase
             new AsyncRelayCommand(
                 DarDeBajaAsync,
                 () => Ficha.PuedeDarDeBaja);
+
+        LimpiarCommand =
+            new RelayCommand(Limpiar);
     }
 
     private bool EsAdministrador =>
@@ -126,6 +129,9 @@ public sealed class InventarioViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>INV-BTN-LIMPIAR-PRODUCTO: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
 
     public string? Busqueda
@@ -521,6 +527,17 @@ public sealed class InventarioViewModel : ViewModelBase
         PrecioVentaTexto = string.Empty;
         StockMinimoTexto = string.Empty;
         ProveedorFicha = null;
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, OBS-004): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        ProductoSeleccionado = null;
+        LimpiarFicha();
+        Ficha.Reiniciar();
     }
 
     private void AlCambiarFicha()

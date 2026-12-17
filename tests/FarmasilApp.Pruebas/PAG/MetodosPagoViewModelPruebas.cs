@@ -272,6 +272,53 @@ public class MetodosPagoViewModelPruebas
         Assert.True(vistaModelo.Ficha.Editable);
     }
 
+    /// <summary>HAL-052 (DEC-097): «Limpiar» quita la selección y vuelve a habilitar «Crear».</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0017")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarQuitaLaSeleccionYVuelveALaFichaEnBlanco()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Metodo(1, "Efectivo", "Inactivo"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.MetodoSeleccionado = vistaModelo.Metodos[0];
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.MetodoSeleccionado);
+        Assert.Equal(string.Empty, vistaModelo.NombreMetodo);
+        Assert.Equal("Activo", vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
+    }
+
+    /// <summary>HAL-052 (DEC-097): «Limpiar» cancela la actualización sin guardar ni pedir confirmación.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0019")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LimpiarDuranteLaEdicionLaCancelaSinGuardar()
+    {
+        var (vistaModelo, repositorio, mensajes) = Crear();
+        repositorio.Agregar(Metodo(1, "Efectivo", "Activo"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.MetodoSeleccionado = vistaModelo.Metodos[0];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.NombreMetodo = "Cambio sin guardar";
+
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Equal(string.Empty, vistaModelo.NombreMetodo);
+        Assert.Null(repositorio.UltimoActualizar);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Errores);
+    }
+
     private static (MetodosPagoViewModel VistaModelo, RepositorioDeMetodosPagoFalso Repositorio, MensajeServicioFalso Mensajes) Crear(
         Rol rol = Rol.Administrador,
         bool respuestaConfirmacion = true)

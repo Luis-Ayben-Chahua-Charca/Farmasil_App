@@ -57,6 +57,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
             ConfirmarActualizacionAsync,
             () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(DarDeBajaAsync, () => Ficha.PuedeDarDeBaja);
+        LimpiarCommand = new RelayCommand(Limpiar);
     }
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
@@ -80,6 +81,9 @@ public sealed class MetodosPagoViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>PAG-BTN-LIMPIAR-METODO: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
 
@@ -276,6 +280,17 @@ public sealed class MetodosPagoViewModel : ViewModelBase
     private static void RegistrarError(string operacion, Exception excepcion)
     {
         Trace.TraceError("[Métodos de pago] {0}: {1}", operacion, excepcion);
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        MetodoSeleccionado = null;
+        CargarFicha(null);
+        Ficha.Reiniciar();
     }
 
     private void NotificarComandos()

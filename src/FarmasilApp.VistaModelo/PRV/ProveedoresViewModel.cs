@@ -81,6 +81,9 @@ public sealed class ProveedoresViewModel : ViewModelBase
             new AsyncRelayCommand(
                 DarDeBajaAsync,
                 () => Ficha.PuedeDarDeBaja);
+
+        LimpiarCommand =
+            new RelayCommand(Limpiar);
     }
 
     private bool EsAdministrador =>
@@ -116,6 +119,9 @@ public sealed class ProveedoresViewModel : ViewModelBase
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
 
     public AsyncRelayCommand EliminarCommand { get; }
+
+    /// <summary>PRV-BTN-LIMPIAR-PROVEEDOR: vuelve a la ficha en blanco (DEC-097).</summary>
+    public RelayCommand LimpiarCommand { get; }
 
 
     public string? Busqueda
@@ -373,6 +379,17 @@ public sealed class ProveedoresViewModel : ViewModelBase
         RazonSocial = string.Empty;
         Telefono = string.Empty;
         EstadoFicha = EstadoPorDefecto;
+    }
+
+    /// <summary>
+    /// «Limpiar» (DEC-097, HAL-052): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
+    /// guardar, así que «Crear» vuelve a estar disponible. No pide confirmación ni escribe en la base.
+    /// </summary>
+    private void Limpiar()
+    {
+        ProveedorSeleccionado = null;
+        LimpiarFicha();
+        Ficha.Reiniciar();
     }
 
     private void AlCambiarFicha()
