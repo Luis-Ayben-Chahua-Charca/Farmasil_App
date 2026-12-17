@@ -14,7 +14,7 @@
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
@@ -23,130 +23,156 @@
         </StackPanel>
 
         <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="230"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-            <!-- Consulta (ESP-0034): búsqueda y filtro. El resultado se muestra solo en la tabla (DEC-096). -->
-            <DockPanel Grid.Column="0" Margin="0,0,20,0">
-                <StackPanel DockPanel.Dock="Top">
+            <!-- Franja de consulta (ESP-0034): búsqueda y filtro. El resultado se muestra solo en la tabla (DEC-096). -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,10,0">
                     <TextBlock Text="Nombre de usuario"/>
                     <comun:BusquedaComun AutomationProperties.AutomationId="USR-SRH-USUARIO"
                                          Style="{StaticResource EstiloBusquedaComun}"
                                          MaxLength="50"
                                          Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
 
-                    <TextBlock Text="Rol" Margin="0,10,0,0"/>
+                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                    <TextBlock Text="Rol"/>
                     <comun:FiltroComun AutomationProperties.AutomationId="USR-CMB-FILTRO-ROL"
                                        Style="{StaticResource EstiloFiltroComun}"
                                        ItemsSource="{Binding FiltrosRol}"
                                        SelectedItem="{Binding FiltroRolSeleccionado}"/>
-
-                    <Button AutomationProperties.AutomationId="USR-BTN-LEER-USUARIO"
-                            Content="Buscar"
-                            Command="{Binding BuscarCommand}"
-                            Margin="0,10,0,0"
-                            Padding="12,6"
-                            HorizontalAlignment="Left"/>
-
-                </StackPanel>
-            </DockPanel>
-
-            <!-- Ficha (ESP-0033 y ESP-0035) y botones de las cuatro operaciones. -->
-            <StackPanel Grid.Column="1" Margin="0,0,20,0">
-                <TextBlock Text="Ficha de Usuario" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-
-                <!-- Campos de la ficha: de solo lectura con una cuenta seleccionada hasta «Actualizar» (DEC-098). -->
-                <StackPanel IsEnabled="{Binding Ficha.Editable}">
-                    <TextBlock Text="Nombre de usuario"/>
-                    <TextBox AutomationProperties.AutomationId="USR-TXT-NOMBRE-USUARIO"
-                             Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
-                             MaxLength="50"
-                             Height="32"
-                             Margin="0,5,0,10"
-                             VerticalContentAlignment="Center"/>
-
-                    <TextBlock Text="Contraseña"/>
-                    <PasswordBox AutomationProperties.AutomationId="USR-PWD-CONTRASENA"
-                                 comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
-                                 Height="32"
-                                 Margin="0,5,0,10"
-                                 VerticalContentAlignment="Center"/>
-
-                    <TextBlock Text="Rol"/>
-                    <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
-                              ItemsSource="{Binding Roles}"
-                              SelectedItem="{Binding RolFicha}"
-                              ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource EtiquetaDominio}}"
-                              Height="32"
-                              Margin="0,5,0,10">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Converter={StaticResource EtiquetaDominio}}"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-
-                    <TextBlock Text="Estado"/>
-                    <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
-                              ItemsSource="{Binding Estados}"
-                              SelectedItem="{Binding EstadoFicha}"
-                              Height="32"
-                              Margin="0,5,0,10"/>
                 </StackPanel>
 
-                <WrapPanel Margin="0,10,0,0">
-                    <Button AutomationProperties.AutomationId="USR-BTN-CREAR-USUARIO"
-                            Content="Crear"
-                            Command="{Binding CrearCommand}"
-                            Padding="12,6"
-                            Margin="0,0,10,10"/>
-                    <Button AutomationProperties.AutomationId="USR-BTN-ACTUALIZAR-USUARIO"
-                            Content="Actualizar"
-                            Command="{Binding ActualizarCommand}"
-                            Padding="12,6"
-                            Margin="0,0,10,10"/>
-                    <!-- Segundo paso de la actualización, con el rótulo «Guardar cambios» (DEC-046). -->
-                    <Button AutomationProperties.AutomationId="USR-BTN-CONFIRMAR-ACTUALIZACION"
-                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
-                            Command="{Binding ConfirmarActualizacionCommand}"
-                            Margin="0,0,10,10"/>
-                    <!-- Abre USR-MDL-CONFIRMAR-ELIMINACION, el modal común (IMensajeServicio.Confirmar). -->
-                    <Button AutomationProperties.AutomationId="USR-BTN-ELIMINAR-USUARIO"
-                            Content="Eliminar"
-                            Command="{Binding EliminarCommand}"
-                            Padding="12,6"
-                            Margin="0,0,10,10"/>
-                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
-                    <Button AutomationProperties.AutomationId="USR-BTN-LIMPIAR-USUARIO"
-                            Style="{StaticResource EstiloBotonLimpiar}"
-                            Command="{Binding LimpiarCommand}"
-                            Padding="12,6"
-                            Margin="0,0,10,10"/>
-                </WrapPanel>
-            </StackPanel>
+                <Button Grid.Column="2"
+                        AutomationProperties.AutomationId="USR-BTN-LEER-USUARIO"
+                        Content="Buscar"
+                        Command="{Binding BuscarCommand}"
+                        Margin="0,22,0,0"
+                        Height="32"
+                        MinWidth="90"
+                        Padding="12,0"/>
+            </Grid>
 
-            <!-- Tabla de cuentas: nombre, rol y estado. Sin identificador ni contraseña (ESP-0034, DEC-068). -->
-            <DockPanel Grid.Column="2">
-                <TextBlock DockPanel.Dock="Top" Text="Tabla de Usuarios" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
-                <DataGrid AutomationProperties.AutomationId="USR-TBL-USUARIOS"
-                          ItemsSource="{Binding Cuentas}"
-                          SelectedItem="{Binding CuentaSeleccionada}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal" MaxHeight="420">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
-                        <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EtiquetaDominio}}" Width="110"/>
-                        <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </DockPanel>
+            <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
+                 botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
+                 contenido, sin otra disposición. -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Ficha (ESP-0033 y ESP-0035). -->
+                <Border Grid.Column="0"
+                        BorderBrush="#D0D0D0"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12"
+                        Margin="0,0,16,12">
+                    <StackPanel>
+                        <TextBlock Text="Ficha de Usuario" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                        <!-- Campos de la ficha: de solo lectura con una cuenta seleccionada hasta «Actualizar» (DEC-098). -->
+                        <StackPanel IsEnabled="{Binding Ficha.Editable}">
+                            <TextBlock Text="Nombre de usuario"/>
+                            <TextBox AutomationProperties.AutomationId="USR-TXT-NOMBRE-USUARIO"
+                                     Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="50"
+                                     Height="32"
+                                     Margin="0,5,0,10"
+                                     VerticalContentAlignment="Center"/>
+
+                            <TextBlock Text="Contraseña"/>
+                            <PasswordBox AutomationProperties.AutomationId="USR-PWD-CONTRASENA"
+                                         comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                                         Height="32"
+                                         Margin="0,5,0,10"
+                                         VerticalContentAlignment="Center"/>
+
+                            <TextBlock Text="Rol"/>
+                            <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
+                                      ItemsSource="{Binding Roles}"
+                                      SelectedItem="{Binding RolFicha}"
+                                      ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource EtiquetaDominio}}"
+                                      Height="32"
+                                      Margin="0,5,0,10">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EtiquetaDominio}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="Estado"/>
+                            <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
+                                      ItemsSource="{Binding Estados}"
+                                      SelectedItem="{Binding EstadoFicha}"
+                                      Height="32"
+                                      Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tabla de cuentas (nombre, rol y estado; sin identificador ni contraseña: ESP-0034, DEC-068) y
+                     botones de las cuatro operaciones. -->
+                <StackPanel Grid.Column="1">
+                    <DataGrid AutomationProperties.AutomationId="USR-TBL-USUARIOS"
+                              ItemsSource="{Binding Cuentas}"
+                              SelectedItem="{Binding CuentaSeleccionada}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              MinHeight="150" MaxHeight="420">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
+                            <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EtiquetaDominio}}" Width="120"/>
+                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button AutomationProperties.AutomationId="USR-BTN-CREAR-USUARIO"
+                                Content="Crear"
+                                Command="{Binding CrearCommand}"
+                                Padding="12,6"
+                                Margin="0,0,10,10"/>
+                        <Button AutomationProperties.AutomationId="USR-BTN-ACTUALIZAR-USUARIO"
+                                Content="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                Padding="12,6"
+                                Margin="0,0,10,10"/>
+                        <!-- Segundo paso de la actualización, con el rótulo «Guardar cambios» (DEC-046). -->
+                        <Button AutomationProperties.AutomationId="USR-BTN-CONFIRMAR-ACTUALIZACION"
+                                Style="{StaticResource EstiloBotonConfirmarActualizacion}"
+                                Command="{Binding ConfirmarActualizacionCommand}"
+                                Margin="0,0,10,10"/>
+                        <!-- Abre USR-MDL-CONFIRMAR-ELIMINACION, el modal común (IMensajeServicio.Confirmar). -->
+                        <Button AutomationProperties.AutomationId="USR-BTN-ELIMINAR-USUARIO"
+                                Content="Eliminar"
+                                Command="{Binding EliminarCommand}"
+                                Padding="12,6"
+                                Margin="0,0,10,10"/>
+                        <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                        <Button AutomationProperties.AutomationId="USR-BTN-LIMPIAR-USUARIO"
+                                Style="{StaticResource EstiloBotonLimpiar}"
+                                Command="{Binding LimpiarCommand}"
+                                Padding="12,6"
+                                Margin="0,0,10,10"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
