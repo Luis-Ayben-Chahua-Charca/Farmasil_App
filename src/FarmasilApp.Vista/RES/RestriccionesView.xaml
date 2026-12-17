@@ -69,11 +69,10 @@
                 <ColumnDefinition Width="2.6*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" BorderBrush="#D0D0D0" BorderThickness="1"
-                    CornerRadius="6" Padding="12" Margin="0,0,10,0">
+            <Border Grid.Column="0" Style="{StaticResource EstiloFicha}"
+                    Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="Ficha de restricción" FontSize="16"
-                               FontWeight="Bold" Margin="0,0,0,12"/>
+                    <TextBlock Text="Ficha de restricción" Style="{StaticResource EstiloTituloFicha}"/>
 
                     <!-- Campos de solo lectura con una restricción seleccionada hasta «Actualizar», y siempre para la
                          Técnica (DEC-098). -->
@@ -137,7 +136,7 @@
                         <DataGridTextColumn Header="Condición del cliente"
                                             Binding="{Binding CondicionCliente}" Width="1.2*"/>
                         <DataGridTextColumn Header="Tipo"
-                                            Binding="{Binding Tipo}" Width="100"/>
+                                            Binding="{Binding Tipo}" ElementStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
                         <DataGridTextColumn Header="Motivo / advertencia"
                                             Binding="{Binding MotivoAdvertencia}" Width="2*"/>
                         <DataGridTextColumn Header="Estado"

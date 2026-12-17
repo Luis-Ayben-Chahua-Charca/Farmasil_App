@@ -12,7 +12,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -81,227 +80,214 @@
                    Margin="0,0,0,10"
                    Foreground="Gray"/>
 
-        <DataGrid Grid.Row="3"
-                  AutomationProperties.AutomationId="PRV-TBL-PROVEEDORES"
-                  ItemsSource="{Binding Proveedores}"
-                  SelectedItem="{Binding ProveedorSeleccionado}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  SelectionMode="Single"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  MinHeight="150" MaxHeight="420">
+        <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
+             botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
+             contenido, sin otra disposición. -->
+        <Grid Grid.Row="3">
 
-            <DataGrid.Columns>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
 
-                <DataGridTextColumn Header="RUC"
-                                    Binding="{Binding Ruc}"
-                                    Width="130"/>
+            <!-- Ficha del proveedor -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource EstiloFicha}"
+                    Margin="0,0,16,12">
 
-                <DataGridTextColumn Header="Razón social"
-                                    Binding="{Binding RazonSocial}"
-                                    Width="2*"/>
+                <StackPanel>
 
-                <DataGridTextColumn Header="Teléfono"
-                                    Binding="{Binding Telefono}"
-                                    Width="130"/>
+                    <!-- Encabezado -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,10">
 
-                <DataGridTextColumn Header="Estado"
-                                    Binding="{Binding Estado}"
-                                    Width="110"/>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-            </DataGrid.Columns>
+                        <StackPanel>
 
-        </DataGrid>
+                            <TextBlock Text="Ficha del proveedor"
+                                       Style="{StaticResource EstiloTituloFicha}"/>
 
-        <!-- Ficha del proveedor -->
-        <Border Grid.Row="4"
-                BorderBrush="#D0D0D0"
-                BorderThickness="1"
-                CornerRadius="6"
-                Padding="12"
-                Margin="0,14,0,0">
+                            <TextBlock Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="Gray"
+                                       FontSize="12"
+                                       Text="Complete los campos para crear un proveedor o seleccione uno para actualizarlo."/>
 
-            <Grid>
+                        </StackPanel>
 
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+                        <!-- El identificador interno no se muestra (DEC-063, HAL-018): el RUC identifica al proveedor. -->
 
-                <!-- Encabezado -->
-                <Grid Grid.Row="0"
-                      Margin="0,0,0,10">
+                    </Grid>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <!-- Campos: de solo lectura con un proveedor seleccionado hasta «Actualizar proveedor» (DEC-098). -->
+                    <StackPanel IsEnabled="{Binding Ficha.Editable}">
 
-                    <StackPanel>
+                        <StackPanel Margin="0,0,0,10">
 
-                        <TextBlock Text="Ficha del proveedor"
-                                   FontSize="17"
-                                   FontWeight="Bold"/>
+                            <TextBlock Text="RUC"/>
 
-                        <TextBlock Margin="0,3,0,0"
-                                   Foreground="Gray"
-                                   FontSize="12"
-                                   Text="Complete los campos para crear un proveedor o seleccione uno para actualizarlo."/>
+                            <TextBox AutomationProperties.AutomationId="PRV-TXT-RUC"
+                                     Text="{Binding Ruc,
+                                                    UpdateSourceTrigger=PropertyChanged}"
+                                     Height="32"
+                                     Margin="0,5,0,0"
+                                     MaxLength="11"/>
 
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- El identificador interno no se muestra (DEC-063, HAL-018): el RUC identifica al proveedor. -->
+                        <StackPanel Margin="0,0,0,10">
 
-                </Grid>
+                            <TextBlock Text="Razón social"/>
 
-                <!-- Campos: de solo lectura con un proveedor seleccionado hasta «Actualizar proveedor» (DEC-098). -->
-                <Grid Grid.Row="1"
-                      IsEnabled="{Binding Ficha.Editable}">
+                            <TextBox AutomationProperties.AutomationId="PRV-TXT-RAZON-SOCIAL"
+                                     Text="{Binding RazonSocial,
+                                                    UpdateSourceTrigger=PropertyChanged}"
+                                     Height="32"
+                                     Margin="0,5,0,0"
+                                     MaxLength="150"/>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                        </StackPanel>
 
-                    <StackPanel Grid.Column="0"
-                                Margin="0,0,10,0">
+                        <StackPanel Margin="0,0,0,10">
 
-                        <TextBlock Text="RUC"/>
+                            <TextBlock Text="Teléfono"/>
 
-                        <TextBox AutomationProperties.AutomationId="PRV-TXT-RUC"
-                                 Text="{Binding Ruc,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 Height="32"
-                                 Margin="0,5,0,0"
-                                 MaxLength="11"/>
+                            <TextBox AutomationProperties.AutomationId="PRV-TXT-TELEFONO"
+                                     Text="{Binding Telefono,
+                                                    UpdateSourceTrigger=PropertyChanged}"
+                                     Height="32"
+                                     Margin="0,5,0,0"
+                                     MaxLength="15"/>
+
+                        </StackPanel>
+
+                        <StackPanel>
+
+                            <TextBlock Text="Estado"/>
+
+                            <ComboBox AutomationProperties.AutomationId="PRV-CMB-ESTADO-PROVEEDOR"
+                                      ItemsSource="{Binding EstadosFicha}"
+                                      SelectedItem="{Binding EstadoFicha}"
+                                      Height="32"
+                                      Margin="0,5,0,0"/>
+
+                        </StackPanel>
 
                     </StackPanel>
 
-                    <StackPanel Grid.Column="1"
-                                Margin="0,0,10,0">
+                </StackPanel>
 
-                        <TextBlock Text="Razón social"/>
+            </Border>
 
-                        <TextBox AutomationProperties.AutomationId="PRV-TXT-RAZON-SOCIAL"
-                                 Text="{Binding RazonSocial,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 Height="32"
-                                 Margin="0,5,0,0"
-                                 MaxLength="150"/>
+            <!-- Tabla y acciones -->
+            <StackPanel Grid.Column="1">
 
-                    </StackPanel>
+                <DataGrid AutomationProperties.AutomationId="PRV-TBL-PROVEEDORES"
+                          ItemsSource="{Binding Proveedores}"
+                          SelectedItem="{Binding ProveedorSeleccionado}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          MinHeight="150" MaxHeight="420">
 
-                    <StackPanel Grid.Column="2"
-                                Margin="0,0,10,0">
+                    <DataGrid.Columns>
 
-                        <TextBlock Text="Teléfono"/>
+                        <DataGridTextColumn Header="RUC"
+                                            Binding="{Binding Ruc}"
+                                            Width="130"/>
 
-                        <TextBox AutomationProperties.AutomationId="PRV-TXT-TELEFONO"
-                                 Text="{Binding Telefono,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                 Height="32"
-                                 Margin="0,5,0,0"
-                                 MaxLength="15"/>
+                        <DataGridTextColumn Header="Razón social"
+                                            Binding="{Binding RazonSocial}"
+                                            Width="2*"/>
 
-                    </StackPanel>
+                        <DataGridTextColumn Header="Teléfono"
+                                            Binding="{Binding Telefono}"
+                                            Width="130"/>
 
-                    <StackPanel Grid.Column="3">
+                        <DataGridTextColumn Header="Estado"
+                                            Binding="{Binding Estado}"
+                                            ElementStyle="{StaticResource EstiloTextoEstado}"
+                                            Width="110"/>
 
-                        <TextBlock Text="Estado"/>
+                    </DataGrid.Columns>
 
-                        <ComboBox AutomationProperties.AutomationId="PRV-CMB-ESTADO-PROVEEDOR"
-                                  ItemsSource="{Binding EstadosFicha}"
-                                  SelectedItem="{Binding EstadoFicha}"
-                                  Height="32"
-                                  Margin="0,5,0,0"/>
+                </DataGrid>
 
-                    </StackPanel>
+                <TextBlock Margin="0,10,0,0"
+                           Foreground="Gray"
+                           FontSize="12">
 
-                </Grid>
+                    <Run Text="Estado actual: "/>
+
+                    <Run Text="{Binding EstadoFicha, Mode=OneWay}"
+                         FontWeight="SemiBold"/>
+
+                </TextBlock>
 
                 <!-- Acciones -->
-                <Grid Grid.Row="2"
-                      Margin="0,14,0,0">
+                <WrapPanel Margin="0,10,0,0">
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Button AutomationProperties.AutomationId="PRV-BTN-CREAR-PROVEEDOR"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            Content="Crear proveedor"
+                            Command="{Binding CrearCommand}"
+                            MinWidth="120"
+                            Height="34"
+                            Margin="0,0,8,8"
+                            Padding="12,0"/>
 
-                    <TextBlock VerticalAlignment="Center"
-                               Foreground="Gray"
-                               FontSize="12">
+                    <Button AutomationProperties.AutomationId="PRV-BTN-ACTUALIZAR-PROVEEDOR"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            Content="Actualizar proveedor"
+                            Command="{Binding ActualizarCommand}"
+                            MinWidth="135"
+                            Height="34"
+                            Margin="0,0,8,8"
+                            Padding="12,0"/>
 
-                        <Run Text="Estado actual: "/>
+                    <Button AutomationProperties.AutomationId="PRV-BTN-CONFIRMAR-ACTUALIZACION"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            Content="Guardar cambios"
+                            Command="{Binding ConfirmarActualizacionCommand}"
+                            MinWidth="125"
+                            Height="34"
+                            Margin="0,0,8,8"
+                            Padding="12,0"/>
 
-                        <Run Text="{Binding EstadoFicha, Mode=OneWay}"
-                             FontWeight="SemiBold"/>
+                    <Button AutomationProperties.AutomationId="PRV-BTN-ELIMINAR-PROVEEDOR"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            Content="Dar de baja"
+                            Command="{Binding EliminarCommand}"
+                            MinWidth="105"
+                            Height="34"
+                            Margin="0,0,8,8"
+                            Padding="12,0"/>
 
-                    </TextBlock>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="PRV-BTN-LIMPIAR-PROVEEDOR"
+                            Style="{StaticResource EstiloBotonLimpiar}"
+                            Command="{Binding LimpiarCommand}"
+                            MinWidth="90"
+                            Height="34"
+                            Margin="0,0,8,8"
+                            Padding="12,0"/>
 
-                    <StackPanel Grid.Column="1"
-                                Orientation="Horizontal">
+                </WrapPanel>
 
-                        <Button AutomationProperties.AutomationId="PRV-BTN-CREAR-PROVEEDOR"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Crear proveedor"
-                                Command="{Binding CrearCommand}"
-                                MinWidth="120"
-                                Height="34"
-                                Margin="0,0,8,0"
-                                Padding="12,0"/>
+            </StackPanel>
 
-                        <Button AutomationProperties.AutomationId="PRV-BTN-ACTUALIZAR-PROVEEDOR"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Actualizar proveedor"
-                                Command="{Binding ActualizarCommand}"
-                                MinWidth="135"
-                                Height="34"
-                                Margin="0,0,8,0"
-                                Padding="12,0"/>
-
-                        <Button AutomationProperties.AutomationId="PRV-BTN-CONFIRMAR-ACTUALIZACION"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Guardar cambios"
-                                Command="{Binding ConfirmarActualizacionCommand}"
-                                MinWidth="125"
-                                Height="34"
-                                Margin="0,0,8,0"
-                                Padding="12,0"/>
-
-                        <Button AutomationProperties.AutomationId="PRV-BTN-ELIMINAR-PROVEEDOR"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Dar de baja"
-                                Command="{Binding EliminarCommand}"
-                                MinWidth="105"
-                                Height="34"
-                                Padding="12,0"/>
-
-                        <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
-                        <Button AutomationProperties.AutomationId="PRV-BTN-LIMPIAR-PROVEEDOR"
-                                Style="{StaticResource EstiloBotonLimpiar}"
-                                Command="{Binding LimpiarCommand}"
-                                MinWidth="90"
-                                Height="34"
-                                Margin="8,0,0,0"
-                                Padding="12,0"/>
-
-                    </StackPanel>
-
-                </Grid>
-
-            </Grid>
-
-        </Border>
+        </Grid>
 
     </Grid>
 </UserControl>

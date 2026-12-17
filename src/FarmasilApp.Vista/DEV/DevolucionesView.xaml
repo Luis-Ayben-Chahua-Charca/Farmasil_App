@@ -29,8 +29,6 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Encabezado -->
@@ -90,254 +88,237 @@
                        Margin="0,0,0,10"
                        Foreground="Gray"/>
 
-            <!-- Tarjetas de órdenes (ESP-0026, DEC-062, DEC-083) -->
-            <comun:ListaComun Grid.Row="3"
-                              AutomationProperties.AutomationId="DEV-PNL-ORDENES"
-                              ItemsSource="{Binding Ordenes}"
-                              SelectedItem="{Binding OrdenSeleccionada, Mode=TwoWay}"
-                              Style="{StaticResource EstiloListaComun}"
-                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              MaxHeight="200"
-                              Margin="0,0,0,14">
-                <comun:ListaComun.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListBoxItem}">
-                        <Setter Property="AutomationProperties.AutomationId" Value="DEV-CRD-ORDEN"/>
-                    </Style>
-                </comun:ListaComun.ItemContainerStyle>
+            <!-- Tres columnas de proporción fija, como el mockup (DEC-095): tarjetas de órdenes, ficha y detalle con
+                 los botones. Al tamaño mínimo se llega al resto con el desplazamiento del contenido, sin otra
+                 disposición. -->
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                </Grid.ColumnDefinitions>
 
-                <comun:ListaComun.ItemTemplate>
-                    <DataTemplate>
-                        <Border BorderBrush="#D0D0D0"
-                                BorderThickness="1"
-                                CornerRadius="6"
-                                Padding="12"
-                                Margin="0,0,10,10"
-                                Width="270">
+                <!-- Tarjetas de órdenes (ESP-0026, DEC-062, DEC-083) -->
+                <comun:ListaComun Grid.Column="0"
+                                  AutomationProperties.AutomationId="DEV-PNL-ORDENES"
+                                  ItemsSource="{Binding Ordenes}"
+                                  SelectedItem="{Binding OrdenSeleccionada, Mode=TwoWay}"
+                                  Style="{StaticResource EstiloListaComun}"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Top"
+                                  MaxHeight="560"
+                                  Margin="0,0,16,12">
+                    <comun:ListaComun.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel/>
+                        </ItemsPanelTemplate>
+                    </comun:ListaComun.ItemsPanel>
+
+                    <comun:ListaComun.ItemContainerStyle>
+                        <Style TargetType="{x:Type ListBoxItem}">
+                            <Setter Property="AutomationProperties.AutomationId" Value="DEV-CRD-ORDEN"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        </Style>
+                    </comun:ListaComun.ItemContainerStyle>
+
+                    <comun:ListaComun.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#D0D0D0"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="12"
+                                    Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CodigoVisible}"
+                                               FontWeight="Bold"
+                                               FontSize="15"/>
+                                    <TextBlock Text="{Binding NombreProveedor}"
+                                               Margin="0,4,0,0"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock Margin="0,4,0,0"
+                                               TextWrapping="Wrap">
+                                        <Run Text="Motivo: "/>
+                                        <Run Text="{Binding MotivoDevolucion, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock>
+                                        <Run Text="Líneas: "/>
+                                        <Run Text="{Binding CantidadLineas, Mode=OneWay}"/>
+                                        <Run Text=" · Estado: "/>
+                                        <Run Text="{Binding EstadoOrden, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Foreground="Gray">
+                                        <Run Text="Fecha: "/>
+                                        <Run Text="{Binding FechaCreacion, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </comun:ListaComun.ItemTemplate>
+                </comun:ListaComun>
+
+                <!-- Ficha de orden (ESP-0025 / ESP-0027 / ESP-0028) -->
+                <Border Grid.Column="1"
+                        Style="{StaticResource EstiloFicha}"
+                        Margin="0,0,16,12">
+                    <StackPanel>
+                        <!-- Encabezado de la ficha -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
                             <StackPanel>
-                                <TextBlock Text="{Binding CodigoVisible}"
-                                           FontWeight="Bold"
-                                           FontSize="15"/>
-                                <TextBlock Text="{Binding NombreProveedor}"
-                                           Margin="0,4,0,0"
-                                           FontWeight="SemiBold"
+                                <TextBlock Text="Ficha de la orden de devolución"
+                                           Style="{StaticResource EstiloTituloFicha}"
                                            TextWrapping="Wrap"/>
-                                <TextBlock Margin="0,4,0,0">
-                                    <Run Text="Motivo: "/>
-                                    <Run Text="{Binding MotivoDevolucion, Mode=OneWay}"/>
-                                </TextBlock>
-                                <TextBlock>
-                                    <Run Text="Líneas: "/>
-                                    <Run Text="{Binding CantidadLineas, Mode=OneWay}"/>
-                                    <Run Text=" · Estado: "/>
-                                    <Run Text="{Binding EstadoOrden, Mode=OneWay}"/>
-                                </TextBlock>
-                                <TextBlock Foreground="Gray">
-                                    <Run Text="Fecha: "/>
-                                    <Run Text="{Binding FechaCreacion, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
-                                </TextBlock>
+                                <TextBlock Margin="0,3,0,0"
+                                           Foreground="Gray"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Text="Registre una nueva orden o seleccione una tarjeta existente para consultarla, actualizarla o eliminarla."/>
                             </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </comun:ListaComun.ItemTemplate>
-            </comun:ListaComun>
 
-            <!-- Ficha de orden y detalle (ESP-0025 / ESP-0027 / ESP-0028) -->
-            <Border Grid.Row="4"
-                    BorderBrush="#D0D0D0"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="14">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                            <StackPanel Grid.Column="1"
+                                        Margin="8,0,0,0"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Top">
+                                <TextBlock Text="Orden: "
+                                           Foreground="Gray"/>
+                                <TextBlock Text="{Binding CodigoVisibleFicha}"
+                                           FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Grid>
 
-                    <!-- Encabezado de la ficha -->
-                    <Grid Grid.Row="0"
-                          Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                        <!-- Cabecera: Proveedor, Fecha de la orden, Motivo, Estado. La cabecera, el comentario y la
+                             captura de líneas son de solo lectura con una orden seleccionada hasta «Actualizar»
+                             (DEC-098). -->
+                        <StackPanel IsEnabled="{Binding Ficha.Editable}">
 
-                        <StackPanel>
-                            <TextBlock Text="Ficha de la orden de devolución"
-                                       FontSize="17"
-                                       FontWeight="Bold"/>
-                            <TextBlock Margin="0,3,0,0"
-                                       Foreground="Gray"
-                                       FontSize="12"
-                                       Text="Registre una nueva orden o seleccione una tarjeta existente para consultarla, actualizarla o eliminarla."/>
-                        </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Proveedor"/>
+                                <ComboBox AutomationProperties.AutomationId="DEV-CMB-PROVEEDOR"
+                                          ItemsSource="{Binding Proveedores}"
+                                          SelectedItem="{Binding ProveedorFicha}"
+                                          DisplayMemberPath="RazonSocial"
+                                          Height="32"
+                                          Margin="0,5,0,0">
+                                    <ComboBox.Style>
+                                        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                            <Setter Property="IsEnabled" Value="True"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EnEdicion}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ComboBox.Style>
+                                </ComboBox>
+                            </StackPanel>
 
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="Orden: "
-                                       Foreground="Gray"/>
-                            <TextBlock Text="{Binding CodigoVisibleFicha}"
-                                       FontWeight="SemiBold"/>
-                        </StackPanel>
-                    </Grid>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Fecha de la orden"/>
+                                <DatePicker AutomationProperties.AutomationId="DEV-FEC-FECHA-DEVOLUCION"
+                                            SelectedDate="{Binding FechaCreacion}"
+                                            Height="32"
+                                            Margin="0,5,0,0">
+                                    <DatePicker.Style>
+                                        <Style TargetType="DatePicker">
+                                            <Setter Property="IsEnabled" Value="True"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EnEdicion}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DatePicker.Style>
+                                </DatePicker>
+                            </StackPanel>
 
-                    <!-- Cabecera: Proveedor, Fecha de la orden, Motivo, Estado. La cabecera, el comentario y la
-                         captura de líneas son de solo lectura con una orden seleccionada hasta «Actualizar»
-                         (DEC-098). -->
-                    <Grid Grid.Row="1"
-                          IsEnabled="{Binding Ficha.Editable}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="1.5*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Motivo de devolución"/>
+                                <ComboBox AutomationProperties.AutomationId="DEV-CMB-MOTIVO-DEVOLUCION"
+                                          ItemsSource="{Binding Motivos}"
+                                          SelectedItem="{Binding MotivoFicha}"
+                                          Height="32"
+                                          Margin="0,5,0,0"/>
+                            </StackPanel>
 
-                        <StackPanel Grid.Column="0"
-                                    Margin="0,0,10,0">
-                            <TextBlock Text="Proveedor"/>
-                            <ComboBox AutomationProperties.AutomationId="DEV-CMB-PROVEEDOR"
-                                      ItemsSource="{Binding Proveedores}"
-                                      SelectedItem="{Binding ProveedorFicha}"
-                                      DisplayMemberPath="RazonSocial"
-                                      Height="32"
-                                      Margin="0,5,0,0">
-                                <ComboBox.Style>
-                                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                        <Setter Property="IsEnabled" Value="True"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EnEdicion}" Value="True">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ComboBox.Style>
-                            </ComboBox>
-                        </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Estado de la orden"/>
+                                <ComboBox AutomationProperties.AutomationId="DEV-CMB-ESTADO-ORDEN"
+                                          ItemsSource="{Binding EstadosOrden}"
+                                          SelectedItem="{Binding EstadoFicha}"
+                                          IsEnabled="{Binding EnEdicion}"
+                                          Height="32"
+                                          Margin="0,5,0,0"/>
+                            </StackPanel>
 
-                        <StackPanel Grid.Column="1"
-                                    Margin="0,0,10,0">
-                            <TextBlock Text="Fecha de la orden"/>
-                            <DatePicker AutomationProperties.AutomationId="DEV-FEC-FECHA-DEVOLUCION"
-                                        SelectedDate="{Binding FechaCreacion}"
+                            <!-- Comentario -->
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Comentario (obligatorio si el motivo es Por Depuracion de Error)"
+                                           TextWrapping="Wrap"/>
+                                <TextBox AutomationProperties.AutomationId="DEV-TXA-COMENTARIO"
+                                         Text="{Binding Comentario, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="52"
+                                         MaxHeight="90"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <!-- Captura de línea del detalle -->
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Lote / Remesa del proveedor"/>
+                                <ComboBox AutomationProperties.AutomationId="DEV-CMB-LOTE-DEVOLUCION"
+                                          ItemsSource="{Binding RemesasDisponibles}"
+                                          SelectedItem="{Binding RemesaFicha}"
+                                          ItemTemplate="{StaticResource PlantillaRemesaDevolucion}"
+                                          Height="32"
+                                          Margin="0,5,0,0">
+                                    <!-- HAL-055: la remesa elegida se lee completa en el tooltip, con la misma plantilla. -->
+                                    <ComboBox.ToolTip>
+                                        <ToolTip Content="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource Self}}"
+                                                 ContentTemplate="{StaticResource PlantillaRemesaDevolucion}"/>
+                                    </ComboBox.ToolTip>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0"
+                                            Margin="0,0,10,0">
+                                    <TextBlock Text="Cantidad a devolver"/>
+                                    <TextBox AutomationProperties.AutomationId="DEV-NUM-CANTIDAD-DEVOLVER"
+                                             Text="{Binding CantidadDevolver, UpdateSourceTrigger=PropertyChanged}"
+                                             Height="32"
+                                             Margin="0,5,0,0"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="1"
+                                        AutomationProperties.AutomationId="DEV-BTN-AGREGAR-LINEA"
+                                        ToolTip="{Binding MotivoAccionesAdministrador}"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        Content="Agregar línea"
+                                        Command="{Binding AgregarLineaCommand}"
                                         Height="32"
-                                        Margin="0,5,0,0">
-                                <DatePicker.Style>
-                                    <Style TargetType="DatePicker">
-                                        <Setter Property="IsEnabled" Value="True"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EnEdicion}" Value="True">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </DatePicker.Style>
-                            </DatePicker>
+                                        MinWidth="110"
+                                        Margin="0,22,0,0"
+                                        Padding="12,0"/>
+                            </Grid>
                         </StackPanel>
-
-                        <StackPanel Grid.Column="2"
-                                    Margin="0,0,10,0">
-                            <TextBlock Text="Motivo de devolución"/>
-                            <ComboBox AutomationProperties.AutomationId="DEV-CMB-MOTIVO-DEVOLUCION"
-                                      ItemsSource="{Binding Motivos}"
-                                      SelectedItem="{Binding MotivoFicha}"
-                                      Height="32"
-                                      Margin="0,5,0,0"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="3">
-                            <TextBlock Text="Estado de la orden"/>
-                            <ComboBox AutomationProperties.AutomationId="DEV-CMB-ESTADO-ORDEN"
-                                      ItemsSource="{Binding EstadosOrden}"
-                                      SelectedItem="{Binding EstadoFicha}"
-                                      IsEnabled="{Binding EnEdicion}"
-                                      Height="32"
-                                      Margin="0,5,0,0"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Comentario -->
-                    <StackPanel Grid.Row="2"
-                                Margin="0,12,0,0"
-                                IsEnabled="{Binding Ficha.Editable}">
-                        <TextBlock Text="Comentario (obligatorio si el motivo es Por Depuracion de Error)"/>
-                        <TextBox AutomationProperties.AutomationId="DEV-TXA-COMENTARIO"
-                                 Text="{Binding Comentario, UpdateSourceTrigger=PropertyChanged}"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
-                                 MinHeight="52"
-                                 MaxHeight="90"
-                                 VerticalScrollBarVisibility="Auto"
-                                 Margin="0,5,0,0"/>
                     </StackPanel>
+                </Border>
 
-                    <!-- Captura de línea del detalle -->
-                    <Grid Grid.Row="3"
-                          Margin="0,12,0,0"
-                          IsEnabled="{Binding Ficha.Editable}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0"
-                                    Margin="0,0,10,0">
-                            <TextBlock Text="Lote / Remesa del proveedor"/>
-                            <ComboBox AutomationProperties.AutomationId="DEV-CMB-LOTE-DEVOLUCION"
-                                      ItemsSource="{Binding RemesasDisponibles}"
-                                      SelectedItem="{Binding RemesaFicha}"
-                                      ItemTemplate="{StaticResource PlantillaRemesaDevolucion}"
-                                      Height="32"
-                                      Margin="0,5,0,0">
-                                <!-- HAL-055: la remesa elegida se lee completa en el tooltip, con la misma plantilla. -->
-                                <ComboBox.ToolTip>
-                                    <ToolTip Content="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource Self}}"
-                                             ContentTemplate="{StaticResource PlantillaRemesaDevolucion}"/>
-                                </ComboBox.ToolTip>
-                            </ComboBox>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1"
-                                    Margin="0,0,10,0">
-                            <TextBlock Text="Cantidad a devolver"/>
-                            <TextBox AutomationProperties.AutomationId="DEV-NUM-CANTIDAD-DEVOLVER"
-                                     Text="{Binding CantidadDevolver, UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32"
-                                     Margin="0,5,0,0"/>
-                        </StackPanel>
-
-                        <Button Grid.Column="2"
-                                AutomationProperties.AutomationId="DEV-BTN-AGREGAR-LINEA"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Agregar línea"
-                                Command="{Binding AgregarLineaCommand}"
-                                Height="32"
-                                MinWidth="110"
-                                Margin="0,22,8,0"
-                                Padding="12,0"/>
-
-                        <Button Grid.Column="3"
-                                AutomationProperties.AutomationId="DEV-BTN-QUITAR-LINEA"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
-                                ToolTipService.ShowOnDisabled="True"
-                                Content="Quitar línea"
-                                Command="{Binding QuitarLineaCommand}"
-                                Height="32"
-                                MinWidth="105"
-                                Margin="0,22,0,0"
-                                Padding="12,0"/>
-                    </Grid>
-
-                    <!-- Tabla de detalle -->
-                    <DataGrid Grid.Row="4"
-                              AutomationProperties.AutomationId="DEV-TBL-DETALLE-DEVOLUCION"
+                <!-- Detalle de la orden y acciones -->
+                <StackPanel Grid.Column="2">
+                    <DataGrid AutomationProperties.AutomationId="DEV-TBL-DETALLE-DEVOLUCION"
                               ItemsSource="{Binding LineasDetalle}"
                               SelectedItem="{Binding LineaSeleccionada}"
                               AutoGenerateColumns="False"
@@ -347,8 +328,7 @@
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
                               MinHeight="110"
-                              MaxHeight="180"
-                              Margin="0,12,0,0">
+                              MaxHeight="260">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Medicamento"
                                                 Binding="{Binding NombreMedicamento}"
@@ -358,79 +338,82 @@
                                                 Width="*"/>
                             <DataGridTextColumn Header="Cantidad a devolver"
                                                 Binding="{Binding CantidadDevolver}"
-                                                Width="150"/>
+                                                Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
+                    <Button AutomationProperties.AutomationId="DEV-BTN-QUITAR-LINEA"
+                            ToolTip="{Binding MotivoAccionesAdministrador}"
+                            ToolTipService.ShowOnDisabled="True"
+                            Content="Quitar línea"
+                            Command="{Binding QuitarLineaCommand}"
+                            Height="32"
+                            MinWidth="105"
+                            HorizontalAlignment="Left"
+                            Margin="0,10,0,0"
+                            Padding="12,0"/>
+
                     <!-- Acciones CRUD -->
-                    <Grid Grid.Row="5"
-                          Margin="0,14,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <TextBlock Margin="0,14,0,0"
+                               Foreground="Gray"
+                               FontSize="12">
+                        <Run Text="Estado actual: "/>
+                        <Run Text="{Binding EstadoFicha, Mode=OneWay}"
+                             FontWeight="SemiBold"/>
+                    </TextBlock>
 
-                        <TextBlock VerticalAlignment="Center"
-                                   Foreground="Gray"
-                                   FontSize="12">
-                            <Run Text="Estado actual: "/>
-                            <Run Text="{Binding EstadoFicha, Mode=OneWay}"
-                                 FontWeight="SemiBold"/>
-                        </TextBlock>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button AutomationProperties.AutomationId="DEV-BTN-CREAR-DEVOLUCION"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Content="Crear orden"
+                                Command="{Binding CrearCommand}"
+                                MinWidth="110"
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Padding="12,0"/>
 
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal">
-                            <Button AutomationProperties.AutomationId="DEV-BTN-CREAR-DEVOLUCION"
-                                    ToolTip="{Binding MotivoAccionesAdministrador}"
-                                    ToolTipService.ShowOnDisabled="True"
-                                    Content="Crear orden"
-                                    Command="{Binding CrearCommand}"
-                                    MinWidth="110"
-                                    Height="34"
-                                    Margin="0,0,8,0"
-                                    Padding="12,0"/>
+                        <Button AutomationProperties.AutomationId="DEV-BTN-ACTUALIZAR-DEVOLUCION"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Content="Actualizar"
+                                Command="{Binding ActualizarCommand}"
+                                MinWidth="100"
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Padding="12,0"/>
 
-                            <Button AutomationProperties.AutomationId="DEV-BTN-ACTUALIZAR-DEVOLUCION"
-                                    ToolTip="{Binding MotivoAccionesAdministrador}"
-                                    ToolTipService.ShowOnDisabled="True"
-                                    Content="Actualizar"
-                                    Command="{Binding ActualizarCommand}"
-                                    MinWidth="100"
-                                    Height="34"
-                                    Margin="0,0,8,0"
-                                    Padding="12,0"/>
+                        <Button AutomationProperties.AutomationId="DEV-BTN-CONFIRMAR-ACTUALIZACION"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Content="Guardar cambios"
+                                Command="{Binding ConfirmarActualizacionCommand}"
+                                MinWidth="125"
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Padding="12,0"/>
 
-                            <Button AutomationProperties.AutomationId="DEV-BTN-CONFIRMAR-ACTUALIZACION"
-                                    ToolTip="{Binding MotivoAccionesAdministrador}"
-                                    ToolTipService.ShowOnDisabled="True"
-                                    Content="Guardar cambios"
-                                    Command="{Binding ConfirmarActualizacionCommand}"
-                                    MinWidth="125"
-                                    Height="34"
-                                    Margin="0,0,8,0"
-                                    Padding="12,0"/>
+                        <Button AutomationProperties.AutomationId="DEV-BTN-ELIMINAR-DEVOLUCION"
+                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Content="Eliminar"
+                                Command="{Binding EliminarCommand}"
+                                MinWidth="100"
+                                Height="34"
+                                Margin="0,0,8,8"
+                                Padding="12,0"/>
 
-                            <Button AutomationProperties.AutomationId="DEV-BTN-ELIMINAR-DEVOLUCION"
-                                    ToolTip="{Binding MotivoAccionesAdministrador}"
-                                    ToolTipService.ShowOnDisabled="True"
-                                    Content="Eliminar"
-                                    Command="{Binding EliminarCommand}"
-                                    MinWidth="100"
-                                    Height="34"
-                                    Padding="12,0"/>
-
-                            <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
-                            <Button AutomationProperties.AutomationId="DEV-BTN-LIMPIAR-DEVOLUCION"
-                                    Style="{StaticResource EstiloBotonLimpiar}"
-                                    Command="{Binding LimpiarCommand}"
-                                    MinWidth="90"
-                                    Height="34"
-                                    Margin="8,0,0,0"
-                                    Padding="12,0"/>
-                        </StackPanel>
-                    </Grid>
-                </Grid>
-            </Border>
+                        <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                        <Button AutomationProperties.AutomationId="DEV-BTN-LIMPIAR-DEVOLUCION"
+                                Style="{StaticResource EstiloBotonLimpiar}"
+                                Command="{Binding LimpiarCommand}"
+                                MinWidth="90"
+                                Height="34"
+                                Margin="0,0,0,8"
+                                Padding="12,0"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Grid>
         </Grid>
     </ScrollViewer>
 </UserControl>

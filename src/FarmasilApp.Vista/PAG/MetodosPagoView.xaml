@@ -73,16 +73,11 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0"
-                    BorderBrush="#D0D0D0"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="12"
+                    Style="{StaticResource EstiloFicha}"
                     Margin="0,0,10,0">
                 <StackPanel>
                     <TextBlock Text="Ficha del Método de Pago" TextWrapping="Wrap"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Margin="0,0,0,12"/>
+                               Style="{StaticResource EstiloTituloFicha}"/>
 
                     <!-- Campos de solo lectura con un método seleccionado hasta «Modificar», y siempre para la
                          Técnica (DEC-098). -->
@@ -123,6 +118,7 @@
                                             Width="*"/>
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding Estado}"
+                                            ElementStyle="{StaticResource EstiloTextoEstado}"
                                             Width="110"/>
                     </DataGrid.Columns>
                 </DataGrid>
