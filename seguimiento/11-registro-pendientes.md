@@ -2,8 +2,8 @@
 
 | Artefacto | Registro de pendientes y decisiones |
 | --- | --- |
-| Versión | 50.00 |
-| Fecha | 16/12/2026 |
+| Versión | 51.00 |
+| Fecha | 17/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -53,6 +53,7 @@
 | 48.00 | 16/12/2026 | Issue #99: se incorpora DEC-108, entre DEC-107 y DEC-109. Al confirmar una venta, `VentaServicio` vuelve a verificar la vendibilidad de cada remesa con `ILotes.SugerirFefo` antes de abrir la transacción, sin cambiar `ILotes`; se acepta la ventana entre la verificación y el descuento por ser una aplicación de un solo equipo. |
 | 49.00 | 16/12/2026 | Issue #100: se incorpora DEC-110, después de DEC-109. La consulta de ventas (ESP-0002) va en una segunda pestaña de la pantalla de ventas, con su propia tabla de detalle, y el combo de medicamentos se arma con las ventas propias y `ILotes.DatosRemesas`. |
 | 50.00 | 16/12/2026 | Issue #237: se incorpora DEC-105, después de DEC-104. Los botones del menú se identifican `<MOD>-MNU-MODULO` y el del módulo abierto se marca (HAL-057). PEN-037 pasa a la sección 6, cerrado por DEC-105. |
+| 51.00 | 17/12/2026 | Issue #258: se incorpora DEC-112, después de DEC-110. La regla de estado de las remesas (DEC-034) vive solo en `ReglaEstadoRemesa`, y las escrituras de `ILotes` escriben stock y estado en una sola sentencia sin `CASE` (OBS-034). |
 
 ## 1. Para qué existe y por qué tiene esta forma
 
@@ -252,6 +253,7 @@ Preguntas en el orden en que conviene hacerlas, para salir de la reunión con to
 | DEC-108 | 16/12/2026 | Al confirmar una venta (VP-01), `VentaServicio` vuelve a verificar la vendibilidad de cada remesa con `ILotes.SugerirFefo` (predicado de DEC-033), antes de abrir la transacción y sumando las cantidades por remesa. `ILotes` no cambia. La ventana entre la verificación y `Descontar` se acepta por ser una aplicación local de un solo equipo (RNF-0001); si hubiera más de un puesto, se agregaría una operación que descuente solo si la remesa es vendible. | DEC-086 dejaba al #99 la forma de la verificación; un campo `EsVendible` o una operación nueva cambiaban el contrato sin cerrar un riesgo real en un solo equipo. | Arquitecto | `VentaServicio`, `MensajesVentas`, #99 |
 | DEC-109 | 16/12/2026 | La venta conserva la remesa propuesta por FEFO, que la usuaria puede cambiar en **VEN-CMB-LOTE-VENTA** antes de agregar la línea (ESP-0001), y la corrección posterior del lote con «Actualizar venta» (ESP-0003, #111). No se exige elegir el lote a mano en cada línea. El lector de códigos de barras queda como **posible mejora** posterior a la entrega, fuera del alcance actual. Si se incorpora: el lector USB funciona como teclado y alimenta la búsqueda de Ventas; el código del producto (EAN-13) necesita una columna nueva en `TBL_PRODUCTOS` y solo identifica el medicamento; el lote se toma del escaneo solo si la caja trae un código GS1 DataMatrix con lote y vencimiento, y entonces preselecciona la remesa en el mismo combo, con FEFO como respaldo. Necesita su propio issue y una DEC que cambie el diccionario. | En el mostrador se puede tomar una caja distinta de la sugerida, y Leyni preguntó si un lector mejoraría el manejo. FEFO solo propone: el lote se puede cambiar al vender o corregir después, y el stock por remesa importa para los retiros, las devoluciones y el aviso de vencimientos. El lector no siempre identifica el lote. | Leyni y Arquitecto | ESP-0001, ESP-0003, `VEN-CMB-LOTE-VENTA`, #111 |
 | DEC-110 | 16/12/2026 | La consulta de ventas (ESP-0002) va en una segunda pestaña de VentaView, «Ventas registradas», con su propia tabla de detalle de solo lectura (VEN-TBL-DETALLE-VENTA-REGISTRADA); la venta en curso no cambia. El combo de medicamentos lista los que tienen ventas, obtenidos de los id_lote propios de VEN por ILotes.DatosRemesas, al que se agrega IdProducto (columna propia de Lotes). No se crea la arista Ventas → Inventario ni una lectura de TBL_LOTES. La tabla de ventas muestra el N.º de venta (DEC-048), la fecha y hora y el monto total | Consultar una venta en la tabla de la venta en curso la pisaba; ESP-0002 unía TBL_LOTES sin lectura permitida y el filtro necesitaba medicamentos no vendibles; VEN no puede leer Inventario (DEC-044) | Arquitecto | ESP-0002, ILA-0002, diseno/06, DatosRemesaDto, contexto §8 bis, VentaView, #100 |
+| DEC-112 | 17/12/2026 | La regla de DEC-034 vive solo en Modelo/LOT (`ReglaEstadoRemesa`): `Derivar` para los cambios de stock y `AlLiberar` para levantar el bloqueo por devolución. Las escrituras de `ILotes` (`Descontar`, `Restituir` y `Liberar`) leen la fila con UPDLOCK en la transacción de quien llama y escriben stock y estado en una sola sentencia; los `CASE` de `LotesSql` se eliminan. | La regla estaba en C# y en tres `CASE` de `LotesSql`, y podían separarse sin que fallara ninguna prueba, porque las pruebas no corren contra SQL Server (OBS-034). `Liberar` no puede usar `Derivar`, que mantendría el bloqueo. Leer con UPDLOCK y escribir en un solo UPDATE conserva «en la misma sentencia que cambia el stock» de DEC-034 y el CHECK `CK_TBL_LOTES_estado_stock`. | Arquitecto | DEC-034, DEC-094, ESP-0043, OBS-034, `ReglaEstadoRemesa`, `LotesSql`, `LotesServicio`, #258 |
 
 ## 6. Cuestiones cerradas
 
