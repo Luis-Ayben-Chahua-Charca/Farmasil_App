@@ -16,6 +16,9 @@ public sealed class LotesSql : ILotes
     private readonly ContextoTransaccionSql _contextoTransaccion;
     private readonly TimeProvider _reloj;
 
+    private const string RemesaNoExiste =
+        "La remesa indicada no existe.";
+
     public LotesSql(
         OpcionesBaseDatos opciones,
         ContextoTransaccionSql contextoTransaccion,
@@ -434,45 +437,32 @@ public sealed class LotesSql : ILotes
             .ThrowIfNegativeOrZero(
                 cantidad);
 
-        const string sql = """
-            UPDATE dbo.TBL_LOTES
-            SET stock_actual = stock_actual - @cantidad,
-                estado_lote =
-                    CASE
-                        WHEN estado_lote = N'Bloqueado por devolucion'
-                            THEN N'Bloqueado por devolucion'
-                        WHEN stock_actual - @cantidad = 0
-                            THEN N'Agotado'
-                        ELSE estado_lote
-                    END
-            WHERE id_lote = @id
-              AND stock_actual >= @cantidad;
-            """;
+        const string sinExistencias =
+            "La remesa no existe o no tiene existencias suficientes.";
 
         var actual =
             _contextoTransaccion.ExigirActual();
 
-        using var comando =
-            new SqlCommand(
-                sql,
-                actual.Conexion,
-                actual.Transaccion);
+        var fila =
+            LeerParaEscribir(actual, idLote)
+            ?? throw new InvalidOperationException(sinExistencias);
 
-        comando.Parameters
-            .Add("@id", SqlDbType.Int)
-            .Value =
-                idLote;
-
-        comando.Parameters
-            .Add("@cantidad", SqlDbType.Int)
-            .Value =
-                cantidad;
-
-        if (comando.ExecuteNonQuery() != 1)
+        if (fila.Stock < cantidad)
         {
-            throw new InvalidOperationException(
-                "La remesa no existe o no tiene existencias suficientes.");
+            throw new InvalidOperationException(sinExistencias);
         }
+
+        var stock = fila.Stock - cantidad;
+
+        Escribir(
+            actual,
+            idLote,
+            stock,
+            ReglaEstadoRemesa.Derivar(
+                fila.Estado,
+                stock,
+                fila.FechaVencimiento,
+                Hoy));
     }
 
     public void Restituir(
@@ -487,51 +477,24 @@ public sealed class LotesSql : ILotes
             .ThrowIfNegativeOrZero(
                 cantidad);
 
-        const string sql = """
-            UPDATE dbo.TBL_LOTES
-            SET stock_actual = stock_actual + @cantidad,
-                estado_lote =
-                    CASE
-                        WHEN estado_lote = N'Bloqueado por devolucion'
-                            THEN N'Bloqueado por devolucion'
-                        WHEN estado_lote = N'Agotado'
-                             AND fecha_vencimiento > @hoy
-                            THEN N'Disponible'
-                        ELSE estado_lote
-                    END
-            WHERE id_lote = @id;
-            """;
-
         var actual =
             _contextoTransaccion.ExigirActual();
 
-        using var comando =
-            new SqlCommand(
-                sql,
-                actual.Conexion,
-                actual.Transaccion);
+        var fila =
+            LeerParaEscribir(actual, idLote)
+            ?? throw new InvalidOperationException(RemesaNoExiste);
 
-        comando.Parameters
-            .Add("@id", SqlDbType.Int)
-            .Value =
-                idLote;
+        var stock = checked(fila.Stock + cantidad);
 
-        comando.Parameters
-            .Add("@cantidad", SqlDbType.Int)
-            .Value =
-                cantidad;
-
-        comando.Parameters
-            .Add("@hoy", SqlDbType.Date)
-            .Value =
-                Hoy.ToDateTime(
-                    TimeOnly.MinValue);
-
-        if (comando.ExecuteNonQuery() != 1)
-        {
-            throw new InvalidOperationException(
-                "La remesa indicada no existe.");
-        }
+        Escribir(
+            actual,
+            idLote,
+            stock,
+            ReglaEstadoRemesa.Derivar(
+                fila.Estado,
+                stock,
+                fila.FechaVencimiento,
+                Hoy));
     }
 
     public void Bloquear(
@@ -564,7 +527,7 @@ public sealed class LotesSql : ILotes
         if (comando.ExecuteNonQuery() != 1)
         {
             throw new InvalidOperationException(
-                "La remesa indicada no existe.");
+                RemesaNoExiste);
         }
     }
 
@@ -575,19 +538,36 @@ public sealed class LotesSql : ILotes
             .ThrowIfNegativeOrZero(
                 idLote);
 
-        const string sql = """
-            UPDATE dbo.TBL_LOTES
-            SET estado_lote =
-                CASE
-                    WHEN stock_actual > 0
-                        THEN N'Disponible'
-                    ELSE N'Agotado'
-                END
-            WHERE id_lote = @id;
-            """;
-
         var actual =
             _contextoTransaccion.ExigirActual();
+
+        var fila =
+            LeerParaEscribir(actual, idLote)
+            ?? throw new InvalidOperationException(RemesaNoExiste);
+
+        Escribir(
+            actual,
+            idLote,
+            fila.Stock,
+            ReglaEstadoRemesa.AlLiberar(
+                fila.Stock));
+    }
+
+    /// <summary>
+    /// DEC-112: lee la fila con UPDLOCK en la transacción de quien llama (DEC-094), para que nadie la cambie
+    /// entre esta lectura y <see cref="Escribir"/>. Devuelve <see langword="null"/> si la remesa no existe.
+    /// </summary>
+    private static FilaRemesa? LeerParaEscribir(
+        (SqlConnection Conexion, SqlTransaction Transaccion) actual,
+        int idLote)
+    {
+        const string sql = """
+            SELECT stock_actual,
+                   estado_lote,
+                   fecha_vencimiento
+            FROM dbo.TBL_LOTES WITH (UPDLOCK, ROWLOCK)
+            WHERE id_lote = @id;
+            """;
 
         using var comando =
             new SqlCommand(
@@ -600,12 +580,72 @@ public sealed class LotesSql : ILotes
             .Value =
                 idLote;
 
+        using var lector =
+            comando.ExecuteReader();
+
+        if (!lector.Read())
+        {
+            return null;
+        }
+
+        return new FilaRemesa(
+            lector.GetInt32(0),
+            EstadoDesdeBase(
+                lector.GetString(1)),
+            DateOnly.FromDateTime(
+                lector.GetDateTime(2)));
+    }
+
+    /// <summary>
+    /// DEC-034 y DEC-112: el estado se guarda en la misma sentencia que el stock, ya calculado
+    /// con <see cref="ReglaEstadoRemesa"/>.
+    /// </summary>
+    private static void Escribir(
+        (SqlConnection Conexion, SqlTransaction Transaccion) actual,
+        int idLote,
+        int stock,
+        EstadoLote estado)
+    {
+        const string sql = """
+            UPDATE dbo.TBL_LOTES
+            SET stock_actual = @stock,
+                estado_lote = @estado
+            WHERE id_lote = @id;
+            """;
+
+        using var comando =
+            new SqlCommand(
+                sql,
+                actual.Conexion,
+                actual.Transaccion);
+
+        comando.Parameters
+            .Add("@id", SqlDbType.Int)
+            .Value =
+                idLote;
+
+        comando.Parameters
+            .Add("@stock", SqlDbType.Int)
+            .Value =
+                stock;
+
+        comando.Parameters
+            .Add("@estado", SqlDbType.NVarChar, 25)
+            .Value =
+                EstadoParaBase(
+                    estado);
+
         if (comando.ExecuteNonQuery() != 1)
         {
             throw new InvalidOperationException(
-                "La remesa indicada no existe.");
+                RemesaNoExiste);
         }
     }
+
+    private sealed record FilaRemesa(
+        int Stock,
+        EstadoLote Estado,
+        DateOnly FechaVencimiento);
 
     private static IReadOnlyList<DatosRemesaDto> LeerDatosRemesas(
         SqlCommand comando)
@@ -656,6 +696,26 @@ public sealed class LotesSql : ILotes
 
             IdProducto =
                 lector.GetInt32(7),
+        };
+    }
+
+    private static string EstadoParaBase(
+        EstadoLote estado)
+    {
+        return estado switch
+        {
+            EstadoLote.Disponible =>
+                "Disponible",
+
+            EstadoLote.BloqueadoPorDevolucion =>
+                "Bloqueado por devolucion",
+
+            EstadoLote.Agotado =>
+                "Agotado",
+
+            _ =>
+                throw new ArgumentOutOfRangeException(
+                    nameof(estado)),
         };
     }
 

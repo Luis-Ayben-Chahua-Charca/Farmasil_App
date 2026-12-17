@@ -127,8 +127,11 @@ public sealed class ProveedoresServicio
     }
 
     /// <summary>
-    /// ESP-0040, después de la confirmación. Delega la baja condicional en el repositorio.
+    /// ESP-0040, después de la confirmación. Delega la baja condicional en el repositorio, que
+    /// vuelve a verificar las órdenes pendientes dentro de su transacción (OBS-005): una orden creada
+    /// entre <see cref="VerificarBaja"/> y la confirmación también impide la baja.
     /// </summary>
+    /// <exception cref="ReglaDeNegocioException">El proveedor tiene órdenes de devolución pendientes.</exception>
     public ResultadoBajaProveedor DarDeBaja(int idProveedor)
     {
         _sesion.ExigirRol(Rol.Administrador);
@@ -139,7 +142,15 @@ public sealed class ProveedoresServicio
                 MensajesProveedores.SeleccioneParaDarDeBaja);
         }
 
-        return _repositorio.DarDeBaja(idProveedor);
+        var resultado = _repositorio.DarDeBaja(idProveedor);
+
+        if (resultado == ResultadoBajaProveedor.TieneOrdenesPendientes)
+        {
+            throw new ReglaDeNegocioException(
+                MensajesProveedores.OrdenesPendientes);
+        }
+
+        return resultado;
     }
 
     private ProveedorEscritura ValidarProveedor(

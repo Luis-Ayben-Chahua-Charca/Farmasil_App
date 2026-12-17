@@ -15,4 +15,10 @@ public enum ResultadoBajaProveedor
     /// Una referencia impidió el borrado y el proveedor quedó Inactivo.
     /// </summary>
     Desactivado,
+
+    /// <summary>
+    /// Al repetir la verificación dentro de la transacción de la baja, el proveedor
+    /// tenía órdenes de devolución pendientes: no se eliminó ni se desactivó (OBS-005).
+    /// </summary>
+    TieneOrdenesPendientes,
 }

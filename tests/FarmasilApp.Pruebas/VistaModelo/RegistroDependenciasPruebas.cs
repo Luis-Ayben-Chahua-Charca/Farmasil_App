@@ -168,7 +168,7 @@ public class RegistroDependenciasPruebas
         Assert.NotSame(primera, segunda);
     }
 
-    private sealed class RepositorioLotesFalso : ILotesRepositorio
+    internal sealed class RepositorioLotesFalso : ILotesRepositorio
     {
         public IReadOnlyList<RemesaConsulta> Consultar(
             int? idProducto,
@@ -208,7 +208,7 @@ public class RegistroDependenciasPruebas
             => ResultadoBajaRemesa.Eliminada;
     }
 
-    private sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
+    internal sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio
     {
         public IReadOnlyList<OrdenDevolucionRegistro> Consultar(int? idProveedor) =>
             Array.Empty<OrdenDevolucionRegistro>();

@@ -1,5 +1,6 @@
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.Seguridad;
 
@@ -226,8 +227,35 @@ public sealed class AlertasServicioPruebas
         Assert.Equal(3, servicio.Consultar(null).Alertas.Count);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-001")]
+    public void ElServicioTieneUnSoloConstructorPublicoQueExigeDevoluciones()
+    {
+        var constructores = typeof(AlertasServicio).GetConstructors();
+
+        var unico = Assert.Single(constructores);
+        Assert.Contains(unico.GetParameters(), p => p.ParameterType == typeof(IDevoluciones));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-001")]
+    public void SinDevolucionesElErrorSaleAlConstruirElServicio()
+    {
+        var error = Assert.Throws<ArgumentNullException>(() => new AlertasServicio(
+            new AlertasRepositorioFalso(), new LotesFalsos(), new SesionSimulada(Rol.Administrador),
+            new RelojFijo(), null!));
+
+        Assert.Equal("devoluciones", error.ParamName);
+    }
+
     private static AlertasServicio Servicio(AlertasRepositorioFalso repositorio, LotesFalsos lotes,
-        Rol rol = Rol.Administrador) => new(repositorio, lotes, new SesionSimulada(rol), new RelojFijo());
+        Rol rol = Rol.Administrador)
+    {
+        var reloj = new RelojFijo();
+        return new(repositorio, lotes, new SesionSimulada(rol), reloj, new DevolucionesSimulado(reloj));
+    }
 
     private static DatosRemesaDto Remesa(int id, string numero, DateOnly vencimiento,
         EstadoLote estado = EstadoLote.Disponible, int stock = 10) => new()

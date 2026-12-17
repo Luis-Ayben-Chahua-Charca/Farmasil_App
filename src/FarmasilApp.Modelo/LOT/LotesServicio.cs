@@ -243,7 +243,7 @@ public sealed class LotesServicio
                 MensajesLotes.StockMenorQueComprometido);
         }
 
-        var estadoNuevo = DerivarEstado(
+        var estadoNuevo = ReglaEstadoRemesa.Derivar(
             actual.Estado,
             stockActual,
             fechaVencimiento,
@@ -316,40 +316,6 @@ public sealed class LotesServicio
         }
 
         return _repositorio.DarDeBaja(idLote);
-    }
-
-    /// <summary>
-    /// Regla única ESTADO_LOTE_DERIVADO de ESP-0043 / DEC-034.
-    /// </summary>
-    internal static EstadoLote DerivarEstado(
-        EstadoLote estadoActual,
-        int stock,
-        DateOnly fechaVencimiento,
-        DateOnly fechaActual)
-    {
-        if (stock < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(stock));
-        }
-
-
-        if (estadoActual == EstadoLote.BloqueadoPorDevolucion)
-        {
-            return EstadoLote.BloqueadoPorDevolucion;
-        }
-
-        if (stock == 0)
-        {
-            return EstadoLote.Agotado;
-        }
-
-        if (estadoActual == EstadoLote.Agotado
-            && fechaVencimiento > fechaActual)
-        {
-            return EstadoLote.Disponible;
-        }
-
-        return estadoActual;
     }
 
     private MedicamentoDto ValidarProductoDisponible(
