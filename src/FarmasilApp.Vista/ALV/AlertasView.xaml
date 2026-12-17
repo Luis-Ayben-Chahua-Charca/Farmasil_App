@@ -10,7 +10,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
             <TextBlock Text="Alertas de vencimiento" FontSize="25" FontWeight="Bold"/>
@@ -49,76 +49,82 @@
             <TextBlock Text="Próximas a vencer: " FontWeight="SemiBold"/>
             <TextBlock Text="{Binding TotalProximasAVencer}"/>
         </StackPanel>
-        <Border Grid.Row="3" Margin="0,0,0,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
-            <StackPanel>
-                <TextBlock Text="Control sanitario de lote" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
-                <!-- Campos de solo lectura con una alerta seleccionada hasta «Modificar» (DEC-098). -->
-                <WrapPanel IsEnabled="{Binding Ficha.Editable}">
-                    <StackPanel Width="220" Margin="0,0,10,8">
-                        <TextBlock Text="Lote / remesa afectada"/>
-                        <ComboBox AutomationProperties.AutomationId="ALV-CMB-LOTE-ALERTA"
-                                  ItemsSource="{Binding LotesFicha}" DisplayMemberPath="Descripcion"
-                                  SelectedItem="{Binding LoteFichaSeleccionado}"
-                                  IsEnabled="{Binding PuedeElegirRemesa}" Height="30"/>
+        <TextBlock Grid.Row="3" Text="{Binding Mensaje}" Margin="0,0,0,8" Foreground="DimGray"/>
+        <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
+             botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
+             contenido, sin otra disposición. -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Margin="0,0,16,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Control sanitario de lote" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <!-- Campos de solo lectura con una alerta seleccionada hasta «Modificar» (DEC-098). -->
+                    <StackPanel IsEnabled="{Binding Ficha.Editable}">
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="Lote / remesa afectada"/>
+                            <ComboBox AutomationProperties.AutomationId="ALV-CMB-LOTE-ALERTA"
+                                      ItemsSource="{Binding LotesFicha}" DisplayMemberPath="Descripcion"
+                                      SelectedItem="{Binding LoteFichaSeleccionado}"
+                                      IsEnabled="{Binding PuedeElegirRemesa}" Height="30"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="Fecha de vencimiento"/>
+                            <TextBox AutomationProperties.AutomationId="ALV-LBL-FECHA-VENCIMIENTO"
+                                     Text="{Binding FechaFicha, Mode=OneWay}" IsReadOnly="True" IsTabStop="False" Height="30"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="Defecto físico"/>
+                            <CheckBox AutomationProperties.AutomationId="ALV-CHK-LOTE-DEFECTUOSO"
+                                      IsChecked="{Binding Defectuoso}" Content="Lote defectuoso" Margin="0,7,0,0"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,0">
+                            <TextBlock Text="Código de alerta DIGEMID"/>
+                            <TextBox AutomationProperties.AutomationId="ALV-TXT-ALERTA-DIGEMID"
+                                     Text="{Binding CodigoDigemid, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Height="30"/>
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Width="140" Margin="0,0,10,8">
-                        <TextBlock Text="Fecha de vencimiento"/>
-                        <TextBox AutomationProperties.AutomationId="ALV-LBL-FECHA-VENCIMIENTO"
-                                 Text="{Binding FechaFicha, Mode=OneWay}" IsReadOnly="True" IsTabStop="False" Height="30"/>
-                    </StackPanel>
-                    <StackPanel Width="145" Margin="0,0,10,8">
-                        <TextBlock Text="Defecto físico"/>
-                        <CheckBox AutomationProperties.AutomationId="ALV-CHK-LOTE-DEFECTUOSO"
-                                  IsChecked="{Binding Defectuoso}" Content="Lote defectuoso" Margin="0,7,0,0"/>
-                    </StackPanel>
-                    <StackPanel Width="230" Margin="0,0,10,8">
-                        <TextBlock Text="Código de alerta DIGEMID"/>
-                        <TextBox AutomationProperties.AutomationId="ALV-TXT-ALERTA-DIGEMID"
-                                 Text="{Binding CodigoDigemid, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Height="30"/>
-                    </StackPanel>
-                </WrapPanel>
-                <WrapPanel>
+                </StackPanel>
+            </Border>
+            <StackPanel Grid.Column="1">
+                <DataGrid AutomationProperties.AutomationId="ALV-TBL-ALERTAS-VENCIMIENTO"
+                          ItemsSource="{Binding Alertas}" AutoGenerateColumns="False"
+                          SelectedItem="{Binding AlertaSeleccionada, Mode=TwoWay}"
+                          IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
+                          MinHeight="150" MaxHeight="420">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicamento" Binding="{Binding Medicamento}" Width="2*"/>
+                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*"/>
+                        <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Width="*"/>
+                        <DataGridCheckBoxColumn Header="Defectuoso" Binding="{Binding EsLoteDefectuoso}" Width="*"/>
+                        <DataGridTextColumn Header="Origen" Binding="{Binding Origen}" Width="*"/>
+                        <DataGridTextColumn Header="DIGEMID" Binding="{Binding AlertaDigemid}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,10,0,0">
                     <Button AutomationProperties.AutomationId="ALV-BTN-CREAR-ALERTA"
                             Content="Registrar alerta" Command="{Binding CrearCommand}"
-                            Margin="0,0,8,0" Padding="12,5"/>
+                            Margin="0,0,8,8" Padding="12,5"/>
                     <Button AutomationProperties.AutomationId="ALV-BTN-ACTUALIZAR-ALERTA"
                             Content="Modificar" Command="{Binding ActualizarCommand}"
                             ToolTip="{Binding MotivoSinPermiso}" ToolTipService.ShowOnDisabled="True"
-                            Margin="0,0,8,0" Padding="12,5"/>
+                            Margin="0,0,8,8" Padding="12,5"/>
                     <Button AutomationProperties.AutomationId="ALV-BTN-CONFIRMAR-ACTUALIZACION"
                             Content="Guardar cambios" Command="{Binding ConfirmarActualizacionCommand}"
                             ToolTip="{Binding MotivoSinPermiso}" ToolTipService.ShowOnDisabled="True"
-                            Margin="0,0,8,0" Padding="12,5"/>
+                            Margin="0,0,8,8" Padding="12,5"/>
                     <Button AutomationProperties.AutomationId="ALV-BTN-ELIMINAR-ALERTA"
                             Content="Eliminar alerta" Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoSinPermiso}" ToolTipService.ShowOnDisabled="True"
-                            Margin="0,0,8,0" Padding="12,5"/>
+                            Margin="0,0,8,8" Padding="12,5"/>
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                     <Button AutomationProperties.AutomationId="ALV-BTN-LIMPIAR-ALERTA"
                             Style="{StaticResource EstiloBotonLimpiar}" Command="{Binding LimpiarCommand}"
-                            Padding="12,5"/>
+                            Margin="0,0,8,8" Padding="12,5"/>
                 </WrapPanel>
             </StackPanel>
-        </Border>
-        <Grid Grid.Row="4">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0" Text="{Binding Mensaje}" Margin="0,0,0,8" Foreground="DimGray"/>
-            <DataGrid Grid.Row="1" AutomationProperties.AutomationId="ALV-TBL-ALERTAS-VENCIMIENTO"
-                      ItemsSource="{Binding Alertas}" AutoGenerateColumns="False"
-                      SelectedItem="{Binding AlertaSeleccionada, Mode=TwoWay}"
-                      IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
-                      MinHeight="150" MaxHeight="420">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Medicamento" Binding="{Binding Medicamento}" Width="2*"/>
-                    <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*"/>
-                    <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Width="*"/>
-                    <DataGridCheckBoxColumn Header="Defectuoso" Binding="{Binding EsLoteDefectuoso}" Width="*"/>
-                    <DataGridTextColumn Header="Origen" Binding="{Binding Origen}" Width="*"/>
-                    <DataGridTextColumn Header="DIGEMID" Binding="{Binding AlertaDigemid}" Width="*"/>
-                </DataGrid.Columns>
-            </DataGrid>
         </Grid>
     </Grid>
 </UserControl>

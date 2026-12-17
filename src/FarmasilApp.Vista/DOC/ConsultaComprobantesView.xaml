@@ -16,272 +16,7 @@
                     Foreground="{StaticResource PincelTextoPrincipal}"
                     Margin="0,0,0,16" />
 
-                <!-- REGISTRO DE COMPROBANTE: VENTAS PENDIENTES. PanelIdentificado para que UI Automation vea el identificador (DEC-104). -->
-                <comun:PanelIdentificado Background="{StaticResource PincelSuperficie}"
-                    CornerRadius="8"
-                    Padding="14"
-                    Margin="0,0,0,14"
-                    AutomationProperties.AutomationId="DOC-PNL-VENTAS">
-                    <StackPanel>
-                        <TextBlock Text="{Binding TituloBloqueRegistro}"
-                            FontSize="19"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource PincelTextoPrincipal}"
-                            Margin="0,0,0,12" />
-
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="{x:Type StackPanel}">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-
-                        <TextBlock Text="Seleccione una venta pendiente"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource PincelTextoPrincipal}"
-                            Margin="0,0,0,5" />
-
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="2*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBox Grid.Column="0"
-                                Text="{Binding BuscarCodigoVenta, UpdateSourceTrigger=PropertyChanged}"
-                                Height="36"
-                                VerticalContentAlignment="Center"
-                                Margin="0,0,8,0"
-                                ToolTip="Buscar por código de venta"
-                                AutomationProperties.AutomationId="DOC-SRH-VENTA" />
-
-                            <DatePicker Grid.Column="1"
-                                SelectedDate="{Binding FechaFiltroVenta, UpdateSourceTrigger=PropertyChanged}"
-                                Height="36"
-                                Width="155"
-                                Margin="0,0,8,0"
-                                ToolTip="Filtrar ventas por fecha"
-                                AutomationProperties.AutomationId="DOC-FEC-FILTRO-VENTA" />
-
-                            <Button Grid.Column="2"
-                                Content="Limpiar filtros"
-                                Command="{Binding LimpiarFiltrosVentasCommand}"
-                                Height="36"
-                                Padding="12,0" />
-                        </Grid>
-
-                        <Grid Height="36">
-                            <ComboBox ItemsSource="{Binding VentasPendientes}"
-                                SelectedItem="{Binding VentaSeleccionada, UpdateSourceTrigger=PropertyChanged}"
-                                DisplayMemberPath="CodigoVenta"
-                                Height="36"
-                                Padding="8,4"
-                                IsTextSearchEnabled="True"
-                                ToolTip="Seleccione el código de la venta pendiente"
-                                AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA" />
-
-                            <TextBlock Text="No hay ventas pendientes de comprobante."
-                                VerticalAlignment="Center"
-                                Margin="10,0,35,0"
-                                Foreground="#64748B"
-                                IsHitTestVisible="False">
-                                <TextBlock.Style>
-                                    <Style TargetType="{x:Type TextBlock}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding VentasPendientes.Count}"
-                                                Value="0">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
-
-                        <comun:PanelIdentificado Background="{StaticResource PincelFondoAplicacion}"
-                            CornerRadius="6"
-                            Padding="12"
-                            Margin="0,12,0,0"
-                            AutomationProperties.AutomationId="DOC-CRD-VENTA">
-                            <StackPanel>
-                                <TextBlock Text="Detalle de la venta seleccionada"
-                                    FontWeight="SemiBold"
-                                    FontSize="15"
-                                    Foreground="{StaticResource PincelTextoPrincipal}"
-                                    Margin="0,0,0,8" />
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                        <TextBlock Text="Código de venta"
-                                            Foreground="{StaticResource PincelSecundario}" />
-                                        <TextBlock Text="{Binding CodigoVentaSeleccionada}"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource PincelTextoPrincipal}" />
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                        <TextBlock Text="Fecha de venta"
-                                            Foreground="{StaticResource PincelSecundario}" />
-                                        <TextBlock
-                                            Text="{Binding FechaVentaSeleccionada, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource PincelTextoPrincipal}" />
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Importe total"
-                                            Foreground="{StaticResource PincelSecundario}" />
-                                        <TextBlock
-                                            Text="{Binding MontoTotalSeleccionado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                            FontSize="17"
-                                            FontWeight="Bold"
-                                            Foreground="{StaticResource PincelTextoPrincipal}"
-                                            AutomationProperties.AutomationId="DOC-LBL-MONTO-TOTAL" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </comun:PanelIdentificado>
-                        </StackPanel>
-
-                        <Border Background="{StaticResource PincelFondoAplicacion}"
-                            CornerRadius="6"
-                            Padding="10"
-                            Margin="0,8,0,0">
-                            <Border.Style>
-                                <Style TargetType="{x:Type Border}">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <TextBlock Foreground="{StaticResource PincelTextoPrincipal}"
-                                FontWeight="SemiBold">
-                                <Run Text="Venta asociada (solo lectura): " />
-                                  <Run Text="{Binding VentaIdEnEdicion, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
-
-                        <TextBlock Text="Datos del comprobante"
-                            FontWeight="SemiBold"
-                            FontSize="15"
-                            Foreground="{StaticResource PincelTextoPrincipal}"
-                            Margin="0,14,0,8" />
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="1.5*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Tipo"
-                                    Foreground="{StaticResource PincelSecundario}"
-                                    Margin="0,0,0,4" />
-                                <ComboBox ItemsSource="{Binding TiposComprobanteRegistro}"
-                                    SelectedItem="{Binding TipoComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
-                                    Height="36"
-                                    AutomationProperties.AutomationId="DOC-CMB-TIPO-COMPROBANTE" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Número de comprobante"
-                                    Foreground="{StaticResource PincelSecundario}"
-                                    Margin="0,0,0,4" />
-                                <TextBox
-                                    Text="{Binding NumeroComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
-                                    MaxLength="20"
-                                    Height="36"
-                                    Padding="8,4"
-                                    VerticalContentAlignment="Center"
-                                    AutomationProperties.AutomationId="DOC-TXT-NUMERO-COMPROBANTE" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Fecha de emisión"
-                                    Foreground="{StaticResource PincelSecundario}"
-                                    Margin="0,0,0,4" />
-                                <TextBox
-                                    Text="{Binding FechaEmisionRegistroTexto, UpdateSourceTrigger=PropertyChanged}"
-                                    Height="36"
-                                    Padding="8,4"
-                                    VerticalContentAlignment="Center"
-                                    ToolTip="Ingrese la fecha en formato dd/MM/aaaa"
-                                    AutomationProperties.AutomationId="DOC-FEC-FECHA-EMISION" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="3" VerticalAlignment="Bottom">
-                                <Button Content="Previsualizar"
-                                    Command="{Binding CrearComprobanteCommand}"
-                                    MinWidth="135"
-                                    Height="36"
-                                    Margin="0,20,0,4"
-                                    Padding="12,0"
-                                    Background="{StaticResource PincelMarca}"
-                                    Foreground="{StaticResource PincelSuperficie}"
-                                    FontWeight="Bold"
-                                    AutomationProperties.AutomationId="DOC-BTN-CREAR-COMPROBANTE">
-                                    <Button.Style>
-                                        <Style TargetType="{x:Type Button}">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                <Button Content="Guardar cambios"
-                                    Command="{Binding ConfirmarActualizacionCommand}"
-                                    MinWidth="160"
-                                    Height="36"
-                                    Margin="0,20,0,4"
-                                    Padding="10,0"
-                                    Background="{StaticResource PincelMarca}"
-                                    Foreground="{StaticResource PincelSuperficie}"
-                                    FontWeight="Bold"
-                                    AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-ACTUALIZACION">
-                                    <Button.Style>
-                                        <Style TargetType="{x:Type Button}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </StackPanel>
-                        </Grid>
-
-                        <TextBlock
-                            Text="Las ventas con comprobante emitido no aparecen en esta lista."
-                            Foreground="{StaticResource PincelSecundario}"
-                            FontSize="12"
-                            Margin="0,10,0,0" />
-                    </StackPanel>
-                </comun:PanelIdentificado>
-
-                <!-- CONSULTA DE COMPROBANTES: ESP-0010 -->
+                <!-- CONSULTA DE COMPROBANTES: ESP-0010. Franja superior de filtros (DEC-095). -->
                 <Border Background="{StaticResource PincelMarca}"
                     CornerRadius="8"
                     Padding="14"
@@ -361,11 +96,285 @@
                     </Grid>
                 </Border>
 
+                <!-- Tres columnas de proporción fija, como el mockup (DEC-095): ventas pendientes, ficha del
+                     comprobante e historial con los botones. Al tamaño mínimo se llega al resto con el
+                     desplazamiento del contenido, sin otra disposición. -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.9*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1.5*" />
+                    </Grid.ColumnDefinitions>
+
+                <!-- VENTAS PENDIENTES. PanelIdentificado para que UI Automation vea el identificador (DEC-104). -->
+                <comun:PanelIdentificado Grid.Column="0"
+                    Background="{StaticResource PincelSuperficie}"
+                    CornerRadius="8"
+                    Padding="14"
+                    Margin="0,0,14,0"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="DOC-PNL-VENTAS">
+                    <StackPanel>
+                        <TextBlock Text="Ventas pendientes"
+                            FontSize="19"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource PincelTextoPrincipal}"
+                            Margin="0,0,0,12" />
+
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="{x:Type StackPanel}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <TextBlock Text="Seleccione una venta pendiente"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PincelTextoPrincipal}"
+                                Margin="0,0,0,5" />
+
+                            <TextBox Text="{Binding BuscarCodigoVenta, UpdateSourceTrigger=PropertyChanged}"
+                                Height="36"
+                                VerticalContentAlignment="Center"
+                                Margin="0,0,0,8"
+                                ToolTip="Buscar por código de venta"
+                                AutomationProperties.AutomationId="DOC-SRH-VENTA" />
+
+                            <DatePicker SelectedDate="{Binding FechaFiltroVenta, UpdateSourceTrigger=PropertyChanged}"
+                                Height="36"
+                                Margin="0,0,0,8"
+                                ToolTip="Filtrar ventas por fecha"
+                                AutomationProperties.AutomationId="DOC-FEC-FILTRO-VENTA" />
+
+                            <Button Content="Limpiar filtros"
+                                Command="{Binding LimpiarFiltrosVentasCommand}"
+                                Height="36"
+                                HorizontalAlignment="Left"
+                                Margin="0,0,0,10"
+                                Padding="12,0" />
+
+                            <Grid Height="36">
+                                <ComboBox ItemsSource="{Binding VentasPendientes}"
+                                    SelectedItem="{Binding VentaSeleccionada, UpdateSourceTrigger=PropertyChanged}"
+                                    DisplayMemberPath="CodigoVenta"
+                                    Height="36"
+                                    Padding="8,4"
+                                    IsTextSearchEnabled="True"
+                                    ToolTip="Seleccione el código de la venta pendiente"
+                                    AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA" />
+
+                                <TextBlock Text="No hay ventas pendientes de comprobante."
+                                    VerticalAlignment="Center"
+                                    Margin="10,0,35,0"
+                                    Foreground="#64748B"
+                                    TextTrimming="CharacterEllipsis"
+                                    IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding VentasPendientes.Count}"
+                                                    Value="0">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <comun:PanelIdentificado Background="{StaticResource PincelFondoAplicacion}"
+                                CornerRadius="6"
+                                Padding="12"
+                                Margin="0,12,0,0"
+                                AutomationProperties.AutomationId="DOC-CRD-VENTA">
+                                <StackPanel>
+                                    <TextBlock Text="Detalle de la venta seleccionada"
+                                        FontWeight="SemiBold"
+                                        FontSize="15"
+                                        TextWrapping="Wrap"
+                                        Foreground="{StaticResource PincelTextoPrincipal}"
+                                        Margin="0,0,0,8" />
+
+                                    <StackPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Código de venta"
+                                            Foreground="{StaticResource PincelSecundario}" />
+                                        <TextBlock Text="{Binding CodigoVentaSeleccionada}"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource PincelTextoPrincipal}" />
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Fecha de venta"
+                                            Foreground="{StaticResource PincelSecundario}" />
+                                        <TextBlock
+                                            Text="{Binding FechaVentaSeleccionada, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource PincelTextoPrincipal}" />
+                                    </StackPanel>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Importe total"
+                                            Foreground="{StaticResource PincelSecundario}" />
+                                        <TextBlock
+                                            Text="{Binding MontoTotalSeleccionado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
+                                            FontSize="17"
+                                            FontWeight="Bold"
+                                            Foreground="{StaticResource PincelTextoPrincipal}"
+                                            AutomationProperties.AutomationId="DOC-LBL-MONTO-TOTAL" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </comun:PanelIdentificado>
+
+                            <TextBlock
+                                Text="Las ventas con comprobante emitido no aparecen en esta lista."
+                                Foreground="{StaticResource PincelSecundario}"
+                                FontSize="12"
+                                TextWrapping="Wrap"
+                                Margin="0,10,0,0" />
+                        </StackPanel>
+
+                        <Border Background="{StaticResource PincelFondoAplicacion}"
+                            CornerRadius="6"
+                            Padding="10"
+                            Margin="0,8,0,0">
+                            <Border.Style>
+                                <Style TargetType="{x:Type Border}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Foreground="{StaticResource PincelTextoPrincipal}"
+                                FontWeight="SemiBold"
+                                TextWrapping="Wrap">
+                                <Run Text="Venta asociada (solo lectura): " />
+                                  <Run Text="{Binding VentaIdEnEdicion, Mode=OneWay}" />
+                            </TextBlock>
+                        </Border>
+                    </StackPanel>
+                </comun:PanelIdentificado>
+
+                <!-- FICHA DEL COMPROBANTE -->
+                <Border Grid.Column="1"
+                    Background="{StaticResource PincelSuperficie}"
+                    CornerRadius="8"
+                    Padding="14"
+                    Margin="0,0,14,0"
+                    VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TituloBloqueRegistro}"
+                            FontSize="19"
+                            FontWeight="SemiBold"
+                            TextWrapping="Wrap"
+                            Foreground="{StaticResource PincelTextoPrincipal}"
+                            Margin="0,0,0,12" />
+
+                        <TextBlock Text="Datos del comprobante"
+                            FontWeight="SemiBold"
+                            FontSize="15"
+                            Foreground="{StaticResource PincelTextoPrincipal}"
+                            Margin="0,0,0,8" />
+
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="Tipo"
+                                Foreground="{StaticResource PincelSecundario}"
+                                Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding TiposComprobanteRegistro}"
+                                SelectedItem="{Binding TipoComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
+                                Height="36"
+                                AutomationProperties.AutomationId="DOC-CMB-TIPO-COMPROBANTE" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="Número de comprobante"
+                                Foreground="{StaticResource PincelSecundario}"
+                                Margin="0,0,0,4" />
+                            <TextBox
+                                Text="{Binding NumeroComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
+                                MaxLength="20"
+                                Height="36"
+                                Padding="8,4"
+                                VerticalContentAlignment="Center"
+                                AutomationProperties.AutomationId="DOC-TXT-NUMERO-COMPROBANTE" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="Fecha de emisión"
+                                Foreground="{StaticResource PincelSecundario}"
+                                Margin="0,0,0,4" />
+                            <TextBox
+                                Text="{Binding FechaEmisionRegistroTexto, UpdateSourceTrigger=PropertyChanged}"
+                                Height="36"
+                                Padding="8,4"
+                                VerticalContentAlignment="Center"
+                                ToolTip="Ingrese la fecha en formato dd/MM/aaaa"
+                                AutomationProperties.AutomationId="DOC-FEC-FECHA-EMISION" />
+                        </StackPanel>
+
+                        <StackPanel>
+                            <Button Content="Previsualizar"
+                                Command="{Binding CrearComprobanteCommand}"
+                                MinWidth="135"
+                                Height="36"
+                                HorizontalAlignment="Left"
+                                Margin="0,6,0,4"
+                                Padding="12,0"
+                                Background="{StaticResource PincelMarca}"
+                                Foreground="{StaticResource PincelSuperficie}"
+                                FontWeight="Bold"
+                                AutomationProperties.AutomationId="DOC-BTN-CREAR-COMPROBANTE">
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Guardar cambios"
+                                Command="{Binding ConfirmarActualizacionCommand}"
+                                MinWidth="160"
+                                Height="36"
+                                HorizontalAlignment="Left"
+                                Margin="0,6,0,4"
+                                Padding="10,0"
+                                Background="{StaticResource PincelMarca}"
+                                Foreground="{StaticResource PincelSuperficie}"
+                                FontWeight="Bold"
+                                AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-ACTUALIZACION">
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- RESULTADOS -->
-                <Border Background="{StaticResource PincelSuperficie}"
+                <Border Grid.Column="2"
+                    Background="{StaticResource PincelSuperficie}"
                     CornerRadius="8"
                     Padding="12"
-                    Margin="0,0,0,14">
+                    VerticalAlignment="Top">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -412,9 +421,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <StackPanel Grid.Row="2"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Right"
+                        <WrapPanel Grid.Row="2"
                             Margin="0,10,0,0">
                             <Button Content="Actualizar"
                                 Command="{Binding ActualizarComprobanteCommand}"
@@ -431,7 +438,7 @@
                                 MinWidth="100"
                                 Height="34"
                                 AutomationProperties.AutomationId="DOC-BTN-ELIMINAR-COMPROBANTE" />
-                        </StackPanel>
+                        </WrapPanel>
 
                         <TextBlock Grid.Row="3"
                             Text="{Binding Mensaje}"
@@ -440,6 +447,7 @@
                             TextWrapping="Wrap" />
                     </Grid>
                 </Border>
+                </Grid>
 
             </StackPanel>
         </ScrollViewer>
