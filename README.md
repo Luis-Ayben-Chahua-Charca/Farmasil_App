@@ -110,6 +110,38 @@ Problemas frecuentes:
 | Error 1934 al cargar los datos | Es el `sqlcmd` antiguo (ODBC). El script ya usa `-I` para evitarlo; actualiza `sqlcmd` si aún aparece |
 | La aplicación no se conecta | Revisa que `appsettings.local.json` apunte a la base que creaste y que la cuenta de Windows con la que ejecutas tenga acceso a la instancia |
 
+#### Las tres bases
+
+| Base | Para qué | Quién la usa |
+| --- | --- | --- |
+| `DB_FARMASIL` | Producción, en la farmacia | `appsettings.json` |
+| `DB_FARMASIL_PRUEBAS` | Pruebas a mano de la aplicación | `appsettings.local.json`. Las pruebas automáticas no la tocan |
+| `DB_FARMASIL_INTEGRACION` | Solo las pruebas automáticas contra SQL Server. Se puede borrar y se recrea con el script | La variable `FARMASIL_BD_PRUEBAS` |
+
+#### Pruebas contra la base de datos
+
+Las pruebas de `tests/FarmasilApp.Pruebas/BaseDatos/` ejecutan los repositorios reales contra SQL Server (DEC-113). Sin la variable `FARMASIL_BD_PRUEBAS` se omiten, como en la CI. Para ejecutarlas:
+
+1. Crea o recrea la base de integración:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File database/recrear.ps1 -Base DB_FARMASIL_INTEGRACION
+   ```
+
+2. Define la variable en la sesión de PowerShell. La cadena no se guarda en ningún archivo del repositorio y no lleva contraseña. Con la instancia predeterminada en lugar de Express, usa `Server=localhost` y pasa `-Servidor localhost` al script:
+
+   ```powershell
+   $env:FARMASIL_BD_PRUEBAS = "Server=.\SQLEXPRESS;Database=DB_FARMASIL_INTEGRACION;Integrated Security=True;TrustServerCertificate=True"
+   ```
+
+3. Ejecuta solo estas pruebas:
+
+   ```powershell
+   dotnet test --filter Categoria=BaseDatos
+   ```
+
+Cada prueba crea sus propios datos con valores únicos y los deja en la base, que es desechable. Si la variable apunta a una base cuyo nombre no termina en `_INTEGRACION`, las pruebas fallan antes de escribir: nunca usan `DB_FARMASIL` ni `DB_FARMASIL_PRUEBAS`.
+
 ### Cadena de conexión
 
 La aplicación lee `ConnectionStrings:DB_FARMASIL` de `src/FarmasilApp.Vista/appsettings.json`:
