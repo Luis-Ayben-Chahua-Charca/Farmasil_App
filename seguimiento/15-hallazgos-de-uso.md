@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 13.00 |
-| Fecha | 16/12/2026 |
+| Versión | 14.00 |
+| Fecha | 17/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -23,6 +23,7 @@
 | 11.00 | 16/12/2026 | Issue #231: se cierra como Corregido HAL-056. Pulsar en el menú el módulo abierto ya no lo reemplaza, y `ComandoAlCargar` inicializa la VistaModelo nueva si la vista se reutiliza ya cargada. |
 | 12.00 | 16/12/2026 | Issue #237: se cierra como Corregido HAL-057; el menú marca el módulo abierto (DEC-105). HAL-056 cita su PR, #246. |
 | 13.00 | 16/12/2026 | Issue #228: se cierran como Corregido HAL-006 y HAL-052. Las ocho pantallas de mantenimiento tienen el botón «Limpiar» (DEC-097). |
+| 14.00 | 17/12/2026 | Issue #236: se cierran como Corregido HAL-058 y HAL-059. Las tarjetas de Ventas usan `PanelIdentificado` (DEC-104) y Comprobantes muestra una tarjeta por venta pendiente (ESP-0009). Se registra HAL-063, visto al comprobarlo. |
 
 ## 1. Para qué existe
 
@@ -87,8 +88,7 @@ No sustituye a otros documentos:
 | HAL-049 | Ya al tamaño inicial, la columna «Detalle de la venta» se corta por la derecha: la columna «Subtotal», el combo de método de pago y «Registrar venta». En la tabla de detalle se lee «Parac» y «PA» en vez del medicamento y el lote. | VEN | Defecto | Alta | En issue | 05/12/2026 | ART-MKP-VEN-0001, HAL-007, #99, #210 | #214 |
 | HAL-053 | Tarjetas y tabla muestran el mismo resultado también en Proveedores, Inventario, Métodos de pago, Restricciones y Alertas, como HAL-002 (Usuarios) y HAL-009 (Lotes). | GEN | Diseño | Baja | En issue | 05/12/2026 | DEC-096, DEC-062, HAL-002, HAL-009, #210 | #226 |
 | HAL-054 | Alertas, Devoluciones y Comprobantes apilan sus bloques en vertical; sus mockups aprobados tienen tres columnas. Es lo mismo que HAL-008, HAL-016 y HAL-021. | GEN | Diseño | Media | En issue | 05/12/2026 | DEC-095, DEC-054, ART-MKP-ALV-0001, ART-MKP-DEV-0001, ART-MKP-DOC-0001, #210 | #227 |
-| HAL-058 | La tarjeta de Ventas `VEN-CRD-PRODUCTO` está en un `Border`, que no tiene par de automatización: UI Automation no encuentra su identificador. Se corrige con `PanelIdentificado` (DEC-104). `DEV-CRD-ORDEN` va en el `ListBoxItem`, que sí tiene par, y no se comprobó con UI Automation. | GEN | Defecto | Baja | En issue | 06/12/2026 | DEC-104, AUD-PAN-003, #216 | #236 |
-| HAL-059 | `DOC-CRD-VENTA` identifica el bloque único «Detalle de la venta seleccionada», pero ESP-0009 y el mockup `ART-MKP-DOC-0001` cargan en `DOC-PNL-VENTAS` una tarjeta `DOC-CRD-VENTA` por cada venta pendiente. En la pantalla las ventas pendientes se eligen en un combo. | DOC | Defecto | Media | En issue | 06/12/2026 | ESP-0009, DEC-060, AUD-PAN-040, #216 | #236 |
+| HAL-063 | En la tarjeta de Ventas `VEN-CRD-PRODUCTO` el precio se lee «S/  2.50», con dos espacios: el texto «S/ » y el monto van en dos `Run` separados por un salto de línea, que añade otro espacio. DEC-101 fija «S/ 0.00», como ya muestra el total de la venta. | VEN | Defecto | Baja | Nuevo | 17/12/2026 | DEC-101, HAL-058, #236 | — |
 
 ## 5. Hallazgos cerrados
 
@@ -130,6 +130,8 @@ No sustituye a otros documentos:
 | HAL-055 | Los combos cortan el texto elegido sin forma de leerlo completo. | Corregido | 06/12/2026 | PR #235 (#216) |
 | HAL-056 | Al pulsar en el menú el módulo que ya está abierto, los datos desaparecían y quedaba solo la plantilla vacía, porque la navegación creaba otra VistaModelo que la vista reutilizada nunca inicializaba. Pasaba también con el aviso de vencimientos estando en Alertas. | Corregido | 16/12/2026 | PR #246 (#231); el módulo abierto conserva su tabla, su selección y la ficha en edición |
 | HAL-057 | El menú no indicaba qué módulo estaba abierto: ningún botón quedaba marcado, tampoco Ventas al iniciar sesión (DEC-102). El resaltado que se veía era solo el del puntero. | Corregido | 16/12/2026 | PR del #237; el botón del módulo abierto lleva fondo más oscuro, barra blanca, negrita y el estado «Abierto» (DEC-105) |
+| HAL-058 | La tarjeta de Ventas `VEN-CRD-PRODUCTO` estaba en un `Border`, que no tiene par de automatización: UI Automation no encontraba su identificador. | Corregido | 17/12/2026 | PR del #236; la tarjeta usa `PanelIdentificado` (DEC-104) y UI Automation la encuentra en las vistas Raw y Control, una por producto. `DEV-CRD-ORDEN` también aparece en las dos vistas, como `ListBoxItem` |
+| HAL-059 | `DOC-CRD-VENTA` identificaba el bloque único «Detalle de la venta seleccionada» y las ventas pendientes se elegían solo en un combo, aunque ESP-0009 y `ART-MKP-DOC-0001` cargan una tarjeta por venta en `DOC-PNL-VENTAS`. | Corregido | 17/12/2026 | PR del #236; `DOC-PNL-VENTAS` muestra una `DOC-CRD-VENTA` por venta pendiente, con código, fecha y monto, que filtran `DOC-SRH-VENTA` y `DOC-FEC-FILTRO-VENTA`. `DOC-BTN-SELECCIONAR-VENTA` lleva el código a `DOC-CMB-CODIGO-VENTA` y el total a `DOC-LBL-MONTO-TOTAL`; el bloque de detalle ya no lleva identificador de tarjeta |
 | HAL-060 | INV: la ficha de un producto cuyo proveedor está dado de baja dejaba el proveedor en blanco, porque el combo solo tenía proveedores activos. Confirma AUD-PAN-012, en el código (`InventarioViewModel.cs:472-474`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con Laboratorios del Pacifico SAC dado de baja |
 | HAL-061 | LOT: la ficha de una remesa dejaba en blanco el medicamento si estaba descontinuado y el proveedor si estaba dado de baja, porque los combos solo tenían disponibles y activos. Confirma el resto de AUD-PAN-014, en el código (`LotesViewModel.cs:452`); lo del proveedor se vio en la misma revisión. Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con AMO-PROX-001 |
 | HAL-062 | DEV: el filtro de proveedor solo ofrecía proveedores activos, así que las órdenes de un proveedor dado de baja no se podían buscar por proveedor. Confirma AUD-PAN-037, en el código (`DevolucionesViewModel.cs:280-291`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con ORD-2026-002 |
@@ -147,3 +149,5 @@ HAL-026 a HAL-055 los registró el agente el 05/12/2026 al recorrer la aplicaci�
 HAL-056 lo registró Leyni el 06/12/2026 al probar las pantallas para las capturas del #214 y el agente confirmó la causa leyendo `NavegacionServicio` y `ComandoAlCargar`; no se corrige en el #214.
 
 HAL-057 a HAL-059 los registró el agente el 06/12/2026 al aplicar el #216. HAL-057 salió al comprobar DEC-102: el Arquitecto confirmó que el indicador del módulo abierto no era parte de esa decisión. HAL-058 y HAL-059 salieron al comprobar con UI Automation los identificadores de AUD-PAN-003, 040 y 044 (DEC-104), sobre `DB_FARMASIL_PRUEBAS` con `admin_prueba`.
+
+HAL-063 lo registró el agente el 17/12/2026 al comprobar con UI Automation las tarjetas de Ventas en el #236, sobre `DB_FARMASIL_PRUEBAS` con `admin_prueba`. No se corrige en el #236: necesita su propio issue.
