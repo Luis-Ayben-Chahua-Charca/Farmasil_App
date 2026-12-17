@@ -28,6 +28,9 @@ public class NavegacionServicio : ViewModelBase, INavegacionServicio
             return;
         }
 
+        // OBS-001: las VistaModelo son transitorias y cerrar sesión lleva al inicio de sesión, así que al volver a un
+        // módulo se crea una nueva, que lee el rol de la sesión nueva. Por eso lo que depende del rol, como
+        // MotivoAccionesAdministrador, se calcula al crearse y no avisa de cambios (CambioDeSesionPruebas).
         Actual = _proveedor.GetRequiredService<TViewModel>();
     }
 }
