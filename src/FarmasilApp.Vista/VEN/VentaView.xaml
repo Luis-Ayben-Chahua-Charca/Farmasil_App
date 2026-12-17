@@ -59,7 +59,8 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
+                                        <!-- PanelIdentificado para que UI Automation vea cada tarjeta (DEC-104, HAL-058). -->
+                                        <comun:PanelIdentificado AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
                                                 BorderBrush="#D0D0D0"
                                                 BorderThickness="1"
                                                 CornerRadius="6"
@@ -79,7 +80,7 @@
                                                                   RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                                         CommandParameter="{Binding}"/>
                                             </StackPanel>
-                                        </Border>
+                                        </comun:PanelIdentificado>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
