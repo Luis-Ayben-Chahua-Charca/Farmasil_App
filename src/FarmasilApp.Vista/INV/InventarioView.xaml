@@ -110,10 +110,7 @@
 
             <!-- Ficha de alta / actualización / baja -->
             <Border Grid.Column="0"
-                    BorderBrush="#D0D0D0"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="12"
+                    Style="{StaticResource EstiloFicha}"
                     Margin="0,0,16,12">
 
                 <StackPanel>
@@ -130,8 +127,7 @@
                         <StackPanel>
 
                             <TextBlock Text="Ficha del producto"
-                                       FontSize="17"
-                                       FontWeight="Bold"/>
+                                       Style="{StaticResource EstiloTituloFicha}"/>
 
                             <TextBlock Margin="0,3,0,0"
                                        TextWrapping="Wrap"

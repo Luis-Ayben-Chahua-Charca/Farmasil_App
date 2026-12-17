@@ -159,10 +159,7 @@
 
                 <!-- Ficha de orden (ESP-0025 / ESP-0027 / ESP-0028) -->
                 <Border Grid.Column="1"
-                        BorderBrush="#D0D0D0"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="14"
+                        Style="{StaticResource EstiloFicha}"
                         Margin="0,0,16,12">
                     <StackPanel>
                         <!-- Encabezado de la ficha -->
@@ -174,8 +171,7 @@
 
                             <StackPanel>
                                 <TextBlock Text="Ficha de la orden de devolución"
-                                           FontSize="17"
-                                           FontWeight="Bold"
+                                           Style="{StaticResource EstiloTituloFicha}"
                                            TextWrapping="Wrap"/>
                                 <TextBlock Margin="0,3,0,0"
                                            Foreground="Gray"

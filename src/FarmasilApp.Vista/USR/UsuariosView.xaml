@@ -73,13 +73,10 @@
 
                 <!-- Ficha (ESP-0033 y ESP-0035). -->
                 <Border Grid.Column="0"
-                        BorderBrush="#D0D0D0"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="12"
+                        Style="{StaticResource EstiloFicha}"
                         Margin="0,0,16,12">
                     <StackPanel>
-                        <TextBlock Text="Ficha de Usuario" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock Text="Ficha de Usuario" Style="{StaticResource EstiloTituloFicha}"/>
 
                         <!-- Campos de la ficha: de solo lectura con una cuenta seleccionada hasta «Actualizar» (DEC-098). -->
                         <StackPanel IsEnabled="{Binding Ficha.Editable}">

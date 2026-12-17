@@ -110,17 +110,13 @@
 
             <!-- Ficha ESP-0041 / ESP-0043 / ESP-0044 -->
             <Border Grid.Column="0"
-                    BorderBrush="#D0D0D0"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="12"
+                    Style="{StaticResource EstiloFicha}"
                     Margin="0,0,16,12">
 
                 <StackPanel>
 
                     <TextBlock Text="Ficha de la remesa"
-                               FontSize="17"
-                               FontWeight="Bold"/>
+                               Style="{StaticResource EstiloTituloFicha}"/>
 
                     <TextBlock Margin="0,3,0,10"
                                Foreground="Gray"

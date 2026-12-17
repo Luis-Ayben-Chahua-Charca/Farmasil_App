@@ -265,18 +265,13 @@
 
                 <!-- FICHA DEL COMPROBANTE -->
                 <Border Grid.Column="1"
-                    Background="{StaticResource PincelSuperficie}"
-                    CornerRadius="8"
-                    Padding="14"
+                    Style="{StaticResource EstiloFicha}"
                     Margin="0,0,14,0"
                     VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="{Binding TituloBloqueRegistro}"
-                            FontSize="19"
-                            FontWeight="SemiBold"
                             TextWrapping="Wrap"
-                            Foreground="{StaticResource PincelTextoPrincipal}"
-                            Margin="0,0,0,12" />
+                            Style="{StaticResource EstiloTituloFicha}" />
 
                         <TextBlock Text="Datos del comprobante"
                             FontWeight="SemiBold"

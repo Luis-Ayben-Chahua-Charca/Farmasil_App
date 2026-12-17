@@ -58,9 +58,9 @@
                 <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="3*"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Margin="0,0,16,12" BorderBrush="#CCD3DD" BorderThickness="1" Padding="12">
+            <Border Grid.Column="0" Style="{StaticResource EstiloFicha}" Margin="0,0,16,12">
                 <StackPanel>
-                    <TextBlock Text="Control sanitario de lote" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Control sanitario de lote" Style="{StaticResource EstiloTituloFicha}"/>
                     <!-- Campos de solo lectura con una alerta seleccionada hasta «Modificar» (DEC-098). -->
                     <StackPanel IsEnabled="{Binding Ficha.Editable}">
                         <StackPanel Margin="0,0,0,8">
