@@ -138,7 +138,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
                             <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EtiquetaDominio}}" Width="120"/>
-                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="100"/>
+                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" ElementStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
                         </DataGrid.Columns>
                     </DataGrid>
 

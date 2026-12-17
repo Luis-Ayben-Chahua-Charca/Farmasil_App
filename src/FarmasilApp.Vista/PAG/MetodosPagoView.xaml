@@ -123,6 +123,7 @@
                                             Width="*"/>
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding Estado}"
+                                            ElementStyle="{StaticResource EstiloTextoEstado}"
                                             Width="110"/>
                     </DataGrid.Columns>
                 </DataGrid>

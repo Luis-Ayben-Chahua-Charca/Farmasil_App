@@ -137,7 +137,7 @@
                         <DataGridTextColumn Header="Condición del cliente"
                                             Binding="{Binding CondicionCliente}" Width="1.2*"/>
                         <DataGridTextColumn Header="Tipo"
-                                            Binding="{Binding Tipo}" Width="100"/>
+                                            Binding="{Binding Tipo}" ElementStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
                         <DataGridTextColumn Header="Motivo / advertencia"
                                             Binding="{Binding MotivoAdvertencia}" Width="2*"/>
                         <DataGridTextColumn Header="Estado"

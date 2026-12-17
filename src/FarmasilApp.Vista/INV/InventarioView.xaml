@@ -265,6 +265,7 @@
 
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding EstadoProducto}"
+                                            ElementStyle="{StaticResource EstiloTextoEstado}"
                                             Width="120"/>
 
                         <DataGridTextColumn Header="Stock físico"

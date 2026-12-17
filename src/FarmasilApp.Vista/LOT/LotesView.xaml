@@ -301,6 +301,7 @@
 
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
+                                            ElementStyle="{StaticResource EstiloTextoEstado}"
                                             Width="190"/>
 
                     </DataGrid.Columns>
