@@ -75,6 +75,9 @@ public sealed class ComprobantesViewModel : ViewModelBase
             DescargarPdf,
             () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Registrando);
         LimpiarFiltrosVentasCommand = new RelayCommand(LimpiarFiltrosVentas);
+        SeleccionarVentaCommand = new RelayCommand<VentaPendienteItem>(
+            SeleccionarVenta,
+            venta => venta is not null && PuedeSeleccionarVenta);
 
         ActualizarComprobanteCommand = new RelayCommand(
             IniciarActualizacion,
@@ -107,6 +110,11 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public RelayCommand ConfirmarEmisionCommand { get; }
     public RelayCommand DescargarPdfCommand { get; }
     public RelayCommand LimpiarFiltrosVentasCommand { get; }
+
+    /// <summary>
+    /// DOC-BTN-SELECCIONAR-VENTA de cada tarjeta DOC-CRD-VENTA: lleva la venta a la ficha (ESP-0009, HAL-059).
+    /// </summary>
+    public RelayCommand<VentaPendienteItem> SeleccionarVentaCommand { get; }
     public RelayCommand ActualizarComprobanteCommand { get; }
     public RelayCommand ConfirmarActualizacionCommand { get; }
     public RelayCommand AnularComprobanteCommand { get; }
@@ -316,6 +324,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
             if (Establecer(ref _editandoComprobante, value))
             {
                 Notificar(nameof(PuedeSeleccionarVenta));
+                SeleccionarVentaCommand.NotificarPuedeEjecutar();
                 Notificar(nameof(TituloBloqueRegistro));
                 ActualizarComprobanteCommand.NotificarPuedeEjecutar();
                 ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
@@ -473,8 +482,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
         }
     }
 
+    /// <remarks>
+    /// Al vaciar la lista, DOC-CMB-CODIGO-VENTA deja su selección en null. Por eso se guarda la venta elegida y se
+    /// repone si su tarjeta sigue en la lista filtrada; si el filtro la oculta, la ficha queda sin venta.
+    /// </remarks>
     private void AplicarFiltrosVentas()
     {
+        var seleccion = VentaSeleccionada;
         IEnumerable<VentaPendienteItem> resultados = _todasLasVentas;
         if (!string.IsNullOrWhiteSpace(BuscarCodigoVenta))
         {
@@ -494,10 +508,21 @@ public sealed class ComprobantesViewModel : ViewModelBase
             VentasPendientes.Add(venta);
         }
 
-        if (VentaSeleccionada is not null && !VentasPendientes.Contains(VentaSeleccionada))
+        VentaSeleccionada = seleccion is not null && VentasPendientes.Contains(seleccion) ? seleccion : null;
+    }
+
+    /// <summary>
+    /// ESP-0009: la venta de la tarjeta pasa a DOC-CMB-CODIGO-VENTA y su total a DOC-LBL-MONTO-TOTAL. Solo se aceptan
+    /// ventas de la lista filtrada y no durante la actualización de un comprobante, que conserva su venta.
+    /// </summary>
+    private void SeleccionarVenta(VentaPendienteItem? venta)
+    {
+        if (venta is null || !PuedeSeleccionarVenta || !VentasPendientes.Contains(venta))
         {
-            VentaSeleccionada = null;
+            return;
         }
+
+        VentaSeleccionada = venta;
     }
 
     private void LimpiarFiltrosVentas()
@@ -823,5 +848,8 @@ public sealed class ComprobantesViewModel : ViewModelBase
         public string CodigoVenta => $"VEN-{Venta.FechaHora:yyyy}-{Venta.IdVenta:000}";
         public DateTime FechaHora => Venta.FechaHora;
         public decimal MontoTotal => Venta.MontoTotal;
+
+        /// <summary>Código visible (DEC-048): es el nombre que UI Automation lee en DOC-CMB-CODIGO-VENTA.</summary>
+        public override string ToString() => CodigoVenta;
     }
 }

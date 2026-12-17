@@ -106,14 +106,13 @@
                         <ColumnDefinition Width="1.5*" />
                     </Grid.ColumnDefinitions>
 
-                <!-- VENTAS PENDIENTES. PanelIdentificado para que UI Automation vea el identificador (DEC-104). -->
-                <comun:PanelIdentificado Grid.Column="0"
+                <!-- VENTAS PENDIENTES. El identificador DOC-PNL-VENTAS lo lleva la lista de tarjetas, como en el mockup. -->
+                <Border Grid.Column="0"
                     Background="{StaticResource PincelSuperficie}"
                     CornerRadius="8"
                     Padding="14"
                     Margin="0,0,14,0"
-                    VerticalAlignment="Top"
-                    AutomationProperties.AutomationId="DOC-PNL-VENTAS">
+                    VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Text="Ventas pendientes"
                             FontSize="19"
@@ -158,6 +157,58 @@
                                 Margin="0,0,0,10"
                                 Padding="12,0" />
 
+                            <!-- DOC-PNL-VENTAS: una tarjeta DOC-CRD-VENTA por venta pendiente, ya filtrada por
+                                 DOC-SRH-VENTA y DOC-FEC-FILTRO-VENTA (ESP-0009, HAL-059). PanelIdentificado para que
+                                 UI Automation vea los identificadores del panel y de cada tarjeta (DEC-104). -->
+                            <comun:PanelIdentificado Margin="0,0,0,10"
+                                AutomationProperties.AutomationId="DOC-PNL-VENTAS">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    MaxHeight="330">
+                                    <ItemsControl ItemsSource="{Binding VentasPendientes}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <comun:PanelIdentificado AutomationProperties.AutomationId="DOC-CRD-VENTA"
+                                                    Background="{StaticResource PincelFondoAplicacion}"
+                                                    BorderBrush="#D0D0D0"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10"
+                                                    Margin="0,0,0,8">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                            <TextBlock FontWeight="SemiBold"
+                                                                Foreground="{StaticResource PincelTextoPrincipal}"
+                                                                TextWrapping="Wrap">
+                                                                <Run Text="Venta #" /><Run Text="{Binding CodigoVenta, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                            <TextBlock Foreground="{StaticResource PincelSecundario}"
+                                                                FontSize="12"
+                                                                TextWrapping="Wrap"
+                                                                Margin="0,3,0,0">
+                                                                <Run Text="Fecha: " /><Run Text="{Binding FechaHora, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" /><Run Text=" · Monto: " /><Run Text="{Binding MontoTotal, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1"
+                                                            Content="Seleccionar"
+                                                            Command="{Binding DataContext.SeleccionarVentaCommand,
+                                                                      RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                            CommandParameter="{Binding}"
+                                                            VerticalAlignment="Center"
+                                                            Padding="10,4"
+                                                            AutomationProperties.AutomationId="DOC-BTN-SELECCIONAR-VENTA" />
+                                                    </Grid>
+                                                </comun:PanelIdentificado>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </comun:PanelIdentificado>
+
                             <Grid Height="36">
                                 <ComboBox ItemsSource="{Binding VentasPendientes}"
                                     SelectedItem="{Binding VentaSeleccionada, UpdateSourceTrigger=PropertyChanged}"
@@ -188,11 +239,11 @@
                                 </TextBlock>
                             </Grid>
 
-                            <comun:PanelIdentificado Background="{StaticResource PincelFondoAplicacion}"
+                            <!-- Detalle de la venta elegida. No es una tarjeta: no lleva identificador (HAL-059). -->
+                            <Border Background="{StaticResource PincelFondoAplicacion}"
                                 CornerRadius="6"
                                 Padding="12"
-                                Margin="0,12,0,0"
-                                AutomationProperties.AutomationId="DOC-CRD-VENTA">
+                                Margin="0,12,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Detalle de la venta seleccionada"
                                         FontWeight="SemiBold"
@@ -229,7 +280,7 @@
                                             AutomationProperties.AutomationId="DOC-LBL-MONTO-TOTAL" />
                                     </StackPanel>
                                 </StackPanel>
-                            </comun:PanelIdentificado>
+                            </Border>
 
                             <TextBlock
                                 Text="Las ventas con comprobante emitido no aparecen en esta lista."
@@ -261,7 +312,7 @@
                             </TextBlock>
                         </Border>
                     </StackPanel>
-                </comun:PanelIdentificado>
+                </Border>
 
                 <!-- FICHA DEL COMPROBANTE -->
                 <Border Grid.Column="1"
