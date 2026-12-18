@@ -249,6 +249,10 @@ public sealed class InventarioViewModel : ViewModelBase
             var proveedoresActivos = await Task.Run(
                 () => _servicio.ObtenerProveedoresActivos());
 
+            // Se guardan antes de vaciar las listas: el combo pierde su selección al vaciarse (OBS-003).
+            var proveedorElegido = ProveedorSeleccionado?.IdProveedor;
+            var accionElegida = AccionTerapeuticaSeleccionada;
+
             Proveedores.Clear();
             Proveedores.Add(ProveedorFiltro.Todos);
 
@@ -273,8 +277,12 @@ public sealed class InventarioViewModel : ViewModelBase
                 ProveedoresActivos.Add(proveedor);
             }
 
-            ProveedorSeleccionado = ProveedorFiltro.Todos;
-            AccionTerapeuticaSeleccionada = Todos;
+            // El filtro elegido se repone si sigue en la lista; si no, vuelve a «Todos».
+            ProveedorSeleccionado =
+                Proveedores.FirstOrDefault(p => p.IdProveedor == proveedorElegido)
+                ?? ProveedorFiltro.Todos;
+            AccionTerapeuticaSeleccionada =
+                AccionesTerapeuticas.Contains(accionElegida) ? accionElegida : Todos;
 
             return true;
         }
