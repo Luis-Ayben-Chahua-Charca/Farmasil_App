@@ -235,7 +235,7 @@ public sealed class ConcurrenciaBaseDatosPruebas
     }
 
     /// <summary>Ejecuta la acción en un hilo propio y devuelve su error, o nulo si terminó bien.</summary>
-    private static Task<Exception?> EnOtroHilo(Action accion) =>
+    internal static Task<Exception?> EnOtroHilo(Action accion) =>
         Task.Factory.StartNew<Exception?>(
             () => Record.Exception(accion),
             CancellationToken.None,
