@@ -324,19 +324,30 @@ public sealed class VentaViewModel : ViewModelBase
                     _servicio.MedicamentosConVentas()));
 
             _catalogo = catalogo;
-            AccionesTerapeuticas.Clear();
-            AccionesTerapeuticas.Add(TodasLasAcciones);
-            foreach (var accion in catalogo.Select(m => m.AccionTerapeutica).Distinct().Order())
-            {
-                AccionesTerapeuticas.Add(accion);
-            }
-
+            CargarAccionesTerapeuticas(catalogo);
             CargarMetodosPago(metodos);
             FechaVenta = fecha;
             FechaConsulta ??= fecha.Date;
             CargarMedicamentosConsulta(vendidos);
             AplicarFiltro();
         });
+    }
+
+    private void CargarAccionesTerapeuticas(IReadOnlyList<MedicamentoVendibleDto> catalogo)
+    {
+        // Se guarda antes de vaciar la lista: el combo pierde su selección al vaciarse.
+        var elegida = AccionSeleccionada;
+
+        AccionesTerapeuticas.Clear();
+        AccionesTerapeuticas.Add(TodasLasAcciones);
+        foreach (var accion in catalogo.Select(m => m.AccionTerapeutica).Distinct().Order())
+        {
+            AccionesTerapeuticas.Add(accion);
+        }
+
+        // Se avisa aunque el valor no cambie, para que el combo vuelva a mostrar la elegida, o «Todas» si ya no figura.
+        _accionSeleccionada = AccionesTerapeuticas.Contains(elegida) ? elegida : TodasLasAcciones;
+        Notificar(nameof(AccionSeleccionada));
     }
 
     private void CargarMetodosPago(IReadOnlyList<MetodoPagoDto> metodos)
