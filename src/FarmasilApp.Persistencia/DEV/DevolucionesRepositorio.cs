@@ -59,6 +59,19 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
 
         using var conexion = Abrir();
 
+        // Las dos consultas ven el mismo instante: la orden y su detalle siempre corresponden (DEC-119).
+        return TransaccionSql.Instantanea(
+            conexion,
+            transaccion => Leer(conexion, transaccion, sqlOrdenes, sqlDetalles, idProveedor));
+    }
+
+    private static IReadOnlyList<OrdenDevolucionRegistro> Leer(
+        SqlConnection conexion,
+        SqlTransaction transaccion,
+        string sqlOrdenes,
+        string sqlDetalles,
+        int? idProveedor)
+    {
         var cabeceras = new List<(
             int IdDevolucion,
             DateOnly FechaCreacion,
@@ -68,7 +81,7 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
             string Estado,
             int IdUsuario)>();
 
-        using (var cmdOrdenes = new SqlCommand(sqlOrdenes, conexion))
+        using (var cmdOrdenes = new SqlCommand(sqlOrdenes, conexion, transaccion))
         {
             cmdOrdenes.Parameters.Add("@idProveedor", SqlDbType.Int).Value =
                 (object?)idProveedor ?? DBNull.Value;
@@ -93,7 +106,7 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
         }
 
         var detallesPorOrden = new Dictionary<int, List<DetalleDevolucionRegistro>>();
-        using (var cmdDetalles = new SqlCommand(sqlDetalles, conexion))
+        using (var cmdDetalles = new SqlCommand(sqlDetalles, conexion, transaccion))
         {
             cmdDetalles.Parameters.Add("@idProveedor", SqlDbType.Int).Value =
                 (object?)idProveedor ?? DBNull.Value;
@@ -134,7 +147,9 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idDevolucion);
 
         using var conexion = Abrir();
-        return ObtenerPorIdInterno(conexion, transaccion: null, idDevolucion, bloquear: false);
+        return TransaccionSql.Instantanea(
+            conexion,
+            transaccion => ObtenerPorIdInterno(conexion, transaccion, idDevolucion, bloquear: false));
     }
 
     public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion)
@@ -142,29 +157,14 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
         ArgumentNullException.ThrowIfNull(operacion);
 
         using var conexion = Abrir();
-        using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
-        using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
 
-        try
+        // Alcanza con READ COMMITTED: la orden que se cambia se reserva con UPDLOCK y HOLDLOCK y las remesas con UPDLOCK
+        // (DEC-112), y una baja del proveedor espera a la orden recién insertada (DEC-117).
+        return TransaccionSql.Confirmada(conexion, transaccion =>
         {
-            var unidad = new UnidadTrabajo(conexion, transaccion);
-            var resultado = operacion(unidad);
-            transaccion.Commit();
-            return resultado;
-        }
-        catch
-        {
-            try
-            {
-                transaccion.Rollback();
-            }
-            catch (SqlException)
-            {
-                // La conexión puede haber fallado antes de revertir.
-            }
-
-            throw;
-        }
+            using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
+            return operacion(new UnidadTrabajo(conexion, transaccion));
+        });
     }
 
     private SqlConnection Abrir()
@@ -176,7 +176,7 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
 
     private static OrdenDevolucionRegistro? ObtenerPorIdInterno(
         SqlConnection conexion,
-        SqlTransaction? transaccion,
+        SqlTransaction transaccion,
         int idDevolucion,
         bool bloquear)
     {
@@ -363,6 +363,16 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
                 WHERE id_devolucion = @idDevolucion;
                 """;
 
+            // DEC-119: el detalle antes que la orden, en el mismo sentido en que se leen las órdenes pendientes. Al revés, la
+            // lectura y esta escritura se interbloquean.
+            using (var cmdLimpiarDetalle = new SqlCommand(sqlEliminarDetalle, _conexion, _tx))
+            {
+                cmdLimpiarDetalle.Parameters.Add("@idDevolucion", SqlDbType.Int).Value = idDevolucion;
+                cmdLimpiarDetalle.ExecuteNonQuery();
+            }
+
+            InsertarLineas(_conexion, _tx, idDevolucion, actualizacion.Lineas);
+
             using (var cmdActualizar = new SqlCommand(sqlActualizarOrden, _conexion, _tx))
             {
                 cmdActualizar.Parameters.Add("@motivo", SqlDbType.NVarChar, 50).Value = actualizacion.MotivoDevolucion;
@@ -376,14 +386,6 @@ public sealed class DevolucionesRepositorio : IDevolucionesRepositorio
                     throw new InvalidOperationException($"La orden de devolución {idDevolucion} no existe.");
                 }
             }
-
-            using (var cmdLimpiarDetalle = new SqlCommand(sqlEliminarDetalle, _conexion, _tx))
-            {
-                cmdLimpiarDetalle.Parameters.Add("@idDevolucion", SqlDbType.Int).Value = idDevolucion;
-                cmdLimpiarDetalle.ExecuteNonQuery();
-            }
-
-            InsertarLineas(_conexion, _tx, idDevolucion, actualizacion.Lineas);
         }
 
         public void EliminarLogicamente(int idDevolucion)

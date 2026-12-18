@@ -10,11 +10,19 @@
     - índices
     - 2 vistas de stock
 
+    También activa ALLOW_SNAPSHOT_ISOLATION, que la aplicación necesita para leer ventas y devoluciones (DEC-119).
+
     La creación/eliminación de la base se realiza desde recrear.ps1.
 */
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
+GO
+
+/* =========================================================
+   OPCIÓN DE LA BASE (DEC-119)
+   ========================================================= */
+ALTER DATABASE CURRENT SET ALLOW_SNAPSHOT_ISOLATION ON;
 GO
 
 /* =========================================================
@@ -604,7 +612,8 @@ ON dbo.TBL_DETALLE_VENTAS(id_lote);
 GO
 
 CREATE INDEX IX_TBL_DETALLE_DEVOLUCION_Lote
-ON dbo.TBL_DETALLE_DEVOLUCION(id_lote);
+ON dbo.TBL_DETALLE_DEVOLUCION(id_lote)
+INCLUDE (id_devolucion, cantidad_devolver);
 GO
 
 CREATE INDEX IX_TBL_COTIZACIONES_PROVEEDOR_Vigente
