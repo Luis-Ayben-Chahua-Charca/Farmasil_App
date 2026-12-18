@@ -98,10 +98,9 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
         };
         var servicio = new ComprobanteServicio(repositorio, new VentasFalsas(), new SesionSimulada(Rol.Tecnico));
 
-        var error = Assert.Throws<AccesoDenegadoException>(
+        Assert.Throws<AccesoDenegadoException>(
             () => servicio.Actualizar(5, "Boleta", "B001-0006", "25/11/2026"));
 
-        Assert.Equal(MensajesComprobantes.AccesoAdministracionDenegado, error.Message);
         Assert.Null(repositorio.UltimoIdActualizado);
     }
 

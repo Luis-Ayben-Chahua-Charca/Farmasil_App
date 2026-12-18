@@ -75,7 +75,7 @@ public sealed class ComprobanteServicio
     /// <summary>Obtiene un comprobante para iniciar la edición. La operación es exclusiva del Administrador.</summary>
     public ComprobanteTributario ObtenerPorIdParaActualizar(int idComprobante)
     {
-        ExigirAdministrador();
+        _sesion.ExigirRol(Rol.Administrador);
         var comprobante = ObtenerComprobanteExistente(idComprobante);
         ExigirEmitido(comprobante);
         return EnriquecerConVenta(comprobante);
@@ -88,7 +88,7 @@ public sealed class ComprobanteServicio
         string? numeroComprobante,
         string? fechaEmisionTexto)
     {
-        ExigirAdministrador();
+        _sesion.ExigirRol(Rol.Administrador);
         var comprobante = ObtenerComprobanteExistente(idComprobante);
         ExigirEmitido(comprobante);
         var datos = ValidarDatosBasicos(tipoComprobante, numeroComprobante, fechaEmisionTexto);
@@ -115,7 +115,7 @@ public sealed class ComprobanteServicio
     /// </summary>
     public void Anular(int idComprobante)
     {
-        ExigirAdministrador();
+        _sesion.ExigirRol(Rol.Administrador);
         var comprobante = ObtenerComprobanteExistente(idComprobante);
         ExigirEmitido(comprobante);
 
@@ -293,26 +293,7 @@ public sealed class ComprobanteServicio
         return (tipo, numero, fecha.Date);
     }
 
-    private void ExigirAcceso()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-        if (rol is not (Rol.Administrador or Rol.Tecnico))
-        {
-            throw new AccesoDenegadoException(MensajesComprobantes.AccesoDenegado);
-        }
-
-        _sesion.ExigirRol(rol);
-    }
-
-    private void ExigirAdministrador()
-    {
-        if (_sesion.UsuarioActual.Rol != Rol.Administrador)
-        {
-            throw new AccesoDenegadoException(MensajesComprobantes.AccesoAdministracionDenegado);
-        }
-
-        _sesion.ExigirRol(Rol.Administrador);
-    }
+    private void ExigirAcceso() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private static string? Normalizar(string? valor) =>
         string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();

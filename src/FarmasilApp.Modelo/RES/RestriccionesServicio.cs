@@ -181,16 +181,7 @@ public sealed class RestriccionesServicio : IRestricciones
         };
     }
 
-    private void ExigirRolDeConsulta()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-        if (rol is not (Rol.Administrador or Rol.Tecnico))
-        {
-            throw new AccesoDenegadoException(MensajesRES.AccesoDenegado);
-        }
-
-        _sesion.ExigirRol(rol);
-    }
+    private void ExigirRolDeConsulta() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private static string? Normalizar(string? valor) =>
         string.IsNullOrWhiteSpace(valor)

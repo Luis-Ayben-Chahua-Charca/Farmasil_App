@@ -247,7 +247,6 @@ public sealed class VentaServicio
         }
     }
 
-    // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.
     /// <summary>Opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>: los medicamentos con alguna venta registrada (DEC-110).</summary>
     public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas()
     {
@@ -274,14 +273,6 @@ public sealed class VentaServicio
         return _lectura.Consultar(new FiltroVentas { Desde = dia, Hasta = dia, IdProducto = idProducto });
     }
 
-    private void ExigirAcceso()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-        if (rol is not (Rol.Administrador or Rol.Tecnico))
-        {
-            throw new AccesoDenegadoException(MensajesVentas.AccesoDenegado);
-        }
-
-        _sesion.ExigirRol(rol);
-    }
+    // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.
+    private void ExigirAcceso() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 }
