@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 24.00 |
+| Versión | 25.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -34,6 +34,7 @@
 | 22.00 | 17/12/2026 | Issue #253: OBS-003 se cierra como Corregido; Inventario conserva los filtros de la consulta después de guardar. |
 | 23.00 | 17/12/2026 | Issue #254: OBS-013, OBS-014 y OBS-051 se cierran como Corregido, y se agrega OBS-052, también corregida: la lectura de remesas fallaba con más de 2 098 distintas (DEC-116). |
 | 24.00 | 18/12/2026 | Issue #263: se agregan OBS-053 a OBS-055, encontradas al preparar las pruebas contra SQL Server y corregidas en el mismo PR (DEC-117 y ESP-0027). |
+| 25.00 | 18/12/2026 | Issue #274: se agregan OBS-056, el interbloqueo al leer ventas mientras se guarda otra, corregida en el mismo PR (DEC-119), y OBS-057, el caso raro que queda en las lecturas de órdenes pendientes. |
 
 ## 1. Para qué existe
 
@@ -104,6 +105,7 @@ No sustituye a otros documentos:
 | OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | En issue | #148 | DEC-043, DEC-077 | #256 |
 | OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | REP, USR | Defecto latente | Media | En issue | #165 | DEC-059, DEC-069, #118 | #118 |
 | OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | En issue | #164 | ESP-0001, DEC-054, DEC-067, #99 | #255 |
+| OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
 
 ## 5. Observaciones cerradas
 
@@ -137,6 +139,7 @@ No sustituye a otros documentos:
 | OBS-053 | `DevolucionesServicio.Crear` validaba el proveedor antes de abrir la transacción. Si se daba de baja en ese intervalo, la orden quedaba 'Pendiente' sin destinatario, contra la postcondición de ESP-0040: 56 de 60 intentos simultáneos. | Corregido | 18/12/2026 | PR del #263 (DEC-117): el proveedor se vuelve a leer después de insertar la orden, dentro de la transacción |
 | OBS-054 | La ficha de Proveedores permitía pasar a 'Inactivo' un proveedor con órdenes 'Pendiente' (ESP-0039). No hacía falta que hubiera dos operaciones a la vez. Reproducido con el servicio, no en la pantalla. | Corregido | 18/12/2026 | PR del #263 (DEC-117): `ProveedoresRepositorio.Actualizar` verifica las órdenes pendientes igual que la baja |
 | OBS-055 | Al completar una orden de devolución a la vez que una venta: si la venta se llevaba el stock, se mostraba un error genérico en lugar del mensaje de ESP-0027; y si compartían dos remesas en orden inverso, se bloqueaban entre sí y una se cancelaba (error 1205). El stock quedaba correcto en ambos casos. | Corregido | 18/12/2026 | PR del #263: `DevolucionesServicio` descuenta en orden de `id_lote`, como Ventas (VP-01), y traduce la falta de stock al mensaje de ESP-0027 |
+| OBS-056 | Al listar las ventas pendientes de Comprobantes mientras se guardaba otra venta, SQL Server canceló la lectura por interbloqueo (1205). Visto una vez, en el primer intento de la CI del PR #273. La lectura heredaba de la conexión del pool el nivel Serializable de una transacción anterior. Además, la venta podía leerse sin líneas o con un total que no les correspondía, y en Devoluciones pasaba lo mismo. | Corregido | 18/12/2026 | PR del #274 (DEC-119): la conexión vuelve al pool en READ COMMITTED, y Ventas y Devoluciones leen cabecera y detalle en una transacción SNAPSHOT |
 
 ## 6. Origen de las observaciones de esta versión
 
@@ -163,6 +166,8 @@ OBS-031 a OBS-042 salen de las revisiones de los PR #196 (DEV), #197 (pruebas de
 OBS-043 a OBS-050 salen de la auditoría del issue #190, hecha el 06/12/2026 con apoyo de un agente de IA (sección 7). Cada una se comprobó contra `main` (23979cf): solo se registran las que siguen abiertas.
 
 OBS-053 a OBS-055 salen del sondeo de concurrencia del issue #263, hecho el 18/12/2026 contra `DB_FARMASIL_INTEGRACION` con apoyo de un agente de IA. OBS-054 la encontró el Arquitecto al revisar la consulta. No provienen de la revisión de un PR.
+
+OBS-056 sale del fallo de la CI del PR #273 (ejecución 50314257203), y OBS-057, de las mediciones del issue #274 contra una base desechable, hechas el 18/12/2026 con apoyo de un agente de IA. No provienen de la revisión de un PR.
 
 ## 7. Cobertura de este documento y auditoría de los PR desde S1
 
