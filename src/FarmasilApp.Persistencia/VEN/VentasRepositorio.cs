@@ -34,28 +34,14 @@ public sealed class VentasRepositorio : IVentasRepositorio
 
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         conexion.Open();
-        using var transaccion = conexion.BeginTransaction(IsolationLevel.Serializable);
-        using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
 
-        try
+        // Alcanza con READ COMMITTED: la venta que se cambia y las remesas se reservan con UPDLOCK, y los comprobantes se
+        // leen con HOLDLOCK (DEC-112, DEC-118). Con SERIALIZABLE, dos cambios de ventas distintas se interbloqueaban.
+        return TransaccionSql.Confirmada(conexion, transaccion =>
         {
-            var resultado = operacion(new UnidadTrabajo(conexion, transaccion));
-            transaccion.Commit();
-            return resultado;
-        }
-        catch
-        {
-            try
-            {
-                transaccion.Rollback();
-            }
-            catch (SqlException)
-            {
-                // La conexión puede haber fallado antes de revertir.
-            }
-
-            throw;
-        }
+            using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
+            return operacion(new UnidadTrabajo(conexion, transaccion));
+        });
     }
 
     public IReadOnlyList<VentaGuardada> Consultar(
@@ -65,7 +51,7 @@ public sealed class VentasRepositorio : IVentasRepositorio
         IReadOnlyCollection<int>? idsExcluidos)
     {
         // Intervalo semiabierto sobre fecha_hora (DEC-037). Las líneas se leen con el mismo filtro, en una segunda
-        // consulta, para no repetir la cabecera en cada línea.
+        // consulta, para no repetir la cabecera en cada línea. Las dos ven el mismo instante (DEC-119).
         var filtro = """
             (@desde IS NULL OR v.fecha_hora >= @desde)
               AND (@hasta IS NULL OR v.fecha_hora < @hasta)
@@ -109,8 +95,9 @@ public sealed class VentasRepositorio : IVentasRepositorio
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         conexion.Open();
 
-        return Leer(
+        return TransaccionSql.Instantanea(conexion, transaccion => Leer(
             conexion,
+            transaccion,
             sqlCabeceras,
             sqlLineas,
             comando =>
@@ -127,7 +114,7 @@ public sealed class VentasRepositorio : IVentasRepositorio
                 {
                     ListaDeIds.Agregar(comando, "@idsExcluidos", idsExcluidos);
                 }
-            });
+            }));
     }
 
     public VentaGuardada? Obtener(int idVenta)
@@ -137,7 +124,9 @@ public sealed class VentasRepositorio : IVentasRepositorio
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         conexion.Open();
 
-        return LeerVenta(conexion, transaccion: null, idVenta);
+        return TransaccionSql.Instantanea(
+            conexion,
+            transaccion => LeerVenta(conexion, transaccion, idVenta, reservar: false));
     }
 
     public ComprobantesDeVenta Comprobantes(int idVenta)
@@ -150,11 +139,15 @@ public sealed class VentasRepositorio : IVentasRepositorio
         return LeerComprobantes(conexion, transaccion: null, idVenta);
     }
 
-    // Dentro de una transacción reserva la cabecera con UPDLOCK, que es compatible con el bloqueo compartido que toma la
+    // Para cambiar la venta se reserva la cabecera con UPDLOCK, que es compatible con el bloqueo compartido que toma la
     // clave foránea al insertar un comprobante: así las dos operaciones se esperan y no se bloquean entre sí (DEC-118).
-    private static VentaGuardada? LeerVenta(SqlConnection conexion, SqlTransaction? transaccion, int idVenta)
+    private static VentaGuardada? LeerVenta(
+        SqlConnection conexion,
+        SqlTransaction transaccion,
+        int idVenta,
+        bool reservar)
     {
-        var reserva = transaccion is null ? string.Empty : " WITH (UPDLOCK, ROWLOCK)";
+        var reserva = reservar ? " WITH (UPDLOCK, ROWLOCK)" : string.Empty;
         var sqlCabeceras = $"""
             SELECT v.id_venta,
                    v.fecha_hora,
@@ -177,10 +170,10 @@ public sealed class VentasRepositorio : IVentasRepositorio
 
         return Leer(
                 conexion,
+                transaccion,
                 sqlCabeceras,
                 sqlLineas,
-                comando => comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta,
-                transaccion)
+                comando => comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta)
             .SingleOrDefault();
     }
 
@@ -230,12 +223,12 @@ public sealed class VentasRepositorio : IVentasRepositorio
 
     private static IReadOnlyList<VentaGuardada> Leer(
         SqlConnection conexion,
+        SqlTransaction transaccion,
         string sqlCabeceras,
         string sqlLineas,
-        Action<SqlCommand> parametros,
-        SqlTransaction? transaccion = null)
+        Action<SqlCommand> parametros)
     {
-        // Las cabeceras van primero: dentro de una transacción, su lectura es la que reserva la venta.
+        // Las cabeceras van primero: al cambiar una venta, su lectura es la que la reserva.
         var cabeceras = new List<VentaGuardada>();
         using (var comando = new SqlCommand(sqlCabeceras, conexion, transaccion))
         {
@@ -333,7 +326,8 @@ public sealed class VentasRepositorio : IVentasRepositorio
             return idVenta;
         }
 
-        public VentaGuardada? LeerParaCambiar(int idVenta) => LeerVenta(_conexion, _tx, idVenta);
+        public VentaGuardada? LeerParaCambiar(int idVenta) =>
+            LeerVenta(_conexion, _tx, idVenta, reservar: true);
 
         public ComprobantesDeVenta Comprobantes(int idVenta) => LeerComprobantes(_conexion, _tx, idVenta);
 

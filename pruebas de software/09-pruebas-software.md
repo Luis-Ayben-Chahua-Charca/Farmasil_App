@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 20.00 |
+| Versión | 21.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 21.00.** Issue #274 (DEC-119): en ESP-0002 y ESP-0026, la fila del detalle agrega la lectura hecha a la vez que otra operación edita o elimina el registro. No se añaden filas: siguen siendo 276 casos.
+>
 > **Versión 20.00.** Issue #111 (DEC-118): en ESP-0003, las filas del comprobante emitido y de las líneas que se agregan precisan el comprobante que se emite mientras se edita, el precio que se conserva y la validación de solo lo que aumenta; en ESP-0004, la del comprobante agrega el que se emite a la vez que la eliminación. No se añaden filas: siguen siendo 276 casos.
 >
 > **Versión 19.00.** Issue #263 (DEC-117): la fila de ESP-0039 sobre el cambio a 'Inactivo' y la de ESP-0040 sobre la orden 'Pendiente' agregan el rechazo desde la ficha y la orden registrada a la vez que la baja. No se añaden filas: siguen siendo 276 casos.
@@ -107,7 +109,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
 |  |  | Verificar que el filtro por medicamento se resuelva uniendo detalle y lotes, y devuelva las ventas correctas. | T-006 |
-|  |  | Seleccionar una venta y verificar que el detalle muestre el número de lote de cada línea. | T-006 |
+|  |  | Seleccionar una venta y verificar que el detalle muestre el número de lote de cada línea; leerla mientras otra operación la edita o la elimina, y verificar que el total corresponda a las líneas y que ninguna de las dos operaciones se cancele. | T-006 |
 |  |  | Registrar una venta a las 23:50 y consultarla por su fecha, y verificar que aparezca (filtro por intervalo semiabierto). | T-001 |
 | ESP-0003 | Actualización del registro de venta (Actualizar) | Camino básico: seleccionar venta sin comprobante, modificar líneas y método de pago, recalcular y confirmar. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante emitido, agregar línea y quitar línea. | T-003 |
@@ -253,7 +255,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Presentar al cliente la orden generada con el número de lote de cada línea, para confirmar que sirve al trámite con el proveedor. | T-005 |
 |  |  | Agregar dos veces la misma remesa a una orden y verificar que se acumule en una sola línea y que el motor rechace una segunda fila de la misma remesa. | T-006 |
 | ESP-0026 | Consulta de orden de devolución (Leer) | Camino básico: listar las órdenes, seleccionar una y desplegar cabecera y detalle. | T-002 |
-|  |  | Verificar que el detalle muestre por cada línea el medicamento, el número de lote y la cantidad. | T-006 |
+|  |  | Verificar que el detalle muestre por cada línea el medicamento, el número de lote y la cantidad; leer la orden mientras otra operación la elimina, y verificar que conserve su detalle y que ninguna de las dos operaciones se cancele. | T-006 |
 |  |  | Partición sobre el estado de la orden: 'Pendiente', 'Completada' y 'Eliminada'. | T-001 |
 | ESP-0027 | Actualización de orden de devolución (Actualizar) | Camino básico: seleccionar orden 'Pendiente', modificar cabecera y líneas, y confirmar. | T-002 |
 |  |  | Complejidad ciclomática: ramas de orden completada, cambio de estado a 'Completada' y actualización sin cambio de estado. | T-003 |

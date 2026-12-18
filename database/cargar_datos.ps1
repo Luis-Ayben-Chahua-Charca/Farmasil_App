@@ -624,6 +624,15 @@ WHERE t.is_ms_shipped = 0;
     }
 }
 
+# DEC-119: sin esta opción la aplicación no puede leer ventas ni devoluciones. 001_esquema.sql la activa; una base anterior no la tiene.
+function Assert-OpcionDeLaBase($Conexion) {
+    $estado = Invoke-Escalar $Conexion $null "SELECT snapshot_isolation_state FROM sys.databases WHERE database_id = DB_ID();"
+
+    if ([int]$estado -ne 1) {
+        throw "La base '$Base' no tiene activa la opción ALLOW_SNAPSHOT_ISOLATION. No se cargó nada. Vuelva a crearla con recrear.ps1 -Base $Base -SinDatosPrueba."
+    }
+}
+
 # =========================================================
 # Programa
 # =========================================================
@@ -711,6 +720,7 @@ try {
 
     # Antes de pedir la cuenta, para no hacerla escribir en vano. Se repite dentro de la transacción.
     Assert-BaseVacia $conexion $null
+    Assert-OpcionDeLaBase $conexion
 
     # ESP-0033: nombre obligatorio y de hasta 50 caracteres; contraseña obligatoria, que no se recorta.
     if (-not $Administrador) {

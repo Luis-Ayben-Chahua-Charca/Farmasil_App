@@ -93,31 +93,13 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
         ArgumentNullException.ThrowIfNull(operacion);
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         conexion.Open();
+
         // SERIALIZABLE protege el conteo de retiros ante borrados/altas concurrentes.
-        using var transaccion =
-            conexion.BeginTransaction(
-                IsolationLevel.Serializable);
-
-        using var alcance =
-            _contextoTransaccion.Establecer(
-                conexion,
-                transaccion);
-
-        try
+        return TransaccionSql.Serializable(conexion, transaccion =>
         {
-            var unidad =
-                new UnidadTrabajo(
-                    conexion,
-                    transaccion);
-            var resultado = operacion(unidad);
-            transaccion.Commit();
-            return resultado;
-        }
-        catch
-        {
-            try { transaccion.Rollback(); } catch (SqlException) { /* La conexión puede haber fallado. */ }
-            throw;
-        }
+            using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
+            return operacion(new UnidadTrabajo(conexion, transaccion));
+        });
     }
 
     private sealed class UnidadTrabajo : IAlertasUnidadTrabajo

@@ -370,7 +370,7 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 | `IX_TBL_LOTES_Proveedor` | `(id_proveedor, fecha_vencimiento)` | Combo de remesas de ESP-0025 (DEC-023). |
 | `IX_TBL_REGISTRO_VENTAS_FechaHora` | `(fecha_hora)` | Ventas de un día o de un rango: ESP-0002, ESP-0021, ESP-0023. |
 | `IX_TBL_DETALLE_VENTAS_Lote` | `(id_lote)` | Ventas de una remesa: ESP-0043, ESP-0044. |
-| `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
+| `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` INCLUDE `(id_devolucion, cantidad_devolver)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
 | `IX_TBL_COTIZACIONES_PROVEEDOR_Vigente` | `(id_producto, id_proveedor, fecha_cotizacion DESC, id_cotizacion DESC)` | Cotización vigente de ESP-0050 (DEC-039). |
 
 Las búsquedas por `id_venta` y por `id_devolucion` las cubren las restricciones `UNIQUE (id_venta, id_lote)` y `UNIQUE (id_devolucion, id_lote)`. Los índices únicos filtrados de comprobantes y de alertas están en sus tablas.
@@ -408,7 +408,7 @@ Si la dueña cambia la definición de alguno de los dos stocks (PEN-024), se mod
 
 ## Plataforma y base de datos
 
-El sistema se construye con .NET 10 LTS y SQL Server 2025 Express (DEC-028). La base `DB_FARMASIL` se crea con la intercalación `Modern_Spanish_CI_AS` (DEC-031): no distingue mayúsculas, pero sí distingue tildes, por lo que los literales de dominio se escriben sin tilde y de forma idéntica en los `CHECK` y en el código.
+El sistema se construye con .NET 10 LTS y SQL Server 2025 Express (DEC-028). La base `DB_FARMASIL` se crea con la intercalación `Modern_Spanish_CI_AS` (DEC-031): no distingue mayúsculas, pero sí distingue tildes, por lo que los literales de dominio se escriben sin tilde y de forma idéntica en los `CHECK` y en el código. La base tiene activa la opción `ALLOW_SNAPSHOT_ISOLATION`, que enciende `001_esquema.sql`: sin ella no se pueden leer ventas ni devoluciones (DEC-119).
 
 ---
 
@@ -435,10 +435,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 12.00
+**Versión:** 13.00
 **Fecha:** 18/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v13.00 (18/12/2026, issue #274):** `IX_TBL_DETALLE_DEVOLUCION_Lote` incluye `id_devolucion` y `cantidad_devolver`, y la base tiene activa `ALLOW_SNAPSHOT_ISOLATION` (DEC-119). Sin cambios en las tablas.
 
 > **Aplicado en v12.00 (18/12/2026, issue #111):** el predicado de vendibilidad se aplica, al editar una venta registrada, solo a lo que supera la cantidad que la remesa ya tenía en ella (DEC-118). Sin cambios en las tablas.
 
