@@ -1,5 +1,5 @@
 @startuml VP-07_OrdenDevolucion
-' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v01.00).
+' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v02.00).
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -78,7 +78,17 @@ endif
 :Registrar la orden 'Pendiente'
 con el usuario de la sesión;
 :Registrar las líneas del detalle;
-if (¿Todo se registró sin error?) then (sí)
+:Volver a leer el proveedor;
+note right
+  Registrar la orden no descuenta stock:
+  las unidades quedan comprometidas hasta
+  que la orden se completa.
+  El proveedor se lee de nuevo después de
+  registrar la orden: si se da de baja a la
+  vez, una operación espera a la otra (DEC-117).
+end note
+if (¿Todo se registró sin error y el
+proveedor sigue 'Activo'?) then (sí)
   :Confirmar la transacción;
 else (no)
   :Revertir la transacción;
@@ -86,11 +96,6 @@ else (no)
   :Informar que la orden no se registró;
   stop
 endif
-note right
-  Registrar la orden no descuenta stock:
-  las unidades quedan comprometidas hasta
-  que la orden se completa.
-end note
 
 |Actor|
 :Más tarde, seleccionar la orden y presionar
@@ -129,7 +134,8 @@ endif
 :Actualizar la orden y sincronizar su detalle;
 if (¿Se completa la orden?) then (sí)
   repeat
-    :Descontar el stock de la remesa;
+    :Descontar el stock de la remesa
+    (en orden de id_lote, como en VP-01);
     if (¿Quedó en cero y estaba 'Disponible'?) then (sí)
       :Marcar la remesa como agotada;
     else (no)
@@ -155,7 +161,7 @@ legend right
   Estados de la orden coherentes con EST-02: 'Pendiente' → 'Completada' (final). La eliminación
   de una orden pendiente (ESP-0028) no descuenta stock.
   Tolerancia a errores: CHECK (stock_actual >= 0) en TBL_LOTES como red de seguridad (DEC-019).
-  Trazabilidad: ESP-0025, ESP-0027 · DEC-019, DEC-023 · RNF-0006 (cond. 2 y 3)
+  Trazabilidad: ESP-0025, ESP-0027 · DEC-019, DEC-023, DEC-117 · RNF-0006 (cond. 2 y 3)
   VL-02: OrdenDevolucion, DetalleDevolucion, Lote · Tablas: TBL_ORDENES_DEVOLUCION,
   TBL_DETALLE_DEVOLUCION, TBL_LOTES
 endlegend

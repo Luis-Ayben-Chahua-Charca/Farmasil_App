@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 18.00 |
-| Fecha | 16/12/2026 |
+| Versión | 19.00 |
+| Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 19.00.** Issue #263 (DEC-117): la fila de ESP-0039 sobre el cambio a 'Inactivo' y la de ESP-0040 sobre la orden 'Pendiente' agregan el rechazo desde la ficha y la orden registrada a la vez que la baja. No se añaden filas: siguen siendo 276 casos.
+>
 > **Versión 18.00.** Issue #225 (DEC-096): en USR, PRV, INV y LOT las filas de consulta, actualización y baja cargan y seleccionan solo en la tabla del módulo; las tarjetas se retiran. No se añaden filas: siguen siendo 276 casos.
 >
 > **Versión 17.00.** Issue #217 (DEC-093, OBS-035): la fila de ESP-0042 agrega el caso de búsqueda parcial por número de lote. No se añaden filas: siguen siendo 276 casos.
@@ -327,10 +329,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Partición sobre los criterios: RUC exacto, razón social parcial, estado 'Activo', estado 'Inactivo', búsqueda combinada con estado, sin criterios (lista todos) y sin resultados. | T-001 |
 | ESP-0039 | Actualización de proveedor (Actualizar) | Camino básico: seleccionar proveedor, iniciar la edición con **PRV-BTN-ACTUALIZAR-PROVEEDOR**, modificar sus datos en la ficha y confirmar con **PRV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
 |  |  | Intentar asignar un RUC que ya pertenece a otro proveedor y verificar el rechazo. | T-001 |
-|  |  | Cambiar a 'Inactivo' y verificar que deje de ofrecerse pero que productos y órdenes ya asociados conserven su referencia. | T-007 |
+|  |  | Cambiar a 'Inactivo' un proveedor sin órdenes 'Pendiente' y verificar que deje de ofrecerse pero que productos y órdenes ya asociados conserven su referencia; con una orden 'Pendiente', verificar el rechazo. | T-007 |
 | ESP-0040 | Desactivación de proveedor (Eliminar) | Camino básico: seleccionar proveedor, confirmar y verificar la baja aplicada. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, con registros, sin registros y confirmación negativa. | T-003 |
-|  |  | Intentar dar de baja un proveedor con una orden 'Pendiente' y verificar el rechazo, para que ninguna orden quede sin destinatario. | T-006 |
+|  |  | Intentar dar de baja un proveedor con una orden 'Pendiente' y verificar el rechazo, para que ninguna orden quede sin destinatario; repetirlo registrando la orden a la vez que la baja y verificar que solo una de las dos se complete. | T-006 |
 |  |  | Dar de baja un proveedor con productos asociados y verificar que se aplique baja lógica. | T-006 |
 |  |  | Verificar que no se produzca ninguna violación de integridad referencial. | T-007 |
 |  |  | Dar de baja un proveedor que solo tiene remesas o cotizaciones asociadas y verificar que se aplique baja lógica. | T-006 |

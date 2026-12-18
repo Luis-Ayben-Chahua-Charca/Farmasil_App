@@ -52,6 +52,25 @@ public sealed class DevolucionesServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-012")]
+    public void CrearNoDejaLaOrdenSiElProveedorSeDaDeBajaMientrasSeRegistra()
+    {
+        var proveedores = new ProveedoresFalso();
+        var repositorio = new RepositorioDevolucionesFalso { DespuesDeCrear = () => proveedores.Inactivos.Add(1) };
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Servicio(repositorio, proveedores: proveedores).Crear(
+            idProveedor: 1,
+            fechaCreacion: Hoy,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 3 } }));
+
+        Assert.Equal(MensajesDevolucion.ProveedorNoExiste, error.Message);
+        Assert.Empty(repositorio.Ordenes);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
     [Trait("Tecnica", "T-002")]
     public void PrepararLineaAcumulaCantidadSiLaRemesaYaExisteEnElDetalle()
     {
@@ -375,6 +394,26 @@ public sealed class DevolucionesServicioPruebas
 
         Assert.Equal(OrdenDevolucion.EstadoCompletada, repositorio.ObtenerPorId(1)!.EstadoOrden);
         Assert.Equal(new[] { (1, 3), (2, 2) }, lotes.Descuentos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-012")]
+    public void CompletarConElStockYaVendidoPorOtraOperacionMuestraElMensajeDeLaRemesaYDejaLaOrdenPendiente()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (2, 2));
+        var lotes = new LotesFalso { SinStockAlDescontar = 2 };
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Servicio(repositorio, lotes).Actualizar(
+            1,
+            OrdenDevolucion.MotivoPorVencimiento,
+            null,
+            OrdenDevolucion.EstadoCompletada,
+            new[] { new LineaDevolucionEscritura { IdLote = 2, CantidadDevolver = 2 } }));
+
+        Assert.Equal(MensajesDevolucion.StockInsuficienteParaCompletar("PAR-002"), error.Message);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, repositorio.ObtenerPorId(1)!.EstadoOrden);
     }
 
     [Fact]
@@ -1011,8 +1050,9 @@ public sealed class DevolucionesServicioPruebas
 
         var registro = Assert.Contains(21, repositorio.Ordenes);
         Assert.Equal(OrdenDevolucion.EstadoCompletada, registro.EstadoOrden);
+        // En orden de identificador, no en el de las líneas: es el orden de Ventas (VP-01).
         Assert.Equal(
-            new[] { (IdLote: 2, Cantidad: 3), (IdLote: 1, Cantidad: 4) },
+            new[] { (IdLote: 1, Cantidad: 4), (IdLote: 2, Cantidad: 3) },
             lotes.Descuentos.ToArray());
     }
 
@@ -1352,6 +1392,8 @@ public sealed class DevolucionesServicioPruebas
 
         public Action<int>? AntesDeObtener { get; set; }
 
+        public Action? DespuesDeCrear { get; set; }
+
         public void SembrarOrden(
             int idDevolucion,
             int idProveedor,
@@ -1396,8 +1438,25 @@ public sealed class DevolucionesServicioPruebas
             return Ordenes.TryGetValue(idDevolucion, out var orden) ? orden : null;
         }
 
-        public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion) =>
-            operacion(new UnidadFalsa(this));
+        /// <summary>Como la transacción real: si la operación falla, las órdenes quedan como estaban.</summary>
+        public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion)
+        {
+            var anteriores = Ordenes.ToArray();
+            try
+            {
+                return operacion(new UnidadFalsa(this));
+            }
+            catch
+            {
+                Ordenes.Clear();
+                foreach (var (id, orden) in anteriores)
+                {
+                    Ordenes.Add(id, orden);
+                }
+
+                throw;
+            }
+        }
 
         private sealed class UnidadFalsa : IDevolucionesUnidadTrabajo
         {
@@ -1428,6 +1487,7 @@ public sealed class DevolucionesServicioPruebas
                         CantidadDevolver = l.CantidadDevolver,
                     }).ToArray(),
                 };
+                _repo.DespuesDeCrear?.Invoke();
                 return id;
             }
 
@@ -1483,10 +1543,25 @@ public sealed class DevolucionesServicioPruebas
         public static readonly ProveedorDto DadoDeBaja =
             new() { IdProveedor = 5, Ruc = "20666666666", RazonSocial = "Farmacorp Retirada SAC", Estado = EstadoRegistro.Inactivo };
 
+        /// <summary>Proveedores que se dan de baja durante la prueba.</summary>
+        public HashSet<int> Inactivos { get; } = new();
+
         public IReadOnlyList<ProveedorDto> ProveedoresActivos() => _proveedores;
 
-        public ProveedorDto? ObtenerProveedor(int idProveedor) =>
-            _proveedores.Append(DadoDeBaja).FirstOrDefault(p => p.IdProveedor == idProveedor);
+        public ProveedorDto? ObtenerProveedor(int idProveedor)
+        {
+            var proveedor = _proveedores.Append(DadoDeBaja).FirstOrDefault(p => p.IdProveedor == idProveedor);
+
+            return proveedor is null || !Inactivos.Contains(idProveedor)
+                ? proveedor
+                : new ProveedorDto
+                {
+                    IdProveedor = proveedor.IdProveedor,
+                    Ruc = proveedor.Ruc,
+                    RazonSocial = proveedor.RazonSocial,
+                    Estado = EstadoRegistro.Inactivo,
+                };
+        }
     }
 
     internal sealed class LotesFalso : ILotes
@@ -1530,7 +1605,18 @@ public sealed class DevolucionesServicioPruebas
 
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => Array.Empty<DatosRemesaDto>();
 
-        public void Descontar(int idLote, int cantidad) => Descuentos.Add((idLote, cantidad));
+        /// <summary>Remesa cuyo stock se lleva otra operación después de validarla: <see cref="Descontar"/> falla.</summary>
+        public int? SinStockAlDescontar { get; init; }
+
+        public void Descontar(int idLote, int cantidad)
+        {
+            if (idLote == SinStockAlDescontar)
+            {
+                throw new InvalidOperationException("La remesa no existe o no tiene existencias suficientes.");
+            }
+
+            Descuentos.Add((idLote, cantidad));
+        }
 
         public void Restituir(int idLote, int cantidad) { }
 

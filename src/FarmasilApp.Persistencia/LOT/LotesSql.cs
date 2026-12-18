@@ -8,7 +8,7 @@ namespace FarmasilApp.Persistencia.LOT;
 /// <summary>
 /// Implementación SQL real del contrato ILotes.
 /// Las consultas abren su propia conexión.
-/// Las escrituras deben participar en la transacción del módulo llamador (PEN-039).
+/// Las escrituras deben participar en la transacción del módulo llamador (DEC-094).
 /// </summary>
 public sealed class LotesSql : ILotes
 {

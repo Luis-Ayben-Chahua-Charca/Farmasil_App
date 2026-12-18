@@ -60,7 +60,7 @@ public sealed class AlertasServicio
         return _repositorio.EjecutarTransaccion(u =>
         {
             var id = u.Insertar(retiro);
-            _lotes.Bloquear(idLote); // Misma transacción por ContextoTransaccionSql (DEC-094); PEN-039 sigue hasta automatizar T-012 en el #116.
+            _lotes.Bloquear(idLote); // Misma transacción por ContextoTransaccionSql (DEC-094).
             return id;
         });
     }
@@ -106,7 +106,7 @@ public sealed class AlertasServicio
             if (!u.Eliminar(idRetiro)) throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
             if (!retiro.IdLote.HasValue) return MensajesAlertas.Eliminada;
             if (u.ContarRetiros(retiro.IdLote.Value) > 0) return MensajesAlertas.EliminadaConOtrosRetiros;
-            _lotes.Liberar(retiro.IdLote.Value); // Misma transacción por ContextoTransaccionSql (DEC-094); PEN-039 sigue hasta automatizar T-012 en el #116.
+            _lotes.Liberar(retiro.IdLote.Value); // Misma transacción por ContextoTransaccionSql (DEC-094).
             return MensajesAlertas.Eliminada;
         });
     }

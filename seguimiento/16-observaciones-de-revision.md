@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 23.00 |
-| Fecha | 17/12/2026 |
+| Versión | 24.00 |
+| Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -33,6 +33,7 @@
 | 21.00 | 17/12/2026 | Issue #260: OBS-010, ampliada a PAG, RES, DOC, VEN, LOT y ALV, se cierra como Corregido (DEC-111). También OBS-015, porque el issue elimina el texto que observaba. |
 | 22.00 | 17/12/2026 | Issue #253: OBS-003 se cierra como Corregido; Inventario conserva los filtros de la consulta después de guardar. |
 | 23.00 | 17/12/2026 | Issue #254: OBS-013, OBS-014 y OBS-051 se cierran como Corregido, y se agrega OBS-052, también corregida: la lectura de remesas fallaba con más de 2 098 distintas (DEC-116). |
+| 24.00 | 18/12/2026 | Issue #263: se agregan OBS-053 a OBS-055, encontradas al preparar las pruebas contra SQL Server y corregidas en el mismo PR (DEC-117 y ESP-0027). |
 
 ## 1. Para qué existe
 
@@ -133,6 +134,9 @@ No sustituye a otros documentos:
 | OBS-046 | `INV-CRD-PRODUCTO`, `PRV-CRD-PROVEEDOR` y `VEN-CRD-PRODUCTO` llevan el `AutomationId` en un `Border` dentro de la plantilla de datos. USR, PAG, LOT y DEV lo ponen en el `ListBoxItem`, como se corrigió en PAG en el #177 para que la tarjeta aparezca en UI Automation. La revisión del #159 dejó para el #94 confirmar que FlaUI encuentra la tarjeta de INV, y el #94 se cerró sin hacerlo. | Corregido | 17/12/2026 | PR #249 (#226) retira `INV-CRD-PRODUCTO` y `PRV-CRD-PROVEEDOR` (DEC-096), y PR #252 (#236) pone `VEN-CRD-PRODUCTO` en `PanelIdentificado` (DEC-104), comprobado con UI Automation; se pasa a cerrada en el cierre de S3 (#138) |
 | OBS-051 | Desde el #100, `IVentas` lee las ventas reales. `ComprobanteServicio.ConsultarVentasPendientes` pide todas las ventas con su detalle (`FiltroVentas` vacío) y filtra en memoria las que no tienen comprobante emitido. Con un año de ventas, la lista de Comprobantes puede superar el tiempo de RNF-0005. No bloquea: con los datos actuales responde al instante. | Corregido | 17/12/2026 | PR del #254 (DEC-116): Documentación pide a Ventas solo las ventas sin comprobante emitido y `DOC-PNL-VENTAS` dibuja solo las tarjetas visibles. Medido con 18 253 ventas y 1 827 pendientes |
 | OBS-052 | `LotesSql.DatosRemesas` enviaba un parámetro SQL por remesa. SQL Server admite 2 100 por consulta: desde 2 099 remesas distintas la lectura fallaba, y con ella la consulta de ventas, los comprobantes pendientes y los detalles de devoluciones y retiros. Se encontró al medir OBS-051. | Corregido | 17/12/2026 | PR del #254 (DEC-116): los identificadores van en un solo parámetro JSON; una prueba contra la base lee 2 503 |
+| OBS-053 | `DevolucionesServicio.Crear` validaba el proveedor antes de abrir la transacción. Si se daba de baja en ese intervalo, la orden quedaba 'Pendiente' sin destinatario, contra la postcondición de ESP-0040: 56 de 60 intentos simultáneos. | Corregido | 18/12/2026 | PR del #263 (DEC-117): el proveedor se vuelve a leer después de insertar la orden, dentro de la transacción |
+| OBS-054 | La ficha de Proveedores permitía pasar a 'Inactivo' un proveedor con órdenes 'Pendiente' (ESP-0039). No hacía falta que hubiera dos operaciones a la vez. Reproducido con el servicio, no en la pantalla. | Corregido | 18/12/2026 | PR del #263 (DEC-117): `ProveedoresRepositorio.Actualizar` verifica las órdenes pendientes igual que la baja |
+| OBS-055 | Al completar una orden de devolución a la vez que una venta: si la venta se llevaba el stock, se mostraba un error genérico en lugar del mensaje de ESP-0027; y si compartían dos remesas en orden inverso, se bloqueaban entre sí y una se cancelaba (error 1205). El stock quedaba correcto en ambos casos. | Corregido | 18/12/2026 | PR del #263: `DevolucionesServicio` descuenta en orden de `id_lote`, como Ventas (VP-01), y traduce la falta de stock al mensaje de ESP-0027 |
 
 ## 6. Origen de las observaciones de esta versión
 
@@ -157,6 +161,8 @@ OBS-029 y OBS-030 salen de la revisión de coherencia de los diagramas de arquit
 OBS-031 a OBS-042 salen de las revisiones de los PR #196 (DEV), #197 (pruebas de PRV, INV y PAG), #198 (LOT), #208 (COT) y #209 (pruebas de LOT, RES, DEV, ALV y DOC), entre el 24/11 y el 30/11/2026, con apoyo de un agente de IA. Se anotaron al revisar y se registran al cerrarse cada PR, solo las que no se corrigieron en su subsanación. OBS-035 resulta de DEC-093 y OBS-036 y OBS-037, de DEC-094, decididas por el Arquitecto el 05/12/2026. OBS-030 se cierra porque el PR #219 retiró la línea de la leyenda de GUI-01.
 
 OBS-043 a OBS-050 salen de la auditoría del issue #190, hecha el 06/12/2026 con apoyo de un agente de IA (sección 7). Cada una se comprobó contra `main` (23979cf): solo se registran las que siguen abiertas.
+
+OBS-053 a OBS-055 salen del sondeo de concurrencia del issue #263, hecho el 18/12/2026 contra `DB_FARMASIL_INTEGRACION` con apoyo de un agente de IA. OBS-054 la encontró el Arquitecto al revisar la consulta. No provienen de la revisión de un PR.
 
 ## 7. Cobertura de este documento y auditoría de los PR desde S1
 

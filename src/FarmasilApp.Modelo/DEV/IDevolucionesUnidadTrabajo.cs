@@ -1,7 +1,7 @@
 namespace FarmasilApp.Modelo.DEV;
 
 /// <summary>
-/// Operaciones de escritura DEV que comparten una única transacción SQL junto con <c>ILotes.Descontar</c> (ESP-0027, PEN-039).
+/// Operaciones de escritura DEV que comparten una única transacción SQL junto con <c>ILotes.Descontar</c> (ESP-0027, DEC-094).
 /// </summary>
 public interface IDevolucionesUnidadTrabajo
 {

@@ -6,7 +6,7 @@ namespace FarmasilApp.Persistencia;
 /// <summary>
 /// Expone temporalmente la conexión y transacción SQL abiertas por el módulo
 /// que coordina una operación. Permite que otros repositorios participen
-/// en la misma unidad atómica sin abrir una segunda conexión (PEN-039).
+/// en la misma unidad atómica sin abrir una segunda conexión (DEC-094).
 /// </summary>
 public sealed class ContextoTransaccionSql
 {

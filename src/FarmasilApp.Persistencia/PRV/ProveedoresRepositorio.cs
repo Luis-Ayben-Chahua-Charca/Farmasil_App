@@ -10,6 +10,12 @@ namespace FarmasilApp.Persistencia.PRV;
 /// Persistencia del módulo de Proveedores.
 /// Todas las entradas se envían a SQL Server mediante parámetros.
 /// </summary>
+/// <remarks>
+/// <b>Orden de los bloqueos (DEC-117).</b> Las operaciones que dejan inactivo o borran un proveedor miran primero sus
+/// órdenes de devolución, con <see cref="ContarOrdenesPendientes"/>, y solo después modifican su fila. Devoluciones
+/// hace lo contrario: inserta la orden y luego lee el proveedor. Así cada operación espera a la otra. Si aquí se
+/// modificara antes la fila del proveedor, las dos podrían esperarse mutuamente.
+/// </remarks>
 public sealed class ProveedoresRepositorio : IProveedoresRepositorio
 {
     private const int ErrorConflictoDeRestriccion = 547;
@@ -277,7 +283,8 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
 
     /// <summary>
     /// ESP-0039. Actualiza solamente los datos editables, incluido el estado.
-    /// El identificador permanece intacto.
+    /// El identificador permanece intacto. Pasar de 'Activo' a 'Inactivo' equivale a la baja:
+    /// se rechaza si el proveedor tiene órdenes de devolución pendientes (DEC-117).
     /// </summary>
     public void Actualizar(
         int idProveedor,
@@ -299,6 +306,15 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
 
         try
         {
+            // Un proveedor que ya estaba inactivo se puede seguir editando.
+            if (proveedor.Estado == ProveedorEscritura.EstadoInactivo
+                && ContarOrdenesPendientes(conexion, transaccion, idProveedor) > 0
+                && EstaActivo(conexion, transaccion, idProveedor))
+            {
+                throw new ReglaDeNegocioException(
+                    MensajesProveedores.OrdenesPendientes);
+            }
+
             using var comando = new SqlCommand(sql, conexion, transaccion);
 
             comando.Parameters.Add(
@@ -339,13 +355,6 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
     /// </summary>
     public ResultadoBajaProveedor DarDeBaja(int idProveedor)
     {
-        const string sqlPendientes = """
-            SELECT COUNT(*)
-            FROM dbo.TBL_ORDENES_DEVOLUCION WITH (UPDLOCK, HOLDLOCK)
-            WHERE id_proveedor = @idProveedor
-              AND estado_orden = N'Pendiente';
-            """;
-
         const string sqlBorrar = """
             DELETE FROM dbo.TBL_PROVEEDORES
             WHERE id_proveedor = @idProveedor;
@@ -367,23 +376,11 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
 
         using var transaccion = conexion.BeginTransaction();
 
-        using (var pendientes =
-               new SqlCommand(sqlPendientes, conexion, transaccion))
+        if (ContarOrdenesPendientes(conexion, transaccion, idProveedor) > 0)
         {
-            pendientes.Parameters.Add(
-                new SqlParameter("@idProveedor", SqlDbType.Int)
-                {
-                    Value = idProveedor
-                });
+            transaccion.Rollback();
 
-            if (Convert.ToInt32(
-                    pendientes.ExecuteScalar(),
-                    CultureInfo.InvariantCulture) > 0)
-            {
-                transaccion.Rollback();
-
-                return ResultadoBajaProveedor.TieneOrdenesPendientes;
-            }
+            return ResultadoBajaProveedor.TieneOrdenesPendientes;
         }
 
         transaccion.Save(PuntoDeGuardado);
@@ -458,6 +455,57 @@ public sealed class ProveedoresRepositorio : IProveedoresRepositorio
         conexion.Open();
 
         return conexion;
+    }
+
+    /// <summary>
+    /// Órdenes de devolución 'Pendiente' del proveedor. Con UPDLOCK y HOLDLOCK, nadie registra otra hasta que
+    /// termine la transacción (OBS-005, DEC-117).
+    /// </summary>
+    private static int ContarOrdenesPendientes(
+        SqlConnection conexion,
+        SqlTransaction transaccion,
+        int idProveedor)
+    {
+        const string sql = """
+            SELECT COUNT(*)
+            FROM dbo.TBL_ORDENES_DEVOLUCION WITH (UPDLOCK, HOLDLOCK)
+            WHERE id_proveedor = @idProveedor
+              AND estado_orden = N'Pendiente';
+            """;
+
+        using var comando = new SqlCommand(sql, conexion, transaccion);
+
+        comando.Parameters.Add(
+            new SqlParameter("@idProveedor", SqlDbType.Int)
+            {
+                Value = idProveedor
+            });
+
+        return Convert.ToInt32(
+            comando.ExecuteScalar(),
+            CultureInfo.InvariantCulture);
+    }
+
+    private static bool EstaActivo(
+        SqlConnection conexion,
+        SqlTransaction transaccion,
+        int idProveedor)
+    {
+        const string sql = """
+            SELECT estado
+            FROM dbo.TBL_PROVEEDORES
+            WHERE id_proveedor = @idProveedor;
+            """;
+
+        using var comando = new SqlCommand(sql, conexion, transaccion);
+
+        comando.Parameters.Add(
+            new SqlParameter("@idProveedor", SqlDbType.Int)
+            {
+                Value = idProveedor
+            });
+
+        return comando.ExecuteScalar() is ProveedorEscritura.EstadoActivo;
     }
 
     private static void AgregarParametrosProveedor(

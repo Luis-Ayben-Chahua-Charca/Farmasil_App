@@ -183,7 +183,8 @@ public sealed class DevolucionesServicio
     }
 
     /// <summary>
-    /// ESP-0025. Registra la orden de devolución en estado 'Pendiente' sin descontar stock.
+    /// ESP-0025. Registra la orden de devolución en estado 'Pendiente' sin descontar stock. Si el proveedor se da de baja
+    /// mientras tanto, no queda ninguna orden (DEC-117).
     /// </summary>
     public int Crear(
         int? idProveedor,
@@ -229,7 +230,16 @@ public sealed class DevolucionesServicio
             Lineas = lineasValidadas,
         };
 
-        return _repositorio.EjecutarTransaccion(u => u.Crear(nuevaOrden));
+        return _repositorio.EjecutarTransaccion(u =>
+        {
+            var id = u.Crear(nuevaOrden);
+
+            // DEC-117: el proveedor se vuelve a leer después de insertar la orden, no antes. La inserción espera a una baja
+            // en curso, así que esta lectura ya ve su resultado; y una baja que empiece ahora espera a la orden y la ve.
+            // Leído antes de insertar, el proveedor todavía podría darse de baja entre la lectura y la inserción.
+            ValidarProveedorActivo(nuevaOrden.IdProveedor);
+            return id;
+        });
     }
 
     /// <summary>
@@ -313,9 +323,20 @@ public sealed class DevolucionesServicio
 
             if (estadoValido == OrdenDevolucion.EstadoCompletada)
             {
-                foreach (var linea in lineasValidadas)
+                // Las remesas se descuentan en orden de identificador, como en Ventas (VP-01): en orden distinto, una venta
+                // y una devolución de las mismas remesas se bloquearían entre sí.
+                foreach (var linea in lineasValidadas.OrderBy(linea => linea.IdLote))
                 {
-                    _lotes.Descontar(linea.IdLote, linea.CantidadDevolver);
+                    try
+                    {
+                        _lotes.Descontar(linea.IdLote, linea.CantidadDevolver);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // Otra operación se llevó el stock después de la validación de arriba: se revierte todo.
+                        throw new ReglaDeNegocioException(
+                            MensajesDevolucion.StockInsuficienteParaCompletar(remesas[linea.IdLote].NumeroLote));
+                    }
                 }
             }
 

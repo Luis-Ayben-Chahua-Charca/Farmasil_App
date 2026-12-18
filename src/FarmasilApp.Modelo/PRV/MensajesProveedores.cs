@@ -21,7 +21,7 @@ public static class MensajesProveedores
     /// <summary>ESP-0039.</summary>
     public const string ProveedorActualizado = "Proveedor actualizado correctamente";
 
-    /// <summary>ESP-0040: el proveedor tiene órdenes de devolución pendientes de despacho.</summary>
+    /// <summary>ESP-0040, y ESP-0039 al pasar a 'Inactivo' (DEC-117): tiene órdenes de devolución pendientes de despacho.</summary>
     public const string OrdenesPendientes = "El proveedor tiene órdenes de devolución pendientes de despacho";
 
     /// <summary>ESP-0040: texto del modal de confirmación de baja.</summary>
