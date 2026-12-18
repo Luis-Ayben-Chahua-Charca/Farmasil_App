@@ -1,6 +1,6 @@
 @startuml VL-04_MVC_Ventas
 ' Vista lógica FARMASIL_APP — Ejemplo Modelo-Vista-Controlador aplicado al módulo
-' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v01.00).
+' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.00).
 ' La VistaModelo cumple el rol de Controlador del patrón MVC.
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -101,6 +101,7 @@ package "Modelo" <<layer>> #FAFAFA {
     interface ISesion {
       + UsuarioActual : SesionUsuario
       + exigirRol(rol : Rol) : void
+      + exigirAlgunRol(roles : Rol[]) : void
     }
   }
 }
