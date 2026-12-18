@@ -1,8 +1,9 @@
 @startuml GUI-04_InteraccionVentas
-' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
-' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067, matriz de permisos.
+' FARMASIL_APP | GUIs | v01.02 | 18/12/2026 | paquete B aprobado.
+' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067/118, matriz de permisos.
 ' El camino principal detalla ESP-0001; el historial se especifica en la leyenda.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: sin referencias retiradas.
+' v01.02 (issue #111, DEC-118): la actualización de una venta usa este mismo recorrido, con Guardar cambios y Limpiar.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -43,7 +44,11 @@ legend bottom
   Advertencias: VEN-LBL-ADVERTENCIAS. Seleccionar no agrega una línea.
   HISTORIAL (misma pantalla): VEN-BTN-LEER-VENTA carga VEN-TBL-REGISTRO-VENTAS;
   seleccionar una venta carga su detalle (ESP-0002, A y T).
-  Actualizar y Guardar cambios: solo A y venta sin comprobante Emitido (ESP-0003).
+  Actualizar (VEN-BTN-ACTUALIZAR-VENTA): solo A y venta sin comprobante Emitido (ESP-0003).
+  Carga la venta en este mismo recorrido, si la venta en curso no tiene líneas.
+  VEN-LBL-VENTA-EN-EDICION indica cuál es. Se valida solo lo que supera a la venta original
+  y lo ya vendido conserva su precio. Guardar cambios (VEN-BTN-CONFIRMAR-ACTUALIZACION)
+  reemplaza a E4; Limpiar (VEN-BTN-LIMPIAR-VENTA) descarta los cambios y vuelve al alta.
   Eliminar: solo A y sin ningún comprobante, incluso Anulado (ESP-0004);
   VEN-MDL-CONFIRMAR-ELIMINACION usa Sí/No; «No» cierra solo el modal.
   Una restricción o error mantiene el contexto y muestra su mensaje.

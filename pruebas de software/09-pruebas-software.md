@@ -2,10 +2,12 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 19.00 |
+| Versión | 20.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
+> **Versión 20.00.** Issue #111 (DEC-118): en ESP-0003, las filas del comprobante emitido y de las líneas que se agregan precisan el comprobante que se emite mientras se edita, el precio que se conserva y la validación de solo lo que aumenta; en ESP-0004, la del comprobante agrega el que se emite a la vez que la eliminación. No se añaden filas: siguen siendo 276 casos.
+>
 > **Versión 19.00.** Issue #263 (DEC-117): la fila de ESP-0039 sobre el cambio a 'Inactivo' y la de ESP-0040 sobre la orden 'Pendiente' agregan el rechazo desde la ficha y la orden registrada a la vez que la baja. No se añaden filas: siguen siendo 276 casos.
 >
 > **Versión 18.00.** Issue #225 (DEC-096): en USR, PRV, INV y LOT las filas de consulta, actualización y baja cargan y seleccionan solo en la tabla del módulo; las tarjetas se retiran. No se añaden filas: siguen siendo 276 casos.
@@ -109,17 +111,17 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Registrar una venta a las 23:50 y consultarla por su fecha, y verificar que aparezca (filtro por intervalo semiabierto). | T-001 |
 | ESP-0003 | Actualización del registro de venta (Actualizar) | Camino básico: seleccionar venta sin comprobante, modificar líneas y método de pago, recalcular y confirmar. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante emitido, agregar línea y quitar línea. | T-003 |
-|  |  | Intentar actualizar una venta con comprobante 'Emitido' y verificar que la operación se cancele. | T-006 |
+|  |  | Intentar actualizar una venta con comprobante 'Emitido', y otra cuyo comprobante se emite mientras se edita, y verificar que la operación se cancele sin cambiar la venta ni el stock. | T-006 |
 |  |  | Aumentar la cantidad de una línea y verificar que el stock se descuente solo por la diferencia. | T-006 |
 |  |  | Reducir la cantidad de una línea y verificar que la diferencia se devuelva al stock de la remesa. | T-007 |
 |  |  | Verificar que el monto_total resultante coincida con la suma del nuevo detalle. | T-004 |
 |  |  | Corregir una venta hasta dejar una remesa en cero y verificar que pase a 'Agotado'; quitar la línea de una remesa 'Agotado' no vencida y verificar que vuelva a 'Disponible' con su stock restituido. | T-006 |
-|  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; verificar que las líneas existentes conserven su precio unitario. | T-006 |
+|  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; quitar y volver a agregar la línea de una remesa que ya no es vendible y verificar que se acepte hasta su cantidad original, no más, y que conserve su precio unitario aunque el precio de venta haya cambiado. | T-006 |
 | ESP-0004 | Eliminación del registro de venta (Eliminar) | Camino básico: seleccionar venta sin comprobante, confirmar y verificar la eliminación del detalle y de la cabecera. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante asociado, confirmación afirmativa y negativa. | T-003 |
 |  |  | Verificar que se restituya el stock de cada remesa antes de eliminar líneas y cabecera. | T-006 |
 |  |  | Verificar que no queden filas huérfanas en el detalle tras la eliminación. | T-007 |
-|  |  | Intentar eliminar una venta con comprobante 'Emitido' y otra con comprobante 'Anulado', y verificar el rechazo en ambos casos. | T-006 |
+|  |  | Intentar eliminar una venta con comprobante 'Emitido' y otra con comprobante 'Anulado', y verificar el rechazo en ambos casos, también si el comprobante se emite a la vez que la eliminación. | T-006 |
 |  |  | Presionar el botón de cancelar del modal y verificar que no se produzca ningún cambio. | T-001 |
 |  |  | Eliminar una venta que había agotado una remesa y verificar que la remesa vuelva a 'Disponible' y a ofrecerse en ventas. | T-006 |
 | Módulo 1 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que ESP-0001 y ESP-0002 se ejecuten y que ESP-0003 y ESP-0004 sean rechazadas. | T-012 |

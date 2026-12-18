@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 16.00 |
-| Fecha | 17/12/2026 |
+| Versión | 17.00 |
+| Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -26,6 +26,7 @@
 | 14.00 | 17/12/2026 | Issue #236: se cierran como Corregido HAL-058 y HAL-059. Las tarjetas de Ventas usan `PanelIdentificado` (DEC-104) y Comprobantes muestra una tarjeta por venta pendiente (ESP-0009). Se registra HAL-063, visto al comprobarlo. |
 | 15.00 | 17/12/2026 | Issue #138, cierre de S3: se cierran como Corregido 21 hallazgos que ya habían corregido los PR #232 (#214), #249 (#226) y #251 (#227), pero que seguían *En issue*: HAL-002, 007, 008, 009, 014, 015, 016, 017, 021, 022, 023, 024, 029, 030, 035, 038, 039, 044, 049, 053 y 054. HAL-063 pasa a *En issue* con el #253. |
 | 16.00 | 17/12/2026 | Issue #253: se cierra como Corregido HAL-063; la tarjeta de Ventas muestra el precio con el formato `Moneda` (DEC-101). |
+| 17.00 | 18/12/2026 | Issue #111: se registra HAL-064, visto al comprobar la actualización de una venta. |
 
 ## 1. Para qué existe
 
@@ -69,6 +70,7 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAL-064 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) se ve vacío en lugar de mostrar «Todas». El filtro funciona: solo falta el texto. `VentaViewModel.InicializarAsync` vacía la lista de opciones, el combo pierde su selección y, como el valor no cambió, nadie le avisa. | VEN | Defecto | Baja | Nuevo | 18/12/2026 | Es la causa que `CargarMedicamentosConsulta` ya resuelve para `VEN-CMB-PRODUCTO-VENTA` | |
 
 ## 5. Hallazgos cerrados
 
@@ -153,3 +155,5 @@ HAL-056 lo registró Leyni el 06/12/2026 al probar las pantallas para las captur
 HAL-057 a HAL-059 los registró el agente el 06/12/2026 al aplicar el #216. HAL-057 salió al comprobar DEC-102: el Arquitecto confirmó que el indicador del módulo abierto no era parte de esa decisión. HAL-058 y HAL-059 salieron al comprobar con UI Automation los identificadores de AUD-PAN-003, 040 y 044 (DEC-104), sobre `DB_FARMASIL_PRUEBAS` con `admin_prueba`.
 
 HAL-063 lo registró el agente el 17/12/2026 al comprobar con UI Automation las tarjetas de Ventas en el #236, sobre `DB_FARMASIL_PRUEBAS` con `admin_prueba`. No se corrige en el #236: necesita su propio issue.
+
+HAL-064 lo registró el agente el 18/12/2026 al comprobar la actualización de una venta en el #111, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #111: necesita su propio issue.
