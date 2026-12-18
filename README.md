@@ -72,7 +72,7 @@ dotnet run --project src/FarmasilApp.Vista
 
 ### Levantar la base de datos
 
-Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre una base de pruebas: el script **elimina y vuelve a crear** la base que le indiques, así que nunca lo apuntes a una base con datos reales.
+Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre una base de pruebas: el script **elimina y vuelve a crear** la base que le indiques, así que nunca lo apuntes a una base con datos reales. Si la base se llenó con [`cargar_datos.ps1`](#cargar-los-datos-reales), el script se detiene sin borrarla.
 
 1. Comprueba que la instancia `SQLEXPRESS` está en marcha. Debe responder con la versión de SQL Server:
 
@@ -86,7 +86,7 @@ Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre 
    powershell -NoProfile -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS
    ```
 
-   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`.
+   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
 
 3. Apunta la aplicación a esa base con `src/FarmasilApp.Vista/appsettings.local.json`. Ese archivo no se versiona y prevalece sobre `appsettings.json`:
 
@@ -140,7 +140,7 @@ Las pruebas de `tests/FarmasilApp.Pruebas/BaseDatos/` ejecutan los repositorios 
    dotnet test --filter Categoria=BaseDatos
    ```
 
-Cada prueba crea sus propios datos con valores únicos y los deja en la base, que es desechable. Si la variable apunta a una base cuyo nombre no termina en `_INTEGRACION`, las pruebas fallan antes de escribir: nunca usan `DB_FARMASIL` ni `DB_FARMASIL_PRUEBAS`.
+Cada prueba crea sus propios datos con valores únicos y los deja en la base, que es desechable. Si la variable apunta a una base cuyo nombre no termina en `_INTEGRACION`, las pruebas fallan antes de escribir: nunca usan `DB_FARMASIL` ni `DB_FARMASIL_PRUEBAS`. Las de la carga de datos reales (DEC-115) crean y borran su propia base, `DB_FARMASIL_CARGA_INTEGRACION`, en la misma instancia; para eso necesitan `sqlcmd`.
 
 En la CI las ejecuta el job `pruebas-base-datos` (DEC-114), en Linux y en paralelo con `build-and-test`. El job inicia un contenedor de SQL Server 2025 Express con una contraseña de `sa` aleatoria, crea `DB_FARMASIL_INTEGRACION` con `recrear.ps1` y corre solo `Categoria=BaseDatos`. Falla si alguna prueba falla o se omite, o si no se ejecuta ninguna. Las versiones de la imagen y de `sqlcmd` están fijas en `.github/workflows/ci.yml`; para actualizarlas se cambian ahí.
 
@@ -168,6 +168,36 @@ Al ejecutar `database/recrear.ps1` se cargan datos iniciales para pruebas locale
 
 Estas credenciales son exclusivamente para el entorno local de desarrollo y pruebas. No las copies en issues, PR ni capturas de pantalla.
 Las contraseñas se almacenan en `TBL_USUARIOS` como hashes PBKDF2-SHA256 con sal, nunca como texto plano.
+
+### Cargar los datos reales
+
+Los datos reales de la farmacia se cargan una sola vez, antes de empezar a usar la aplicación (DEC-115). La dueña llena una copia de `database/plantilla_datos_farmacia.xlsx` con los proveedores, los medicamentos, las remesas y los métodos de pago; la primera hoja explica cómo. También se puede llenar en Google Sheets y descargar como Excel.
+
+La plantilla llena tiene datos privados: guárdala fuera del repositorio. `.gitignore` excluye cualquier `.xlsx`, salvo la plantilla vacía.
+
+1. Revisa la plantilla llena. Este paso no se conecta a la base ni escribe nada; muestra cada error con su hoja y fila, y se puede repetir las veces que haga falta:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File database/cargar_datos.ps1 -Plantilla C:\datos\farmacia.xlsx -SoloValidar
+   ```
+
+2. Crea la base vacía. **Borra `DB_FARMASIL` si ya existe**, salvo que tenga los datos reales:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File database/recrear.ps1 -SinDatosPrueba
+   ```
+
+3. Carga los datos, con la dueña presente. El script pide el nombre de usuario y la contraseña de su cuenta, que no se muestra ni se guarda en ningún archivo:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File database/cargar_datos.ps1 -Plantilla C:\datos\farmacia.xlsx
+   ```
+
+   Entra todo o no entra nada: si hay un error, o si alguna tabla ya tiene datos, la base queda como estaba. `-Base`, `-Servidor`, `-Usuario` y `-ConfiarCertificado` funcionan igual que en `recrear.ps1`.
+
+4. La dueña inicia sesión en la aplicación y crea las demás cuentas en Usuarios.
+
+Para ensayar la carga, usa otra base en los pasos 2 y 3, por ejemplo `-Base DB_FARMASIL_ENSAYO`. Como queda marcada con datos reales, `recrear.ps1` ya no la borra: hay que eliminarla a mano con `DROP DATABASE`.
 
 ### Pruebas Automatizadas
 
