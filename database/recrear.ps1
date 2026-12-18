@@ -7,7 +7,10 @@
     [string]$Usuario = "",
 
     # Confiar en un certificado autofirmado, como el de un contenedor o el de Express.
-    [switch]$ConfiarCertificado
+    [switch]$ConfiarCertificado,
+
+    # Deja la base vacía, sin 002_datos_prueba.sql, para cargar los datos reales con cargar_datos.ps1 (DEC-115).
+    [switch]$SinDatosPrueba
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,9 +47,24 @@ Write-Host "Base: $Base"
 Write-Host ""
 Write-Host "Eliminando la base si ya existe..."
 
+# Una base marcada por cargar_datos.ps1 tiene los datos reales de la farmacia y no se borra (DEC-115).
+# No hay parámetro para saltarse la protección. Si la marca no se puede leer, tampoco se borra.
 $SqlRecrear = @"
 IF DB_ID(N'$Base') IS NOT NULL
 BEGIN
+    DECLARE @Marcas INT = NULL;
+
+    EXEC sys.sp_executesql
+        N'SELECT @Marcas = COUNT(*) FROM [$Base].sys.extended_properties WHERE class = 0 AND name = N''FARMASIL_DATOS_REALES'';',
+        N'@Marcas INT OUTPUT',
+        @Marcas = @Marcas OUTPUT;
+
+    IF @Marcas IS NULL
+        THROW 50001, N'No se pudo comprobar si la base tiene datos reales. No se modificó nada.', 1;
+
+    IF @Marcas > 0
+        THROW 50002, N'La base tiene los datos reales de la farmacia (FARMASIL_DATOS_REALES). No se modificó nada.', 1;
+
     ALTER DATABASE [$Base] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
     DROP DATABASE [$Base];
 END;
@@ -81,18 +99,24 @@ if ($LASTEXITCODE -ne 0) {
     throw "Ocurrió un error al ejecutar 001_esquema.sql."
 }
 
-Write-Host ""
-Write-Host "Ejecutando 002_datos_prueba.sql..."
+if ($SinDatosPrueba) {
+    Write-Host ""
+    Write-Host "Sin datos de prueba: la base queda vacía."
+}
+else {
+    Write-Host ""
+    Write-Host "Ejecutando 002_datos_prueba.sql..."
 
-sqlcmd `
-    @Conexion `
-    -I `
-    -b `
-    -d $Base `
-    -i $ScriptDatos
+    sqlcmd `
+        @Conexion `
+        -I `
+        -b `
+        -d $Base `
+        -i $ScriptDatos
 
-if ($LASTEXITCODE -ne 0) {
-    throw "Ocurrió un error al ejecutar 002_datos_prueba.sql."
+    if ($LASTEXITCODE -ne 0) {
+        throw "Ocurrió un error al ejecutar 002_datos_prueba.sql."
+    }
 }
 
 Write-Host ""
