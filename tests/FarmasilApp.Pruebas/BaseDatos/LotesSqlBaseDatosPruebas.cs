@@ -151,6 +151,27 @@ public sealed class LotesSqlBaseDatosPruebas
     }
 
     /// <summary>
+    /// DEC-116 y OBS-052: con un parámetro por remesa, SQL Server rechazaba la consulta desde 2099 identificadores.
+    /// </summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0002")]
+    [Trait("Tecnica", "T-003")]
+    public void DatosRemesasAdmiteMasDe2100IdentificadoresYConservaSuOrden()
+    {
+        var primera = CrearRemesa(5, "Disponible", Hoy.AddMonths(6));
+        var segunda = CrearRemesa(0, "Agotado", Hoy.AddMonths(6));
+        var lotes = new LotesSql(
+            new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql(), TimeProvider.System);
+
+        // Los demás identificadores no existen: se omiten sin error, como con una lista corta.
+        var inexistentes = Enumerable.Range(int.MaxValue - 2500, 2500);
+        var remesas = lotes.DatosRemesas(inexistentes.Prepend(segunda).Append(primera).Append(segunda).ToArray());
+
+        Assert.Equal(new[] { segunda, primera }, remesas.Select(r => r.IdLote));
+        Assert.Equal(new[] { 0, 5 }, remesas.Select(r => r.StockActual));
+    }
+
+    /// <summary>
     /// Como hace un módulo llamador (DEC-094): abre su conexión y transacción, las presta a <see cref="LotesSql"/>
     /// y confirma solo si la operación termina sin error.
     /// </summary>

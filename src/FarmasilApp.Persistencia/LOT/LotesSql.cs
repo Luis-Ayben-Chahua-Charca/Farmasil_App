@@ -219,13 +219,6 @@ public sealed class LotesSql : ILotes
             return Array.Empty<DatosRemesaDto>();
         }
 
-        var parametros =
-            ids
-                .Select(
-                    (_, indice) =>
-                        $"@id{indice}")
-                .ToArray();
-
         var sql = $"""
             SELECT l.id_lote,
                    l.numero_lote,
@@ -238,7 +231,7 @@ public sealed class LotesSql : ILotes
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
-            WHERE l.id_lote IN ({string.Join(", ", parametros)});
+            WHERE l.id_lote IN {ListaDeIds.Subconsulta("@ids")};
             """;
 
         using var conexion =
@@ -250,17 +243,11 @@ public sealed class LotesSql : ILotes
                 sql,
                 conexion);
 
-        for (var indice = 0;
-             indice < ids.Length;
-             indice++)
-        {
-            comando.Parameters
-                .Add(
-                    parametros[indice],
-                    SqlDbType.Int)
-                .Value =
-                    ids[indice];
-        }
+        // Un solo parámetro: con uno por remesa, la consulta falla desde 2099 (DEC-116, OBS-052).
+        ListaDeIds.Agregar(
+            comando,
+            "@ids",
+            ids);
 
         conexion.Open();
 
