@@ -117,6 +117,27 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
                 """));
     }
 
+    /// <summary>DEC-119: una base creada antes del cambio no sirve para la aplicación, que no podría leer las ventas.</summary>
+    [FactBaseDatos]
+    [Trait("Tecnica", "T-012")]
+    public void SinLaOpcionDeLecturaNoCargaNada()
+    {
+        CrearBaseVacia();
+        using (var conexion = new SqlConnection(Conexion("master").ConnectionString))
+        {
+            conexion.Open();
+            BaseDatosIntegracion.Escalar(conexion, null, $"ALTER DATABASE [{Base}] SET ALLOW_SNAPSHOT_ISOLATION OFF;");
+        }
+
+        using var plantilla = PlantillaDePrueba.Valida();
+
+        var (codigo, salida) = Cargar(plantilla);
+
+        Assert.NotEqual(0, codigo);
+        Assert.Contains("ALLOW_SNAPSHOT_ISOLATION", salida, StringComparison.Ordinal);
+        Assert.Equal(["0"], Filas("SELECT CAST(COUNT(*) AS NVARCHAR(9)) FROM dbo.TBL_PROVEEDORES;"));
+    }
+
     private static SqlConnectionStringBuilder Conexion(string baseDatos) =>
         new(BaseDatosIntegracion.Cadena) { InitialCatalog = baseDatos, Pooling = false };
 
