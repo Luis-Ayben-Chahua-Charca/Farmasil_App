@@ -5,6 +5,7 @@ using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.REA;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Modelo.VEN;
@@ -15,6 +16,7 @@ using FarmasilApp.Persistencia.INV;
 using FarmasilApp.Persistencia.LOT;
 using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
+using FarmasilApp.Persistencia.REA;
 using FarmasilApp.Persistencia.RES;
 using FarmasilApp.Persistencia.USR;
 using FarmasilApp.Persistencia.VEN;
@@ -49,6 +51,10 @@ public static class RegistroDependencias
         servicios.AddTransient<ILotesRepositorio, LotesRepositorio>();
         servicios.AddTransient<IMetodosPagoRepositorio, MetodosPagoRepositorio>();
         servicios.AddTransient<IProveedoresRepositorio, ProveedoresRepositorio>();
+        servicios.AddTransient<IReabastecimientoRepositorio, ReabastecimientoRepositorio>();
+        servicios.AddSingleton<IUltimaGeneracion>(proveedor => new UltimaGeneracionArchivo(
+            proveedor.GetRequiredService<OpcionesBaseDatos>(),
+            UltimaGeneracionArchivo.RutaPredeterminada));
         servicios.AddTransient<IRestriccionesRepositorio, RestriccionesRepositorio>();
         servicios.AddTransient<IUsuariosRepositorio, UsuariosRepositorio>();
         servicios.AddTransient<IVentasRepositorio, VentasRepositorio>();

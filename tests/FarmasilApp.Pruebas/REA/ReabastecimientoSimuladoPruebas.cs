@@ -31,6 +31,7 @@ public class ReabastecimientoSimuladoPruebas
         Assert.Equal(OrigenReabastecimiento.Manual, lista[1].Origen);
         Assert.Equal(Prioridad.Normal, lista[1].Prioridad);
         Assert.All(lista, item => Assert.Equal(Hoy, item.FechaInclusion));
+        Assert.Equal(new[] { 8, 5, 8 }, lista.Select(item => item.CantidadSugerida));
     }
 
     [Fact]

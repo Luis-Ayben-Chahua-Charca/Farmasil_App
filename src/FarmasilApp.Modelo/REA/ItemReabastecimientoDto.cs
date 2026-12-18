@@ -14,4 +14,10 @@ public sealed class ItemReabastecimientoDto
     public Prioridad Prioridad { get; init; }
 
     public DateOnly FechaInclusion { get; init; }
+
+    /// <summary>
+    /// Lo que falta para llegar al stock mínimo, según <see cref="ReglaReabastecimiento"/>. Se calcula en cada consulta
+    /// y no se guarda (PEN-033, DEC-091).
+    /// </summary>
+    public int CantidadSugerida { get; init; }
 }

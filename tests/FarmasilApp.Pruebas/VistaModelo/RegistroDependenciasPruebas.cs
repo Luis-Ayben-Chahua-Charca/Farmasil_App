@@ -6,12 +6,14 @@ using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.REA;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Pruebas.INV;
 using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
+using FarmasilApp.Pruebas.REA;
 using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
 using FarmasilApp.Pruebas.VEN;
@@ -46,6 +48,8 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<ILotesRepositorio, RepositorioLotesFalso>();
         servicios.AddSingleton<IDevolucionesRepositorio, RepositorioDevolucionesFalso>();
         servicios.AddSingleton<IVentasRepositorio, RepositorioVentasFalso>();
+        servicios.AddSingleton<IReabastecimientoRepositorio, RepositorioReabastecimientoFalso>();
+        servicios.AddSingleton<IUltimaGeneracion, UltimaGeneracionFalsa>();
 
         // Repositorio falso del módulo DOC.
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();

@@ -2,6 +2,7 @@ using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.REA;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Modelo.VEN;
@@ -11,6 +12,7 @@ using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.INV;
 using FarmasilApp.Persistencia.PAG;
 using FarmasilApp.Persistencia.PRV;
+using FarmasilApp.Persistencia.REA;
 using FarmasilApp.Persistencia.RES;
 using FarmasilApp.Persistencia.USR;
 using FarmasilApp.Persistencia.VEN;
@@ -182,6 +184,19 @@ public class RegistroDependenciasPruebas
 
         Assert.Equal(typeof(DevolucionesRepositorio), registro.ImplementationType);
         Assert.Equal(ServiceLifetime.Transient, registro.Lifetime);
+    }
+
+    [Fact]
+    public void AgregarPersistenciaRegistraLoDeReabastecimiento()
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AgregarPersistencia(Configuracion("Server=prueba"));
+
+        using var proveedor = servicios.BuildServiceProvider();
+        Assert.IsType<ReabastecimientoRepositorio>(proveedor.GetRequiredService<IReabastecimientoRepositorio>());
+        Assert.IsType<UltimaGeneracionArchivo>(proveedor.GetRequiredService<IUltimaGeneracion>());
+        Assert.EndsWith(Path.Combine("FARMASIL", "procesos.json"), UltimaGeneracionArchivo.RutaPredeterminada);
     }
 
     [Fact]

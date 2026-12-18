@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using FarmasilApp.Vista.Comun;
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.REA;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.ALV;
 using FarmasilApp.Persistencia.DEV;
@@ -23,8 +24,7 @@ namespace FarmasilApp.Vista;
 public partial class App : Application
 {
     private ServiceProvider? _proveedor;
-    private CancellationTokenSource? _cancelacionEvaluacion;
-    private Task? _tareaEvaluacion;
+    private CancellationTokenSource? _cancelacionProcesos;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -60,18 +60,18 @@ public partial class App : Application
         _proveedor.GetRequiredService<MainViewModel>()
             .ConfigurarContextoAvisos(new DispatcherSynchronizationContext(Dispatcher));
 
-        // Issue #109: se lanza después de crear la ventana, sin bloquear el hilo WPF.
-        // La evaluación no requiere que se haya iniciado sesión (VP-00).
-        _cancelacionEvaluacion = new CancellationTokenSource();
-        _tareaEvaluacion = _proveedor.GetRequiredService<ProcesoDiarioVencimientos>()
-            .EjecutarAsync(_cancelacionEvaluacion.Token);
+        // RNF-0010: los dos procesos programados se lanzan después de crear la ventana, sin bloquear el hilo WPF.
+        // No requieren que se haya iniciado sesión (VP-00) y registran sus propios fallos, así que no se esperan.
+        _cancelacionProcesos = new CancellationTokenSource();
+        _ = _proveedor.GetRequiredService<ProcesoDiarioVencimientos>().EjecutarAsync(_cancelacionProcesos.Token);
+        _ = _proveedor.GetRequiredService<GeneracionListaReabastecimiento>().EjecutarAsync(_cancelacionProcesos.Token);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         // Al cerrar se cancela el retraso periódico; no esperamos SQL bloqueando la interfaz.
-        _cancelacionEvaluacion?.Cancel();
-        _cancelacionEvaluacion?.Dispose();
+        _cancelacionProcesos?.Cancel();
+        _cancelacionProcesos?.Dispose();
         _proveedor?.Dispose();
         base.OnExit(e);
     }
