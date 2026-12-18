@@ -54,6 +54,63 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
+    public async Task AlRecargarSeAvisaLaAccionSeleccionadaParaQueElFiltroLaMuestre()
+    {
+        var vm = await CrearAsync();
+        var avisos = VaciarSeleccionAlRecargar(vm);
+
+        await vm.InicializarCommand.ExecuteAsync();
+
+        Assert.Equal(VentaViewModel.TodasLasAcciones, vm.AccionSeleccionada);
+        Assert.Contains(nameof(VentaViewModel.AccionSeleccionada), avisos);
+    }
+
+    [Fact]
+    public async Task AlRecargarSeConservaLaAccionElegida()
+    {
+        var vm = await CrearAsync();
+        vm.AccionSeleccionada = "Antibiotico";
+        VaciarSeleccionAlRecargar(vm);
+
+        await vm.InicializarCommand.ExecuteAsync();
+
+        Assert.Equal("Antibiotico", vm.AccionSeleccionada);
+        Assert.Equal(3, Assert.Single(vm.Medicamentos).IdProducto);
+    }
+
+    [Fact]
+    public async Task SiLaAccionElegidaYaNoFiguraElFiltroVuelveATodas()
+    {
+        var vm = await CrearAsync();
+        vm.AccionSeleccionada = "Antiinflamatorio";
+        VaciarSeleccionAlRecargar(vm);
+
+        await vm.InicializarCommand.ExecuteAsync();
+
+        Assert.Equal(VentaViewModel.TodasLasAcciones, vm.AccionSeleccionada);
+        Assert.Equal(2, vm.Medicamentos.Count);
+    }
+
+    /// <summary>
+    /// Imita al combo, que pierde su selección cuando se vacía la lista de opciones, y devuelve los avisos de cambio que
+    /// llegan después.
+    /// </summary>
+    private static List<string?> VaciarSeleccionAlRecargar(VentaViewModel vm)
+    {
+        var avisos = new List<string?>();
+        vm.AccionesTerapeuticas.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+            {
+                vm.AccionSeleccionada = null!;
+                avisos.Clear();
+            }
+        };
+        vm.PropertyChanged += (_, e) => avisos.Add(e.PropertyName);
+        return avisos;
+    }
+
+    [Fact]
     public async Task ElBuscadorYElFiltroReducenElCatalogo()
     {
         var vm = await CrearAsync();
