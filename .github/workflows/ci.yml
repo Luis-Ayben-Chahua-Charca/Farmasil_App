@@ -58,3 +58,94 @@ jobs:
           name: resultados-pruebas
           path: TestResults
           if-no-files-found: ignore
+
+  # Pruebas contra SQL Server (DEC-113, DEC-114). Corre en paralelo con build-and-test, en Linux: el proyecto de
+  # pruebas es net10.0 y no depende de WPF. La base es desechable y desaparece con el equipo que ejecuta el job.
+  # No lleva filtro de rutas ni cambia de nombre: la protección de main lo exige por nombre en todos los PR.
+  pruebas-base-datos:
+    name: pruebas-base-datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE: DB_FARMASIL_INTEGRACION
+      PROYECTO: tests/FarmasilApp.Pruebas/FarmasilApp.Pruebas.csproj
+      # Versiones fijas: una publicación nueva de Microsoft no debe romper una verificación obligatoria.
+      IMAGEN: mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04
+      SQLCMD_VERSION: v1.10.0
+      SQLCMD_SHA256: 92516d98c63d99b0994de5b61350c91f6915f9b76f139a59039fbcb225c2e987
+    steps:
+      - uses: actions/checkout@v4
+
+      # Aleatoria en cada ejecución y oculta en el registro; no es un secreto del repositorio.
+      - name: Generar la contraseña de sa
+        run: |
+          CONTRASENA="Aa1-$(openssl rand -hex 20)"
+          echo "::add-mask::$CONTRASENA"
+          echo "MSSQL_SA_PASSWORD=$CONTRASENA" >> "$GITHUB_ENV"
+          echo "SQLCMDPASSWORD=$CONTRASENA" >> "$GITHUB_ENV"
+
+      # docker run y no «services:», que no admite un valor generado en el mismo job.
+      - name: Iniciar SQL Server 2025 Express
+        run: |
+          docker run --detach --name sqlserver --publish 127.0.0.1:1433:1433 \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Express --env MSSQL_SA_PASSWORD \
+            "$IMAGEN"
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar sqlcmd
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/sqlcmd.tar.bz2" \
+            "https://github.com/microsoft/go-sqlcmd/releases/download/$SQLCMD_VERSION/sqlcmd-linux-amd64.tar.bz2"
+          echo "$SQLCMD_SHA256  $RUNNER_TEMP/sqlcmd.tar.bz2" | sha256sum --check
+          mkdir "$RUNNER_TEMP/sqlcmd"
+          tar --extract --bzip2 --file "$RUNNER_TEMP/sqlcmd.tar.bz2" --directory "$RUNNER_TEMP/sqlcmd"
+          "$RUNNER_TEMP/sqlcmd/sqlcmd" --version
+          echo "$RUNNER_TEMP/sqlcmd" >> "$GITHUB_PATH"
+
+      - name: Compilar las pruebas
+        run: dotnet build "$PROYECTO" --configuration Release
+
+      - name: Esperar a SQL Server
+        run: |
+          for intento in $(seq 1 60); do
+            if sqlcmd -S localhost -U sa -C -l 5 -b -Q "SELECT @@VERSION" 2> /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::SQL Server no respondió a tiempo."
+          docker logs sqlserver | tail -n 50
+          exit 1
+
+      - name: Crear la base de integración
+        shell: pwsh
+        run: ./database/recrear.ps1 -Base $env:BASE -Servidor localhost -Usuario sa -ConfiarCertificado
+
+      - name: Probar contra la base
+        run: |
+          export FARMASIL_BD_PRUEBAS="Server=localhost;Database=$BASE;User ID=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True"
+          dotnet test "$PROYECTO" --configuration Release --no-build --filter Categoria=BaseDatos \
+            --logger "trx;LogFileName=base-datos.trx" --results-directory TestResults
+
+      # dotnet test termina bien aunque las pruebas se omitan o el filtro no encuentre ninguna.
+      - name: Comprobar que las pruebas se ejecutaron
+        shell: pwsh
+        run: |
+          $c = ([xml](Get-Content TestResults/base-datos.trx -Raw)).TestRun.ResultSummary.Counters
+          Write-Host "Total: $($c.total). Ejecutadas: $($c.executed)."
+          if ([int]$c.executed -eq 0 -or [int]$c.executed -ne [int]$c.total) {
+            Write-Host "::error::Las pruebas contra la base no se ejecutaron o se omitió alguna."
+            exit 1
+          }
+
+      - name: Publicar resultados de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas-base-datos
+          path: TestResults
+          if-no-files-found: ignore
