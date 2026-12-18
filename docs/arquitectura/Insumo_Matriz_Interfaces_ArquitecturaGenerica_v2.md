@@ -1,10 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.01, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.02, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
 >
-> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111).
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116).
 
 ---
 
@@ -169,8 +169,8 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y tiene una implementació
 | `ILotes` | `RemesasDisponibles()` | Lista de `DatosRemesaDto` con `EstadoLote` 'Disponible' o 'Bloqueado por devolucion' y `StockActual` > 0, de cualquier proveedor, por vencimiento ascendente. | `ALV-CMB-LOTE-ALERTA` (ESP-0014): una remesa ya bloqueada admite otra alerta (PEN-020). |
 | `ILotes` | `Descontar(idLote, cantidad)` y `Restituir(idLote, cantidad)` | Nada. Aplican la regla única del estado de la remesa (DEC-034). | Ventas (ESP-0001, ESP-0003, ESP-0004) y Devoluciones (`Descontar`, ESP-0027). |
 | `ILotes` | `Bloquear(idLote)` y `Liberar(idLote)` | Nada. `Bloquear` deja 'Bloqueado por devolucion'; `Liberar` deja 'Disponible' si hay stock y 'Agotado' si no (DEC-034). | Alertas de Vencimiento (ESP-0014 y ESP-0016). |
-| `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive) e `IdProducto`, todos opcionales. | Documentación (ESP-0009) y Reportes (ESP-0021). |
-| `IVentas` | `ObtenerVenta(idVenta)` | `VentaDto` o nulo. | Documentación: recuperar `monto_total` de una venta. |
+| `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive), `IdProducto`, `Ids` (solo esas ventas; vacío no devuelve ninguna) e `IdsExcluidos` (todas menos esas), todos opcionales (DEC-116). | Documentación (ESP-0009: ventas sin comprobante emitido, con `IdsExcluidos`; ESP-0010: importes de los comprobantes, con `Ids`) y Reportes (ESP-0021). |
+| `IVentas` | `ObtenerVenta(idVenta)` | `VentaDto` o nulo. | Documentación: comprobar que la venta existe al registrar (ESP-0009) y mostrar la del comprobante que se actualiza (ESP-0011). |
 | `IDevoluciones` (DEV) | `OrdenesPendientesDeRemesa(idLote)` | Lista de `OrdenPendienteDto`: `IdDevolucion`, `FechaCreacion`, `CantidadDevolver`. | Alertas impide eliminar una alerta si la remesa está en una orden pendiente (ESP-0016). |
 | `IReabastecimiento` (REA) | `ListaReabastecimiento()` | Lista de `ItemReabastecimientoDto`: `IdProducto`, `Origen` ('Automatico' o 'Manual'), `Prioridad` ('Normal' o 'Urgente'), `FechaInclusion` y `CantidadSugerida` (`MAX(stock_minimo − stock vendible, 0)`, calculada por REA sin persistirla; PEN-033, DEC-091). | Comparación de precios: solo los medicamentos pendientes (ESP-0050). |
 
