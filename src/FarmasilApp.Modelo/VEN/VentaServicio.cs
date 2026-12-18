@@ -8,7 +8,8 @@ namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
 /// Reglas de la pantalla de venta (ESP-0001): catálogo, remesa FEFO, método de pago, validación de cada línea y registro
-/// de la venta; y la consulta de las ventas registradas (ESP-0002). Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, y guarda la
+/// de la venta; y la consulta (ESP-0002), la actualización (ESP-0003) y la eliminación (ESP-0004) de las ventas
+/// registradas. Trabaja contra <see cref="ILotes"/>, <see cref="IPagos"/> e <see cref="IRestricciones"/>, y guarda la
 /// venta con <see cref="IVentasRepositorio"/>.
 /// </summary>
 /// <remarks>
@@ -24,6 +25,10 @@ namespace FarmasilApp.Modelo.VEN;
 /// <para><b>Consulta (ESP-0002).</b> <see cref="ConsultarVentas"/> lee con el repositorio propio de VEN, no con
 /// <see cref="IVentas"/>, que es para otros módulos; el medicamento y el lote de cada línea los da
 /// <see cref="ILotes.DatosRemesas"/> (DEC-110).</para>
+/// <para><b>Actualización (ESP-0003, DEC-118).</b> Usa los mismos pasos del alta, que reciben la
+/// <see cref="VentaEnEdicion"/>: lo que la venta ya tenía no se vuelve a validar como una venta nueva ni cambia de precio.
+/// Actualizar y eliminar son del Administrador y comprueban los comprobantes dos veces: al empezar, para avisar, y dentro
+/// de la transacción, que es la que decide.</para>
 /// </remarks>
 public sealed class VentaServicio
 {
@@ -66,6 +71,42 @@ public sealed class VentaServicio
     }
 
     /// <summary>
+    /// Catálogo mientras se actualiza una venta (DEC-118): los medicamentos vendibles y los que la venta ya tenía, aunque
+    /// hoy no tengan remesas vendibles. Los de la venta llevan el precio con que se vendieron y cuentan sus unidades como
+    /// disponibles. Uno que ya no es vendible viene sin acción terapéutica, que <see cref="ILotes"/> no da por remesa.
+    /// </summary>
+    public IReadOnlyList<MedicamentoVendibleDto> MedicamentosParaActualizar(VentaEnEdicion edicion)
+    {
+        ArgumentNullException.ThrowIfNull(edicion);
+        ExigirAcceso();
+
+        var vendibles = _lotes.MedicamentosVendibles();
+        var soloDeLaVenta = edicion.Lineas
+            .DistinctBy(linea => linea.IdProducto)
+            .Where(linea => vendibles.All(m => m.IdProducto != linea.IdProducto))
+            .Select(linea => new MedicamentoVendibleDto
+            {
+                IdProducto = linea.IdProducto,
+                Nombre = linea.NombreMedicamento,
+            });
+
+        return vendibles
+            .Concat(soloDeLaVenta)
+            .OrderBy(m => m.IdProducto)
+            .Select(m => edicion.Lineas.FirstOrDefault(linea => linea.IdProducto == m.IdProducto) is not { } original
+                ? m
+                : new MedicamentoVendibleDto
+                {
+                    IdProducto = m.IdProducto,
+                    Nombre = m.Nombre,
+                    AccionTerapeutica = m.AccionTerapeutica,
+                    PrecioVenta = original.PrecioUnitario,
+                    StockVendible = m.StockVendible + edicion.CantidadDeProducto(m.IdProducto),
+                })
+            .ToArray();
+    }
+
+    /// <summary>
     /// Aplica el filtro de ESP-0001 a un catálogo ya cargado: <paramref name="busqueda"/> filtra por nombre (contiene, sin
     /// distinguir mayúsculas) y <paramref name="accionTerapeutica"/> por categoría exacta; un criterio vacío no filtra.
     /// La pantalla lo usa para filtrar mientras se escribe sin volver a consultar a Lotes.
@@ -93,6 +134,40 @@ public sealed class VentaServicio
         return _lotes.SugerirFefo(idProducto);
     }
 
+    /// <summary>
+    /// Remesas que se ofrecen al actualizar una venta (DEC-118): las vendibles y las que la venta ya tenía, por
+    /// vencimiento. Cada una lleva el precio con que entraría en la venta, y las de la venta cuentan sus unidades como
+    /// disponibles; si ya no es vendible, solo esas.
+    /// </summary>
+    public IReadOnlyList<RemesaVendibleDto> RemesasParaActualizar(int idProducto, VentaEnEdicion edicion)
+    {
+        ArgumentNullException.ThrowIfNull(edicion);
+        ExigirAcceso();
+
+        var vendibles = _lotes.SugerirFefo(idProducto);
+        var soloDeLaVenta = edicion.Lineas
+            .Where(linea => linea.IdProducto == idProducto && vendibles.All(r => r.IdLote != linea.IdLote))
+            .Select(linea => linea.IdLote)
+            .ToArray();
+
+        return vendibles
+            .Concat(_lotes.DatosRemesas(soloDeLaVenta).Select(datos => new RemesaVendibleDto
+            {
+                IdLote = datos.IdLote,
+                IdProducto = datos.IdProducto,
+                NombreMedicamento = datos.NombreMedicamento,
+                NumeroLote = datos.NumeroLote,
+                FechaVencimiento = datos.FechaVencimiento,
+            }))
+            .OrderBy(remesa => remesa.FechaVencimiento)
+            .ThenBy(remesa => remesa.IdLote)
+            .Select(remesa => Copiar(
+                remesa,
+                edicion.PrecioDe(remesa.IdProducto, remesa.IdLote, remesa.PrecioVenta),
+                remesa.StockActual + edicion.CantidadDe(remesa.IdLote)))
+            .ToArray();
+    }
+
     /// <summary>Métodos de pago 'Activo' para <c>VEN-CMB-METODO-PAGO</c>.</summary>
     public IReadOnlyList<MetodoPagoDto> MetodosPagoActivos()
     {
@@ -101,12 +176,41 @@ public sealed class VentaServicio
     }
 
     /// <summary>
+    /// Métodos que se ofrecen al actualizar una venta: los activos y, si ya no lo está, el que la venta tiene, para poder
+    /// conservarlo (DEC-118). <see cref="IPagos"/> no da el nombre de un método inactivo.
+    /// </summary>
+    public IReadOnlyList<MetodoPagoDto> MetodosPagoParaActualizar(VentaEnEdicion edicion)
+    {
+        ArgumentNullException.ThrowIfNull(edicion);
+        var activos = MetodosPagoActivos();
+
+        return activos.Any(m => m.IdMetodoPago == edicion.IdMetodoPago)
+            ? activos
+            : activos
+                .Append(new MetodoPagoDto
+                {
+                    IdMetodoPago = edicion.IdMetodoPago,
+                    Nombre = MensajesVentas.MetodoPagoOriginalInactivo,
+                })
+                .ToArray();
+    }
+
+    /// <summary>
     /// ESP-0001, agregar producto. Valida en el orden de la especificación y agrega la línea al carrito, acumulando la
     /// cantidad si la remesa ya figura (DEC-036). Devuelve los avisos informativos de las restricciones, que no impiden la
     /// venta.
     /// </summary>
+    /// <param name="edicion">
+    /// La venta que se actualiza, o <c>null</c> en el alta. Lo que la venta ya tenía se puede volver a agregar sin exigir
+    /// que la remesa siga vendible; solo se valida lo que lo supera. Las restricciones bloqueantes se exigen si la
+    /// cantidad total del medicamento supera la que ya tenía (DEC-118).
+    /// </param>
     /// <exception cref="ReglaDeNegocioException">La línea se rechaza; el mensaje es el de <see cref="MensajesVentas"/> o el de la restricción.</exception>
-    public IReadOnlyList<string> AgregarLinea(CarritoVenta carrito, RemesaVendibleDto? remesa, int cantidad)
+    public IReadOnlyList<string> AgregarLinea(
+        CarritoVenta carrito,
+        RemesaVendibleDto? remesa,
+        int cantidad,
+        VentaEnEdicion? edicion = null)
     {
         ArgumentNullException.ThrowIfNull(carrito);
         ExigirAcceso();
@@ -125,32 +229,32 @@ public sealed class VentaServicio
         var datos = _lotes.DatosRemesas(new[] { remesa.IdLote }).FirstOrDefault()
             ?? throw new ReglaDeNegocioException(MensajesVentas.RemesaNoDisponible);
 
-        var cantidadTotal = cantidad + carrito.CantidadDe(remesa.IdLote);
-        if (cantidadTotal > datos.StockActual)
+        // Lo que la venta que se actualiza ya tenía de esta remesa está descontado de su stock.
+        var original = edicion?.CantidadDe(remesa.IdLote) ?? 0;
+        var adicional = cantidad + carrito.CantidadDe(remesa.IdLote) - original;
+        if (adicional > datos.StockActual)
         {
-            throw new ReglaDeNegocioException(string.Format(MensajesVentas.StockInsuficiente, datos.StockActual));
+            throw new ReglaDeNegocioException(string.Format(MensajesVentas.StockInsuficiente, datos.StockActual + original));
         }
 
-        // El medicamento descontinuado lo excluye ILotes al armar el catálogo y la remesa FEFO (DEC-033); aquí no se lee Inventario.
-        var hoy = DateOnly.FromDateTime(FechaHoraSistema());
-        if (datos.FechaVencimiento <= hoy)
+        if (adicional > 0)
         {
-            throw new ReglaDeNegocioException(MensajesVentas.RemesaVencida);
-        }
-
-        if (datos.EstadoLote != EstadoLote.Disponible)
-        {
-            throw new ReglaDeNegocioException(MensajesVentas.RemesaConAlerta);
+            ExigirVendible(datos, edicion);
         }
 
         var activas = _restricciones.RestriccionesActivas(remesa.IdProducto);
-        var bloqueantes = activas.Where(r => r.Tipo == TipoRestriccion.Bloqueante).ToArray();
-        if (bloqueantes.Length > 0)
+        var totalProducto = cantidad
+            + carrito.Lineas.Where(linea => linea.IdProducto == remesa.IdProducto).Sum(linea => linea.Cantidad);
+        if (edicion is null || totalProducto > edicion.CantidadDeProducto(remesa.IdProducto))
         {
-            throw new ReglaDeNegocioException(string.Join(Environment.NewLine, bloqueantes.Select(r => r.MotivoAdvertencia)));
+            ExigirSinBloqueantes(activas);
         }
 
-        carrito.Agregar(remesa, cantidad);
+        carrito.Agregar(
+            edicion is null
+                ? remesa
+                : Copiar(remesa, edicion.PrecioDe(remesa.IdProducto, remesa.IdLote, remesa.PrecioVenta), remesa.StockActual),
+            cantidad);
 
         return activas
             .Where(r => r.Tipo == TipoRestriccion.Informativa)
@@ -209,28 +313,225 @@ public sealed class VentaServicio
             // Las remesas se actualizan en orden de identificador (VP-01).
             foreach (var linea in lineas.OrderBy(linea => linea.IdLote))
             {
-                try
-                {
-                    _lotes.Descontar(linea.IdLote, linea.Cantidad);
-                }
-                catch (InvalidOperationException)
-                {
-                    // ILotes lanza InvalidOperationException cuando la remesa no existe o el stock no alcanza: se revierte todo.
-                    throw new ReglaDeNegocioException(MensajesVentas.RemesaYaNoDisponible(linea.NumeroLote));
-                }
+                Descontar(linea, linea.Cantidad);
             }
 
             return idVenta;
         });
     }
 
-    // DEC-108: una línea es vendible si su remesa sigue en SugerirFefo, que aplica el predicado de DEC-033, con stock
-    // suficiente para la suma de lo pedido de esa remesa. Se consulta una vez por medicamento.
-    private void VerificarVendibilidad(IReadOnlyList<LineaVenta> lineas)
+    /// <summary>
+    /// ESP-0003, primer paso: carga la venta para actualizarla, si no tiene un comprobante 'Emitido'.
+    /// </summary>
+    /// <exception cref="ReglaDeNegocioException">La venta tiene un comprobante emitido o ya no existe.</exception>
+    public VentaEnEdicion IniciarActualizacion(int idVenta)
     {
-        var pedidoPorRemesa = lineas
+        _sesion.ExigirRol(Rol.Administrador);
+        ExigirSinComprobanteEmitido(_repositorio.Comprobantes(idVenta));
+
+        return _lectura.ObtenerParaEditar(idVenta)
+            ?? throw new ReglaDeNegocioException(MensajesVentas.VentaCambiada);
+    }
+
+    /// <summary>
+    /// ESP-0003, guardar los cambios (DEC-118). Vuelve a validar lo que supera a la venta original y, en una sola
+    /// transacción, guarda el monto, el método de pago y las líneas, y ajusta cada remesa por la diferencia. La venta
+    /// conserva su fecha y su usuario.
+    /// </summary>
+    /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o el nuevo no está activo,
+    /// una remesa ya no se puede vender en esa cantidad, una restricción lo impide, la venta tiene un comprobante emitido
+    /// o cambió desde que se cargó. No se guarda nada.</exception>
+    public void ActualizarVenta(VentaEnEdicion edicion, CarritoVenta carrito, MetodoPagoDto? metodoPago)
+    {
+        ArgumentNullException.ThrowIfNull(edicion);
+        ArgumentNullException.ThrowIfNull(carrito);
+        _sesion.ExigirRol(Rol.Administrador);
+
+        var lineas = carrito.Lineas.ToArray();
+        if (lineas.Length == 0)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinDetalleActualizacion);
+        }
+
+        if (metodoPago is null)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinMetodoPago);
+        }
+
+        if (metodoPago.IdMetodoPago != edicion.IdMetodoPago
+            && _pagos.MetodosActivos().All(m => m.IdMetodoPago != metodoPago.IdMetodoPago))
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.MetodoPagoInactivo);
+        }
+
+        VerificarVendibilidad(lineas, edicion);
+        foreach (var producto in lineas.GroupBy(linea => linea.IdProducto))
+        {
+            if (producto.Sum(linea => linea.Cantidad) > edicion.CantidadDeProducto(producto.Key))
+            {
+                ExigirSinBloqueantes(_restricciones.RestriccionesActivas(producto.Key));
+            }
+        }
+
+        _repositorio.EjecutarTransaccion(unidad =>
+        {
+            LeerSinCambios(unidad, edicion.IdVenta, edicion.IdMetodoPago, edicion.Cargada.Lineas);
+            ExigirSinComprobanteEmitido(unidad.Comprobantes(edicion.IdVenta));
+
+            unidad.Actualizar(
+                edicion.IdVenta, lineas.Sum(linea => linea.Subtotal), metodoPago.IdMetodoPago, lineas);
+
+            // Las remesas de los dos detalles, una sola vez cada una y en orden de identificador (VP-01, DEC-118).
+            foreach (var remesa in edicion.Lineas.Concat(lineas).DistinctBy(linea => linea.IdLote).OrderBy(linea => linea.IdLote))
+            {
+                var nueva = lineas.FirstOrDefault(linea => linea.IdLote == remesa.IdLote)?.Cantidad ?? 0;
+                var diferencia = nueva - edicion.CantidadDe(remesa.IdLote);
+                if (diferencia > 0)
+                {
+                    Descontar(remesa, diferencia);
+                }
+                else if (diferencia < 0)
+                {
+                    _lotes.Restituir(remesa.IdLote, -diferencia);
+                }
+            }
+
+            return edicion.IdVenta;
+        });
+    }
+
+    /// <summary>ESP-0004: comprueba que la venta se pueda eliminar, antes de pedir la confirmación. No modifica nada.</summary>
+    /// <exception cref="ReglaDeNegocioException">La venta tiene algún comprobante, emitido o anulado (DEC-013).</exception>
+    public void VerificarEliminacion(int idVenta)
+    {
+        _sesion.ExigirRol(Rol.Administrador);
+        ExigirSinComprobantes(_repositorio.Comprobantes(idVenta));
+    }
+
+    /// <summary>
+    /// ESP-0004, ya confirmada: en una sola transacción, restituye el stock de cada remesa y elimina el detalle y la
+    /// cabecera. <paramref name="venta"/> es la venta tal como se mostró.
+    /// </summary>
+    /// <exception cref="ReglaDeNegocioException">La venta tiene algún comprobante o cambió desde que se mostró. No se
+    /// elimina nada.</exception>
+    public void EliminarVenta(VentaDto venta)
+    {
+        ArgumentNullException.ThrowIfNull(venta);
+        _sesion.ExigirRol(Rol.Administrador);
+
+        _repositorio.EjecutarTransaccion(unidad =>
+        {
+            var actual = LeerSinCambios(
+                unidad,
+                venta.IdVenta,
+                venta.IdMetodoPago,
+                venta.Detalle.Select(linea => new LineaGuardada(linea.IdLote, linea.Cantidad, linea.PrecioUnitario)));
+            ExigirSinComprobantes(unidad.Comprobantes(venta.IdVenta));
+
+            foreach (var linea in actual.Lineas.OrderBy(linea => linea.IdLote))
+            {
+                _lotes.Restituir(linea.IdLote, linea.Cantidad);
+            }
+
+            unidad.Eliminar(venta.IdVenta);
+            return venta.IdVenta;
+        });
+    }
+
+    // DEC-118: lo que se validó o se confirmó en pantalla tiene que ser lo mismo que se escribe.
+    private static VentaGuardada LeerSinCambios(
+        IVentasUnidadTrabajo unidad,
+        int idVenta,
+        int idMetodoPago,
+        IEnumerable<LineaGuardada> lineas)
+    {
+        return unidad.LeerParaCambiar(idVenta) is { } actual && actual.Coincide(idMetodoPago, lineas)
+            ? actual
+            : throw new ReglaDeNegocioException(MensajesVentas.VentaCambiada);
+    }
+
+    private static void ExigirSinComprobanteEmitido(ComprobantesDeVenta comprobantes)
+    {
+        if (comprobantes == ComprobantesDeVenta.Emitido)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.ComprobanteEmitido);
+        }
+    }
+
+    private static void ExigirSinComprobantes(ComprobantesDeVenta comprobantes)
+    {
+        if (comprobantes != ComprobantesDeVenta.Ninguno)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.ComprobanteAsociado);
+        }
+    }
+
+    private void ExigirVendible(DatosRemesaDto datos, VentaEnEdicion? edicion)
+    {
+        var hoy = DateOnly.FromDateTime(FechaHoraSistema());
+        if (datos.FechaVencimiento <= hoy)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.RemesaVencida);
+        }
+
+        if (datos.EstadoLote != EstadoLote.Disponible)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.RemesaConAlerta);
+        }
+
+        // En el alta, ILotes ya excluye el medicamento descontinuado del catálogo y de la remesa FEFO (DEC-033). Al
+        // actualizar, las remesas de la venta se ofrecen sin ese filtro; aquí no se lee Inventario.
+        if (edicion is not null && _lotes.SugerirFefo(datos.IdProducto).All(r => r.IdLote != datos.IdLote))
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.MedicamentoDescontinuado);
+        }
+    }
+
+    private static void ExigirSinBloqueantes(IEnumerable<RestriccionDto> activas)
+    {
+        var bloqueantes = activas.Where(r => r.Tipo == TipoRestriccion.Bloqueante).ToArray();
+        if (bloqueantes.Length > 0)
+        {
+            throw new ReglaDeNegocioException(string.Join(Environment.NewLine, bloqueantes.Select(r => r.MotivoAdvertencia)));
+        }
+    }
+
+    private void Descontar(LineaVenta linea, int cantidad)
+    {
+        try
+        {
+            _lotes.Descontar(linea.IdLote, cantidad);
+        }
+        catch (InvalidOperationException)
+        {
+            // ILotes lanza InvalidOperationException cuando la remesa no existe o el stock no alcanza: se revierte todo.
+            throw new ReglaDeNegocioException(MensajesVentas.RemesaYaNoDisponible(linea.NumeroLote));
+        }
+    }
+
+    private static RemesaVendibleDto Copiar(RemesaVendibleDto remesa, decimal precio, int stock) => new()
+    {
+        IdLote = remesa.IdLote,
+        IdProducto = remesa.IdProducto,
+        NombreMedicamento = remesa.NombreMedicamento,
+        PrecioVenta = precio,
+        NumeroLote = remesa.NumeroLote,
+        FechaVencimiento = remesa.FechaVencimiento,
+        StockActual = stock,
+    };
+
+    // DEC-108: una línea es vendible si su remesa sigue en SugerirFefo, que aplica el predicado de DEC-033, con stock
+    // suficiente para la suma de lo pedido de esa remesa. Se consulta una vez por medicamento. Al actualizar una venta solo
+    // se verifica lo que supera a la cantidad original de la remesa (DEC-118).
+    private void VerificarVendibilidad(IReadOnlyList<LineaVenta> detalle, VentaEnEdicion? edicion = null)
+    {
+        var pedidoPorRemesa = detalle
             .GroupBy(linea => linea.IdLote)
-            .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(linea => linea.Cantidad));
+            .ToDictionary(
+                grupo => grupo.Key,
+                grupo => grupo.Sum(linea => linea.Cantidad) - (edicion?.CantidadDe(grupo.Key) ?? 0));
+
+        var lineas = detalle.Where(linea => pedidoPorRemesa[linea.IdLote] > 0).ToArray();
 
         var vendiblesPorProducto = lineas
             .Select(linea => linea.IdProducto)

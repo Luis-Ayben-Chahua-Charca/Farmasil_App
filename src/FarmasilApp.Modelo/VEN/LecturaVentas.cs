@@ -60,6 +60,30 @@ internal sealed class LecturaVentas
         return venta is null ? null : Convertir(venta, Remesas(new[] { venta }));
     }
 
+    /// <summary>Venta con ese identificador lista para actualizarse (ESP-0003), o <c>null</c> si no existe.</summary>
+    public VentaEnEdicion? ObtenerParaEditar(int idVenta)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idVenta);
+
+        if (_repositorio.Obtener(idVenta) is not { } venta)
+        {
+            return null;
+        }
+
+        var remesas = Remesas(new[] { venta });
+        return new VentaEnEdicion(venta, venta.Lineas
+            .Select(linea => new LineaVenta
+            {
+                IdLote = linea.IdLote,
+                IdProducto = remesas[linea.IdLote].IdProducto,
+                NombreMedicamento = remesas[linea.IdLote].NombreMedicamento,
+                NumeroLote = remesas[linea.IdLote].NumeroLote,
+                Cantidad = linea.Cantidad,
+                PrecioUnitario = linea.PrecioUnitario,
+            })
+            .ToArray());
+    }
+
     /// <summary>Medicamentos con alguna venta registrada, por nombre (opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>).</summary>
     public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas()
     {

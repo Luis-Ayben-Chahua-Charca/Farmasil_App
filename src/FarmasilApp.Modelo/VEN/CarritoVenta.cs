@@ -3,7 +3,8 @@ using FarmasilApp.Modelo.LOT;
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Detalle de la venta en curso (ESP-0001, <c>VEN-TBL-DETALLE-VENTA</c>). Vive en memoria: salir de la pantalla lo
+/// Detalle de la venta en curso (ESP-0001) o de la que se actualiza (ESP-0003), el de <c>VEN-TBL-DETALLE-VENTA</c>.
+/// Vive en memoria: salir de la pantalla lo
 /// descarta (DEC-067) y no escribe en ninguna tabla.
 /// </summary>
 /// <remarks>
@@ -77,4 +78,12 @@ public sealed class CarritoVenta
     }
 
     public void Vaciar() => _lineas.Clear();
+
+    /// <summary>Reemplaza el detalle por las líneas de una venta registrada, con su precio (ESP-0003).</summary>
+    public void Cargar(IEnumerable<LineaVenta> lineas)
+    {
+        ArgumentNullException.ThrowIfNull(lineas);
+        _lineas.Clear();
+        _lineas.AddRange(lineas);
+    }
 }

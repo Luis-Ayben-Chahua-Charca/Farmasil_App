@@ -1,12 +1,12 @@
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Textos de la pantalla de venta (ESP-0001) y de su consulta (ESP-0002). Son constantes públicas para que la VistaModelo y las pruebas usen
+/// Textos de la pantalla de venta (ESP-0001), de la consulta (ESP-0002), la actualización (ESP-0003) y la eliminación (ESP-0004) de las ventas registradas. Son constantes públicas para que la VistaModelo y las pruebas usen
 /// exactamente el mismo texto (DEC-072).
 /// </summary>
 /// <remarks>
 /// Los textos con referencia a la ESP son literales de la especificación y no se cambian sin cambiarla. Los demás no los
-/// fija ninguna especificación y se listan en la descripción del PR del #89 para su aprobación.
+/// fija ninguna especificación y se listan, para su aprobación, en la descripción del PR que los agrega (#89, #111).
 /// </remarks>
 public static class MensajesVentas
 {
@@ -72,4 +72,51 @@ public static class MensajesVentas
 
     /// <summary>Error técnico al consultar las ventas registradas. Texto no fijado por la ESP.</summary>
     public const string ErrorConsulta = "No se pudo consultar las ventas. Inténtelo nuevamente.";
+
+    /// <summary>ESP-0001, medicamento descontinuado. En el alta no se llega a ofrecer; al actualizar, sí (DEC-118).</summary>
+    public const string MedicamentoDescontinuado = "El medicamento está descontinuado";
+
+    /// <summary>ESP-0003, venta con comprobante 'Emitido'.</summary>
+    public const string ComprobanteEmitido =
+        "La venta tiene comprobante emitido. Anule el comprobante antes de modificarla";
+
+    /// <summary>ESP-0003, venta actualizada.</summary>
+    public const string VentaActualizada = "Venta actualizada correctamente";
+
+    /// <summary>ESP-0003: no se empieza a actualizar si la venta en curso tiene líneas (DEC-118).</summary>
+    public const string VentaEnCursoConLineas =
+        "Hay una venta en curso con productos. Regístrela o quite sus líneas antes de actualizar otra venta.";
+
+    /// <summary>ESP-0003: <c>VALIDAR detalleNuevo &lt;&gt; VACIA</c>. Texto no fijado por la ESP.</summary>
+    public const string SinDetalleActualizacion =
+        "La venta debe conservar al menos un producto. Si desea quitarla completa, use «Eliminar venta».";
+
+    /// <summary>Otra operación cambió o eliminó la venta después de cargarla: no se guarda nada (DEC-118).</summary>
+    public const string VentaCambiada = "La venta cambió o ya no existe. Consúltela nuevamente.";
+
+    /// <summary>Opción de <c>VEN-CMB-METODO-PAGO</c> cuando el método de la venta ya está 'Inactivo' (DEC-118).</summary>
+    public const string MetodoPagoOriginalInactivo = "Método actual (inactivo)";
+
+    /// <summary><c>VEN-LBL-VENTA-EN-EDICION</c>; {0} es el código visible de la venta (DEC-118).</summary>
+    public const string VentaEnEdicion = "Actualizando la venta {0}";
+
+    /// <summary>Por qué no se puede actualizar ni eliminar otra venta mientras se edita una (DEC-118).</summary>
+    public const string EdicionEnCurso = "Guarde o descarte primero la actualización en curso.";
+
+    /// <summary>Error técnico al cargar o guardar la actualización. Texto no fijado por la ESP.</summary>
+    public const string ErrorActualizacion = "No se pudo actualizar la venta. Inténtelo nuevamente.";
+
+    /// <summary>ESP-0004, venta con algún comprobante, aunque esté 'Anulado' (DEC-013).</summary>
+    public const string ComprobanteAsociado =
+        "La venta tiene un comprobante tributario asociado y no puede eliminarse. Si requiere corrección, anule el comprobante y actualice la venta";
+
+    /// <summary>ESP-0004, <c>VEN-TXT-MSJ</c>.</summary>
+    public const string ConfirmarEliminacion =
+        "¿Está seguro de eliminar este registro de venta? El stock de los productos será restituido.";
+
+    /// <summary>ESP-0004, venta eliminada.</summary>
+    public const string VentaEliminada = "Venta eliminada correctamente";
+
+    /// <summary>Error técnico al eliminar. Texto no fijado por la ESP.</summary>
+    public const string ErrorEliminacion = "No se pudo eliminar la venta. Inténtelo nuevamente.";
 }

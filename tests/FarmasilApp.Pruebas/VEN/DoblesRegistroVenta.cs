@@ -5,8 +5,8 @@ namespace FarmasilApp.Pruebas.VEN;
 
 /// <summary>
 /// Doble de <see cref="IVentasRepositorio"/> que imita la transacción: la venta queda en <see cref="Confirmadas"/> solo si
-/// la operación termina sin excepción; si lanza, se cuenta en <see cref="Revertidas"/> y no queda nada. Para la lectura
-/// (ESP-0002, <see cref="IVentas"/>) devuelve <see cref="Guardadas"/>, a las que se suman las ventas confirmadas.
+/// la operación termina sin excepción; si lanza, se cuenta en <see cref="Revertidas"/> y no queda nada. Lo mismo con los
+/// cambios y las eliminaciones de una venta de <see cref="Guardadas"/> (ESP-0003, ESP-0004). Para la lectura (ESP-0002, <see cref="IVentas"/>) devuelve <see cref="Guardadas"/>, a las que se suman las ventas confirmadas.
 /// </summary>
 internal sealed class RepositorioVentasFalso : IVentasRepositorio
 {
@@ -23,6 +23,20 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
 
     /// <summary>Ventas que ya están en la base, como las de <c>database/002_datos_prueba.sql</c>.</summary>
     public List<VentaGuardada> Guardadas { get; } = new();
+
+    /// <summary>Comprobantes de cada venta; la que no figura no tiene ninguno (H1).</summary>
+    public Dictionary<int, ComprobantesDeVenta> ComprobantesPorVenta { get; } = new();
+
+    /// <summary>
+    /// Se ejecuta al empezar la transacción, antes que la operación: lo que otra persona cambió mientras se editaba.
+    /// </summary>
+    public Action? AlAbrirTransaccion { get; set; }
+
+    public ComprobantesDeVenta Comprobantes(int idVenta)
+    {
+        ExigirLectura();
+        return ComprobantesPorVenta.GetValueOrDefault(idVenta);
+    }
 
     /// <summary>Intervalos pedidos a <see cref="Consultar"/>.</summary>
     public List<(DateTime? Desde, DateTime? Hasta)> Consultas { get; } = new();
@@ -84,10 +98,12 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
         ArgumentNullException.ThrowIfNull(operacion);
         Transacciones++;
 
+        AlAbrirTransaccion?.Invoke();
         var unidad = new Unidad(this);
         try
         {
             var resultado = operacion(unidad);
+            unidad.Cambios?.Invoke();
             if (unidad.Registrada is { } registrada)
             {
                 Confirmadas.Add(registrada);
@@ -116,6 +132,27 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
         public Unidad(RepositorioVentasFalso dueno) => _dueno = dueno;
 
         public (int, NuevaVenta)? Registrada { get; private set; }
+
+        /// <summary>Lo que la transacción deja hecho al confirmarse.</summary>
+        public Action? Cambios { get; private set; }
+
+        public VentaGuardada? LeerParaCambiar(int idVenta) => _dueno.Obtener(idVenta);
+
+        public ComprobantesDeVenta Comprobantes(int idVenta) => _dueno.Comprobantes(idVenta);
+
+        public void Actualizar(int idVenta, decimal montoTotal, int idMetodoPago, IReadOnlyList<LineaVenta> lineas) =>
+            Cambios = () =>
+            {
+                var indice = _dueno.Guardadas.FindIndex(venta => venta.IdVenta == idVenta);
+                _dueno.Guardadas[indice] = _dueno.Guardadas[indice] with
+                {
+                    MontoTotal = montoTotal,
+                    IdMetodoPago = idMetodoPago,
+                    Lineas = lineas.Select(l => new LineaGuardada(l.IdLote, l.Cantidad, l.PrecioUnitario)).ToArray(),
+                };
+            };
+
+        public void Eliminar(int idVenta) => Cambios = () => _dueno.Guardadas.RemoveAll(venta => venta.IdVenta == idVenta);
 
         public int Registrar(NuevaVenta venta)
         {
@@ -153,6 +190,8 @@ internal sealed class LotesVentaFalso : ILotes
     public List<int> ProductosConsultados { get; } = new();
 
     public List<(int IdLote, int Cantidad)> Descuentos { get; } = new();
+
+    public List<(int IdLote, int Cantidad)> Restituciones { get; } = new();
 
     public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => _base.MedicamentosVendibles();
 
@@ -204,7 +243,7 @@ internal sealed class LotesVentaFalso : ILotes
         Descuentos.Add((idLote, cantidad));
     }
 
-    public void Restituir(int idLote, int cantidad) => _base.Restituir(idLote, cantidad);
+    public void Restituir(int idLote, int cantidad) => Restituciones.Add((idLote, cantidad));
 
     public void Bloquear(int idLote) => _base.Bloquear(idLote);
 
