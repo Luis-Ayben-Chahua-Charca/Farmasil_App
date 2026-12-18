@@ -1,0 +1,167 @@
+<UserControl x:Class="FarmasilApp.Vista.REA.ReabastecimientoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
+             MinWidth="760"
+             MinHeight="540"
+             comun:ComandoAlCargar.Command="{Binding BuscarCommand}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="Panel de reabastecimiento" FontSize="28" FontWeight="Bold"/>
+            <TextBlock Text="Medicamentos por reponer según su stock vendible y su stock mínimo"
+                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                <TextBlock Text="Medicamento"/>
+                <comun:BusquedaComun AutomationProperties.AutomationId="REA-SRH-PRODUCTO"
+                                     Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Buscar medicamento..."
+                                     Style="{StaticResource EstiloBusquedaComun}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                <TextBlock Text="Prioridad"/>
+                <comun:FiltroComun AutomationProperties.AutomationId="REA-CMB-FILTRO-PRIORIDAD"
+                                   ItemsSource="{Binding PrioridadesFiltro}"
+                                   SelectedItem="{Binding PrioridadFiltro}"
+                                   Style="{StaticResource EstiloFiltroComun}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                <TextBlock Text="Origen"/>
+                <comun:FiltroComun AutomationProperties.AutomationId="REA-CMB-FILTRO-ORIGEN"
+                                   ItemsSource="{Binding OrigenesFiltro}"
+                                   SelectedItem="{Binding OrigenFiltro}"
+                                   Style="{StaticResource EstiloFiltroComun}"/>
+            </StackPanel>
+
+            <Button Grid.Column="3"
+                    AutomationProperties.AutomationId="REA-BTN-LEER-ITEM"
+                    Content="Buscar"
+                    Command="{Binding BuscarCommand}"
+                    Height="32"
+                    MinWidth="90"
+                    Margin="0,22,0,0"
+                    Padding="12,0"/>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.6*"/>
+                <ColumnDefinition Width="*" MinWidth="230"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <DataGrid AutomationProperties.AutomationId="REA-TBL-LISTA-REABASTECIMIENTO"
+                          ItemsSource="{Binding Items}"
+                          SelectedItem="{Binding Seleccionado, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          MinHeight="150" MaxHeight="420">
+                    <!-- Los urgentes, en rojo (ESP-0046). -->
+                    <DataGrid.RowStyle>
+                        <Style TargetType="{x:Type DataGridRow}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Prioridad}" Value="Urgente">
+                                    <Setter Property="Foreground" Value="#991B1B"/>
+                                    <Setter Property="Background" Value="#FEE2E2"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
+                        <DataGridTextColumn Header="Stock vendible" Binding="{Binding StockVendible}" Width="Auto"/>
+                        <DataGridTextColumn Header="Stock mínimo" Binding="{Binding StockMinimo}" Width="Auto"/>
+                        <DataGridTextColumn Header="Sugerido" Binding="{Binding CantidadSugerida}" Width="Auto"/>
+                        <DataGridTextColumn Header="Prioridad"
+                                            Binding="{Binding Prioridad, Converter={StaticResource EtiquetaDominio}}" Width="75"/>
+                        <DataGridTextColumn Header="Origen"
+                                            Binding="{Binding Origen, Converter={StaticResource EtiquetaDominio}}" Width="80"/>
+                        <DataGridTextColumn Header="Inclusión"
+                                            Binding="{Binding FechaInclusion, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                                            Width="85"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,10,0,0">
+                    <Button AutomationProperties.AutomationId="REA-BTN-CREAR-ITEM"
+                            Content="Registrar en lista" Command="{Binding CrearCommand}"
+                            Margin="0,0,8,8" Padding="12,5"/>
+                    <Button AutomationProperties.AutomationId="REA-BTN-ACTUALIZAR-ITEM"
+                            Content="Actualizar ítem" Command="{Binding ActualizarCommand}"
+                            Margin="0,0,8,8" Padding="12,5"/>
+                    <Button AutomationProperties.AutomationId="REA-BTN-CONFIRMAR-ACTUALIZACION"
+                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
+                            Command="{Binding ConfirmarActualizacionCommand}"
+                            Margin="0,0,8,8"/>
+                    <Button AutomationProperties.AutomationId="REA-BTN-ELIMINAR-ITEM"
+                            Content="Eliminar de la lista" Command="{Binding EliminarCommand}"
+                            Margin="0,0,8,8" Padding="12,5"/>
+                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                    <Button AutomationProperties.AutomationId="REA-BTN-LIMPIAR-ITEM"
+                            Style="{StaticResource EstiloBotonLimpiar}"
+                            Command="{Binding LimpiarCommand}"
+                            Margin="0,0,8,8" Padding="12,5"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <Border Grid.Column="1" Style="{StaticResource EstiloFicha}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Ficha del ítem" Style="{StaticResource EstiloTituloFicha}"/>
+
+                    <TextBlock Text="Medicamento"/>
+                    <ComboBox AutomationProperties.AutomationId="REA-CMB-PRODUCTO"
+                              ItemsSource="{Binding Medicamentos}"
+                              SelectedItem="{Binding MedicamentoFicha}"
+                              DisplayMemberPath="Nombre"
+                              IsEnabled="{Binding Ficha.PuedeCrear}"
+                              Margin="0,5,0,10"/>
+
+                    <TextBlock Text="Prioridad"/>
+                    <ComboBox AutomationProperties.AutomationId="REA-CMB-PRIORIDAD"
+                              ItemsSource="{Binding Prioridades}"
+                              SelectedItem="{Binding PrioridadFicha}"
+                              IsEnabled="{Binding Ficha.Editable}"
+                              Margin="0,5,0,10"/>
+
+                    <TextBlock Text="Cantidad sugerida"/>
+                    <TextBox AutomationProperties.AutomationId="REA-NUM-CANTIDAD-SUGERIDA"
+                             Text="{Binding CantidadSugerida, Mode=OneWay}"
+                             IsReadOnly="True" IsTabStop="False" Margin="0,5,0,10"/>
+
+                    <TextBlock Text="Fecha de inclusión"/>
+                    <TextBlock AutomationProperties.AutomationId="REA-LBL-FECHA-INCLUSION"
+                               Text="{Binding FechaInclusion, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                               FontWeight="SemiBold" Margin="0,3,0,10"/>
+
+                    <TextBlock Text="Origen"/>
+                    <TextBlock AutomationProperties.AutomationId="REA-LBL-ORIGEN"
+                               Text="{Binding Origen, Converter={StaticResource EtiquetaDominio}}"
+                               FontWeight="SemiBold" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

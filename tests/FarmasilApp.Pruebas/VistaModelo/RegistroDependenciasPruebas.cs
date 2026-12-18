@@ -25,6 +25,7 @@ using FarmasilApp.VistaModelo.LOT;
 using FarmasilApp.VistaModelo.Principal;
 using FarmasilApp.VistaModelo.PAG;
 using FarmasilApp.VistaModelo.PRV;
+using FarmasilApp.VistaModelo.REA;
 using FarmasilApp.VistaModelo.RES;
 using FarmasilApp.VistaModelo.USR;
 using FarmasilApp.VistaModelo.VEN;
@@ -81,6 +82,7 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<ProveedoresViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<DevolucionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<UsuariosViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<ReabastecimientoViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<VentaViewModel>());
     }
 
@@ -103,7 +105,8 @@ public class RegistroDependenciasPruebas
     "Restricciones de venta",
     "Usuarios",
     "Proveedores",
-    "Devoluciones a proveedores"
+    "Devoluciones a proveedores",
+    "Reabastecimiento"
     },
     modulos);
     }
@@ -125,12 +128,13 @@ public class RegistroDependenciasPruebas
             [typeof(UsuariosViewModel)] = "USR",
             [typeof(ProveedoresViewModel)] = "PRV",
             [typeof(DevolucionesViewModel)] = "DEV",
+            [typeof(ReabastecimientoViewModel)] = "REA",
         };
         using var proveedor = CrearProveedor();
 
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
 
-        Assert.Equal(10, modulos.Length);
+        Assert.Equal(11, modulos.Length);
         Assert.All(modulos, modulo =>
         {
             Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);

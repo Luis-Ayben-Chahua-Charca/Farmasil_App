@@ -14,6 +14,8 @@
                     xmlns:vistaPag="clr-namespace:FarmasilApp.Vista.PAG"
                     xmlns:vmPrv="clr-namespace:FarmasilApp.VistaModelo.PRV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaPrv="clr-namespace:FarmasilApp.Vista.PRV"
+                    xmlns:vmRea="clr-namespace:FarmasilApp.VistaModelo.REA;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaRea="clr-namespace:FarmasilApp.Vista.REA"
                     xmlns:vmRes="clr-namespace:FarmasilApp.VistaModelo.RES;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaRes="clr-namespace:FarmasilApp.Vista.RES"
                     xmlns:vmUsr="clr-namespace:FarmasilApp.VistaModelo.USR;assembly=FarmasilApp.VistaModelo"
@@ -54,6 +56,11 @@
     <!-- Consulta de Proveedores (ESP-0038). -->
     <DataTemplate DataType="{x:Type vmPrv:ProveedoresViewModel}">
         <vistaPrv:ProveedoresView />
+    </DataTemplate>
+
+    <!-- Lista de reabastecimiento (ESP-0045 a ESP-0048, Issue #119). -->
+    <DataTemplate DataType="{x:Type vmRea:ReabastecimientoViewModel}">
+        <vistaRea:ReabastecimientoView />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vmRes:RestriccionesViewModel}">
