@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.Globalization;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
@@ -189,6 +190,112 @@ public class InventarioViewModelPruebas
         Assert.StartsWith(
             "No se pudieron cargar los filtros del inventario.",
             vistaModelo.Mensaje);
+    }
+
+    /// <summary>OBS-003: guardar recarga los combos de filtro y la consulta conserva lo que se estaba filtrando.</summary>
+    [Theory]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-002")]
+    [InlineData("crear")]
+    [InlineData("actualizar")]
+    [InlineData("baja")]
+    public async Task TrasGuardarSeConservanLaBusquedaYLosFiltros(string operacion)
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        repositorio.IdsDeProveedor.AddRange(new[] { 1, 3 });
+        repositorio.Acciones.AddRange(new[] { "Analgésico", "Antibiótico" });
+        var vistaModelo = Crear(repositorio);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        VaciarSeleccionAlRecargar(vistaModelo);
+        vistaModelo.Busqueda = "para";
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores.Single(p => p.IdProveedor == 3);
+        vistaModelo.AccionTerapeuticaSeleccionada = "Antibiótico";
+
+        await Guardar(vistaModelo, operacion);
+
+        Assert.Equal("para", vistaModelo.Busqueda);
+        Assert.Equal(3, vistaModelo.ProveedorSeleccionado?.IdProveedor);
+        Assert.Contains(vistaModelo.ProveedorSeleccionado, vistaModelo.Proveedores);
+        Assert.Equal("Antibiótico", vistaModelo.AccionTerapeuticaSeleccionada);
+        Assert.Equal(("para", 3, "Antibiótico"), repositorio.UltimaConsulta);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-002")]
+    public async Task SiElValorFiltradoDejaDeExistirElFiltroVuelveATodos()
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        repositorio.IdsDeProveedor.AddRange(new[] { 1, 3 });
+        repositorio.Acciones.Add("Antibiótico");
+        var vistaModelo = Crear(repositorio);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        VaciarSeleccionAlRecargar(vistaModelo);
+        vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores.Single(p => p.IdProveedor == 3);
+        vistaModelo.AccionTerapeuticaSeleccionada = "Antibiótico";
+        repositorio.IdsDeProveedor.Remove(3);
+        repositorio.Acciones.Clear();
+
+        await Guardar(vistaModelo, "baja");
+
+        Assert.Same(ProveedorFiltro.Todos, vistaModelo.ProveedorSeleccionado);
+        Assert.Equal("Todos", vistaModelo.AccionTerapeuticaSeleccionada);
+    }
+
+    /// <summary>Imita al ComboBox de WPF, que pierde su selección cuando se vacía la lista enlazada.</summary>
+    private static void VaciarSeleccionAlRecargar(InventarioViewModel vistaModelo)
+    {
+        vistaModelo.Proveedores.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                vistaModelo.ProveedorSeleccionado = null;
+            }
+        };
+        vistaModelo.AccionesTerapeuticas.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                vistaModelo.AccionTerapeuticaSeleccionada = null!;
+            }
+        };
+    }
+
+    private static async Task Guardar(InventarioViewModel vistaModelo, string operacion)
+    {
+        if (operacion != "crear")
+        {
+            vistaModelo.ProductoSeleccionado = new ProductoInventario
+            {
+                IdProducto = 8,
+                Nombre = "Producto de prueba",
+                AccionTerapeutica = "Prueba",
+                PrecioVenta = 5.50m,
+                EstadoProducto = "Disponible",
+                IdProveedor = 1,
+                StockMinimo = 2,
+                StockFisico = 0
+            };
+        }
+
+        switch (operacion)
+        {
+            case "crear":
+                vistaModelo.NombreProducto = "Producto de prueba";
+                vistaModelo.AccionTerapeuticaFicha = "Prueba";
+                vistaModelo.PrecioVentaTexto = "5.50";
+                vistaModelo.ProveedorFicha = vistaModelo.ProveedoresActivos.First();
+                vistaModelo.StockMinimoTexto = "2";
+                await vistaModelo.CrearCommand.ExecuteAsync();
+                break;
+            case "actualizar":
+                vistaModelo.ActualizarCommand.Execute(null);
+                await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+                break;
+            default:
+                await vistaModelo.EliminarCommand.ExecuteAsync();
+                break;
+        }
     }
 
     [Fact]

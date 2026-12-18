@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 21.00 |
+| Versión | 22.00 |
 | Fecha | 17/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -31,6 +31,7 @@
 | 19.00 | 17/12/2026 | Issue #138: se cierran como Descartado OBS-018, OBS-019, OBS-023, OBS-025 y OBS-027. Son de forma de PR ya fusionados (rama, commits y cuerpo del PR) y no afectan al código ni al producto; corregirlas ya no aporta valor. |
 | 20.00 | 17/12/2026 | Issue #258: se cierran como Corregido OBS-001, OBS-005, OBS-011 y OBS-034. OBS-034 se resuelve con DEC-112. |
 | 21.00 | 17/12/2026 | Issue #260: OBS-010, ampliada a PAG, RES, DOC, VEN, LOT y ALV, se cierra como Corregido (DEC-111). También OBS-015, porque el issue elimina el texto que observaba. |
+| 22.00 | 17/12/2026 | Issue #253: OBS-003 se cierra como Corregido; Inventario conserva los filtros de la consulta después de guardar. |
 
 ## 1. Para qué existe
 
@@ -75,7 +76,6 @@ No sustituye a otros documentos:
 | Código | Observación | Módulo | Tipo | Gravedad | Estado | PR de origen | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | OBS-002 | El SQL de `InventarioRepositorio` no tiene pruebas automáticas; solo lo cubren las manuales. | INV | Cobertura | Media | En issue | #182 | #94 | #257 |
-| OBS-003 | Los filtros de la consulta se reinician después de cada alta, actualización o baja, y la persona pierde el contexto de lo que estaba mirando. | INV | Diseño | Baja | En issue | #182 | #93 | #253 |
 | OBS-006 | En el PNG de `ART-MKP-RES-0001` la tabla de restricciones desborda la tarjeta por la derecha y la columna «Estado» queda cortada. | RES | Documento | Baja | En issue | #185 | #92 | #255 |
 | OBS-007 | La fila de ESP-0030 en el plan de pruebas 09 sigue diciendo «seleccionar medicamento, consultar…» y no menciona la búsqueda ni los filtros nuevos. | RES | Documento | Baja | En issue | #185 | ESP-0030, DEC-082, #102, #104 | #255 |
 | OBS-008 | ESP-0030 no valida el valor de los filtros de tipo y estado; la ESP-0038 de PRV sí valida `estadoFiltro`. Son combos cerrados, de riesgo bajo. | RES | Documento | Baja | En issue | #185 | ESP-0030, ESP-0038, DEC-079 | #255 |
@@ -111,6 +111,7 @@ No sustituye a otros documentos:
 | Código | Observación | Estado | Cerrado | PR o razón |
 | --- | --- | --- | --- | --- |
 | OBS-001 | `MotivoAccionesAdministrador` no notifica cambios: si la sesión cambia con la pantalla abierta, el `ToolTip` y la habilitación de los botones conservan el rol anterior. Hoy no se manifiesta porque las vistas se crean al abrir el módulo. | Corregido | 17/12/2026 | PR del #258: probado que al cambiar de sesión el módulo se crea de nuevo y el motivo corresponde al rol nuevo, en los siete módulos que lo tienen (`CambioDeSesionPruebas`); el porqué queda escrito en `NavegacionServicio` |
+| OBS-003 | Los filtros de la consulta se reinician después de cada alta, actualización o baja, y la persona pierde el contexto de lo que estaba mirando. | Corregido | 17/12/2026 | PR del #253; Inventario repone el proveedor y la acción terapéutica elegidos |
 | OBS-004 | No había un botón para volver a la ficha en blanco de Inventario después de seleccionar un producto. | Corregido | 16/12/2026 | PR del #228; `INV-BTN-LIMPIAR-PRODUCTO` (DEC-097) |
 | OBS-005 | `VerificarBaja` y `DarDeBaja` no son atómicas: una orden de devolución pendiente creada entre las dos no se detectaría. Riesgo bajo. Si se decide cerrarlo, va como `PEN`. | Corregido | 17/12/2026 | PR del #258: `ProveedoresRepositorio.DarDeBaja` vuelve a verificar las órdenes pendientes dentro de su transacción, con UPDLOCK y HOLDLOCK, y devuelve `TieneOrdenesPendientes` |
 | OBS-010 | «Administrador o Técnico» se comprobaba de una manera distinta en PAG, RES, DOC, VEN, LOT y ALV: en unos llamando a `ExigirRol` según el rol de la sesión y en otros comparando el rol a mano, con un texto propio. Se registró solo para PAG; al revisarla se amplió a los seis módulos. | Corregido | 17/12/2026 | PR del #260: `ISesion.ExigirAlgunRol` es la única comprobación de varios roles y los seis servicios la usan (DEC-111) |
