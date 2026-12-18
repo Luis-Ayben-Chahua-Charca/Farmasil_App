@@ -38,7 +38,8 @@ public class MainViewModelPruebas
         "Restricciones de venta",
         "Usuarios",
         "Proveedores",
-        "Devoluciones a proveedores"
+        "Devoluciones a proveedores",
+        "Reabastecimiento"
     };
 
     [Fact]

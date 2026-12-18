@@ -20,6 +20,8 @@ public static class EtiquetasDominio
         [EstadoLote.Disponible] = "Disponible",
         [EstadoLote.BloqueadoPorDevolucion] = "Bloqueado por devolución",
         [EstadoLote.Agotado] = "Agotado",
+        [OrigenReabastecimiento.Automatico] = "Automático",
+        [OrigenReabastecimiento.Manual] = "Manual",
     };
 
     /// <summary>Rótulo de un valor de dominio. Un valor sin rótulo propio se muestra con su nombre.</summary>

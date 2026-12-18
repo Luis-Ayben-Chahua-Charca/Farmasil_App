@@ -156,6 +156,7 @@ Server=.\SQLEXPRESS;Database=DB_FARMASIL;Integrated Security=true;TrustServerCer
 - Se conecta con la cuenta de Windows de quien ejecuta la aplicación. Esta forma es provisional (PEN-035) y la cadena de conexión no lleva usuario ni contraseña de SQL Server. Las cuentas de la aplicación son otra cosa: la aplicación pide iniciar sesión (DEC-080) y sus contraseñas se guardan como hash en `TBL_USUARIOS`; las cuentas de prueba están en [Datos de prueba](#datos-de-prueba).
 - `TrustServerCertificate=true` es necesario porque el cliente cifra la conexión por defecto y la instancia local de Express no tiene un certificado de confianza.
 - Para usar otra instancia o base, por ejemplo `DB_FARMASIL_PRUEBAS`, crea `src/FarmasilApp.Vista/appsettings.local.json` con la misma estructura. Ese archivo no se versiona (`*.local.json` está en `.gitignore`) y prevalece sobre `appsettings.json`.
+- La aplicación guarda la fecha de la última generación de la lista de reabastecimiento en `%LOCALAPPDATA%\FARMASIL\procesos.json`, por base y sin datos de conexión (DEC-120). Si se borra el archivo, la lista se genera al iniciar la aplicación y puede volver a incluir medicamentos que ya se habían retirado de ella.
 - La base se crea con los scripts de `database/`, como se explica en [Levantar la base de datos](#levantar-la-base-de-datos).
 
 ### Datos de prueba

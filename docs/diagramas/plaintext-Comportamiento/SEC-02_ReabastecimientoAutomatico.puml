@@ -1,4 +1,6 @@
 @startuml SEC-02_ReabastecimientoAutomatico
+' v02.00 (18/12/2026, issue #119, DEC-120): stock vendible desde VW_STOCK_VENDIBLE (DEC-040, DEC-056), sin pedirlo a Lotes;
+' fecha de la ultima generacion por base; caso sin medicamentos.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -9,47 +11,43 @@ skinparam sequence {
 actor "Sistema\n(proceso programado)" as S
 participant "Reabastecimiento" as REA
 participant "Inventario" as I
-participant "Lotes" as L
 database "DB_FARMASIL" as D
-participant "Configuracion local" as C
+participant "Configuracion local\n(procesos.json)" as C
 
-S -> C : leerFechaUltimaEjecucion()
-C --> S : fechaUltimaEjecucion
+S -> REA : al iniciar la aplicacion y cada 24 horas
+REA -> C : leer la fecha de la ultima generacion de esta base
+C --> REA : fecha, o ninguna valida
 
-alt han pasado >= 15 dias desde fechaUltimaEjecucion (o nunca se ejecuto)
-  S -> REA : ejecutarGeneracionAutomatica() / RNF-0010 cond. 2
-  REA -> I : productosDisponibles()
-  I -> D : SELECT TBL_PRODUCTOS\nWHERE estado_producto = 'Disponible'
+alt han pasado >= 15 dias, o no hay una fecha valida
+  REA -> I : Medicamentos()
+  I -> D : SELECT TBL_PRODUCTOS
   D --> I : productos (con stock_minimo)
-  I --> REA : productos
+  I --> REA : medicamentos
 
-  loop por cada producto
-    REA -> L : stockConsolidado(producto)
-    L -> D : SELECT SUM(stock_actual)\nWHERE id_producto = producto\nAND estado_lote = 'Disponible'
-    D --> L : stockConsolidado
-    L --> REA : stockConsolidado
+  alt hay algun medicamento 'Disponible'
+    REA -> D : SELECT VW_STOCK_VENDIBLE
+    D --> REA : stock vendible por producto\n(sin fila = 0)
+    REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO
+    D --> REA : items que ya figuran
+    note right of REA : no se modifica la prioridad\nni el origen de los que ya figuran
 
-    alt stockConsolidado < producto.stock_minimo
-      REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO\nWHERE id_producto = producto
-      D --> REA : itemExistente
-      alt itemExistente no existe
-        REA -> D : INSERT (producto, 'Automatico',\n'Normal', FECHA_SISTEMA) EN\nTBL_LISTA_REABASTECIMIENTO
-        alt insercion correcta
-          D --> REA : item registrado
-        else rechazo por la restriccion de unicidad\nde TBL_LISTA_REABASTECIMIENTO.id_producto
-          D --> REA : error de unicidad
-          note right of REA : se trata como "ya figura"\n(p. ej., la duena lo agrego a mano\nen ese momento, ESP-0045) y se\ncontinua con el siguiente medicamento
-        end
-      else itemExistente ya existe
-        note right of REA : no se modifica prioridad\nni origen del item existente
+    loop por cada medicamento 'Disponible' que no figura\ncon stock vendible < stock_minimo
+      REA -> D : INSERT (producto, 'Automatico',\n'Normal', FECHA_SISTEMA) EN\nTBL_LISTA_REABASTECIMIENTO
+      alt insercion correcta
+        D --> REA : item registrado
+      else rechazo por la restriccion de unicidad\nde TBL_LISTA_REABASTECIMIENTO.id_producto
+        D --> REA : error de unicidad
+        note right of REA : se trata como "ya figura"\n(p. ej., la duena lo agrego a mano\nen ese momento, ESP-0045) y se\ncontinua con el siguiente medicamento
       end
-    else stockConsolidado >= producto.stock_minimo
-      note right of REA : el producto no se agrega
     end
-  end
 
-  REA -> C : actualizarFechaUltimaEjecucion(FECHA_SISTEMA)
+    REA -> C : registrar FECHA_SISTEMA como\nultima generacion de esta base
+  else no hay ninguno (base sin cargar)
+    note right of REA : no se registra la fecha
+  end
 else no han pasado 15 dias
-  note right of S : el proceso no se\nejecuta en este ciclo
+  note right of REA : no se genera en esta comprobacion
 end
+
+note over S, C : Si algo falla, la fecha no se registra y se reintenta en la siguiente comprobacion.
 @enduml

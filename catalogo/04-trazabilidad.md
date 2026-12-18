@@ -109,10 +109,10 @@
 | 11 | EDU-0015 | ILA-0042 | Leer | ESP-0042 | A y T | Pendiente | T-001, T-002, T-004 |
 | 11 | EDU-0015 | ILA-0043 | Actualizar | ESP-0043 | A | Pendiente | T-001, T-002, T-006, T-012 |
 | 11 | EDU-0015 | ILA-0044 | Eliminar | ESP-0044 | A | Pendiente | T-002, T-003, T-006, T-007, T-012 |
-| 12 | EDU-0016 | ILA-0045 | Crear | ESP-0045 | A | Pendiente | T-001, T-002, T-006 |
-| 12 | EDU-0016 | ILA-0046 | Leer | ESP-0046 | A | Pendiente | T-001, T-002 |
-| 12 | EDU-0016 | ILA-0047 | Actualizar | ESP-0047 | A | Pendiente | T-002, T-004 |
-| 12 | EDU-0016 | ILA-0048 | Eliminar | ESP-0048 | A | Pendiente | T-002, T-007 |
+| 12 | EDU-0016 | ILA-0045 | Crear | ESP-0045 | A | Concluido | T-001, T-002, T-006 |
+| 12 | EDU-0016 | ILA-0046 | Leer | ESP-0046 | A | Concluido | T-001, T-002 |
+| 12 | EDU-0016 | ILA-0047 | Actualizar | ESP-0047 | A | Concluido | T-002, T-004 |
+| 12 | EDU-0016 | ILA-0048 | Eliminar | ESP-0048 | A | Concluido | T-002, T-007 |
 | 13 | EDU-0017 | ILA-0049 | Crear | ESP-0049 | A | Pendiente | T-001, T-002, T-007 |
 | 13 | EDU-0017 | ILA-0050 | Leer | ESP-0050 | A | Pendiente | T-002, T-004, T-006 |
 | 13 | EDU-0017 | ILA-0051 | Actualizar | ESP-0051 | A | Pendiente | T-002, T-004 |

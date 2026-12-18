@@ -1,7 +1,8 @@
 namespace FarmasilApp.VistaModelo.Comun;
 
 /// <summary>
-/// Estado común de la ficha de las pantallas de mantenimiento: USR, PRV, INV, LOT, PAG, RES, ALV y DEV (DEC-098).
+/// Estado común de la ficha de las pantallas de mantenimiento: USR, PRV, INV, LOT, PAG, RES, ALV, DEV y REA
+/// (DEC-098, DEC-120).
 /// </summary>
 /// <remarks>
 /// <para><b>Qué decide.</b> Solo los cinco estados que comparten todas las pantallas, a partir de los permisos del rol

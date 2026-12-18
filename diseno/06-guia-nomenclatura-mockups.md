@@ -34,6 +34,7 @@
 | 16/12/2026 | 28.00 | Issue #237 (PEN-037, DEC-105): se incorporan los identificadores de los botones del menú de la ventana principal, **VEN-MNU-MODULO**, **DOC-MNU-MODULO**, **INV-MNU-MODULO**, **LOT-MNU-MODULO**, **ALV-MNU-MODULO**, **PAG-MNU-MODULO**, **RES-MNU-MODULO**, **USR-MNU-MODULO**, **PRV-MNU-MODULO** y **DEV-MNU-MODULO**, una fila en el inventario de cada módulo, y se describe el tipo **MNU** con el estado del módulo abierto (HAL-057). REP, REA y COT seguirán el mismo formato cuando entren al menú. | AUT-0001 |
 | 16/12/2026 | 29.00 | Issue #225 (DEC-096): se retiran de la sección 6 las tarjetas de USR, PRV, INV, LOT, PAG, RES y ALV, con sus paneles y el botón de selección de Inventario. En esos módulos la tabla es la única lista y su descripción lo dice. La convención de tarjetas (DEC-062) queda para VEN, DOC y DEV. Los mockups no cambian (DEC-054). | AUT-0001 |
 | 18/12/2026 | 30.00 | Issue #111 (DEC-118): se incorporan en VEN **VEN-LBL-VENTA-EN-EDICION** y **VEN-BTN-LIMPIAR-VENTA**, y se describen en el inventario los botones **VEN-BTN-CREAR-VENTA**, **VEN-BTN-ACTUALIZAR-VENTA**, **VEN-BTN-CONFIRMAR-ACTUALIZACION** y **VEN-BTN-ELIMINAR-VENTA**. La pestaña «Ventas registradas» deja de ser de solo lectura. | AUT-0001 |
+| 18/12/2026 | 31.00 | Issue #119 (DEC-120): se incorporan en REA **REA-BTN-LIMPIAR-ITEM** y **REA-MNU-MODULO**. La regla de «Limpiar» se extiende a REA y a COT, cuyo botón se registrará con el issue #117. Los mockups no cambian (DEC-054). | AUT-0001 |
 
 ---
 
@@ -201,7 +202,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 
 **Lista de tarjetas y tabla (DEC-062).** Cuando una pantalla muestra los registros en tarjetas además de la tabla, el contenedor de las tarjetas se nombra `<MOD>-PNL-<COLECCIÓN>`, cada tarjeta `<MOD>-CRD-<ENTIDAD>` y su botón de selección, si lo tiene, `<MOD>-BTN-SELECCIONAR-<ENTIDAD>`. Los textos dentro de la tarjeta no llevan identificador propio, y `<MOD>-TBL-…` identifica solo la tabla. Donde hay tarjetas, las especificaciones de consulta cargan ambas listas, y la selección, en tarjeta o en fila, carga la ficha. Desde DEC-096 solo VEN, DOC y DEV muestran tarjetas, porque en ellas cumplen una función distinta de la tabla; en USR, PRV, INV, LOT, PAG, RES y ALV la tabla es la única lista y la selección de una fila carga la ficha.
 
-**Limpiar la ficha (DEC-097).** Las pantallas de mantenimiento de USR, PRV, INV, LOT, PAG, RES, ALV y DEV tienen el botón `<MOD>-BTN-LIMPIAR-<ENTIDAD>`, con el rótulo «Limpiar» y la misma entidad que su botón de crear: `USR-BTN-LIMPIAR-USUARIO`, `PRV-BTN-LIMPIAR-PROVEEDOR`, `INV-BTN-LIMPIAR-PRODUCTO`, `LOT-BTN-LIMPIAR-LOTE`, `PAG-BTN-LIMPIAR-METODO`, `RES-BTN-LIMPIAR-RESTRICCION`, `ALV-BTN-LIMPIAR-ALERTA` y `DEV-BTN-LIMPIAR-DEVOLUCION`. Quita la selección, vacía la ficha, descarta los cambios no guardados y vuelve a habilitar la creación, sin confirmación y sin escribir en la base. Es un control de la pantalla, no una operación: las especificaciones no lo citan. DOC no lo tiene (DEC-077). En VEN, `VEN-BTN-LIMPIAR-VENTA` se ve solo mientras se actualiza una venta registrada: descarta los cambios y vuelve a una venta nueva; no vacía la venta en curso (DEC-118).
+**Limpiar la ficha (DEC-097, DEC-120).** Las pantallas de mantenimiento de USR, PRV, INV, LOT, PAG, RES, ALV, DEV y REA tienen el botón `<MOD>-BTN-LIMPIAR-<ENTIDAD>`, con el rótulo «Limpiar» y la misma entidad que su botón de crear: `USR-BTN-LIMPIAR-USUARIO`, `PRV-BTN-LIMPIAR-PROVEEDOR`, `INV-BTN-LIMPIAR-PRODUCTO`, `LOT-BTN-LIMPIAR-LOTE`, `PAG-BTN-LIMPIAR-METODO`, `RES-BTN-LIMPIAR-RESTRICCION`, `ALV-BTN-LIMPIAR-ALERTA`, `DEV-BTN-LIMPIAR-DEVOLUCION` y `REA-BTN-LIMPIAR-ITEM`. COT seguirá la misma regla. Quita la selección, vacía la ficha, descarta los cambios no guardados y vuelve a habilitar la creación, sin confirmación y sin escribir en la base. Es un control de la pantalla, no una operación: las especificaciones no lo citan. DOC no lo tiene (DEC-077). En VEN, `VEN-BTN-LIMPIAR-VENTA` se ve solo mientras se actualiza una venta registrada: descarta los cambios y vuelve a una venta nueva; no vacía la venta en curso (DEC-118).
 
 ---
 
@@ -447,10 +448,12 @@ Todos los controles pertenecen a la pantalla única **ART-MKP-REA-0001**, confor
 | REA-BTN-ACTUALIZAR-ITEM | Botón | Activa modo edición del ítem (ESP-0047). | ART-MKP-REA-0001 |
 | REA-BTN-CONFIRMAR-ACTUALIZACION | Botón | «Guardar cambios»: confirma edición en dos pasos. | ART-MKP-REA-0001 |
 | REA-BTN-ELIMINAR-ITEM | Botón | Abre confirmación de eliminación. | ART-MKP-REA-0001 |
+| REA-BTN-LIMPIAR-ITEM | Botón | Vuelve a la ficha en blanco y descarta la edición sin guardar (DEC-120). | Sin mockup |
 | REA-MDL-CONFIRMAR-ELIMINACION | Modal | Confirmación de baja desde la pantalla única. | ART-MKP-REA-0001 |
 | REA-TXT-MSJ | Mensaje | Mensaje literal de eliminación de ESP-0048. | ART-MKP-REA-0001 |
 | REA-BTN-CONFIRMAR-SI | Botón | Confirma la eliminación. | ART-MKP-REA-0001 |
 | REA-BTN-CONFIRMAR-NO | Botón | Cancela sin cambios. | ART-MKP-REA-0001 |
+| REA-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 El botón visual «Generar Lista» no crea otra operación manual: la generación automática continúa definida en RNF-0010, condición 2, y el alcance del botón permanece provisional por PEN-033. El indicador «Pendientes de cotizar» no forma parte de REA (DEC-052). Solo accede el rol Administrador.
 

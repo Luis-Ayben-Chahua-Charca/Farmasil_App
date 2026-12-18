@@ -36,6 +36,8 @@ public static class RegistroDependencias
         servicios.AddTransient<LotesServicio>();
         servicios.AddTransient<MetodosPagoServicio>();
         servicios.AddTransient<ProveedoresServicio>();
+        servicios.AddTransient<ReabastecimientoServicio>();
+        servicios.AddSingleton<GeneracionListaReabastecimiento>();
         servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
         servicios.AddTransient<VentaServicio>();
@@ -60,7 +62,8 @@ public static class RegistroDependencias
         // IVentas real (#100): lee con IVentasRepositorio, que aporta la Persistencia. VentasSimulado queda en las pruebas.
         servicios.AddSingleton<IVentas, VentasContrato>();
         servicios.AddSingleton<IDevoluciones, DevolucionesSimulado>();
-        servicios.AddSingleton<IReabastecimiento, ReabastecimientoSimulado>();
+        // IReabastecimiento real (#119): su repositorio lo aporta la Persistencia.
+        servicios.AddSingleton<IReabastecimiento, ReabastecimientoServicio>();
 
         return servicios;
     }
