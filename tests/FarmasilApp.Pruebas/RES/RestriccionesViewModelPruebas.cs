@@ -240,6 +240,30 @@ public class RestriccionesViewModelPruebas
         Assert.Empty(mensajes.Errores);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-012")]
+    public async Task SiLaSesionNoPuedeConsultarSeMuestraElTextoDelModulo()
+    {
+        var sesion = new SesionSinRolConocido();
+        var servicio = new RestriccionesServicio(new RepositorioDeRestriccionesFalso(), InventarioPrueba.Crear(), sesion);
+        var vistaModelo = new RestriccionesViewModel(servicio, new MensajeServicioFalso(), sesion);
+
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesRES.AccesoDenegado, vistaModelo.Mensaje);
+        Assert.Empty(vistaModelo.Restricciones);
+    }
+
+    private sealed class SesionSinRolConocido : ISesion
+    {
+        public SesionUsuario UsuarioActual { get; } = new() { IdUsuario = 1, Rol = (Rol)99 };
+
+        public void ExigirRol(Rol rol)
+        {
+        }
+    }
+
     private static (RestriccionesViewModel VistaModelo, RepositorioDeRestriccionesFalso Repositorio, MensajeServicioFalso Mensajes) Crear(
         Rol rol = Rol.Administrador,
         bool respuestaConfirmacion = true)

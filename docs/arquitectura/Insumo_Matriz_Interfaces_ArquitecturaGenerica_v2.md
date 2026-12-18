@@ -1,8 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.00, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.01, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
+>
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111).
 
 ---
 
@@ -133,7 +135,7 @@ Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del mó
 - **Confianza:** alta.
 
 ### ISesion (provista por Usuarios) — transversal
-- **Expone:** verificación de sesión activa y rol, registro de autoría (`id_usuario`): `UsuarioActual` y `ExigirRol(rol)`. Hasta el issue #67 se llamaba `IUsuarios`; DEC-069 la nombra `ISesion`, como en VL-04.
+- **Expone:** verificación de sesión activa y rol, registro de autoría (`id_usuario`): `UsuarioActual`, `ExigirRol(rol)` y `ExigirAlgunRol(roles)`. Hasta el issue #67 se llamaba `IUsuarios`; DEC-069 la nombra `ISesion`, como en VL-04.
 - **Requerida transversalmente por:** Ventas (`TBL_REGISTRO_VENTAS.id_usuario`, FK almacenada), Devoluciones (`TBL_ORDENES_DEVOLUCION.id_usuario`, FK almacenada), Comparación de Precios (`TBL_COTIZACIONES_PROVEEDOR.id_usuario`, FK almacenada) y Reportes de Ventas (`usuario_responsable`, **calculado al vuelo** — ver nota).
 - **Confianza:** alta (las tres primeras son FK declaradas en el diccionario de datos; la cuarta está sustentada en el pseudocódigo de ESP-0021, no en una columna de la tabla — ver nota).
 - **Nota sobre Reportes de Ventas:** `TBL_REPORTES_VENTAS` **no tiene ninguna clave foránea** (el diccionario lo dice explícito: "log de salida sin referencias foráneas, por lo que su eliminación física en ILA-0024 es legítima"). `usuario_responsable` no es una columna de esa tabla: ESP-0021 lo consolida en el momento de generar el reporte vía `CONSULTAR TBL_REGISTRO_VENTAS UNIENDO TBL_DETALLE_VENTAS UNIENDO TBL_USUARIOS`, y el valor solo vive en el archivo de salida (PDF/Excel), nunca se persiste. La dependencia `REP→USR` sigue siendo real (sin ese JOIN no hay forma de mostrar el usuario), pero un agente que solo lea el esquema de `TBL_REPORTES_VENTAS` no la va a encontrar ahí — por eso se deja esta aclaración explícita.
@@ -152,6 +154,7 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y tiene una implementació
 | --- | --- | --- | --- |
 | `ISesion` (Seguridad) | `UsuarioActual` | `SesionUsuario`: `IdUsuario`, `NombreUsuario`, `Rol`. Nunca el hash de la contraseña. | Autoría (`id_usuario`) y rol de la sesión. |
 | `ISesion` | `ExigirRol(rol)` | Nada. Lanza `AccesoDenegadoException` si el rol de la sesión no es el pedido. | Defensa adicional: la interfaz sigue ocultando o inhabilitando lo que el rol no puede usar (DEC-050). |
+| `ISesion` | `ExigirAlgunRol(roles)` | Nada. Lanza `AccesoDenegadoException` si el rol de la sesión no está entre los indicados; `ArgumentException` si no se indica ninguno y `ArgumentOutOfRangeException` si alguno no existe. | La misma defensa para las operaciones que admiten varios roles. Es un método con implementación por defecto sobre `UsuarioActual` y `ExigirRol`; los módulos no comparan el rol por su cuenta (DEC-111). |
 | `IPagos` (PAG) | `MetodosActivos()` | Lista de `MetodoPagoDto`: `IdMetodoPago`, `Nombre`. | Combo de método de pago de Ventas. |
 | `IRestricciones` (RES) | `RestriccionesActivas(idProducto)` | Lista de `RestriccionDto`: `IdRestriccion`, `IdProducto`, `CondicionCliente`, `Tipo` ('Informativa' o 'Bloqueante') y `MotivoAdvertencia`. | Ventas evalúa todas las restricciones activas: si alguna es bloqueante rechaza la línea y muestra las informativas (ESP-0001, DEC-033). |
 | `IProveedores` (PRV) | `ProveedoresActivos()` | Lista de `ProveedorDto`: `IdProveedor`, `Ruc`, `RazonSocial`, `Telefono` (puede ser nulo) y `Estado`. | Combos de proveedor de INV, LOT, DEV y COT. |

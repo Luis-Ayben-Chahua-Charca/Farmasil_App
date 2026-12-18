@@ -354,16 +354,8 @@ public sealed class LotesServicio
                 MensajesLotes.ProveedorNoExiste);
     }
 
-    private void ExigirRolConsulta()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-
-        if (rol is not (Rol.Administrador or Rol.Tecnico))
-        {
-            throw new AccesoDenegadoException(
-                "No tiene permisos para consultar remesas.");
-        }
-    }
+    private void ExigirRolConsulta() =>
+        _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private DateOnly Hoy =>
         DateOnly.FromDateTime(

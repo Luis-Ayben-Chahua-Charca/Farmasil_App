@@ -118,17 +118,7 @@ public sealed class MetodosPagoServicio : IPagos
         return estado;
     }
 
-    private void ExigirRolDeConsulta()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-        if (rol == Rol.Administrador)
-        {
-            _sesion.ExigirRol(Rol.Administrador);
-            return;
-        }
-
-        _sesion.ExigirRol(Rol.Tecnico);
-    }
+    private void ExigirRolDeConsulta() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private static string? Normalizar(string? valor)
     {

@@ -35,14 +35,14 @@ public sealed class AlertasServicio
     /// <summary>Remesas ofrecidas por el contrato de LOT para ESP-0014, sin acceder a su tabla.</summary>
     public IReadOnlyList<DatosRemesaDto> RemesasParaRegistrar()
     {
-        ExigirRolPermitidoParaRegistrar();
+        ExigirAcceso();
         return _lotes.RemesasDisponibles();
     }
 
     /// <summary>ESP-0014. Retiro persistido en ALV y orden de bloqueo cursada a ILotes.</summary>
     public int Registrar(int idLote, bool defectuoso, string? codigoDigemid)
     {
-        ExigirRolPermitidoParaRegistrar();
+        ExigirAcceso();
         if (idLote <= 0) throw new ReglaDeNegocioException(MensajesAlertas.RemesaObligatoria);
         var codigo = NormalizarCodigo(codigoDigemid);
         var remesa = _lotes.RemesasDisponibles().SingleOrDefault(x => x.IdLote == idLote)
@@ -123,13 +123,7 @@ public sealed class AlertasServicio
             throw new ReglaDeNegocioException(MensajesAlertas.RemesaVencida);
     }
 
-    private void ExigirRolPermitidoParaRegistrar()
-    {
-        var rol = _sesion.UsuarioActual.Rol;
-        _sesion.ExigirRol(rol);
-        if (rol is not (Rol.Administrador or Rol.Tecnico))
-            throw new AccesoDenegadoException(MensajesAlertas.RolNoPermiteRegistrar);
-    }
+    private void ExigirAcceso() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().DateTime);
 
@@ -147,9 +141,7 @@ public sealed class AlertasServicio
     /// </summary>
     public ResultadoAlertas Consultar(FiltroLoteAlerta? filtroLote = null, string? filtroEstado = null)
     {
-        var rol = _sesion.UsuarioActual.Rol;
-        if (rol != Rol.Administrador && rol != Rol.Tecnico)
-            throw new AccesoDenegadoException("No tiene permisos para consultar alertas.");
+        ExigirAcceso();
 
         var estado = string.IsNullOrWhiteSpace(filtroEstado) ? "Todos" : filtroEstado.Trim();
         // El estado viene de un combo cerrado: un valor fuera de él no lo escribe la usuaria, es un error de

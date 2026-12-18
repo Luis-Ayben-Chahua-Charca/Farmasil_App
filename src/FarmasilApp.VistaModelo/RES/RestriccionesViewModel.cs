@@ -224,7 +224,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         {
             RegistrarError("Consulta", ex);
             MostrarResultadosVacios();
-            Mensaje = ex.Message;
+            Mensaje = MensajesRES.AccesoDenegado;
         }
         catch (Exception ex)
         {

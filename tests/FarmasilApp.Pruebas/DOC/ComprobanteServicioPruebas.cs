@@ -1121,7 +1121,7 @@ public class ComprobanteServicioPruebas
             if (Denegar || exigido != rol)
             {
                 throw new AccesoDenegadoException(
-                    MensajesComprobantes.AccesoDenegado);
+                    "La sesión de prueba deniega el acceso.");
             }
         }
     }
@@ -1140,7 +1140,7 @@ public class ComprobanteServicioPruebas
             if (exigido != rol)
             {
                 throw new AccesoDenegadoException(
-                    MensajesComprobantes.AccesoDenegado);
+                    "La sesión de prueba deniega el acceso.");
             }
         }
     }

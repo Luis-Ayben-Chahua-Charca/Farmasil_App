@@ -10,8 +10,6 @@ public static class MensajesComprobantes
     public const string NumeroDemasiadoLargo = "El número de comprobante no puede superar 20 caracteres.";
     public const string NumeroDuplicado = "El número de comprobante ya se encuentra registrado.";
     public const string FechaInvalida = "Ingrese una fecha de emisión válida.";
-    public const string AccesoDenegado = "Su sesión no permite consultar comprobantes tributarios.";
-    public const string AccesoAdministracionDenegado = "Solo el Administrador puede actualizar o anular comprobantes tributarios.";
     /// <summary>Motivo de los botones deshabilitados para la Técnica, el mismo de todos los módulos (DEC-075).</summary>
     public const string SoloAdministrador = MensajesPermisos.SoloAdministrador;
     public const string IndicacionInicial = "Seleccione los filtros y presione Consultar. También puede consultar sin filtros.";
