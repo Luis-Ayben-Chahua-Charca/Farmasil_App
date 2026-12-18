@@ -52,6 +52,25 @@ public sealed class DevolucionesServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-012")]
+    public void CrearNoDejaLaOrdenSiElProveedorSeDaDeBajaMientrasSeRegistra()
+    {
+        var proveedores = new ProveedoresFalso();
+        var repositorio = new RepositorioDevolucionesFalso { DespuesDeCrear = () => proveedores.Inactivos.Add(1) };
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Servicio(repositorio, proveedores: proveedores).Crear(
+            idProveedor: 1,
+            fechaCreacion: Hoy,
+            motivo: OrdenDevolucion.MotivoPorVencimiento,
+            comentario: null,
+            lineas: new[] { new LineaDevolucionEscritura { IdLote = 1, CantidadDevolver = 3 } }));
+
+        Assert.Equal(MensajesDevolucion.ProveedorNoExiste, error.Message);
+        Assert.Empty(repositorio.Ordenes);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
     [Trait("Tecnica", "T-002")]
     public void PrepararLineaAcumulaCantidadSiLaRemesaYaExisteEnElDetalle()
     {
@@ -1352,6 +1371,8 @@ public sealed class DevolucionesServicioPruebas
 
         public Action<int>? AntesDeObtener { get; set; }
 
+        public Action? DespuesDeCrear { get; set; }
+
         public void SembrarOrden(
             int idDevolucion,
             int idProveedor,
@@ -1396,8 +1417,25 @@ public sealed class DevolucionesServicioPruebas
             return Ordenes.TryGetValue(idDevolucion, out var orden) ? orden : null;
         }
 
-        public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion) =>
-            operacion(new UnidadFalsa(this));
+        /// <summary>Como la transacción real: si la operación falla, las órdenes quedan como estaban.</summary>
+        public T EjecutarTransaccion<T>(Func<IDevolucionesUnidadTrabajo, T> operacion)
+        {
+            var anteriores = Ordenes.ToArray();
+            try
+            {
+                return operacion(new UnidadFalsa(this));
+            }
+            catch
+            {
+                Ordenes.Clear();
+                foreach (var (id, orden) in anteriores)
+                {
+                    Ordenes.Add(id, orden);
+                }
+
+                throw;
+            }
+        }
 
         private sealed class UnidadFalsa : IDevolucionesUnidadTrabajo
         {
@@ -1428,6 +1466,7 @@ public sealed class DevolucionesServicioPruebas
                         CantidadDevolver = l.CantidadDevolver,
                     }).ToArray(),
                 };
+                _repo.DespuesDeCrear?.Invoke();
                 return id;
             }
 
@@ -1483,10 +1522,25 @@ public sealed class DevolucionesServicioPruebas
         public static readonly ProveedorDto DadoDeBaja =
             new() { IdProveedor = 5, Ruc = "20666666666", RazonSocial = "Farmacorp Retirada SAC", Estado = EstadoRegistro.Inactivo };
 
+        /// <summary>Proveedores que se dan de baja durante la prueba.</summary>
+        public HashSet<int> Inactivos { get; } = new();
+
         public IReadOnlyList<ProveedorDto> ProveedoresActivos() => _proveedores;
 
-        public ProveedorDto? ObtenerProveedor(int idProveedor) =>
-            _proveedores.Append(DadoDeBaja).FirstOrDefault(p => p.IdProveedor == idProveedor);
+        public ProveedorDto? ObtenerProveedor(int idProveedor)
+        {
+            var proveedor = _proveedores.Append(DadoDeBaja).FirstOrDefault(p => p.IdProveedor == idProveedor);
+
+            return proveedor is null || !Inactivos.Contains(idProveedor)
+                ? proveedor
+                : new ProveedorDto
+                {
+                    IdProveedor = proveedor.IdProveedor,
+                    Ruc = proveedor.Ruc,
+                    RazonSocial = proveedor.RazonSocial,
+                    Estado = EstadoRegistro.Inactivo,
+                };
+        }
     }
 
     internal sealed class LotesFalso : ILotes
