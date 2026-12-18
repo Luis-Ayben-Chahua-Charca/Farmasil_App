@@ -153,7 +153,7 @@ public sealed class ComprobantesSegundoPlanoPruebas
         ventas.Agregar(new VentaDto { IdVenta = 2, FechaHora = new DateTime(2026, 11, 21), MontoTotal = 4m });
         var sesion = new SesionSimulada();
         return new ComprobantesViewModel(
-            new ComprobanteServicio(repositorio, ventas, sesion), new PdfServicioFalso(), sesion);
+            new ComprobanteServicio(repositorio, ventas, sesion), new PdfServicioFalso(), new MensajeServicioFalso(), sesion);
     }
 
     private static ComprobanteRepositorioFalso CrearRepositorio(params int[] emitidas) => new()

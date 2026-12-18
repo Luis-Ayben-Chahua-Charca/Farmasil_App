@@ -12,6 +12,8 @@ public class ComprobanteRegistroPruebas
 {
     private const string FechaDeEmision = "24/11/2026";
 
+    private readonly MensajeServicioFalso _mensajes = new();
+
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-004")]
@@ -90,7 +92,9 @@ public class ComprobanteRegistroPruebas
         Assert.Contains(vistaModelo.Comprobantes, c => c.NumeroComprobante == "B001-000099");
         Assert.DoesNotContain(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
         Assert.False(vistaModelo.PrevisualizacionVisible);
-        Assert.Equal(MensajesComprobantes.RegistroCorrecto, vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.RegistroCorrecto), Assert.Single(_mensajes.Exitos));
+        Assert.Empty(_mensajes.Errores);
+        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
     }
 
     [Fact]
@@ -132,7 +136,9 @@ public class ComprobanteRegistroPruebas
 
         await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesComprobantes.NumeroDuplicado, vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDuplicado), Assert.Single(_mensajes.Errores));
+        Assert.Empty(_mensajes.Exitos);
+        Assert.True(vistaModelo.PrevisualizacionVisible);
         Assert.Null(repositorio.UltimaVentaRegistrada);
         Assert.Contains(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
     }
@@ -146,11 +152,12 @@ public class ComprobanteRegistroPruebas
         vistaModelo.CrearComprobanteCommand.Execute(null);
     }
 
-    private static async Task<ComprobantesViewModel> CrearVistaModelo(ComprobanteRepositorioFalso repositorio)
+    private async Task<ComprobantesViewModel> CrearVistaModelo(ComprobanteRepositorioFalso repositorio)
     {
         var vistaModelo = new ComprobantesViewModel(
             CrearServicio(repositorio, CrearVentas()),
             new PdfServicioFalso(),
+            _mensajes,
             new SesionSimulada());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;

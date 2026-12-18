@@ -155,6 +155,7 @@ public class ComprobantesTarjetasVentaPruebas
         var vistaModelo = new ComprobantesViewModel(
             new ComprobanteServicio(repositorio, ventas, sesion),
             new PdfServicioFalso(),
+            new MensajeServicioFalso(),
             sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;

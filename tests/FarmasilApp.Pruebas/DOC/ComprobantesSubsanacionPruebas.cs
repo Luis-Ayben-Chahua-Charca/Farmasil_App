@@ -9,6 +9,8 @@ namespace FarmasilApp.Pruebas.DOC;
 
 public sealed class ComprobantesSubsanacionPruebas
 {
+    private readonly MensajeServicioFalso _mensajes = new();
+
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
     [Trait("Tecnica", "T-002")]
@@ -25,9 +27,8 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.Equal("B001-0099", Assert.Single(repositorio.Resultados).NumeroComprobante);
         Assert.False(vistaModelo.EditandoComprobante);
         Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Contains(MensajesComprobantes.ActualizacionCorrecta, vistaModelo.Mensaje);
-        Assert.Contains(MensajesComprobantes.ErrorConsulta, vistaModelo.Mensaje);
-        Assert.DoesNotContain("Falla simulada", vistaModelo.Mensaje);
+        Assert.Equal(MensajesComprobantes.ActualizacionCorrecta, Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Equal(MensajesComprobantes.ErrorConsulta, Assert.Single(_mensajes.Errores).Mensaje);
     }
 
     [Fact]
@@ -46,8 +47,8 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.False(vistaModelo.AnulacionVisible);
         Assert.Empty(vistaModelo.Comprobantes);
         Assert.Equal(17, Assert.Single(vistaModelo.VentasPendientes).IdVenta);
-        Assert.Contains(MensajesComprobantes.AnulacionCorrecta, vistaModelo.Mensaje);
-        Assert.Contains(MensajesComprobantes.ErrorConsulta, vistaModelo.Mensaje);
+        Assert.Equal(MensajesComprobantes.AnulacionCorrecta, Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Equal(MensajesComprobantes.ErrorConsulta, Assert.Single(_mensajes.Errores).Mensaje);
     }
 
     [Fact]
@@ -65,9 +66,8 @@ public sealed class ComprobantesSubsanacionPruebas
 
         Assert.Equal("Anulado", Assert.Single(vistaModelo.Comprobantes).EstadoDocumento);
         Assert.Empty(vistaModelo.VentasPendientes);
-        Assert.Contains(MensajesComprobantes.AnulacionCorrecta, vistaModelo.Mensaje);
-        Assert.Contains(MensajesComprobantes.ErrorConsultaVentasPendientes, vistaModelo.Mensaje);
-        Assert.DoesNotContain("Falla simulada", vistaModelo.Mensaje);
+        Assert.Equal(MensajesComprobantes.AnulacionCorrecta, Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Equal(MensajesComprobantes.ErrorConsultaVentasPendientes, Assert.Single(_mensajes.Errores).Mensaje);
     }
 
     [Theory]
@@ -95,7 +95,9 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.Equal(anular ? "Anulado" : "Emitido", comprobante.EstadoDocumento);
         Assert.Equal(anular ? "B001-0005" : "B001-0099", comprobante.NumeroComprobante);
         Assert.Equal(anular ? MensajesComprobantes.AnulacionCorrecta : MensajesComprobantes.ActualizacionCorrecta,
-            vistaModelo.Mensaje);
+            Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Empty(_mensajes.Errores);
+        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
     }
 
     [Theory]
@@ -142,7 +144,7 @@ public sealed class ComprobantesSubsanacionPruebas
         var sesion = new SesionSimulada();
         var pdf = new PdfServicioFalso();
         var vistaModelo = new ComprobantesViewModel(
-            new ComprobanteServicio(new ComprobanteRepositorioFalso(), CrearVentas(), sesion), pdf, sesion);
+            new ComprobanteServicio(new ComprobanteRepositorioFalso(), CrearVentas(), sesion), pdf, _mensajes, sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
         vistaModelo.NumeroComprobanteRegistro = "B001-0017";
@@ -158,12 +160,12 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.Equal(linea.Subtotal, Assert.Single(pdf.UltimosDatosComprobante.Detalle).Subtotal);
     }
 
-    private static async Task<ComprobantesViewModel> Crear(
+    private async Task<ComprobantesViewModel> Crear(
         ComprobanteRepositorioFalso repositorio, VentasFalsas ventas, Rol rol = Rol.Administrador)
     {
         var sesion = new SesionSimulada(rol);
         var vistaModelo = new ComprobantesViewModel(new ComprobanteServicio(repositorio, ventas, sesion),
-            new PdfServicioFalso(), sesion);
+            new PdfServicioFalso(), _mensajes, sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         await vistaModelo.ConsultarCommand.ExecuteAsync();
         vistaModelo.ComprobanteSeleccionado = Assert.Single(vistaModelo.Comprobantes);

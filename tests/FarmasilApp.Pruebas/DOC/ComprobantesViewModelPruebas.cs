@@ -9,6 +9,8 @@ namespace FarmasilApp.Pruebas.VistaModelo;
 
 public class ComprobantesViewModelPruebas
 {
+    private readonly MensajeServicioFalso _mensajes = new();
+
     [Fact]
     [Trait("Especificacion", "ESP-0010")]
     [Trait("Tecnica", "T-002")]
@@ -88,7 +90,8 @@ public class ComprobantesViewModelPruebas
         await vistaModelo.ConsultarCommand.ExecuteAsync();
 
         Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Equal(MensajesComprobantes.TipoInvalido, vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.TipoInvalido), Assert.Single(_mensajes.Errores));
+        Assert.Equal(MensajesComprobantes.IndicacionInicial, vistaModelo.Mensaje);
     }
 
     [Fact]
@@ -110,9 +113,7 @@ public class ComprobantesViewModelPruebas
         await vistaModelo.ConsultarCommand.ExecuteAsync();
 
         Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Equal(
-            MensajesComprobantes.ErrorConsulta,
-            vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.ErrorConsulta), Assert.Single(_mensajes.Errores));
         Assert.False(vistaModelo.Consultando);
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
     }
@@ -143,7 +144,7 @@ public class ComprobantesViewModelPruebas
         Assert.Equal(llamadasPrevias, repositorio.Consultas);
         Assert.Empty(vistaModelo.Comprobantes);
         Assert.Equal("31/02/2026", vistaModelo.FechaEmisionTexto);
-        Assert.Equal(MensajesComprobantes.FechaInvalida, vistaModelo.Mensaje);
+        Assert.Equal(MensajesComprobantes.FechaInvalida, Assert.Single(_mensajes.Errores).Mensaje);
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
     }
 
@@ -200,7 +201,7 @@ public class ComprobantesViewModelPruebas
         vistaModelo.CrearComprobanteCommand.Execute(null);
 
         Assert.False(vistaModelo.PrevisualizacionVisible);
-        Assert.Equal(MensajesComprobantes.NumeroObligatorio, vistaModelo.Mensaje);
+        Assert.Equal(MensajesComprobantes.NumeroObligatorio, Assert.Single(_mensajes.Errores).Mensaje);
     }
 
     [Fact]
@@ -240,11 +241,11 @@ public class ComprobantesViewModelPruebas
         Assert.Equal(24.00m, pdf.UltimosDatosComprobante.MontoTotal);
         var detalle = Assert.Single(pdf.UltimosDatosComprobante.Detalle);
         Assert.Equal(24.00m, detalle.Subtotal);
-        Assert.Contains("Borrador PDF generado", vistaModelo.Mensaje);
+        Assert.Contains("Borrador PDF generado", Assert.Single(_mensajes.Exitos).Mensaje);
     }
 
     /// <summary>La pantalla ya abierta: con las ventas pendientes cargadas.</summary>
-    private static async Task<ComprobantesViewModel> Crear(
+    private async Task<ComprobantesViewModel> Crear(
         ComprobanteRepositorioFalso repositorio,
         VentasFalsas ventas,
         PdfServicioFalso? pdf = null)
@@ -253,6 +254,7 @@ public class ComprobantesViewModelPruebas
         var vistaModelo = new ComprobantesViewModel(
             new ComprobanteServicio(repositorio, ventas, sesion),
             pdf ?? new PdfServicioFalso(),
+            _mensajes,
             sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
