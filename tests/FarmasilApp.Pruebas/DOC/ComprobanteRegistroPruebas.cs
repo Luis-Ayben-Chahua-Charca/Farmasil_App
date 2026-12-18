@@ -12,6 +12,8 @@ public class ComprobanteRegistroPruebas
 {
     private const string FechaDeEmision = "24/11/2026";
 
+    private readonly MensajeServicioFalso _mensajes = new();
+
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-004")]
@@ -21,11 +23,14 @@ public class ComprobanteRegistroPruebas
         {
             IdsVentasConComprobanteEmitido = new[] { 1 }
         };
-        var servicio = CrearServicio(repositorio, CrearVentas());
+        var ventas = CrearVentas();
+        var servicio = CrearServicio(repositorio, ventas);
 
         var pendientes = servicio.ConsultarVentasPendientes();
 
         Assert.Equal(new[] { 2, 3 }, pendientes.Select(v => v.IdVenta));
+        // OBS-051: Ventas recibe las que debe excluir; no devuelve todas para descartarlas en memoria.
+        Assert.Equal(new[] { 1 }, Assert.Single(ventas.Filtros).IdsExcluidos);
     }
 
     [Fact]
@@ -48,9 +53,9 @@ public class ComprobanteRegistroPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-006")]
-    public void AlSeleccionarUnaVentaSeMuestraSuMontoYNoSePuedeEditar()
+    public async Task AlSeleccionarUnaVentaSeMuestraSuMontoYNoSePuedeEditar()
     {
-        var vistaModelo = CrearVistaModelo(new ComprobanteRepositorioFalso());
+        var vistaModelo = await CrearVistaModelo(new ComprobanteRepositorioFalso());
 
         vistaModelo.VentaSeleccionada = vistaModelo.VentasPendientes.Single(v => v.IdVenta == 2);
 
@@ -62,14 +67,14 @@ public class ComprobanteRegistroPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-004")]
-    public void AlIniciarLaListaDeVentasNoIncluyeLasEmitidas()
+    public async Task AlIniciarLaListaDeVentasNoIncluyeLasEmitidas()
     {
         var repositorio = new ComprobanteRepositorioFalso
         {
             IdsVentasConComprobanteEmitido = new[] { 1 }
         };
 
-        var vistaModelo = CrearVistaModelo(repositorio);
+        var vistaModelo = await CrearVistaModelo(repositorio);
 
         Assert.Equal(new[] { 2, 3 }, vistaModelo.VentasPendientes.Select(v => v.IdVenta));
     }
@@ -77,29 +82,31 @@ public class ComprobanteRegistroPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-002")]
-    public void ConfirmarLaEmisionRegistraYActualizaLaTablaDeComprobantes()
+    public async Task ConfirmarLaEmisionRegistraYActualizaLaTablaDeComprobantes()
     {
         var repositorio = new ComprobanteRepositorioFalso();
-        var vistaModelo = CrearVistaModelo(repositorio);
+        var vistaModelo = await CrearVistaModelo(repositorio);
         PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000099");
 
-        vistaModelo.ConfirmarEmisionCommand.Execute(null);
+        await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
         Assert.Equal(2, repositorio.UltimaVentaRegistrada);
         Assert.Equal("B001-000099", repositorio.UltimoNumeroComprobanteRegistrado);
         Assert.Contains(vistaModelo.Comprobantes, c => c.NumeroComprobante == "B001-000099");
         Assert.DoesNotContain(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
         Assert.False(vistaModelo.PrevisualizacionVisible);
-        Assert.Equal(MensajesComprobantes.RegistroCorrecto, vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.RegistroCorrecto), Assert.Single(_mensajes.Exitos));
+        Assert.Empty(_mensajes.Errores);
+        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
     }
 
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-002")]
-    public void CancelarLaEmisionNoRegistraNada()
+    public async Task CancelarLaEmisionNoRegistraNada()
     {
         var repositorio = new ComprobanteRepositorioFalso();
-        var vistaModelo = CrearVistaModelo(repositorio);
+        var vistaModelo = await CrearVistaModelo(repositorio);
         PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000099");
 
         vistaModelo.CancelarEmisionCommand.Execute(null);
@@ -112,7 +119,7 @@ public class ComprobanteRegistroPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void UnNumeroRepetidoMuestraElMensajeYConservaLaVentaPendiente()
+    public async Task UnNumeroRepetidoMuestraElMensajeYConservaLaVentaPendiente()
     {
         var repositorio = new ComprobanteRepositorioFalso
         {
@@ -127,12 +134,14 @@ public class ComprobanteRegistroPruebas
                 }
             }
         };
-        var vistaModelo = CrearVistaModelo(repositorio);
+        var vistaModelo = await CrearVistaModelo(repositorio);
         PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000001");
 
-        vistaModelo.ConfirmarEmisionCommand.Execute(null);
+        await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesComprobantes.NumeroDuplicado, vistaModelo.Mensaje);
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDuplicado), Assert.Single(_mensajes.Errores));
+        Assert.Empty(_mensajes.Exitos);
+        Assert.True(vistaModelo.PrevisualizacionVisible);
         Assert.Null(repositorio.UltimaVentaRegistrada);
         Assert.Contains(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
     }
@@ -146,12 +155,17 @@ public class ComprobanteRegistroPruebas
         vistaModelo.CrearComprobanteCommand.Execute(null);
     }
 
-    private static ComprobantesViewModel CrearVistaModelo(ComprobanteRepositorioFalso repositorio)
-    => new(
-        CrearServicio(repositorio, CrearVentas()),
-        new PdfServicioFalso(),
-        new SesionSimulada()
-    );
+    private async Task<ComprobantesViewModel> CrearVistaModelo(ComprobanteRepositorioFalso repositorio)
+    {
+        var vistaModelo = new ComprobantesViewModel(
+            CrearServicio(repositorio, CrearVentas()),
+            new PdfServicioFalso(),
+            _mensajes,
+            new SesionSimulada());
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        return vistaModelo;
+    }
+
     private static ComprobanteServicio CrearServicio(ComprobanteRepositorioFalso repositorio, VentasFalsas ventas)
         => new(repositorio, ventas, new SesionSimulada());
 

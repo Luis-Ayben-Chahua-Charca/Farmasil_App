@@ -20,15 +20,7 @@ public sealed class VentasSimulado : IVentas
     public IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro)
     {
         ArgumentNullException.ThrowIfNull(filtro);
-        if (filtro.Desde > filtro.Hasta)
-        {
-            throw new ArgumentException("La fecha inicial no puede ser posterior a la final.", nameof(filtro));
-        }
-
-        if (filtro.IdProducto is { } idProducto)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idProducto);
-        }
+        filtro.Validar();
 
         var ahora = Ahora();
         var lotes = DatosDePrueba.Lotes(DateOnly.FromDateTime(ahora));
@@ -38,6 +30,8 @@ public sealed class VentasSimulado : IVentas
             .Where(venta => filtro.Hasta is null || DateOnly.FromDateTime(venta.FechaHora) <= filtro.Hasta)
             .Where(venta => filtro.IdProducto is null
                 || venta.Detalle.Any(linea => lotes.Single(lote => lote.IdLote == linea.IdLote).IdProducto == filtro.IdProducto))
+            .Where(venta => filtro.Ids is null || filtro.Ids.Contains(venta.IdVenta))
+            .Where(venta => filtro.IdsExcluidos is null || !filtro.IdsExcluidos.Contains(venta.IdVenta))
             .OrderBy(venta => venta.IdVenta)
             .ToArray();
     }

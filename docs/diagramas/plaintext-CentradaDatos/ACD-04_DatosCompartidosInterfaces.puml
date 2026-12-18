@@ -1,11 +1,12 @@
 @startuml ACD-04_DatosCompartidosInterfaces
-' Arquitectura centrada en datos FARMASIL_APP — ACD-04 Datos compartidos e interfaces en dos cadenas — v01.00
+' Arquitectura centrada en datos FARMASIL_APP — ACD-04 Datos compartidos e interfaces en dos cadenas — v01.01
 ' Los módulos se invocan por las dependencias de la arquitectura genérica (VL-04) y comparten el
 ' repositorio DB_FARMASIL. En cada paso se indica qué dato persiste en el repositorio y por qué
 ' interfaz lo obtiene el módulo siguiente. Cadenas: venta → comprobante → reporte, y
 ' stock → lista de reabastecimiento → cotización.
 ' Fuentes: ESP-0001, ESP-0009, ESP-0021, ESP-0045, ESP-0049, ESP-0050, RNF-0010 v04.00,
-' VL-04, DEC-020, DEC-034, DEC-040, DEC-044, DEC-055, DEC-056.
+' VL-04, DEC-020, DEC-034, DEC-040, DEC-044, DEC-055, DEC-056, DEC-116.
+' v01.01 (issue #254): DOC lee primero sus comprobantes 'Emitido' y pide a VEN las demás ventas.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 11
@@ -57,10 +58,10 @@ note right of TRV
 end note
 
 TEC -> DOC : emitir comprobante
-DOC -> VEN : IVentas.consultarVentas(filtro)
-VEN -> TRV : leer venta
-VEN --> DOC : venta y monto_total
-DOC -> TCMP : excluir ventas con comprobante 'Emitido' (tabla propia)
+DOC -> TCMP : leer ventas con comprobante 'Emitido' (tabla propia)
+DOC -> VEN : IVentas.consultarVentas(idsExcluidos)
+VEN -> TRV : leer las demás ventas
+VEN --> DOC : ventas y monto_total
 DOC -> TCMP : INSERT comprobante (ESP-0009)
 note right of TCMP : Persiste: el comprobante (dueño DOC).
 

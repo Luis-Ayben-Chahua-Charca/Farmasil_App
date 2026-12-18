@@ -12,7 +12,7 @@ public interface IVentas
     /// </summary>
     /// <exception cref="ArgumentNullException">El filtro es nulo; para no filtrar se pasa un <see cref="FiltroVentas"/> vacío.</exception>
     /// <exception cref="ArgumentException"><c>Desde</c> es posterior a <c>Hasta</c>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><c>IdProducto</c> no es positivo.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><c>IdProducto</c> o algún identificador de <c>Ids</c> o <c>IdsExcluidos</c> no es positivo.</exception>
     IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro);
 
     /// <summary>Venta con ese identificador o <c>null</c> si no existe.</summary>

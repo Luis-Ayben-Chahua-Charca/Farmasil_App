@@ -30,12 +30,17 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
     /// <summary>Si es verdadero, la lectura falla como una base caída.</summary>
     public bool FallarAlLeer { get; set; }
 
-    public IReadOnlyList<VentaGuardada> Consultar(DateTime? desde, DateTime? hasta)
+    public IReadOnlyList<VentaGuardada> Consultar(
+        DateTime? desde,
+        DateTime? hasta,
+        IReadOnlyCollection<int>? ids,
+        IReadOnlyCollection<int>? idsExcluidos)
     {
         Consultas.Add((desde, hasta));
         ExigirLectura();
         return Guardadas
             .Where(venta => (desde is null || venta.FechaHora >= desde) && (hasta is null || venta.FechaHora < hasta))
+            .Where(venta => (ids is null || ids.Contains(venta.IdVenta)) && idsExcluidos?.Contains(venta.IdVenta) != true)
             .OrderBy(venta => venta.IdVenta)
             .ToArray();
     }

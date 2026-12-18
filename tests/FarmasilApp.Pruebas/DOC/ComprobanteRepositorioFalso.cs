@@ -10,6 +10,8 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
     public FiltroConsultaComprobantes? UltimoFiltro { get; private set; }
     public int Consultas { get; private set; }
     public bool FallarAlConsultar { get; set; }
+    /// <summary>Se ejecuta al entrar en cada lectura o escritura, en el hilo que la hace.</summary>
+    public Action? AlAcceder { get; set; }
     public Action? DespuesDeActualizar { get; set; }
     public Action? DespuesDeAnular { get; set; }
     public string? UltimoNumeroComprobanteRegistrado { get; private set; }
@@ -19,7 +21,11 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
     public int? UltimoIdActualizado { get; private set; }
     public int? UltimoIdAnulado { get; private set; }
 
-    public IReadOnlyList<int> ConsultarIdsVentasConComprobanteEmitido() => IdsVentasConComprobanteEmitido;
+    public IReadOnlyList<int> ConsultarIdsVentasConComprobanteEmitido()
+    {
+        AlAcceder?.Invoke();
+        return IdsVentasConComprobanteEmitido;
+    }
 
    public void Registrar(
     string numeroComprobante,
@@ -92,11 +98,15 @@ internal sealed class ComprobanteRepositorioFalso : IComprobanteRepositorio
         return true;
     }
 
-    public ComprobanteTributario? ObtenerPorId(int idComprobante) =>
-        Resultados.FirstOrDefault(item => item.IdComprobante == idComprobante);
+    public ComprobanteTributario? ObtenerPorId(int idComprobante)
+    {
+        AlAcceder?.Invoke();
+        return Resultados.FirstOrDefault(item => item.IdComprobante == idComprobante);
+    }
 
     public IReadOnlyList<ComprobanteTributario> Consultar(FiltroConsultaComprobantes filtro)
     {
+        AlAcceder?.Invoke();
         Consultas++;
         UltimoFiltro = filtro;
         if (FallarAlConsultar)

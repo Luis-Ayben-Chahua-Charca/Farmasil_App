@@ -153,4 +153,15 @@ public class VentasSimuladoPruebas
     {
         Assert.Throws<ArgumentNullException>(() => new VentasSimulado(null!));
     }
+
+    /// <summary>DEC-116.</summary>
+    [Fact]
+    public void FiltraPorIdsIgualQueElContratoReal()
+    {
+        Assert.Equal(new[] { 1, 3 }, Ventas().ConsultarVentas(new FiltroVentas { Ids = new[] { 3, 1, 99 } }).Select(v => v.IdVenta));
+        Assert.Empty(Ventas().ConsultarVentas(new FiltroVentas { Ids = Array.Empty<int>() }));
+        Assert.Equal(new[] { 2 }, Ventas().ConsultarVentas(new FiltroVentas { IdsExcluidos = new[] { 1, 3 } }).Select(v => v.IdVenta));
+        Assert.Equal(3, Ventas().ConsultarVentas(new FiltroVentas { IdsExcluidos = Array.Empty<int>() }).Count);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ventas().ConsultarVentas(new FiltroVentas { Ids = new[] { 0 } }));
+    }
 }

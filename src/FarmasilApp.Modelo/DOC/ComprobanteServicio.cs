@@ -19,19 +19,17 @@ public sealed class ComprobanteServicio
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
     }
 
-    /// <summary>Obtiene las ventas que todavía no tienen un comprobante emitido.</summary>
+    /// <summary>
+    /// Obtiene las ventas que todavía no tienen un comprobante emitido. DOC las busca en su propia tabla y Ventas
+    /// descarta esas en la consulta, sin leer comprobantes (DEC-059, DEC-116).
+    /// </summary>
     public IReadOnlyList<VentaDto> ConsultarVentasPendientes()
     {
         ExigirAcceso();
-        var idsConComprobanteEmitido = _repositorio
-            .ConsultarIdsVentasConComprobanteEmitido()
-            .ToHashSet();
-
-        return _ventas
-            .ConsultarVentas(new FiltroVentas())
-            .Where(venta => !idsConComprobanteEmitido.Contains(venta.IdVenta))
-            .OrderBy(venta => venta.IdVenta)
-            .ToArray();
+        return _ventas.ConsultarVentas(new FiltroVentas
+        {
+            IdsExcluidos = _repositorio.ConsultarIdsVentasConComprobanteEmitido()
+        });
     }
 
     /// <summary>Valida los datos que se muestran en la previsualización, sin registrar nada.</summary>
@@ -78,7 +76,7 @@ public sealed class ComprobanteServicio
         _sesion.ExigirRol(Rol.Administrador);
         var comprobante = ObtenerComprobanteExistente(idComprobante);
         ExigirEmitido(comprobante);
-        return EnriquecerConVenta(comprobante);
+        return ConVenta(comprobante, _ventas.ObtenerVenta(comprobante.IdVenta));
     }
 
     /// <summary>Actualiza tipo, número y fecha; nunca cambia la venta asociada.</summary>
@@ -189,14 +187,18 @@ public sealed class ComprobanteServicio
         };
 
         var comprobantes = _repositorio.Consultar(filtro);
-        var resultado = new List<ComprobanteTributario>(comprobantes.Count);
 
-        foreach (var comprobante in comprobantes)
-        {
-            resultado.Add(EnriquecerConVenta(comprobante));
-        }
+        // ESP-0010: las ventas de todos los comprobantes se piden a Ventas en una sola consulta (DEC-116).
+        var ventas = _ventas
+            .ConsultarVentas(new FiltroVentas
+            {
+                Ids = comprobantes.Select(comprobante => comprobante.IdVenta).Distinct().ToArray()
+            })
+            .ToDictionary(venta => venta.IdVenta);
 
-        return resultado;
+        return comprobantes
+            .Select(comprobante => ConVenta(comprobante, ventas.GetValueOrDefault(comprobante.IdVenta)))
+            .ToArray();
     }
 
     private ComprobanteTributario ObtenerComprobanteExistente(int idComprobante)
@@ -228,9 +230,8 @@ public sealed class ComprobanteServicio
         }
     }
 
-    private ComprobanteTributario EnriquecerConVenta(ComprobanteTributario comprobante)
+    private static ComprobanteTributario ConVenta(ComprobanteTributario comprobante, VentaDto? venta)
     {
-        var venta = _ventas.ObtenerVenta(comprobante.IdVenta);
         return new ComprobanteTributario
         {
             IdComprobante = comprobante.IdComprobante,

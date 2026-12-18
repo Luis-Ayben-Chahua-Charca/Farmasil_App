@@ -5,6 +5,9 @@ namespace FarmasilApp.Modelo.DOC;
 /// <summary>Mensajes compartidos de DOC (ESP-0009 a ESP-0012 y DEC-072/079).</summary>
 public static class MensajesComprobantes
 {
+    /// <summary>Título de las ventanas de mensaje del módulo.</summary>
+    public const string Titulo = "Documentación tributaria";
+
     public const string TipoInvalido = "El tipo de comprobante debe ser Boleta o Factura.";
     public const string NumeroObligatorio = "Ingrese el número de comprobante.";
     public const string NumeroDemasiadoLargo = "El número de comprobante no puede superar 20 caracteres.";
@@ -18,6 +21,10 @@ public static class MensajesComprobantes
     public const string ErrorConsulta = "No se pudo realizar la consulta. Verifique la conexión con DB_FARMASIL.";
 
     public const string ErrorConsultaVentasPendientes = "No se pudieron cargar las ventas pendientes. Verifique la conexión con DB_FARMASIL.";
+
+    public const string CargandoVentasPendientes = "Cargando ventas pendientes…";
+    public const string SinVentasPendientes = "No hay ventas pendientes de comprobante.";
+    public const string VentasPendientesNoCargadas = "No se pudieron cargar las ventas pendientes.";
 
     // Registro (ESP-0009).
     public const string VentaYaEmitida = "La venta seleccionada ya tiene un comprobante emitido.";

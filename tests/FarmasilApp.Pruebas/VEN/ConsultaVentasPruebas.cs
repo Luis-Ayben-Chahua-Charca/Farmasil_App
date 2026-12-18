@@ -202,6 +202,33 @@ public class ConsultaVentasPruebas
         Assert.Equal(new[] { 1 }, contrato.ConsultarVentas(new FiltroVentas { Hasta = Hoy.AddDays(-1), IdProducto = 1 }).Select(v => v.IdVenta));
     }
 
+    /// <summary>DEC-116.</summary>
+    [Fact]
+    public void ElContratoFiltraPorIdsYLosCombinaConLosDemasCriterios()
+    {
+        var contrato = new VentasContrato(RepositorioConVentas(), new LotesVentaFalso(new RelojFijo(Hoy)));
+
+        Assert.Equal(new[] { 1, 3 }, Ids(contrato, new FiltroVentas { Ids = new[] { 3, 1, 1, 99 } }));
+        Assert.Equal(new[] { 1, 4 }, Ids(contrato, new FiltroVentas { IdsExcluidos = new[] { 2, 3, 99 } }));
+        Assert.Equal(new[] { 1 }, Ids(contrato, new FiltroVentas { Ids = new[] { 1, 2 }, IdsExcluidos = new[] { 2 } }));
+        Assert.Equal(new[] { 2 }, Ids(contrato, new FiltroVentas { Ids = new[] { 1, 2 }, Desde = Hoy, IdProducto = 3 }));
+    }
+
+    /// <summary>DEC-116.</summary>
+    [Fact]
+    public void UnaListaVaciaDeIdsNoDevuelveVentasNiConsultaYUnaDeExcluidosNoFiltra()
+    {
+        var repositorio = RepositorioConVentas();
+        var contrato = new VentasContrato(repositorio, new LotesVentaFalso(new RelojFijo(Hoy)));
+
+        Assert.Empty(contrato.ConsultarVentas(new FiltroVentas { Ids = Array.Empty<int>() }));
+        Assert.Empty(repositorio.Consultas);
+        Assert.Equal(new[] { 1, 2, 3, 4 }, Ids(contrato, new FiltroVentas { IdsExcluidos = Array.Empty<int>() }));
+    }
+
+    private static IEnumerable<int> Ids(IVentas contrato, FiltroVentas filtro) =>
+        contrato.ConsultarVentas(filtro).Select(v => v.IdVenta);
+
     [Fact]
     public void ElContratoObtieneUnaVentaConSuDetalleONulo()
     {
@@ -222,6 +249,8 @@ public class ConsultaVentasPruebas
         Assert.Throws<ArgumentNullException>(() => contrato.ConsultarVentas(null!));
         Assert.Throws<ArgumentException>(() => contrato.ConsultarVentas(new FiltroVentas { Desde = Hoy, Hasta = Hoy.AddDays(-1) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => contrato.ConsultarVentas(new FiltroVentas { IdProducto = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => contrato.ConsultarVentas(new FiltroVentas { Ids = new[] { 1, 0 } }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => contrato.ConsultarVentas(new FiltroVentas { IdsExcluidos = new[] { -1 } }));
         Assert.Throws<ArgumentOutOfRangeException>(() => contrato.ObtenerVenta(0));
     }
 

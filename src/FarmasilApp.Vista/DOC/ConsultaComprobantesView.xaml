@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
     MinWidth="760"
+    comun:ComandoAlCargar.Command="{Binding InicializarCommand}"
     Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
     <Grid Background="{StaticResource PincelFondoAplicacion}" Margin="16">
 
@@ -162,51 +163,66 @@
                                  UI Automation vea los identificadores del panel y de cada tarjeta (DEC-104). -->
                             <comun:PanelIdentificado Margin="0,0,0,10"
                                 AutomationProperties.AutomationId="DOC-PNL-VENTAS">
-                                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                    HorizontalScrollBarVisibility="Disabled"
-                                    MaxHeight="330">
-                                    <ItemsControl ItemsSource="{Binding VentasPendientes}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <comun:PanelIdentificado AutomationProperties.AutomationId="DOC-CRD-VENTA"
-                                                    Background="{StaticResource PincelFondoAplicacion}"
-                                                    BorderBrush="#D0D0D0"
-                                                    BorderThickness="1"
-                                                    CornerRadius="6"
-                                                    Padding="10"
-                                                    Margin="0,0,0,8">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                                            <TextBlock FontWeight="SemiBold"
-                                                                Foreground="{StaticResource PincelTextoPrincipal}"
-                                                                TextWrapping="Wrap">
-                                                                <Run Text="Venta #" /><Run Text="{Binding CodigoVenta, Mode=OneWay}" />
-                                                            </TextBlock>
-                                                            <TextBlock Foreground="{StaticResource PincelSecundario}"
-                                                                FontSize="12"
-                                                                TextWrapping="Wrap"
-                                                                Margin="0,3,0,0">
-                                                                <Run Text="Fecha: " /><Run Text="{Binding FechaHora, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" /><Run Text=" · Monto: " /><Run Text="{Binding MontoTotal, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}" />
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                        <Button Grid.Column="1"
-                                                            Content="Seleccionar"
-                                                            Command="{Binding DataContext.SeleccionarVentaCommand,
-                                                                      RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                                            CommandParameter="{Binding}"
-                                                            VerticalAlignment="Center"
-                                                            Padding="10,4"
-                                                            AutomationProperties.AutomationId="DOC-BTN-SELECCIONAR-VENTA" />
-                                                    </Grid>
-                                                </comun:PanelIdentificado>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
+                                <!-- Solo se dibujan las tarjetas cercanas a la parte visible (DEC-116). Para que virtualice,
+                                     el ScrollViewer va dentro de la plantilla del ItemsControl. -->
+                                <ItemsControl ItemsSource="{Binding VentasPendientes}"
+                                    MaxHeight="330"
+                                    VirtualizingPanel.IsVirtualizing="True"
+                                    VirtualizingPanel.ScrollUnit="Pixel">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="{x:Type ItemsControl}">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                HorizontalScrollBarVisibility="Disabled"
+                                                CanContentScroll="True">
+                                                <ItemsPresenter />
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <comun:PanelIdentificado AutomationProperties.AutomationId="DOC-CRD-VENTA"
+                                                Background="{StaticResource PincelFondoAplicacion}"
+                                                BorderBrush="#D0D0D0"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="10"
+                                                Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <TextBlock FontWeight="SemiBold"
+                                                            Foreground="{StaticResource PincelTextoPrincipal}"
+                                                            TextWrapping="Wrap">
+                                                            <Run Text="Venta #" /><Run Text="{Binding CodigoVenta, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                        <TextBlock Foreground="{StaticResource PincelSecundario}"
+                                                            FontSize="12"
+                                                            TextWrapping="Wrap"
+                                                            Margin="0,3,0,0">
+                                                            <Run Text="Fecha: " /><Run Text="{Binding FechaHora, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" /><Run Text=" · Monto: " /><Run Text="{Binding MontoTotal, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1"
+                                                        Content="Seleccionar"
+                                                        Command="{Binding DataContext.SeleccionarVentaCommand,
+                                                                  RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                        CommandParameter="{Binding}"
+                                                        VerticalAlignment="Center"
+                                                        Padding="10,4"
+                                                        AutomationProperties.AutomationId="DOC-BTN-SELECCIONAR-VENTA" />
+                                                </Grid>
+                                            </comun:PanelIdentificado>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </comun:PanelIdentificado>
 
                             <Grid Height="36">
@@ -216,10 +232,17 @@
                                     Height="36"
                                     Padding="8,4"
                                     IsTextSearchEnabled="True"
+                                    VirtualizingPanel.IsVirtualizing="True"
                                     ToolTip="Seleccione el código de la venta pendiente"
-                                    AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA" />
+                                    AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA">
+                                    <ComboBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ComboBox.ItemsPanel>
+                                </ComboBox>
 
-                                <TextBlock Text="No hay ventas pendientes de comprobante."
+                                <TextBlock Text="{Binding AvisoVentasPendientes}"
                                     VerticalAlignment="Center"
                                     Margin="10,0,35,0"
                                     Foreground="#64748B"
@@ -636,11 +659,6 @@
                                     Foreground="{StaticResource PincelTextoPrincipal}" />
                             </StackPanel>
                         </Grid>
-
-                        <TextBlock Text="{Binding Mensaje}"
-                            Foreground="{StaticResource PincelSecundario}"
-                            TextWrapping="Wrap"
-                            Margin="0,0,0,14" />
 
                         <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right">

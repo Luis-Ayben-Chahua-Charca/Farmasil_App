@@ -57,16 +57,31 @@ public sealed class VentasRepositorio : IVentasRepositorio
         }
     }
 
-    public IReadOnlyList<VentaGuardada> Consultar(DateTime? desde, DateTime? hasta)
+    public IReadOnlyList<VentaGuardada> Consultar(
+        DateTime? desde,
+        DateTime? hasta,
+        IReadOnlyCollection<int>? ids,
+        IReadOnlyCollection<int>? idsExcluidos)
     {
         // Intervalo semiabierto sobre fecha_hora (DEC-037). Las líneas se leen con el mismo filtro, en una segunda
         // consulta, para no repetir la cabecera en cada línea.
-        const string filtro = """
+        var filtro = """
             (@desde IS NULL OR v.fecha_hora >= @desde)
               AND (@hasta IS NULL OR v.fecha_hora < @hasta)
             """;
 
-        const string sqlCabeceras = $"""
+        // Cada lista se agrega solo si se usa: con «@ids IS NULL OR …», SQL Server la recorrería por cada venta.
+        if (ids is not null)
+        {
+            filtro += $" AND v.id_venta IN {ListaDeIds.Subconsulta("@ids")}";
+        }
+
+        if (idsExcluidos is { Count: > 0 })
+        {
+            filtro += $" AND v.id_venta NOT IN {ListaDeIds.Subconsulta("@idsExcluidos")}";
+        }
+
+        var sqlCabeceras = $"""
             SELECT v.id_venta,
                    v.fecha_hora,
                    v.monto_total,
@@ -77,7 +92,7 @@ public sealed class VentasRepositorio : IVentasRepositorio
             ORDER BY v.id_venta;
             """;
 
-        const string sqlLineas = $"""
+        var sqlLineas = $"""
             SELECT d.id_venta,
                    d.id_lote,
                    d.cantidad,
@@ -101,6 +116,16 @@ public sealed class VentasRepositorio : IVentasRepositorio
             {
                 comando.Parameters.Add("@desde", SqlDbType.DateTime2).Value = (object?)desde ?? DBNull.Value;
                 comando.Parameters.Add("@hasta", SqlDbType.DateTime2).Value = (object?)hasta ?? DBNull.Value;
+
+                if (ids is not null)
+                {
+                    ListaDeIds.Agregar(comando, "@ids", ids);
+                }
+
+                if (idsExcluidos is { Count: > 0 })
+                {
+                    ListaDeIds.Agregar(comando, "@idsExcluidos", idsExcluidos);
+                }
             });
     }
 
