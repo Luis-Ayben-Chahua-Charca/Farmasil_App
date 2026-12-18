@@ -1,0 +1,130 @@
+using FarmasilApp.Modelo.LOT;
+using FarmasilApp.Modelo.PAG;
+using FarmasilApp.Modelo.VEN;
+using Microsoft.Data.SqlClient;
+
+namespace FarmasilApp.Pruebas.BaseDatos;
+
+/// <summary>
+/// Datos propios de cada prueba de los flujos entre módulos (DEC-113) y lectura directa de las tablas, para comprobar lo
+/// que quedó guardado sin pasar por el código que se prueba.
+/// </summary>
+internal static class DatosIntegracion
+{
+    public const string Disponible = "Disponible";
+
+    public const string Agotado = "Agotado";
+
+    public const string Bloqueada = "Bloqueado por devolucion";
+
+    public static DateOnly Hoy => DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime);
+
+    /// <summary>La primera fila de métodos de pago de <c>002_datos_prueba.sql</c>.</summary>
+    public static MetodoPagoDto Efectivo => new() { IdMetodoPago = 1, Nombre = "Efectivo" };
+
+    /// <summary>Un proveedor activo con un medicamento suyo a la venta.</summary>
+    public static Surtido CrearSurtido()
+    {
+        var idProveedor = (int)BaseDatosIntegracion.Escalar(
+            """
+            INSERT INTO dbo.TBL_PROVEEDORES (ruc, razon_social, estado)
+            OUTPUT INSERTED.id_proveedor
+            VALUES (@ruc, @razon, N'Activo');
+            """,
+            ("@ruc", BaseDatosIntegracion.RucUnico()),
+            ("@razon", BaseDatosIntegracion.Unico("Proveedor")))!;
+
+        // El precio casi único permite reconocer por su monto una venta que no debía quedar.
+        var precio = Random.Shared.Next(100_000, 1_000_000) / 100m;
+        var idProducto = (int)BaseDatosIntegracion.Escalar(
+            """
+            INSERT INTO dbo.TBL_PRODUCTOS
+                (nombre, accion_terapeutica, precio_venta, estado_producto, id_proveedor, stock_minimo)
+            OUTPUT INSERTED.id_producto
+            VALUES (@nombre, N'Prueba', @precio, N'Disponible', @proveedor, 0);
+            """,
+            ("@nombre", BaseDatosIntegracion.Unico("Producto")),
+            ("@precio", precio),
+            ("@proveedor", idProveedor))!;
+
+        return new Surtido(idProveedor, idProducto, precio);
+    }
+
+    public static int CrearRemesa(Surtido surtido, int stock) =>
+        (int)BaseDatosIntegracion.Escalar(
+            """
+            INSERT INTO dbo.TBL_LOTES
+                (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor)
+            OUTPUT INSERTED.id_lote
+            VALUES (@producto, @numero, @vencimiento, @stock, N'Disponible', @ingreso, @proveedor);
+            """,
+            ("@producto", surtido.IdProducto),
+            ("@numero", BaseDatosIntegracion.Unico("INT")),
+            ("@vencimiento", Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue)),
+            ("@stock", stock),
+            ("@ingreso", Hoy.AddMonths(-1).ToDateTime(TimeOnly.MinValue)),
+            ("@proveedor", surtido.IdProveedor))!;
+
+    /// <summary>Un carrito con esas remesas, leídas con el <see cref="ILotes"/> del puesto.</summary>
+    public static CarritoVenta Carrito(PuestoDeTrabajo puesto, Surtido surtido, params (int IdLote, int Cantidad)[] lineas)
+    {
+        var carrito = new CarritoVenta();
+        var remesas = puesto.Lotes.SugerirFefo(surtido.IdProducto).ToDictionary(remesa => remesa.IdLote);
+        foreach (var (idLote, cantidad) in lineas)
+        {
+            carrito.Agregar(remesas[idLote], cantidad);
+        }
+
+        return carrito;
+    }
+
+    /// <summary>Otra conexión se lleva existencias de la remesa y confirma.</summary>
+    public static void DejarStock(int idLote, int stock) =>
+        BaseDatosIntegracion.Escalar(
+            "UPDATE dbo.TBL_LOTES SET stock_actual = @stock WHERE id_lote = @id;", ("@stock", stock), ("@id", idLote));
+
+    public static (int Stock, string Estado) Remesa(int idLote)
+    {
+        using var conexion = BaseDatosIntegracion.Abrir();
+        using var comando = new SqlCommand(
+            "SELECT stock_actual, estado_lote FROM dbo.TBL_LOTES WHERE id_lote = @id;", conexion);
+        comando.Parameters.AddWithValue("@id", idLote);
+
+        using var lector = comando.ExecuteReader();
+        Assert.True(lector.Read(), $"La remesa {idLote} no existe.");
+        return (lector.GetInt32(0), lector.GetString(1));
+    }
+
+    public static string NumeroLote(int idLote) =>
+        (string)BaseDatosIntegracion.Escalar("SELECT numero_lote FROM dbo.TBL_LOTES WHERE id_lote = @id;", ("@id", idLote))!;
+
+    public static int LineasDeVentaDe(int idLote) =>
+        Contar("TBL_DETALLE_VENTAS WHERE id_lote = @id", idLote);
+
+    public static int RetirosDe(int idLote) =>
+        Contar("TBL_PRODUCTOS_RETIRADOS WHERE id_lote = @id", idLote);
+
+    public static int OrdenesDe(int idProveedor) =>
+        Contar("TBL_ORDENES_DEVOLUCION WHERE id_proveedor = @id", idProveedor);
+
+    public static int OrdenesPendientesDe(int idProveedor) =>
+        Contar("TBL_ORDENES_DEVOLUCION WHERE estado_orden = N'Pendiente' AND id_proveedor = @id", idProveedor);
+
+    public static string EstadoOrden(int idDevolucion) =>
+        (string)BaseDatosIntegracion.Escalar(
+            "SELECT estado_orden FROM dbo.TBL_ORDENES_DEVOLUCION WHERE id_devolucion = @id;", ("@id", idDevolucion))!;
+
+    public static string EstadoProveedor(int idProveedor) =>
+        (string)BaseDatosIntegracion.Escalar(
+            "SELECT estado FROM dbo.TBL_PROVEEDORES WHERE id_proveedor = @id;", ("@id", idProveedor))!;
+
+    public static int VentasPorMonto(decimal monto) =>
+        (int)BaseDatosIntegracion.Escalar(
+            "SELECT COUNT(*) FROM dbo.TBL_REGISTRO_VENTAS WHERE monto_total = @monto;", ("@monto", monto))!;
+
+    private static int Contar(string desdeDonde, int id) =>
+        (int)BaseDatosIntegracion.Escalar($"SELECT COUNT(*) FROM dbo.{desdeDonde};", ("@id", id))!;
+}
+
+/// <summary>Un proveedor y su medicamento.</summary>
+internal sealed record Surtido(int IdProveedor, int IdProducto, decimal Precio);
