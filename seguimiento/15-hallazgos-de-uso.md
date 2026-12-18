@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 17.00 |
+| Versión | 18.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -27,6 +27,7 @@
 | 15.00 | 17/12/2026 | Issue #138, cierre de S3: se cierran como Corregido 21 hallazgos que ya habían corregido los PR #232 (#214), #249 (#226) y #251 (#227), pero que seguían *En issue*: HAL-002, 007, 008, 009, 014, 015, 016, 017, 021, 022, 023, 024, 029, 030, 035, 038, 039, 044, 049, 053 y 054. HAL-063 pasa a *En issue* con el #253. |
 | 16.00 | 17/12/2026 | Issue #253: se cierra como Corregido HAL-063; la tarjeta de Ventas muestra el precio con el formato `Moneda` (DEC-101). |
 | 17.00 | 18/12/2026 | Issue #111: se registra HAL-064, visto al comprobar la actualización de una venta. |
+| 18.00 | 18/12/2026 | Issue #272: se cierra como Corregido HAL-064; el filtro «Acción terapéutica» de Ventas muestra «Todas» al abrir. |
 
 ## 1. Para qué existe
 
@@ -70,7 +71,6 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-064 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) se ve vacío en lugar de mostrar «Todas». El filtro funciona: solo falta el texto. `VentaViewModel.InicializarAsync` vacía la lista de opciones, el combo pierde su selección y, como el valor no cambió, nadie le avisa. | VEN | Defecto | Baja | Nuevo | 18/12/2026 | Es la causa que `CargarMedicamentosConsulta` ya resuelve para `VEN-CMB-PRODUCTO-VENTA` | |
 
 ## 5. Hallazgos cerrados
 
@@ -139,6 +139,7 @@ No sustituye a otros documentos:
 | HAL-061 | LOT: la ficha de una remesa dejaba en blanco el medicamento si estaba descontinuado y el proveedor si estaba dado de baja, porque los combos solo tenían disponibles y activos. Confirma el resto de AUD-PAN-014, en el código (`LotesViewModel.cs:452`); lo del proveedor se vio en la misma revisión. Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con AMO-PROX-001 |
 | HAL-062 | DEV: el filtro de proveedor solo ofrecía proveedores activos, así que las órdenes de un proveedor dado de baja no se podían buscar por proveedor. Confirma AUD-PAN-037, en el código (`DevolucionesViewModel.cs:280-291`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con ORD-2026-002 |
 | HAL-063 | En la tarjeta de Ventas `VEN-CRD-PRODUCTO` el precio se lee «S/  2.50», con dos espacios: el texto «S/ » y el monto van en dos `Run` separados por un salto de línea, que añade otro espacio. DEC-101 fija «S/ 0.00», como ya muestra el total de la venta. | Corregido | 17/12/2026 | PR del #253; un solo `Run` con el formato `Moneda` (DEC-101) |
+| HAL-064 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) se ve vacío en lugar de mostrar «Todas». El filtro funciona: solo falta el texto. `VentaViewModel.InicializarAsync` vacía la lista de opciones, el combo pierde su selección y, como el valor no cambió, nadie le avisa. | Corregido | 18/12/2026 | PR del #272; la VistaModelo avisa la selección después de cargar las opciones y conserva la acción elegida, o «Todas» si ya no figura |
 
 ## 6. Origen de los hallazgos de esta versión
 
