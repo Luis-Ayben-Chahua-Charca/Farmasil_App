@@ -323,9 +323,20 @@ public sealed class DevolucionesServicio
 
             if (estadoValido == OrdenDevolucion.EstadoCompletada)
             {
-                foreach (var linea in lineasValidadas)
+                // Las remesas se descuentan en orden de identificador, como en Ventas (VP-01): en orden distinto, una venta
+                // y una devolución de las mismas remesas se bloquearían entre sí.
+                foreach (var linea in lineasValidadas.OrderBy(linea => linea.IdLote))
                 {
-                    _lotes.Descontar(linea.IdLote, linea.CantidadDevolver);
+                    try
+                    {
+                        _lotes.Descontar(linea.IdLote, linea.CantidadDevolver);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // Otra operación se llevó el stock después de la validación de arriba: se revierte todo.
+                        throw new ReglaDeNegocioException(
+                            MensajesDevolucion.StockInsuficienteParaCompletar(remesas[linea.IdLote].NumeroLote));
+                    }
                 }
             }
 

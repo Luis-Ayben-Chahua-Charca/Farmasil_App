@@ -398,6 +398,26 @@ public sealed class DevolucionesServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0027")]
+    [Trait("Tecnica", "T-012")]
+    public void CompletarConElStockYaVendidoPorOtraOperacionMuestraElMensajeDeLaRemesaYDejaLaOrdenPendiente()
+    {
+        var repositorio = new RepositorioDevolucionesFalso();
+        repositorio.SembrarOrden(1, 1, OrdenDevolucion.EstadoPendiente, Hoy, (2, 2));
+        var lotes = new LotesFalso { SinStockAlDescontar = 2 };
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Servicio(repositorio, lotes).Actualizar(
+            1,
+            OrdenDevolucion.MotivoPorVencimiento,
+            null,
+            OrdenDevolucion.EstadoCompletada,
+            new[] { new LineaDevolucionEscritura { IdLote = 2, CantidadDevolver = 2 } }));
+
+        Assert.Equal(MensajesDevolucion.StockInsuficienteParaCompletar("PAR-002"), error.Message);
+        Assert.Equal(OrdenDevolucion.EstadoPendiente, repositorio.ObtenerPorId(1)!.EstadoOrden);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0027")]
     [Trait("Tecnica", "T-001")]
     public void ActualizarComoCompletadaRechazaSiStockYaNoAlcanza()
     {
@@ -1030,8 +1050,9 @@ public sealed class DevolucionesServicioPruebas
 
         var registro = Assert.Contains(21, repositorio.Ordenes);
         Assert.Equal(OrdenDevolucion.EstadoCompletada, registro.EstadoOrden);
+        // En orden de identificador, no en el de las líneas: es el orden de Ventas (VP-01).
         Assert.Equal(
-            new[] { (IdLote: 2, Cantidad: 3), (IdLote: 1, Cantidad: 4) },
+            new[] { (IdLote: 1, Cantidad: 4), (IdLote: 2, Cantidad: 3) },
             lotes.Descuentos.ToArray());
     }
 
@@ -1584,7 +1605,18 @@ public sealed class DevolucionesServicioPruebas
 
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => Array.Empty<DatosRemesaDto>();
 
-        public void Descontar(int idLote, int cantidad) => Descuentos.Add((idLote, cantidad));
+        /// <summary>Remesa cuyo stock se lleva otra operación después de validarla: <see cref="Descontar"/> falla.</summary>
+        public int? SinStockAlDescontar { get; init; }
+
+        public void Descontar(int idLote, int cantidad)
+        {
+            if (idLote == SinStockAlDescontar)
+            {
+                throw new InvalidOperationException("La remesa no existe o no tiene existencias suficientes.");
+            }
+
+            Descuentos.Add((idLote, cantidad));
+        }
 
         public void Restituir(int idLote, int cantidad) { }
 
