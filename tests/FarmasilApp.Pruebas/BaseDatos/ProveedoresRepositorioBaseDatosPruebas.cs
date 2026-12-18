@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.PRV;
@@ -7,7 +8,7 @@ namespace FarmasilApp.Pruebas.BaseDatos;
 /// <summary>
 /// ESP-0040 y OBS-005, contra SQL Server (DEC-113): la baja condicional de un proveedor (VP-10, DEC-029) vuelve a
 /// verificar las órdenes de devolución pendientes dentro de su transacción. Cada prueba crea su propio proveedor,
-/// con un RUC único.
+/// con un RUC único. DEC-117: pasar a 'Inactivo' desde la ficha (ESP-0039) exige lo mismo que la baja.
 /// </summary>
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 public sealed class ProveedoresRepositorioBaseDatosPruebas
@@ -56,18 +57,85 @@ public sealed class ProveedoresRepositorioBaseDatosPruebas
         Assert.Equal(1, Ordenes(id, "Completada"));
     }
 
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0039")]
+    [Trait("Tecnica", "T-012")]
+    public void ConUnaOrdenPendienteLaFichaNoLoPasaAInactivo()
+    {
+        var id = CrearProveedor();
+        CrearOrden(id, "Pendiente");
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Editar(id, "Inactivo", "999111222"));
+
+        Assert.Equal(MensajesProveedores.OrdenesPendientes, error.Message);
+        Assert.Equal("Activo", Estado(id));
+        Assert.Null(Telefono(id));
+        Assert.Equal(1, TocarSusOrdenesSinEsperar(id));
+    }
+
+    [TheoryBaseDatos]
+    [InlineData(null)]
+    [InlineData("Completada")]
+    [InlineData("Eliminada")]
+    [Trait("Especificacion", "ESP-0039")]
+    [Trait("Tecnica", "T-001")]
+    public void SinOrdenesPendientesLaFichaLoPasaAInactivo(string? orden)
+    {
+        var id = CrearProveedor();
+        if (orden is not null)
+        {
+            CrearOrden(id, orden);
+        }
+
+        Editar(id, "Inactivo", "999111222");
+
+        Assert.Equal("Inactivo", Estado(id));
+    }
+
+    [TheoryBaseDatos]
+    [InlineData("Activo")]
+    [InlineData("Inactivo")]
+    [Trait("Especificacion", "ESP-0039")]
+    [Trait("Tecnica", "T-001")]
+    public void ConUnaOrdenPendienteSePuedeEditarSinCambiarElEstado(string estado)
+    {
+        var id = CrearProveedor(estado);
+        CrearOrden(id, "Pendiente");
+
+        Editar(id, estado, "999111222");
+
+        Assert.Equal(estado, Estado(id));
+        Assert.Equal("999111222", Telefono(id));
+    }
+
+    private static void Editar(int idProveedor, string estado, string telefono)
+    {
+        var actual = Repositorio().ObtenerPorId(idProveedor)!;
+
+        Repositorio().Actualizar(
+            idProveedor,
+            new ProveedorEscritura
+            {
+                Ruc = actual.Ruc,
+                RazonSocial = actual.RazonSocial,
+                Telefono = telefono,
+                Estado = estado,
+            });
+    }
+
     private static ProveedoresRepositorio Repositorio() =>
         new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena));
 
-    private static int CrearProveedor() =>
+    private static int CrearProveedor(string estado = "Activo") =>
         (int)BaseDatosIntegracion.Escalar(
             """
             INSERT INTO dbo.TBL_PROVEEDORES (ruc, razon_social, estado)
             OUTPUT INSERTED.id_proveedor
-            VALUES (@ruc, @razon, N'Activo');
+            VALUES (@ruc, @razon, @estado);
             """,
             ("@ruc", BaseDatosIntegracion.RucUnico()),
-            ("@razon", BaseDatosIntegracion.Unico("Proveedor de integracion")))!;
+            ("@razon", BaseDatosIntegracion.Unico("Proveedor de integracion")),
+            ("@estado", estado))!;
 
     private static void CrearOrden(int idProveedor, string estado) =>
         BaseDatosIntegracion.Escalar(
@@ -83,6 +151,10 @@ public sealed class ProveedoresRepositorioBaseDatosPruebas
     private static string? Estado(int idProveedor) =>
         (string?)BaseDatosIntegracion.Escalar(
             "SELECT estado FROM dbo.TBL_PROVEEDORES WHERE id_proveedor = @id;", ("@id", idProveedor));
+
+    private static string? Telefono(int idProveedor) =>
+        (string?)BaseDatosIntegracion.Escalar(
+            "SELECT telefono FROM dbo.TBL_PROVEEDORES WHERE id_proveedor = @id;", ("@id", idProveedor));
 
     private static int Ordenes(int idProveedor, string estado) =>
         (int)BaseDatosIntegracion.Escalar(

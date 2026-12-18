@@ -37,6 +37,8 @@ public interface IProveedoresRepositorio
     /// <summary>
     /// ESP-0039. Actualiza los datos editables del proveedor.
     /// </summary>
+    /// <exception cref="Comun.ReglaDeNegocioException">Pasa de 'Activo' a 'Inactivo' y tiene órdenes de devolución
+    /// pendientes (DEC-117), o el RUC ya existe.</exception>
     void Actualizar(int idProveedor, ProveedorEscritura proveedor);
 
     /// <summary>
