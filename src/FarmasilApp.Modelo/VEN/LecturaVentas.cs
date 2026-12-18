@@ -30,19 +30,17 @@ internal sealed class LecturaVentas
     public IReadOnlyList<VentaDto> Consultar(FiltroVentas filtro)
     {
         ArgumentNullException.ThrowIfNull(filtro);
-        if (filtro.Desde > filtro.Hasta)
-        {
-            throw new ArgumentException("La fecha inicial no puede ser posterior a la final.", nameof(filtro));
-        }
+        filtro.Validar();
 
-        if (filtro.IdProducto is { } idProducto)
+        // Pedir cero ventas no es pedirlas todas: se responde sin ir a la base (DEC-116).
+        if (filtro.Ids is { Count: 0 })
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idProducto);
+            return Array.Empty<VentaDto>();
         }
 
         var desde = filtro.Desde?.ToDateTime(TimeOnly.MinValue);
         var hasta = filtro.Hasta?.AddDays(1).ToDateTime(TimeOnly.MinValue);
-        var ventas = _repositorio.Consultar(desde, hasta);
+        var ventas = _repositorio.Consultar(desde, hasta, filtro.Ids, filtro.IdsExcluidos);
         var remesas = Remesas(ventas);
 
         return ventas

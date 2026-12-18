@@ -14,13 +14,13 @@ internal static class ListaDeIds
     public static string Subconsulta(string parametro) =>
         $"(SELECT lista.id FROM OPENJSON({parametro}) WITH (id INT '$') AS lista WHERE lista.id IS NOT NULL)";
 
-    /// <summary>Agrega el parámetro con la lista, o con NULL si no hay lista.</summary>
-    public static void Agregar(SqlCommand comando, string parametro, IEnumerable<int>? ids)
+    /// <summary>Agrega el parámetro con la lista.</summary>
+    public static void Agregar(SqlCommand comando, string parametro, IEnumerable<int> ids)
     {
         ArgumentNullException.ThrowIfNull(comando);
+        ArgumentNullException.ThrowIfNull(ids);
 
-        comando.Parameters.Add(parametro, SqlDbType.NVarChar, -1).Value = ids is null
-            ? DBNull.Value
-            : $"[{string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)))}]";
+        comando.Parameters.Add(parametro, SqlDbType.NVarChar, -1).Value =
+            $"[{string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)))}]";
     }
 }
