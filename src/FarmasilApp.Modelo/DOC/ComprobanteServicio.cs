@@ -19,19 +19,17 @@ public sealed class ComprobanteServicio
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
     }
 
-    /// <summary>Obtiene las ventas que todavía no tienen un comprobante emitido.</summary>
+    /// <summary>
+    /// Obtiene las ventas que todavía no tienen un comprobante emitido. DOC las busca en su propia tabla y Ventas
+    /// descarta esas en la consulta, sin leer comprobantes (DEC-059, DEC-116).
+    /// </summary>
     public IReadOnlyList<VentaDto> ConsultarVentasPendientes()
     {
         ExigirAcceso();
-        var idsConComprobanteEmitido = _repositorio
-            .ConsultarIdsVentasConComprobanteEmitido()
-            .ToHashSet();
-
-        return _ventas
-            .ConsultarVentas(new FiltroVentas())
-            .Where(venta => !idsConComprobanteEmitido.Contains(venta.IdVenta))
-            .OrderBy(venta => venta.IdVenta)
-            .ToArray();
+        return _ventas.ConsultarVentas(new FiltroVentas
+        {
+            IdsExcluidos = _repositorio.ConsultarIdsVentasConComprobanteEmitido()
+        });
     }
 
     /// <summary>Valida los datos que se muestran en la previsualización, sin registrar nada.</summary>

@@ -23,11 +23,14 @@ public class ComprobanteRegistroPruebas
         {
             IdsVentasConComprobanteEmitido = new[] { 1 }
         };
-        var servicio = CrearServicio(repositorio, CrearVentas());
+        var ventas = CrearVentas();
+        var servicio = CrearServicio(repositorio, ventas);
 
         var pendientes = servicio.ConsultarVentasPendientes();
 
         Assert.Equal(new[] { 2, 3 }, pendientes.Select(v => v.IdVenta));
+        // OBS-051: Ventas recibe las que debe excluir; no devuelve todas para descartarlas en memoria.
+        Assert.Equal(new[] { 1 }, Assert.Single(ventas.Filtros).IdsExcluidos);
     }
 
     [Fact]
