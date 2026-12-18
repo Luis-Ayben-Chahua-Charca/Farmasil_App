@@ -1,12 +1,34 @@
 ﻿param(
     [string]$Base = "DB_FARMASIL",
-    [string]$Servidor = "lpc:localhost\SQLEXPRESS"
+    [string]$Servidor = "lpc:localhost\SQLEXPRESS",
+
+    # Cuenta de SQL Server (DEC-114). Su contraseña se lee de la variable de entorno SQLCMDPASSWORD.
+    # Sin -Usuario se usa la cuenta de Windows.
+    [string]$Usuario = "",
+
+    # Confiar en un certificado autofirmado, como el de un contenedor o el de Express.
+    [switch]$ConfiarCertificado
 )
 
 $ErrorActionPreference = "Stop"
 
 # -I fija QUOTED_IDENTIFIER ON en la sesion de sqlcmd. El sqlcmd antiguo (ODBC) la abre en
 # OFF y 002_datos_prueba.sql falla con el error 1934; el de winget ya la abre en ON.
+
+if ($Usuario) {
+    if (-not $env:SQLCMDPASSWORD) {
+        throw "Con -Usuario, define antes la variable de entorno SQLCMDPASSWORD con la contraseña de '$Usuario'."
+    }
+
+    $Conexion = @("-S", $Servidor, "-U", $Usuario)
+}
+else {
+    $Conexion = @("-S", $Servidor, "-E")
+}
+
+if ($ConfiarCertificado) {
+    $Conexion += "-C"
+}
 
 $DirectorioScript = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ScriptEsquema = Join-Path $DirectorioScript "001_esquema.sql"
@@ -34,8 +56,7 @@ COLLATE Modern_Spanish_CI_AS;
 "@
 
 sqlcmd `
-    -S $Servidor `
-    -E `
+    @Conexion `
     -I `
     -b `
     -Q $SqlRecrear
@@ -50,8 +71,7 @@ Write-Host ""
 Write-Host "Ejecutando 001_esquema.sql..."
 
 sqlcmd `
-    -S $Servidor `
-    -E `
+    @Conexion `
     -I `
     -b `
     -d $Base `
@@ -65,8 +85,7 @@ Write-Host ""
 Write-Host "Ejecutando 002_datos_prueba.sql..."
 
 sqlcmd `
-    -S $Servidor `
-    -E `
+    @Conexion `
     -I `
     -b `
     -d $Base `
@@ -91,8 +110,7 @@ SELECT
 "@
 
 sqlcmd `
-    -S $Servidor `
-    -E `
+    @Conexion `
     -I `
     -b `
     -d $Base `

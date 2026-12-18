@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace FarmasilApp.Pruebas.Persistencia;
 
 /// <summary>
-/// Protege la carga de la base desde <c>database/recrear.ps1</c> (issue #178). La CI no tiene SQL Server, así que esta
-/// prueba lee los scripts: comprueba que fijan <c>QUOTED_IDENTIFIER ON</c> y no dependen del cliente que los ejecute.
+/// Protege la carga de la base desde <c>database/recrear.ps1</c> (issue #178). El job de la CI que ejecuta el
+/// script (DEC-114) usa el <c>sqlcmd</c> actual, que no muestra el problema, así que esta prueba lee los scripts:
+/// comprueba que fijan <c>QUOTED_IDENTIFIER ON</c> y no dependen del cliente que los ejecute.
 /// </summary>
 /// <remarks>
 /// El <c>sqlcmd</c> antiguo (ODBC) abre la sesión con <c>QUOTED_IDENTIFIER OFF</c>. Sin la opción, un <c>INSERT</c> en una
