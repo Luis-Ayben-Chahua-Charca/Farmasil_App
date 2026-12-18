@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 21.00 |
+| Versión | 22.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 22.00.** Issue #119 (DEC-120, OBS-022): en REA, las filas agregan la búsqueda parcial por nombre, la cantidad sugerida calculada y de solo lectura, y el botón «Limpiar»; la de la condición 2 de RNF-0010 agrega el stock vendible, los 15 días y la fecha de la última generación. No se añaden filas: siguen siendo 276 casos.
 
 > **Versión 21.00.** Issue #274 (DEC-119): en ESP-0002 y ESP-0026, la fila del detalle agrega la lectura hecha a la vez que otra operación edita o elimina el registro. No se añaden filas: siguen siendo 276 casos.
 >
@@ -377,13 +379,13 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
-| ESP-0045 | Incorporación manual de ítem (Crear) | Camino básico: seleccionar medicamento y prioridad, y registrar el ítem con origen 'Manual' y fecha de inclusión automática. | T-002 |
-|  |  | Partición: medicamento que ya figura en la lista, medicamento nuevo y prioridad fuera de dominio. | T-001 |
+| ESP-0045 | Incorporación manual de ítem (Crear) | Camino básico: seleccionar medicamento y prioridad, y registrar el ítem con origen 'Manual' y fecha de inclusión automática. La cantidad sugerida se muestra al elegir el medicamento, es de solo lectura y no se guarda. | T-002 |
+|  |  | Partición: medicamento que ya figura en la lista, medicamento nuevo, medicamento que dejó de estar 'Disponible' y prioridad fuera de dominio. Límites de la cantidad sugerida: stock vendible 0, uno menos que el mínimo, igual al mínimo y mayor. | T-001 |
 |  |  | Registrar un ítem 'Urgente' y verificar que aparezca primero y resaltado en rojo en la consulta. | T-006 |
-| ESP-0046 | Consulta de la lista de reabastecimiento (Leer) | Camino básico: aplicar filtros y desplegar la lista. | T-002 |
-|  |  | Partición sobre los filtros: por prioridad, por origen, combinados y sin filtro. | T-001 |
-| ESP-0047 | Actualización de ítem (Actualizar) | Camino básico: seleccionar ítem, cambiar la prioridad y confirmar. | T-002 |
-|  |  | Verificar que el medicamento y el origen se muestren en solo lectura y no puedan modificarse. | T-004 |
+| ESP-0046 | Consulta de la lista de reabastecimiento (Leer) | Camino básico: aplicar filtros y desplegar la lista con el stock vendible, el stock mínimo y la cantidad sugerida de cada ítem. Un medicamento sin remesas vendibles muestra stock vendible 0. | T-002 |
+|  |  | Partición sobre los filtros: por nombre exacto o parcial, por prioridad, por origen, combinados y sin filtro. | T-001 |
+| ESP-0047 | Actualización de ítem (Actualizar) | Camino básico: seleccionar ítem, cambiar la prioridad y confirmar. «Limpiar» descarta la edición sin guardar (DEC-120). | T-002 |
+|  |  | Verificar que el medicamento, el origen, la fecha de inclusión y la cantidad sugerida se muestren en solo lectura y no puedan modificarse. | T-004 |
 | ESP-0048 | Eliminación de ítem (Eliminar) | Camino básico: seleccionar ítem, confirmar y verificar la eliminación; cancelar y verificar que no haya cambios. | T-002 |
 |  |  | Eliminar un ítem y verificar que las cotizaciones del mismo medicamento permanezcan intactas. | T-007 |
 | Módulo 12 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que las cuatro operaciones sean rechazadas. | T-012 |
@@ -433,7 +435,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
 | RNF-0010 | Condición 1 — Evaluación de vencimientos | Con remesas que vencen dentro y fuera del umbral, iniciar la aplicación y verificar que el aviso cuente solo las primeras, que no se registren filas de alerta y que se actualice `fecha_ultima_verif`. | T-001 |
 |  |  | Con una remesa bloqueada y otra vencida que, sumadas, superen el mínimo, verificar que el proceso 2 las excluya del stock vendible y agregue el medicamento. | T-006 |
-| RNF-0010 | Condición 2 — Lista de reabastecimiento | Llevar un medicamento bajo su stock mínimo y ejecutar el proceso: verificar un único ítem 'Automatico' y 'Normal'; ejecutarlo de nuevo y verificar que no se duplique ni cambie una prioridad editada a mano; con un ítem ya incorporado a mano, verificar que el rechazo por unicidad no detenga el proceso. | T-006 |
+| RNF-0010 | Condición 2 — Lista de reabastecimiento | Llevar un medicamento bajo su stock mínimo y ejecutar el proceso: verificar un único ítem 'Automatico' y 'Normal'; ejecutarlo de nuevo y verificar que no se duplique ni cambie una prioridad editada a mano; con un ítem ya incorporado a mano, verificar que el rechazo por unicidad no detenga el proceso. Un medicamento con existencias solo vencidas o bloqueadas también entra en la lista. Con la última generación hace 14 días no se ejecuta; con 15, sí, y también si la fecha falta, es futura o es de una base anterior con el mismo nombre. Si la generación falla o no hay medicamentos 'Disponible', la fecha no se registra (DEC-120). | T-006 |
 | RNF-0010 | Condición 2 — Reingreso de ítems | Eliminar un ítem automático cuyo medicamento sigue bajo el mínimo y verificar que reaparezca en la siguiente ejecución. | T-006 |
 
 ---
