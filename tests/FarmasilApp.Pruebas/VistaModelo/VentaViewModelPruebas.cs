@@ -31,7 +31,7 @@ public class VentaViewModelPruebas
             new PagosSimulado(),
             new SesionSimulada(),
             reloj);
-        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso());
+        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso(), new SesionSimulada());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }
@@ -273,7 +273,7 @@ public class VentaViewModelPruebas
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
             new RepositorioVentasFalso(), new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
-        var vm = new VentaViewModel(servicio, new MensajeServicioFalso());
+        var vm = new VentaViewModel(servicio, new MensajeServicioFalso(), new SesionSimulada());
 
         await vm.InicializarCommand.ExecuteAsync();
 
@@ -288,8 +288,9 @@ public class VentaViewModelPruebas
         var servicio = new VentaServicio(
             new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
 
-        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!, new MensajeServicioFalso()));
-        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, null!));
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!, new MensajeServicioFalso(), new SesionSimulada()));
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, null!, new SesionSimulada()));
+        Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, new MensajeServicioFalso(), null!));
     }
 
     /// <summary>Lotes que falla como una base no disponible, con un texto técnico que no debe llegar a la pantalla.</summary>

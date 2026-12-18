@@ -418,7 +418,7 @@ Al existir varias remesas de un mismo medicamento, la venta necesita un criterio
 
 Operativamente: al seleccionar un medicamento, el sistema propone por defecto la remesa vendible con la `fecha_vencimiento` más próxima, y permite al usuario elegir otra cuando la remesa física que tiene en la mano es distinta.
 
-**Predicado de vendibilidad** (DEC-033). Una remesa se puede vender solo si se cumplen las cuatro condiciones: el producto está en `'Disponible'`, la remesa está en `'Disponible'`, `stock_actual > 0` y `fecha_vencimiento` es posterior a la fecha de la venta. El mismo predicado se aplica al proponer la remesa FEFO, al llenar el combo de remesas, al agregar una línea (ESP-0001) o una línea nueva al editar la venta (ESP-0003) y al confirmar la venta. Los mensajes son distintos: «La remesa está vencida y no puede venderse» y «El medicamento está descontinuado». Las devoluciones no usan este predicado: conservan sus propias reglas, que sí admiten remesas vencidas (DEC-023).
+**Predicado de vendibilidad** (DEC-033). Una remesa se puede vender solo si se cumplen las cuatro condiciones: el producto está en `'Disponible'`, la remesa está en `'Disponible'`, `stock_actual > 0` y `fecha_vencimiento` es posterior a la fecha de la venta. El mismo predicado se aplica al proponer la remesa FEFO, al llenar el combo de remesas, al agregar una línea (ESP-0001) y al confirmar la venta; al editar una venta registrada (ESP-0003), solo a lo que supera la cantidad que la remesa ya tenía en ella (DEC-118). Los mensajes son distintos: «La remesa está vencida y no puede venderse» y «El medicamento está descontinuado». Las devoluciones no usan este predicado: conservan sus propias reglas, que sí admiten remesas vencidas (DEC-023).
 
 Esta regla la aplican ILA-0001 y ESP-0001, y la reutiliza ILA-0027 al completar una devolución.
 
@@ -435,10 +435,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 11.00
-**Fecha:** 09/11/2026
+**Versión:** 12.00
+**Fecha:** 18/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v12.00 (18/12/2026, issue #111):** el predicado de vendibilidad se aplica, al editar una venta registrada, solo a lo que supera la cantidad que la remesa ya tenía en ella (DEC-118). Sin cambios en las tablas.
 
 > **Aplicado en v11.00 (09/11/2026, arquitectura centrada en datos):** nueva sección «Vistas del repositorio» con `VW_STOCK_FISICO` y `VW_STOCK_VENDIBLE`, propiedad de Lotes y de solo lectura, sin columnas nuevas (DEC-040, DEC-056). Inventario deja de leer `TBL_LOTES` para mostrar el stock físico. Se agrega el patrón `VW_<nombre>` a la convención de nombres. Las vistas solo leen `TBL_LOTES`, y un medicamento sin remesas no aparece: el consumidor lo trata como 0 (DEC-058).
 

@@ -94,6 +94,8 @@ internal sealed class LotesObservados : ILotes
 
     public Action<int>? DespuesDeDescontar { get; init; }
 
+    public Action<int>? DespuesDeRestituir { get; init; }
+
     public Action<int>? DespuesDeBloquear { get; init; }
 
     public Action<int>? DespuesDeLiberar { get; init; }
@@ -128,7 +130,11 @@ internal sealed class LotesObservados : ILotes
         DespuesDeDescontar?.Invoke(idLote);
     }
 
-    public void Restituir(int idLote, int cantidad) => _real.Restituir(idLote, cantidad);
+    public void Restituir(int idLote, int cantidad)
+    {
+        _real.Restituir(idLote, cantidad);
+        DespuesDeRestituir?.Invoke(idLote);
+    }
 
     public void Bloquear(int idLote)
     {

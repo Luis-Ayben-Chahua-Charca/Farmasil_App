@@ -10,7 +10,13 @@ public sealed record VentaGuardada(
     decimal MontoTotal,
     int IdMetodoPago,
     int IdUsuario,
-    IReadOnlyList<LineaGuardada> Lineas);
+    IReadOnlyList<LineaGuardada> Lineas)
+{
+    /// <summary>Si sigue teniendo ese método de pago y esas mismas líneas, en cualquier orden (DEC-118).</summary>
+    public bool Coincide(int idMetodoPago, IEnumerable<LineaGuardada> lineas) =>
+        IdMetodoPago == idMetodoPago
+        && Lineas.OrderBy(linea => linea.IdLote).SequenceEqual(lineas.OrderBy(linea => linea.IdLote));
+}
 
 /// <summary>Línea guardada de una venta: una por remesa (DEC-036).</summary>
 public sealed record LineaGuardada(

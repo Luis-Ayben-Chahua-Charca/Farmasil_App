@@ -6,9 +6,10 @@ using Microsoft.Data.SqlClient;
 namespace FarmasilApp.Persistencia.VEN;
 
 /// <summary>
-/// Implementación SQL real de <see cref="IVentasRepositorio"/>. Lee y escribe únicamente <c>TBL_REGISTRO_VENTAS</c> y
-/// <c>TBL_DETALLE_VENTAS</c> (DEC-055, DEC-057, DEC-110) y comparte su transacción mediante <see cref="ContextoTransaccionSql"/>
-/// para que <c>ILotes.Descontar</c> participe de ella (ESP-0001, VP-01, DEC-094).
+/// Implementación SQL real de <see cref="IVentasRepositorio"/>. Escribe únicamente <c>TBL_REGISTRO_VENTAS</c> y
+/// <c>TBL_DETALLE_VENTAS</c> (DEC-055, DEC-057, DEC-110); de otra tabla solo lee <c>TBL_COMPROBANTES_TRIBUTARIOS</c>, para
+/// saber si la venta tiene comprobantes (H1). Comparte su transacción mediante <see cref="ContextoTransaccionSql"/> para que
+/// <c>ILotes.Descontar</c> e <c>ILotes.Restituir</c> participen de ella (ESP-0001, ESP-0003, ESP-0004, VP-01, DEC-094).
 /// </summary>
 public sealed class VentasRepositorio : IVentasRepositorio
 {
@@ -133,13 +134,34 @@ public sealed class VentasRepositorio : IVentasRepositorio
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idVenta);
 
-        const string sqlCabeceras = """
+        using var conexion = new SqlConnection(_opciones.CadenaConexion);
+        conexion.Open();
+
+        return LeerVenta(conexion, transaccion: null, idVenta);
+    }
+
+    public ComprobantesDeVenta Comprobantes(int idVenta)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idVenta);
+
+        using var conexion = new SqlConnection(_opciones.CadenaConexion);
+        conexion.Open();
+
+        return LeerComprobantes(conexion, transaccion: null, idVenta);
+    }
+
+    // Dentro de una transacción reserva la cabecera con UPDLOCK, que es compatible con el bloqueo compartido que toma la
+    // clave foránea al insertar un comprobante: así las dos operaciones se esperan y no se bloquean entre sí (DEC-118).
+    private static VentaGuardada? LeerVenta(SqlConnection conexion, SqlTransaction? transaccion, int idVenta)
+    {
+        var reserva = transaccion is null ? string.Empty : " WITH (UPDLOCK, ROWLOCK)";
+        var sqlCabeceras = $"""
             SELECT v.id_venta,
                    v.fecha_hora,
                    v.monto_total,
                    v.id_metodo_pago,
                    v.id_usuario
-            FROM dbo.TBL_REGISTRO_VENTAS AS v
+            FROM dbo.TBL_REGISTRO_VENTAS AS v{reserva}
             WHERE v.id_venta = @idVenta;
             """;
 
@@ -153,15 +175,35 @@ public sealed class VentasRepositorio : IVentasRepositorio
             ORDER BY d.id_detalle_venta;
             """;
 
-        using var conexion = new SqlConnection(_opciones.CadenaConexion);
-        conexion.Open();
-
         return Leer(
                 conexion,
                 sqlCabeceras,
                 sqlLineas,
-                comando => comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta)
+                comando => comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta,
+                transaccion)
             .SingleOrDefault();
+    }
+
+    private static ComprobantesDeVenta LeerComprobantes(SqlConnection conexion, SqlTransaction? transaccion, int idVenta)
+    {
+        const string sql = """
+            SELECT COUNT(*),
+                   COUNT(CASE WHEN c.estado_documento = N'Emitido' THEN 1 END)
+            FROM dbo.TBL_COMPROBANTES_TRIBUTARIOS AS c WITH (HOLDLOCK)
+            WHERE c.id_venta = @idVenta;
+            """;
+
+        using var comando = new SqlCommand(sql, conexion, transaccion);
+        comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+        using var lector = comando.ExecuteReader();
+        lector.Read();
+
+        return (lector.GetInt32(0), lector.GetInt32(1)) switch
+        {
+            (0, _) => ComprobantesDeVenta.Ninguno,
+            (_, 0) => ComprobantesDeVenta.SoloAnulados,
+            _ => ComprobantesDeVenta.Emitido,
+        };
     }
 
     public IReadOnlyList<int> LotesVendidos()
@@ -190,10 +232,29 @@ public sealed class VentasRepositorio : IVentasRepositorio
         SqlConnection conexion,
         string sqlCabeceras,
         string sqlLineas,
-        Action<SqlCommand> parametros)
+        Action<SqlCommand> parametros,
+        SqlTransaction? transaccion = null)
     {
+        // Las cabeceras van primero: dentro de una transacción, su lectura es la que reserva la venta.
+        var cabeceras = new List<VentaGuardada>();
+        using (var comando = new SqlCommand(sqlCabeceras, conexion, transaccion))
+        {
+            parametros(comando);
+            using var lector = comando.ExecuteReader();
+            while (lector.Read())
+            {
+                cabeceras.Add(new VentaGuardada(
+                    lector.GetInt32(0),
+                    lector.GetDateTime(1),
+                    lector.GetDecimal(2),
+                    lector.GetInt32(3),
+                    lector.GetInt32(4),
+                    Array.Empty<LineaGuardada>()));
+            }
+        }
+
         var lineas = new Dictionary<int, List<LineaGuardada>>();
-        using (var comando = new SqlCommand(sqlLineas, conexion))
+        using (var comando = new SqlCommand(sqlLineas, conexion, transaccion))
         {
             parametros(comando);
             using var lector = comando.ExecuteReader();
@@ -210,25 +271,9 @@ public sealed class VentasRepositorio : IVentasRepositorio
             }
         }
 
-        var ventas = new List<VentaGuardada>();
-        using (var comando = new SqlCommand(sqlCabeceras, conexion))
-        {
-            parametros(comando);
-            using var lector = comando.ExecuteReader();
-            while (lector.Read())
-            {
-                var idVenta = lector.GetInt32(0);
-                ventas.Add(new VentaGuardada(
-                    idVenta,
-                    lector.GetDateTime(1),
-                    lector.GetDecimal(2),
-                    lector.GetInt32(3),
-                    lector.GetInt32(4),
-                    lineas.TryGetValue(idVenta, out var deLaVenta) ? deLaVenta : Array.Empty<LineaGuardada>()));
-            }
-        }
-
-        return ventas;
+        return cabeceras
+            .Select(venta => lineas.TryGetValue(venta.IdVenta, out var deLaVenta) ? venta with { Lineas = deLaVenta } : venta)
+            .ToArray();
     }
 
     private sealed class UnidadTrabajo : IVentasUnidadTrabajo
@@ -269,7 +314,104 @@ public sealed class VentasRepositorio : IVentasRepositorio
                 SELECT CAST(SCOPE_IDENTITY() AS int);
                 """;
 
-            const string sqlDetalle = """
+            int idVenta;
+            using (var cabecera = new SqlCommand(sqlCabecera, _conexion, _tx))
+            {
+                cabecera.Parameters.Add("@fechaHora", SqlDbType.DateTime2).Value = venta.FechaHora;
+                AgregarMonto(cabecera, "@montoTotal", venta.MontoTotal);
+                cabecera.Parameters.Add("@idMetodoPago", SqlDbType.Int).Value = venta.IdMetodoPago;
+                cabecera.Parameters.Add("@idUsuario", SqlDbType.Int).Value = venta.IdUsuario;
+
+                idVenta = Convert.ToInt32(cabecera.ExecuteScalar(), CultureInfo.InvariantCulture);
+            }
+
+            foreach (var linea in venta.Lineas)
+            {
+                InsertarLinea(idVenta, linea);
+            }
+
+            return idVenta;
+        }
+
+        public VentaGuardada? LeerParaCambiar(int idVenta) => LeerVenta(_conexion, _tx, idVenta);
+
+        public ComprobantesDeVenta Comprobantes(int idVenta) => LeerComprobantes(_conexion, _tx, idVenta);
+
+        public void Actualizar(int idVenta, decimal montoTotal, int idMetodoPago, IReadOnlyList<LineaVenta> lineas)
+        {
+            ArgumentNullException.ThrowIfNull(lineas);
+            if (lineas.Count == 0)
+            {
+                throw new ArgumentException("La venta debe tener al menos una línea.", nameof(lineas));
+            }
+
+            const string sqlCabecera = """
+                UPDATE dbo.TBL_REGISTRO_VENTAS
+                SET monto_total = @montoTotal,
+                    id_metodo_pago = @idMetodoPago
+                WHERE id_venta = @idVenta;
+                """;
+
+            using (var cabecera = new SqlCommand(sqlCabecera, _conexion, _tx))
+            {
+                cabecera.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+                AgregarMonto(cabecera, "@montoTotal", montoTotal);
+                cabecera.Parameters.Add("@idMetodoPago", SqlDbType.Int).Value = idMetodoPago;
+                cabecera.ExecuteNonQuery();
+            }
+
+            var sqlQuitadas = $"""
+                DELETE FROM dbo.TBL_DETALLE_VENTAS
+                WHERE id_venta = @idVenta
+                  AND id_lote NOT IN {ListaDeIds.Subconsulta("@lotes")};
+                """;
+
+            using (var quitadas = new SqlCommand(sqlQuitadas, _conexion, _tx))
+            {
+                quitadas.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+                ListaDeIds.Agregar(quitadas, "@lotes", lineas.Select(linea => linea.IdLote).ToArray());
+                quitadas.ExecuteNonQuery();
+            }
+
+            // La línea que sigue en la venta conserva su fila y su precio_unitario (ESP-0003); la nueva se inserta.
+            const string sqlCantidad = """
+                UPDATE dbo.TBL_DETALLE_VENTAS
+                SET cantidad = @cantidad
+                WHERE id_venta = @idVenta
+                  AND id_lote = @idLote;
+                """;
+
+            foreach (var linea in lineas)
+            {
+                using var existente = new SqlCommand(sqlCantidad, _conexion, _tx);
+                existente.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+                existente.Parameters.Add("@idLote", SqlDbType.Int).Value = linea.IdLote;
+                existente.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
+                if (existente.ExecuteNonQuery() == 0)
+                {
+                    InsertarLinea(idVenta, linea);
+                }
+            }
+        }
+
+        public void Eliminar(int idVenta)
+        {
+            const string sql = """
+                DELETE FROM dbo.TBL_DETALLE_VENTAS
+                WHERE id_venta = @idVenta;
+
+                DELETE FROM dbo.TBL_REGISTRO_VENTAS
+                WHERE id_venta = @idVenta;
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _tx);
+            comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+            comando.ExecuteNonQuery();
+        }
+
+        private void InsertarLinea(int idVenta, LineaVenta linea)
+        {
+            const string sql = """
                 INSERT INTO dbo.TBL_DETALLE_VENTAS
                 (
                     id_venta,
@@ -286,28 +428,12 @@ public sealed class VentasRepositorio : IVentasRepositorio
                 );
                 """;
 
-            int idVenta;
-            using (var cabecera = new SqlCommand(sqlCabecera, _conexion, _tx))
-            {
-                cabecera.Parameters.Add("@fechaHora", SqlDbType.DateTime2).Value = venta.FechaHora;
-                AgregarMonto(cabecera, "@montoTotal", venta.MontoTotal);
-                cabecera.Parameters.Add("@idMetodoPago", SqlDbType.Int).Value = venta.IdMetodoPago;
-                cabecera.Parameters.Add("@idUsuario", SqlDbType.Int).Value = venta.IdUsuario;
-
-                idVenta = Convert.ToInt32(cabecera.ExecuteScalar(), CultureInfo.InvariantCulture);
-            }
-
-            foreach (var linea in venta.Lineas)
-            {
-                using var detalle = new SqlCommand(sqlDetalle, _conexion, _tx);
-                detalle.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
-                detalle.Parameters.Add("@idLote", SqlDbType.Int).Value = linea.IdLote;
-                detalle.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
-                AgregarMonto(detalle, "@precioUnitario", linea.PrecioUnitario);
-                detalle.ExecuteNonQuery();
-            }
-
-            return idVenta;
+            using var comando = new SqlCommand(sql, _conexion, _tx);
+            comando.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
+            comando.Parameters.Add("@idLote", SqlDbType.Int).Value = linea.IdLote;
+            comando.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
+            AgregarMonto(comando, "@precioUnitario", linea.PrecioUnitario);
+            comando.ExecuteNonQuery();
         }
 
         // DECIMAL(10,2) del diccionario de datos.
