@@ -70,13 +70,13 @@ public partial class ScriptsDeBaseDeDatosPruebas
     }
 
     /// <summary>
-    /// Cada llamada a <c>sqlcmd</c> de un script de PowerShell: la línea que empieza con <c>sqlcmd</c> y las siguientes
+    /// Cada llamada a <c>sqlcmd</c> de un script de PowerShell: la línea que empieza con <c>sqlcmd</c>, con sangría o sin ella, y las siguientes
     /// mientras la anterior termine con el carácter de continuación (el acento grave). Devuelve sus argumentos.
     /// </summary>
     private static List<string[]> LlamadasASqlcmd(string script)
     {
         var llamadas = new List<string[]>();
-        var lineas = script.Split('\n').Select(linea => linea.TrimEnd('\r')).ToArray();
+        var lineas = script.Split('\n').Select(linea => linea.Trim()).ToArray();
 
         for (var i = 0; i < lineas.Length; i++)
         {

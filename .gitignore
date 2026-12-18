@@ -9,6 +9,11 @@ Claude outputs/
 # Temporales de ofimática
 ~$*.docx
 ~$*.xlsx
+
+# Datos reales de la farmacia (DEC-115): la plantilla llena nunca se versiona, solo la vacía
+*.xlsx
+!database/plantilla_datos_farmacia.xlsx
+
 .DS_Store
 Thumbs.db
 
