@@ -69,8 +69,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
                                                 <TextBlock Margin="0,5,0,0">
-                                                    <Run Text="S/ "/>
-                                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
                                                 </TextBlock>
                                                 <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
                                                         Content="Añadir"
