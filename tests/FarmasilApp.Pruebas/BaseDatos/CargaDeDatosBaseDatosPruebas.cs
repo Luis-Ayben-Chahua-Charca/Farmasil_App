@@ -1,0 +1,187 @@
+using FarmasilApp.Modelo.Seguridad;
+using FarmasilApp.Pruebas.CargaDeDatos;
+using Microsoft.Data.SqlClient;
+
+namespace FarmasilApp.Pruebas.BaseDatos;
+
+/// <summary>
+/// DEC-115, contra SQL Server: <c>cargar_datos.ps1</c> carga la plantilla en una base creada con
+/// <c>recrear.ps1 -SinDatosPrueba</c>, todo o nada, y después ninguno de los dos scripts la pisa. Usa una base propia,
+/// porque la de DEC-113 necesita las filas semilla; cada prueba la crea y la borra.
+/// </summary>
+[Trait("Categoria", BaseDatosIntegracion.Categoria)]
+public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
+{
+    private const string Base = "DB_FARMASIL_CARGA" + BaseDatosIntegracion.SufijoBase;
+    private const string Administradora = "dueña_prueba";
+    private const string Contrasena = "Contraseña de prueba, Ñandú 1";
+
+    public void Dispose()
+    {
+        if (BaseDatosIntegracion.CadenaDefinida is not null)
+        {
+            BorrarBase();
+        }
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-012")]
+    public void CargaLaPlantillaYDespuesNingunScriptPisaLosDatos()
+    {
+        CrearBaseVacia();
+        using var plantilla = PlantillaDePrueba.Valida();
+
+        var (codigo, salida) = Cargar(plantilla);
+
+        Assert.True(codigo == 0, salida);
+        Assert.DoesNotContain(Contrasena, salida, StringComparison.Ordinal);
+
+        Assert.Equal(
+            ["20100000001|Droguería Ñusta SAC|054000111|Activo", "20100000002|Distribuidora Sur SAC||Activo"],
+            Filas("SELECT CONCAT_WS('|', ruc, razon_social, ISNULL(telefono, ''), estado) FROM dbo.TBL_PROVEEDORES ORDER BY ruc;"));
+        Assert.Equal(
+            ["Jarabe 120 ml|Antitusígeno|18.00|0|20100000002|Disponible", "Paracetamol 500 mg|Analgésico|2.55|10|20100000001|Disponible"],
+            Filas("""
+                SELECT CONCAT_WS('|', p.nombre, p.accion_terapeutica, p.precio_venta, p.stock_minimo, v.ruc, p.estado_producto)
+                FROM dbo.TBL_PRODUCTOS AS p
+                INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = p.id_proveedor
+                ORDER BY p.nombre;
+                """));
+        Assert.Equal(
+            [
+                "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible",
+                "Paracetamol 500 mg|0012|2099-12-31|40|20100000001|Disponible",
+                "Paracetamol 500 mg|12E5|2098-06-30|15|20100000002|Disponible",
+            ],
+            Filas("""
+                SELECT CONCAT_WS('|', p.nombre, l.numero_lote, l.fecha_vencimiento, l.stock_actual, v.ruc, l.estado_lote)
+                FROM dbo.TBL_LOTES AS l
+                INNER JOIN dbo.TBL_PRODUCTOS AS p ON p.id_producto = l.id_producto
+                INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = l.id_proveedor
+                ORDER BY p.nombre, l.numero_lote;
+                """));
+        Assert.Equal(["0"], Filas("SELECT CAST(MAX(ABS(DATEDIFF(DAY, fecha_ingreso, GETDATE()))) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
+        Assert.Equal(
+            ["Efectivo|Activo", "Yape|Activo"],
+            Filas("SELECT CONCAT_WS('|', nombre_metodo, estado) FROM dbo.TBL_METODOS_PAGO ORDER BY nombre_metodo;"));
+        Assert.Equal(
+            ["Alerta Base Cuarentena|2|Activo|sin evaluar"],
+            Filas("""
+                SELECT CONCAT_WS('|', descripcion, umbral_meses, estado, ISNULL(CONVERT(NVARCHAR(30), fecha_ultima_verif), 'sin evaluar'))
+                FROM dbo.TBL_ALERTAS_VENCIMIENTO;
+                """));
+
+        Assert.Equal(
+            [$"{Administradora}|Administrador|Activo"],
+            Filas("SELECT CONCAT_WS('|', nombre_usuario, rol, estado) FROM dbo.TBL_USUARIOS;"));
+        var hash = Assert.Single(Filas("SELECT contrasena FROM dbo.TBL_USUARIOS;"));
+        Assert.True(new HashContrasenasPbkdf2().Verificar(Contrasena, hash), "La aplicación no acepta el hash de la carga.");
+        Assert.StartsWith($"{HashContrasenasPbkdf2.Algoritmo}${HashContrasenasPbkdf2.Iteraciones}$", hash, StringComparison.Ordinal);
+
+        // Una segunda carga no agrega ni cambia nada.
+        (codigo, salida) = Cargar(plantilla);
+        Assert.NotEqual(0, codigo);
+        Assert.Contains("ya tiene datos", salida, StringComparison.Ordinal);
+
+        // recrear.ps1 no borra una base con datos reales.
+        (codigo, salida) = Recrear();
+        Assert.NotEqual(0, codigo);
+        Assert.Contains("FARMASIL_DATOS_REALES", salida, StringComparison.Ordinal);
+        Assert.Equal(["3"], Filas("SELECT CAST(COUNT(*) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0017")]
+    [Trait("Tecnica", "T-012")]
+    public void SiLaBaseRechazaUnaFilaNoQuedaNadaCargado()
+    {
+        CrearBaseVacia();
+        using var plantilla = PlantillaDePrueba.Valida();
+
+        // La intercalación de la base no distingue el ancho de las letras y la validación sí: el UNIQUE falla con las
+        // cuentas y los proveedores ya insertados.
+        plantilla.Llenar(PlantillaDePrueba.MetodosDePago, ["Yape"], ["\uFF39ape"]);
+
+        var (codigo, salida) = Cargar(plantilla);
+
+        Assert.NotEqual(0, codigo);
+        Assert.Contains("UQ_TBL_METODOS_PAGO_nombre_metodo", salida, StringComparison.Ordinal);
+        Assert.Equal(
+            ["0|0|0"],
+            Filas("""
+                SELECT CONCAT_WS('|',
+                    (SELECT COUNT(*) FROM dbo.TBL_USUARIOS),
+                    (SELECT COUNT(*) FROM dbo.TBL_PROVEEDORES),
+                    (SELECT COUNT(*) FROM sys.extended_properties WHERE class = 0));
+                """));
+    }
+
+    private static SqlConnectionStringBuilder Conexion(string baseDatos) =>
+        new(BaseDatosIntegracion.Cadena) { InitialCatalog = baseDatos, Pooling = false };
+
+    private static void CrearBaseVacia()
+    {
+        BorrarBase();
+        var (codigo, salida) = Recrear();
+        Assert.True(codigo == 0, salida);
+    }
+
+    /// <summary>A mano, porque <c>recrear.ps1</c> se niega a borrar una base marcada. El nombre es fijo.</summary>
+    private static void BorrarBase()
+    {
+        using var conexion = new SqlConnection(Conexion("master").ConnectionString);
+        conexion.Open();
+        BaseDatosIntegracion.Escalar(
+            conexion,
+            null,
+            $"IF DB_ID(N'{Base}') IS NOT NULL BEGIN ALTER DATABASE [{Base}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{Base}]; END;");
+    }
+
+    private static (int Codigo, string Salida) Recrear() => Ejecutar("recrear.ps1", "-SinDatosPrueba");
+
+    private static (int Codigo, string Salida) Cargar(PlantillaDePrueba plantilla) => Ejecutar(
+        "cargar_datos.ps1",
+        $"-Plantilla {ScriptPowerShell.Texto(plantilla.Ruta)} -Administrador {ScriptPowerShell.Texto(Administradora)} " +
+        "-Contrasena (ConvertTo-SecureString $env:FARMASIL_CONTRASENA_PRUEBA -AsPlainText -Force)",
+        ("FARMASIL_CONTRASENA_PRUEBA", Contrasena));
+
+    /// <summary>Los dos scripts reciben el servidor y la cuenta de la cadena de integración.</summary>
+    private static (int Codigo, string Salida) Ejecutar(
+        string script,
+        string argumentos,
+        params (string Nombre, string Valor)[] entorno)
+    {
+        var conexion = Conexion(Base);
+        argumentos += $" -Base {Base} -Servidor {ScriptPowerShell.Texto(conexion.DataSource)}";
+
+        if (conexion.TrustServerCertificate)
+        {
+            argumentos += " -ConfiarCertificado";
+        }
+
+        if (!conexion.IntegratedSecurity)
+        {
+            argumentos += $" -Usuario {ScriptPowerShell.Texto(conexion.UserID)}";
+            entorno = [.. entorno, ("SQLCMDPASSWORD", conexion.Password)];
+        }
+
+        return ScriptPowerShell.Ejecutar(script, argumentos, entorno);
+    }
+
+    private static List<string> Filas(string sql)
+    {
+        using var conexion = new SqlConnection(Conexion(Base).ConnectionString);
+        conexion.Open();
+        using var comando = new SqlCommand(sql, conexion);
+        using var lector = comando.ExecuteReader();
+
+        var filas = new List<string>();
+        while (lector.Read())
+        {
+            filas.Add(lector.GetString(0));
+        }
+
+        return filas;
+    }
+}

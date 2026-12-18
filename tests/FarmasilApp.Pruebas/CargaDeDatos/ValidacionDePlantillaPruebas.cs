@@ -1,0 +1,131 @@
+using static FarmasilApp.Pruebas.CargaDeDatos.PlantillaDePrueba;
+
+namespace FarmasilApp.Pruebas.CargaDeDatos;
+
+/// <summary>
+/// DEC-115: <c>cargar_datos.ps1 -SoloValidar</c> revisa la plantilla de datos reales sin conectarse a la base. Repite
+/// las reglas de alta de Modelo, así que estas pruebas fijan que rechaza lo mismo.
+/// </summary>
+public sealed class ValidacionDePlantillaPruebas
+{
+    [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-018")]
+    public void LaPlantillaVersionadaEstaVaciaYConservaSusTitulos()
+    {
+        var (codigo, salida) = Validar(RutaVersionada);
+
+        // Protege además los datos reales: una plantilla llena no debe llegar al repositorio.
+        Assert.Equal(1, codigo);
+        Assert.Equal(
+            [
+                "La hoja «Proveedores» no tiene datos.",
+                "La hoja «Medicamentos» no tiene datos.",
+                "La hoja «Métodos de pago» no tiene datos.",
+            ],
+            Errores(salida));
+        Assert.Contains("Remesas: 0 filas", salida, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void UnaPlantillaCorrectaNoTieneErrores()
+    {
+        using var plantilla = Valida();
+
+        var (codigo, salida) = Validar(plantilla.Ruta);
+
+        Assert.True(codigo == 0, salida);
+        Assert.Contains("La plantilla no tiene errores.", salida, StringComparison.Ordinal);
+        Assert.Contains("Remesas: 3 filas", salida, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Especificacion", "ESP-0017")]
+    [Trait("Especificacion", "ESP-0037")]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void InformaTodosLosErroresConSuHojaYFila()
+    {
+        var hoy = DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime);
+        using var plantilla = new PlantillaDePrueba();
+
+        plantilla.Llenar(
+            Proveedores,
+            ["20100000001", "Uno SAC", null],
+            ["2010000000", "Dos SAC", null],
+            ["20100000001", "Tres SAC", null],
+            ["20100000004", "UNO SAC", null],
+            [new Numero("20100000005"), null, new string('9', 16)]);
+
+        plantilla.Llenar(
+            Medicamentos,
+            ["Paracetamol", "Analgésico", 2, 0, "Uno SAC"],
+            ["Ibuprofeno", null, -1, -1, "Otro SAC"],
+            ["paracetamol", "Analgésico", new Numero("2.555"), new Numero("1.5"), "Uno SAC"],
+            [],
+            [new ErrorDeExcel("#N/A"), new string('a', 151), "2,50", null, null]);
+
+        plantilla.Llenar(
+            Remesas,
+            ["Paracetamol", "A1", new DateOnly(2099, 1, 1), 1, null],
+            ["Paracetamol", "a1", hoy, 0, "Otro SAC"],
+            ["Aspirina", null, "2099-01-01", new Numero("1.5"), null],
+            [null, new Numero("1200000"), null, "diez", null]);
+
+        plantilla.Llenar(MetodosDePago, ["Efectivo"], ["EFECTIVO"], [new string('m', 51)]);
+
+        var (codigo, salida) = Validar(plantilla.Ruta);
+
+        Assert.Equal(1, codigo);
+        Assert.Equal(
+            [
+                "Proveedores, fila 3: El RUC debe tener 11 dígitos («2010000000»).",
+                "Proveedores, fila 4: El RUC 20100000001 ya está en la hoja (fila 2).",
+                "Proveedores, fila 5: La razón social «UNO SAC» ya está en la hoja (fila 2).",
+                "Proveedores, fila 6: «RUC» está guardado como número. Ponga la celda en formato Texto y vuelva a escribirlo.",
+                "Proveedores, fila 6: Falta «Razón social».",
+                "Proveedores, fila 6: «Teléfono» supera los 15 caracteres.",
+                "Medicamentos, fila 3: Falta «Acción terapéutica».",
+                "Medicamentos, fila 3: «Precio de venta» debe estar entre 0 y 99999999.99.",
+                "Medicamentos, fila 3: «Stock mínimo» debe ser un entero mayor o igual a cero.",
+                "Medicamentos, fila 3: El proveedor «Otro SAC» no está en la hoja Proveedores.",
+                "Medicamentos, fila 4: «Precio de venta» admite solo dos decimales.",
+                "Medicamentos, fila 4: «Stock mínimo» debe ser un entero mayor o igual a cero.",
+                "Medicamentos, fila 4: El medicamento «paracetamol» ya está en la hoja; agregue lo que los distingue (fila 2).",
+                "Medicamentos, fila 6: «Nombre» no tiene un valor válido (#N/A).",
+                "Medicamentos, fila 6: «Acción terapéutica» supera los 150 caracteres.",
+                "Medicamentos, fila 6: «Precio de venta» debe ser un número, sin letras ni símbolos («2,50»).",
+                "Medicamentos, fila 6: Falta «Stock mínimo».",
+                "Medicamentos, fila 6: Falta «Proveedor habitual».",
+                "Remesas, fila 3: «Cantidad» debe ser un entero mayor que cero. No anote remesas sin unidades.",
+                "Remesas, fila 3: El lote «a1» de «Paracetamol» ya está en la hoja (fila 2).",
+                "Remesas, fila 3: El proveedor «Otro SAC» no está en la hoja Proveedores.",
+                $"Remesas, fila 3: La fecha de vencimiento ({hoy:dd'/'MM'/'yyyy}) debe ser posterior a hoy. No anote remesas vencidas.",
+                "Remesas, fila 4: Falta «Número de lote».",
+                "Remesas, fila 4: «Fecha de vencimiento» debe ser una fecha, por ejemplo 31/12/2027 («2099-01-01»).",
+                "Remesas, fila 4: «Cantidad» debe ser un entero mayor que cero. No anote remesas sin unidades.",
+                "Remesas, fila 4: El medicamento «Aspirina» no está en la hoja Medicamentos.",
+                "Remesas, fila 5: Falta «Medicamento».",
+                "Remesas, fila 5: «Número de lote» está guardado como número. Ponga la celda en formato Texto y vuelva a escribirlo.",
+                "Remesas, fila 5: Falta «Fecha de vencimiento».",
+                "Remesas, fila 5: «Cantidad» debe ser un número, sin letras ni símbolos («diez»).",
+                "Métodos de pago, fila 3: El método «EFECTIVO» ya está en la hoja (fila 2).",
+                "Métodos de pago, fila 4: «Método de pago» supera los 50 caracteres.",
+            ],
+            Errores(salida));
+    }
+
+    private static (int Codigo, string Salida) Validar(string ruta) =>
+        ScriptPowerShell.Ejecutar("cargar_datos.ps1", $"-Plantilla {ScriptPowerShell.Texto(ruta)} -SoloValidar");
+
+    private static string[] Errores(string salida) =>
+        salida[salida.IndexOf("Errores en la plantilla", StringComparison.Ordinal)..]
+            .Split('\n')
+            .Select(linea => linea.TrimEnd('\r'))
+            .Where(linea => linea.StartsWith("  - ", StringComparison.Ordinal))
+            .Select(linea => linea[4..])
+            .ToArray();
+}
