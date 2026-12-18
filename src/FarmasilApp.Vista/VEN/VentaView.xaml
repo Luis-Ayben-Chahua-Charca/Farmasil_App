@@ -1,6 +1,7 @@
 <!--
     Pantalla de venta, ART-MKP-VEN-0001 (ESP-0001; DEC-066, DEC-067): catálogo, detalle del medicamento y detalle de la venta.
-    La pestaña «Ventas registradas» es la consulta de ESP-0002 (DEC-110).
+    La pestaña «Ventas registradas» es la consulta de ESP-0002 (DEC-110), y de ahí se actualiza (ESP-0003) o se elimina (ESP-0004)
+    una venta. La actualización usa los controles de «Nueva venta» (DEC-118).
     Cada componente lleva en AutomationProperties.AutomationId el identificador de la guía de nomenclatura (DEC-060).
     La pantalla no tiene lógica: todo se enlaza con VentaViewModel y el code-behind solo tiene el constructor.
     Fuera de alcance (C3 de DEC-067): Cancelar, los botones - y + de la tabla, Total Items, visor 3D, sugerencias y ubicación.
@@ -12,6 +13,9 @@
              MinWidth="760"
              MinHeight="560"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
+    </UserControl.Resources>
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -22,7 +26,7 @@
         <TextBlock Grid.Row="0" Text="Venta" FontSize="28" FontWeight="Bold" Margin="0,0,0,16"/>
 
         <!-- Dos pestañas en la misma pantalla (DEC-110): la venta en curso y la consulta de ventas registradas (ESP-0002). -->
-        <TabControl Grid.Row="1">
+        <TabControl Grid.Row="1" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
             <TabItem Header="Nueva venta" AutomationProperties.AutomationId="VEN-PNL-NUEVA-VENTA">
                 <Grid Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
@@ -151,6 +155,16 @@
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
 
+                        <!-- Solo al actualizar una venta registrada (ESP-0003, DEC-118). -->
+                        <TextBlock DockPanel.Dock="Top"
+                                   AutomationProperties.AutomationId="VEN-LBL-VENTA-EN-EDICION"
+                                   Text="{Binding VentaEnEdicion}"
+                                   Visibility="{Binding EditandoVenta, Converter={StaticResource BooleanAVisibilidad}}"
+                                   Foreground="{StaticResource PincelMarca}"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,8"/>
+
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                             <!-- Los valores van en su propio TextBlock: un Run no se ve en UI Automation (AUD-PAN-044). -->
                             <StackPanel Orientation="Horizontal">
@@ -172,7 +186,31 @@
                                     Content="Registrar venta"
                                     Command="{Binding CrearVentaCommand}"
                                     Padding="12,8"
-                                    Margin="0,12,0,0"/>
+                                    Margin="0,12,0,0">
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EditandoVenta}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <!-- Al actualizar, guardar o descartar los cambios reemplazan a «Registrar venta» (DEC-118). -->
+                            <StackPanel Visibility="{Binding EditandoVenta, Converter={StaticResource BooleanAVisibilidad}}">
+                                <Button AutomationProperties.AutomationId="VEN-BTN-CONFIRMAR-ACTUALIZACION"
+                                        Content="Guardar cambios"
+                                        Command="{Binding ConfirmarActualizacionCommand}"
+                                        Padding="12,8"
+                                        Margin="0,12,0,0"/>
+                                <Button AutomationProperties.AutomationId="VEN-BTN-LIMPIAR-VENTA"
+                                        Style="{StaticResource EstiloBotonLimpiar}"
+                                        Command="{Binding LimpiarVentaCommand}"
+                                        Padding="12,8"
+                                        Margin="0,8,0,0"/>
+                            </StackPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <TextBlock Text="Fecha: "/>
@@ -212,7 +250,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- Consulta de ventas registradas (ESP-0002): solo lectura, no toca la venta en curso. -->
+            <!-- Consulta de ventas registradas (ESP-0002), con su actualización (ESP-0003) y eliminación (ESP-0004). -->
             <TabItem Header="Ventas registradas" AutomationProperties.AutomationId="VEN-PNL-VENTAS-REGISTRADAS">
                 <Grid Margin="0,12,0,0">
                     <Grid.RowDefinitions>
@@ -221,6 +259,7 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <WrapPanel Grid.Row="0" Orientation="Horizontal">
@@ -295,6 +334,23 @@
                             <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>
+
+                    <!-- Solo el Administrador (DEC-050). Deshabilitados explican el motivo (DEC-075, DEC-118). -->
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button AutomationProperties.AutomationId="VEN-BTN-ACTUALIZAR-VENTA"
+                                Content="Actualizar venta"
+                                Command="{Binding ActualizarVentaCommand}"
+                                ToolTip="{Binding MotivoCambiarVenta}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Padding="16,7"
+                                Margin="0,0,10,0"/>
+                        <Button AutomationProperties.AutomationId="VEN-BTN-ELIMINAR-VENTA"
+                                Content="Eliminar venta"
+                                Command="{Binding EliminarVentaCommand}"
+                                ToolTip="{Binding MotivoCambiarVenta}"
+                                ToolTipService.ShowOnDisabled="True"
+                                Padding="16,7"/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
         </TabControl>

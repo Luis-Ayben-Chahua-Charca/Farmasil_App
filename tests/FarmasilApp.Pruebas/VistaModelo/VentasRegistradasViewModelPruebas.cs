@@ -24,7 +24,7 @@ public class VentasRegistradasViewModelPruebas
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
             repositorio, new LotesVentaFalso(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
-        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso());
+        var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso(), new SesionSimulada());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }

@@ -28,7 +28,12 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <para><b>Ventas registradas (ESP-0002, DEC-110).</b> La segunda pestaña filtra por día y por medicamento con
 /// <c>VEN-BTN-LEER-VENTA</c>, carga <c>VEN-TBL-REGISTRO-VENTAS</c> y muestra el detalle de la venta elegida en
 /// <c>VEN-TBL-DETALLE-VENTA-REGISTRADA</c>, sin tocar la venta en curso. Sus mensajes van a <see cref="MensajeConsulta"/>.
-/// Después de registrar una venta, la consulta ya hecha se repite con los mismos filtros (ESP-0001).</para>
+/// Después de registrar, actualizar o eliminar una venta, la consulta ya hecha se repite con los mismos filtros.</para>
+/// <para><b>Actualizar y eliminar (ESP-0003, ESP-0004, DEC-118).</b> Parten de la venta elegida en la segunda pestaña y son
+/// del Administrador. Actualizar la carga en la primera, en lugar de la venta en curso, que debe estar vacía: los mismos
+/// controles trabajan entonces sobre esa venta hasta guardar los cambios o descartarlos con <c>VEN-BTN-LIMPIAR-VENTA</c>.
+/// Lo que impide empezar o eliminar se informa con <see cref="IMensajeServicio.MostrarError"/>; lo que impide guardar, en
+/// <c>VEN-LBL-ADVERTENCIAS</c>, y los cambios se conservan.</para>
 /// </remarks>
 public sealed class VentaViewModel : ViewModelBase
 {
@@ -40,6 +45,7 @@ public sealed class VentaViewModel : ViewModelBase
 
     private readonly VentaServicio _servicio;
     private readonly IMensajeServicio _mensajes;
+    private readonly ISesion _sesion;
     private readonly CarritoVenta _carrito = new();
 
     private IReadOnlyList<MedicamentoVendibleDto> _catalogo = Array.Empty<MedicamentoVendibleDto>();
@@ -57,18 +63,26 @@ public sealed class VentaViewModel : ViewModelBase
     private VentaRegistradaFila? _ventaRegistradaSeleccionada;
     private string _mensajeConsulta = string.Empty;
     private bool _consultaRealizada;
+    private int _pestanaSeleccionada;
+    private VentaEnEdicion? _edicion;
+    private bool _detalleOcupado;
 
-    public VentaViewModel(VentaServicio servicio, IMensajeServicio mensajes)
+    public VentaViewModel(VentaServicio servicio, IMensajeServicio mensajes, ISesion sesion)
     {
         _servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
+        _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
 
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         SeleccionarProductoCommand = new RelayCommand<MedicamentoVendibleDto>(SeleccionarProducto);
         AgregarProductoCommand = new AsyncRelayCommand(AgregarProductoAsync, () => RemesaSeleccionada is not null);
         QuitarProductoCommand = new RelayCommand(QuitarProducto, () => LineaSeleccionada is not null);
-        CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync);
+        CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync, () => !EditandoVenta);
         LeerVentasCommand = new AsyncRelayCommand(LeerVentasAsync);
+        ActualizarVentaCommand = new AsyncRelayCommand(ActualizarVentaAsync, PuedeCambiarVenta);
+        ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => EditandoVenta);
+        LimpiarVentaCommand = new AsyncRelayCommand(LimpiarVentaAsync, () => EditandoVenta && !_detalleOcupado);
+        EliminarVentaCommand = new AsyncRelayCommand(EliminarVentaAsync, PuedeCambiarVenta);
     }
 
     /// <summary>Tarjetas de <c>VEN-PNL-CATALOGO</c>: el catálogo con el buscador y el filtro aplicados.</summary>
@@ -102,6 +116,44 @@ public sealed class VentaViewModel : ViewModelBase
 
     /// <summary><c>VEN-BTN-LEER-VENTA</c>: consulta las ventas registradas (ESP-0002).</summary>
     public AsyncRelayCommand LeerVentasCommand { get; }
+
+    /// <summary><c>VEN-BTN-ACTUALIZAR-VENTA</c>: carga la venta elegida para modificarla (ESP-0003).</summary>
+    public AsyncRelayCommand ActualizarVentaCommand { get; }
+
+    /// <summary><c>VEN-BTN-CONFIRMAR-ACTUALIZACION</c>: guarda los cambios de la venta que se actualiza (ESP-0003).</summary>
+    public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
+
+    /// <summary><c>VEN-BTN-LIMPIAR-VENTA</c>: descarta los cambios y vuelve a una venta nueva, sin confirmar (DEC-118).</summary>
+    public AsyncRelayCommand LimpiarVentaCommand { get; }
+
+    /// <summary><c>VEN-BTN-ELIMINAR-VENTA</c>: elimina la venta elegida, tras confirmar (ESP-0004).</summary>
+    public AsyncRelayCommand EliminarVentaCommand { get; }
+
+    /// <summary>Pestaña abierta: 0 es <c>VEN-PNL-NUEVA-VENTA</c> y 1, <c>VEN-PNL-VENTAS-REGISTRADAS</c>.</summary>
+    public int PestanaSeleccionada
+    {
+        get => _pestanaSeleccionada;
+        set => Establecer(ref _pestanaSeleccionada, value);
+    }
+
+    /// <summary>Si la primera pestaña muestra una venta registrada que se actualiza, en vez de la venta en curso.</summary>
+    public bool EditandoVenta => _edicion is not null;
+
+    /// <summary><c>VEN-LBL-VENTA-EN-EDICION</c>: qué venta se actualiza; vacío si ninguna.</summary>
+    public string VentaEnEdicion => _edicion is null
+        ? string.Empty
+        : string.Format(
+            CultureInfo.CurrentCulture,
+            MensajesVentas.VentaEnEdicion,
+            CodigoVisible.Venta(_edicion.IdVenta, _edicion.FechaHora));
+
+    private bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
+
+    /// <summary>Por qué no se puede actualizar ni eliminar, o <c>null</c> si se puede (DEC-075, DEC-118).</summary>
+    public string? MotivoCambiarVenta =>
+        !EsAdministrador ? MensajesPermisos.SoloAdministrador
+        : EditandoVenta ? MensajesVentas.EdicionEnCurso
+        : null;
 
     /// <summary>Opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>: «Todos» y los medicamentos con ventas (DEC-110).</summary>
     public ObservableCollection<MedicamentoConVentasDto> MedicamentosConsulta { get; } = new() { TodosLosMedicamentos };
@@ -142,6 +194,8 @@ public sealed class VentaViewModel : ViewModelBase
                 {
                     DetalleVentaRegistrada.Add(linea);
                 }
+
+                NotificarCambiosDeVenta();
             }
         }
     }
@@ -244,7 +298,10 @@ public sealed class VentaViewModel : ViewModelBase
     /// <summary><c>VEN-LBL-MONTO-TOTAL</c>.</summary>
     public decimal MontoTotal => _carrito.MontoTotal;
 
-    /// <summary><c>VEN-LBL-FECHA-VENTA</c>: fecha y hora del sistema al abrir la pantalla.</summary>
+    /// <summary>
+    /// <c>VEN-LBL-FECHA-VENTA</c>: fecha y hora del sistema al abrir la pantalla; al actualizar una venta, la de esa venta,
+    /// que no cambia.
+    /// </summary>
     public DateTime FechaVenta
     {
         get => _fechaVenta;
@@ -274,13 +331,7 @@ public sealed class VentaViewModel : ViewModelBase
                 AccionesTerapeuticas.Add(accion);
             }
 
-            MetodosPago.Clear();
-            foreach (var metodo in metodos)
-            {
-                MetodosPago.Add(metodo);
-            }
-
-            MetodoPagoSeleccionado = metodos.FirstOrDefault();
+            CargarMetodosPago(metodos);
             FechaVenta = fecha;
             FechaConsulta ??= fecha.Date;
             CargarMedicamentosConsulta(vendidos);
@@ -288,9 +339,19 @@ public sealed class VentaViewModel : ViewModelBase
         });
     }
 
+    private void CargarMetodosPago(IReadOnlyList<MetodoPagoDto> metodos)
+    {
+        MetodosPago.Clear();
+        foreach (var metodo in metodos)
+        {
+            MetodosPago.Add(metodo);
+        }
+
+        MetodoPagoSeleccionado = metodos.FirstOrDefault();
+    }
+
     private void CargarMedicamentosConsulta(IReadOnlyList<MedicamentoConVentasDto> vendidos)
     {
-
         MedicamentosConsulta.Clear();
         MedicamentosConsulta.Add(TodosLosMedicamentos);
         foreach (var medicamento in vendidos)
@@ -366,7 +427,9 @@ public sealed class VentaViewModel : ViewModelBase
 
         try
         {
-            var remesas = _servicio.RemesasSugeridas(medicamento.IdProducto);
+            var remesas = _edicion is { } edicion
+                ? _servicio.RemesasParaActualizar(medicamento.IdProducto, edicion)
+                : _servicio.RemesasSugeridas(medicamento.IdProducto);
 
             MedicamentoSeleccionado = medicamento;
             Remesas.Clear();
@@ -389,18 +452,20 @@ public sealed class VentaViewModel : ViewModelBase
 
     private async Task AgregarProductoAsync()
     {
-        var (remesa, texto) = (RemesaSeleccionada, Cantidad);
+        var (remesa, texto, edicion) = (RemesaSeleccionada, Cantidad, _edicion);
 
+        OcuparDetalle(true);
         await EjecutarAsync("Agregar producto", MensajesVentas.ErrorOperacion, async () =>
         {
             // «Agregar producto» es el único camino que valida; un texto que no es entero positivo es cantidad inválida.
             var cantidad = int.TryParse(texto?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var valor) ? valor : 0;
 
-            var avisos = await Task.Run(() => _servicio.AgregarLinea(_carrito, remesa, cantidad));
+            var avisos = await Task.Run(() => _servicio.AgregarLinea(_carrito, remesa, cantidad, edicion));
 
             Advertencias = string.Join(Environment.NewLine, avisos);
             ActualizarDetalle();
         });
+        OcuparDetalle(false);
     }
 
     private void QuitarProducto()
@@ -432,36 +497,185 @@ public sealed class VentaViewModel : ViewModelBase
         }
 
         _carrito.Vaciar();
+        LimpiarDetalle();
+        await RecargarAsync();
+        _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaRegistrada);
+    }
+
+    private bool PuedeCambiarVenta() =>
+        EsAdministrador && !EditandoVenta && VentaRegistradaSeleccionada is not null;
+
+    private async Task ActualizarVentaAsync()
+    {
+        if (VentaRegistradaSeleccionada is not { } fila)
+        {
+            return;
+        }
+
+        await EjecutarSobreRegistradaAsync("Cargar la venta", MensajesVentas.ErrorActualizacion, async () =>
+        {
+            ExigirVentaEnCursoVacia();
+            var (edicion, catalogo, metodos) = await Task.Run(() =>
+            {
+                var cargada = _servicio.IniciarActualizacion(fila.Venta.IdVenta);
+                return (cargada, _servicio.MedicamentosParaActualizar(cargada), _servicio.MetodosPagoParaActualizar(cargada));
+            });
+
+            // Mientras se cargaba pudo agregarse un producto a la venta en curso.
+            ExigirVentaEnCursoVacia();
+
+            _carrito.Cargar(edicion.Lineas);
+            EstablecerEdicion(edicion);
+            LimpiarDetalle();
+            _catalogo = catalogo;
+            AplicarFiltro();
+            CargarMetodosPago(metodos);
+            MetodoPagoSeleccionado = metodos.First(m => m.IdMetodoPago == edicion.IdMetodoPago);
+            FechaVenta = edicion.FechaHora;
+            PestanaSeleccionada = 0;
+        });
+    }
+
+    private void ExigirVentaEnCursoVacia()
+    {
+        if (_carrito.Lineas.Count > 0)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.VentaEnCursoConLineas);
+        }
+    }
+
+    private async Task ConfirmarActualizacionAsync()
+    {
+        if (_edicion is not { } edicion)
+        {
+            return;
+        }
+
+        var metodo = MetodoPagoSeleccionado;
+        var actualizada = false;
+
+        OcuparDetalle(true);
+        await EjecutarAsync("Actualizar venta", MensajesVentas.ErrorActualizacion, async () =>
+        {
+            await Task.Run(() => _servicio.ActualizarVenta(edicion, _carrito, metodo));
+            actualizada = true;
+        });
+        OcuparDetalle(false);
+
+        if (!actualizada)
+        {
+            return;
+        }
+
+        await VolverAVentaNuevaAsync();
+        _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaActualizada);
+    }
+
+    private Task LimpiarVentaAsync() => VolverAVentaNuevaAsync();
+
+    private async Task VolverAVentaNuevaAsync()
+    {
+        _carrito.Vaciar();
+        EstablecerEdicion(null);
+        LimpiarDetalle();
+        MetodoPagoSeleccionado = null;
+        await RecargarAsync();
+    }
+
+    private async Task EliminarVentaAsync()
+    {
+        if (VentaRegistradaSeleccionada is not { } fila)
+        {
+            return;
+        }
+
+        var eliminada = false;
+        await EjecutarSobreRegistradaAsync("Eliminar venta", MensajesVentas.ErrorEliminacion, async () =>
+        {
+            await Task.Run(() => _servicio.VerificarEliminacion(fila.Venta.IdVenta));
+            if (!_mensajes.Confirmar("VEN", null, MensajesVentas.ConfirmarEliminacion))
+            {
+                return;
+            }
+
+            await Task.Run(() => _servicio.EliminarVenta(fila.Venta));
+            eliminada = true;
+        });
+
+        if (eliminada)
+        {
+            await RecargarAsync();
+            _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaEliminada);
+        }
+    }
+
+    private void EstablecerEdicion(VentaEnEdicion? edicion)
+    {
+        _edicion = edicion;
+        Notificar(nameof(EditandoVenta));
+        Notificar(nameof(VentaEnEdicion));
+        CrearVentaCommand.NotificarPuedeEjecutar();
+        ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
+        LimpiarVentaCommand.NotificarPuedeEjecutar();
+        NotificarCambiosDeVenta();
+    }
+
+    private void NotificarCambiosDeVenta()
+    {
+        Notificar(nameof(MotivoCambiarVenta));
+        ActualizarVentaCommand.NotificarPuedeEjecutar();
+        EliminarVentaCommand.NotificarPuedeEjecutar();
+    }
+
+    // Mientras se valida una línea o se guardan los cambios, «Limpiar» no puede vaciar el detalle que se está usando.
+    private void OcuparDetalle(bool ocupado)
+    {
+        _detalleOcupado = ocupado;
+        LimpiarVentaCommand.NotificarPuedeEjecutar();
+    }
+
+    private void LimpiarDetalle()
+    {
         ActualizarDetalle();
         MedicamentoSeleccionado = null;
         Remesas.Clear();
         RemesaSeleccionada = null;
         Cantidad = string.Empty;
         Advertencias = string.Empty;
+    }
 
-        // El stock vendible cambió. Si la recarga falla, la venta ya quedó registrada: el aviso de éxito se muestra igual.
+    /// <summary>
+    /// El stock vendible cambió: recarga el catálogo, los métodos de pago, la fecha y los medicamentos con ventas, y repite
+    /// la consulta de ventas ya hecha. Si la recarga falla, la operación ya quedó guardada: se avisa sin deshacer nada.
+    /// </summary>
+    private async Task RecargarAsync()
+    {
         try
         {
-            var (catalogo, fecha, vendidos) = await Task.Run(() =>
-                (_servicio.MedicamentosVendibles(), _servicio.FechaHoraSistema(), _servicio.MedicamentosConVentas()));
+            var (catalogo, metodos, fecha, vendidos) = await Task.Run(() =>
+                (_servicio.MedicamentosVendibles(), _servicio.MetodosPagoActivos(), _servicio.FechaHoraSistema(),
+                    _servicio.MedicamentosConVentas()));
+
+            var elegido = MetodoPagoSeleccionado?.IdMetodoPago;
             _catalogo = catalogo;
+            CargarMetodosPago(metodos);
+            MetodoPagoSeleccionado = metodos.FirstOrDefault(m => m.IdMetodoPago == elegido) ?? metodos.FirstOrDefault();
             FechaVenta = fecha;
             CargarMedicamentosConsulta(vendidos);
             AplicarFiltro();
         }
         catch (Exception ex)
         {
-            Registrar("Recarga tras la venta", ex);
+            Registrar("Recarga", ex);
             Advertencias = MensajesVentas.ErrorCarga;
         }
 
-        // ESP-0001 actualiza VEN-TBL-REGISTRO-VENTAS: si ya se consultó, se repite la consulta con los mismos filtros.
+        // ESP-0001, ESP-0003 y ESP-0004 actualizan VEN-TBL-REGISTRO-VENTAS: si ya se consultó, se repite la consulta con
+        // los mismos filtros.
         if (_consultaRealizada)
         {
             await LeerVentasAsync();
         }
-
-        _mensajes.MostrarExito(MensajesVentas.Titulo, MensajesVentas.VentaRegistrada);
     }
 
     private void ActualizarDetalle()
@@ -476,7 +690,14 @@ public sealed class VentaViewModel : ViewModelBase
         Notificar(nameof(MontoTotal));
     }
 
-    private async Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion)
+    private Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion) =>
+        EjecutarAsync(operacion, mensajeError, accion, mensaje => Advertencias = mensaje);
+
+    // VEN-LBL-ADVERTENCIAS está en la otra pestaña: lo que falla sobre una venta registrada se muestra en un mensaje.
+    private Task EjecutarSobreRegistradaAsync(string operacion, string mensajeError, Func<Task> accion) =>
+        EjecutarAsync(operacion, mensajeError, accion, mensaje => _mensajes.MostrarError(MensajesVentas.Titulo, mensaje));
+
+    private static async Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion, Action<string> mostrar)
     {
         try
         {
@@ -484,17 +705,17 @@ public sealed class VentaViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            Advertencias = ex.Message;
+            mostrar(ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {
             Registrar(operacion, ex);
-            Advertencias = MensajesVentas.AccesoDenegado;
+            mostrar(MensajesVentas.AccesoDenegado);
         }
         catch (Exception ex)
         {
             Registrar(operacion, ex);
-            Advertencias = mensajeError;
+            mostrar(mensajeError);
         }
     }
 
