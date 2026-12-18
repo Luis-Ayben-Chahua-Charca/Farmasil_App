@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
     MinWidth="760"
+    comun:ComandoAlCargar.Command="{Binding InicializarCommand}"
     Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
     <Grid Background="{StaticResource PincelFondoAplicacion}" Margin="16">
 
@@ -219,7 +220,7 @@
                                     ToolTip="Seleccione el código de la venta pendiente"
                                     AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA" />
 
-                                <TextBlock Text="No hay ventas pendientes de comprobante."
+                                <TextBlock Text="{Binding AvisoVentasPendientes}"
                                     VerticalAlignment="Center"
                                     Margin="10,0,35,0"
                                     Foreground="#64748B"

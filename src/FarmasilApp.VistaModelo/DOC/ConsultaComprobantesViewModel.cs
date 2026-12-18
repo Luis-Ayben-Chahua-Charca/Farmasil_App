@@ -36,6 +36,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
     private bool _consultando;
     private bool _registrando;
     private string _mensaje = MensajesComprobantes.IndicacionInicial;
+    private string _avisoVentasPendientes = MensajesComprobantes.CargandoVentasPendientes;
 
     public ComprobantesViewModel(
         ComprobanteServicio servicio,
@@ -60,42 +61,41 @@ public sealed class ComprobantesViewModel : ViewModelBase
         Comprobantes = new ObservableCollection<ComprobanteTributario>();
         VentasPendientes = new ObservableCollection<VentaPendienteItem>();
 
-        ConsultarCommand = new RelayCommand(() => Consultar(), () => !Consultando && !Registrando);
-        CargarVentasPendientesCommand = new RelayCommand(() => CargarVentasPendientes(), () => !Consultando && !Registrando);
+        InicializarCommand = new AsyncRelayCommand(CargarVentasPendientesAsync);
+        ConsultarCommand = new AsyncRelayCommand(ConsultarAsync, () => !Ocupado);
+        CargarVentasPendientesCommand = new AsyncRelayCommand(CargarVentasPendientesAsync, () => !Ocupado);
         CrearComprobanteCommand = new RelayCommand(
             CrearComprobante,
-            () => !Registrando && !EditandoComprobante && VentaSeleccionada is not null);
+            () => !Ocupado && !EditandoComprobante && VentaSeleccionada is not null);
         CancelarEmisionCommand = new RelayCommand(
             CancelarEmision,
-            () => PrevisualizacionVisible && !Registrando);
-        ConfirmarEmisionCommand = new RelayCommand(
-            ConfirmarEmision,
-            () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Registrando);
+            () => PrevisualizacionVisible && !Ocupado);
+        ConfirmarEmisionCommand = new AsyncRelayCommand(
+            ConfirmarEmisionAsync,
+            () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Ocupado);
         DescargarPdfCommand = new RelayCommand(
             DescargarPdf,
-            () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Registrando);
+            () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Ocupado);
         LimpiarFiltrosVentasCommand = new RelayCommand(LimpiarFiltrosVentas);
         SeleccionarVentaCommand = new RelayCommand<VentaPendienteItem>(
             SeleccionarVenta,
             venta => venta is not null && PuedeSeleccionarVenta);
 
-        ActualizarComprobanteCommand = new RelayCommand(
-            IniciarActualizacion,
-            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Registrando && !EditandoComprobante);
-        ConfirmarActualizacionCommand = new RelayCommand(
-            ConfirmarActualizacion,
-            () => PuedeAdministrar && EditandoComprobante && ComprobanteEnEdicion is not null && !Registrando);
-        AnularComprobanteCommand = new RelayCommand(
-            SolicitarAnulacion,
-            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Registrando && !EditandoComprobante);
-        ConfirmarAnulacionCommand = new RelayCommand(
-            ConfirmarAnulacion,
-            () => PuedeAdministrar && AnulacionVisible && ComprobanteSeleccionado is not null && !Registrando);
+        ActualizarComprobanteCommand = new AsyncRelayCommand(
+            IniciarActualizacionAsync,
+            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Ocupado && !EditandoComprobante);
+        ConfirmarActualizacionCommand = new AsyncRelayCommand(
+            ConfirmarActualizacionAsync,
+            () => PuedeAdministrar && EditandoComprobante && ComprobanteEnEdicion is not null && !Ocupado);
+        AnularComprobanteCommand = new AsyncRelayCommand(
+            SolicitarAnulacionAsync,
+            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Ocupado && !EditandoComprobante);
+        ConfirmarAnulacionCommand = new AsyncRelayCommand(
+            ConfirmarAnulacionAsync,
+            () => PuedeAdministrar && AnulacionVisible && ComprobanteSeleccionado is not null && !Ocupado);
         CancelarAnulacionCommand = new RelayCommand(
             CancelarAnulacion,
-            () => AnulacionVisible && !Registrando);
-
-        CargarVentasPendientes();
+            () => AnulacionVisible && !Ocupado);
     }
 
     public ObservableCollection<string> TiposComprobante { get; }
@@ -103,11 +103,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public ObservableCollection<ComprobanteTributario> Comprobantes { get; }
     public ObservableCollection<VentaPendienteItem> VentasPendientes { get; }
 
-    public RelayCommand ConsultarCommand { get; }
-    public RelayCommand CargarVentasPendientesCommand { get; }
+    /// <summary>Carga las ventas pendientes al abrir la pantalla (la Vista lo ejecuta al cargarse).</summary>
+    public AsyncRelayCommand InicializarCommand { get; }
+    public AsyncRelayCommand ConsultarCommand { get; }
+    public AsyncRelayCommand CargarVentasPendientesCommand { get; }
     public RelayCommand CrearComprobanteCommand { get; }
     public RelayCommand CancelarEmisionCommand { get; }
-    public RelayCommand ConfirmarEmisionCommand { get; }
+    public AsyncRelayCommand ConfirmarEmisionCommand { get; }
     public RelayCommand DescargarPdfCommand { get; }
     public RelayCommand LimpiarFiltrosVentasCommand { get; }
 
@@ -115,10 +117,10 @@ public sealed class ComprobantesViewModel : ViewModelBase
     /// DOC-BTN-SELECCIONAR-VENTA de cada tarjeta DOC-CRD-VENTA: lleva la venta a la ficha (ESP-0009, HAL-059).
     /// </summary>
     public RelayCommand<VentaPendienteItem> SeleccionarVentaCommand { get; }
-    public RelayCommand ActualizarComprobanteCommand { get; }
-    public RelayCommand ConfirmarActualizacionCommand { get; }
-    public RelayCommand AnularComprobanteCommand { get; }
-    public RelayCommand ConfirmarAnulacionCommand { get; }
+    public AsyncRelayCommand ActualizarComprobanteCommand { get; }
+    public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
+    public AsyncRelayCommand AnularComprobanteCommand { get; }
+    public AsyncRelayCommand ConfirmarAnulacionCommand { get; }
     public RelayCommand CancelarAnulacionCommand { get; }
 
     public bool PuedeAdministrar { get; }
@@ -359,6 +361,16 @@ public sealed class ComprobantesViewModel : ViewModelBase
         private set => Establecer(ref _mensaje, value);
     }
 
+    /// <summary>Texto de DOC-CMB-CODIGO-VENTA mientras su lista está vacía: cargando, sin ventas o con error.</summary>
+    public string AvisoVentasPendientes
+    {
+        get => _avisoVentasPendientes;
+        private set => Establecer(ref _avisoVentasPendientes, value);
+    }
+
+    /// <summary>Hay una consulta o una escritura en curso fuera del hilo de la interfaz (OBS-013).</summary>
+    private bool Ocupado => Consultando || Registrando;
+
     public bool Consultando
     {
         get => _consultando;
@@ -398,20 +410,53 @@ public sealed class ComprobantesViewModel : ViewModelBase
         CancelarAnulacionCommand.NotificarPuedeEjecutar();
     }
 
-    private bool Consultar()
+    private async Task ConsultarAsync()
     {
-        if (Consultando || Registrando)
+        if (Ocupado)
         {
-            return false;
+            return;
         }
+
+        Consultando = true;
+        try
+        {
+            await RefrescarComprobantesAsync();
+        }
+        finally
+        {
+            Consultando = false;
+        }
+    }
+
+    private async Task CargarVentasPendientesAsync()
+    {
+        if (Ocupado)
+        {
+            return;
+        }
+
+        Consultando = true;
+        try
+        {
+            await RefrescarVentasPendientesAsync();
+        }
+        finally
+        {
+            Consultando = false;
+        }
+    }
+
+    /// <summary>Consulta con los filtros y llena DOC-TBL-COMPROBANTES. Devuelve false si la consulta falló.</summary>
+    private async Task<bool> RefrescarComprobantesAsync()
+    {
+        // Los filtros se leen antes de salir del hilo de la interfaz.
+        var tipo = TipoComprobanteSeleccionado;
+        var numero = NumeroComprobante;
+        var fecha = FechaEmisionTexto;
 
         try
         {
-            Consultando = true;
-            var resultados = _servicio.ConsultarConFechaTexto(
-                TipoComprobanteSeleccionado,
-                NumeroComprobante,
-                FechaEmisionTexto);
+            var resultados = await Task.Run(() => _servicio.ConsultarConFechaTexto(tipo, numero, fecha));
 
             ComprobanteSeleccionado = null;
             Comprobantes.Clear();
@@ -428,33 +473,24 @@ public sealed class ComprobantesViewModel : ViewModelBase
         catch (ReglaDeNegocioException ex)
         {
             Mensaje = ex.Message;
-            Comprobantes.Clear();
-            return false;
         }
         catch (Exception ex)
         {
             Trace.TraceError("[DOC] Consulta de comprobantes: {0}", ex);
             Mensaje = MensajesComprobantes.ErrorConsulta;
-            Comprobantes.Clear();
-            return false;
         }
-        finally
-        {
-            Consultando = false;
-        }
+
+        Comprobantes.Clear();
+        return false;
     }
 
-    private bool CargarVentasPendientes()
+    /// <summary>Llena DOC-PNL-VENTAS y DOC-CMB-CODIGO-VENTA. Devuelve false si la consulta falló.</summary>
+    private async Task<bool> RefrescarVentasPendientesAsync()
     {
-        if (Consultando || Registrando)
-        {
-            return false;
-        }
-
+        AvisoVentasPendientes = MensajesComprobantes.CargandoVentasPendientes;
         try
         {
-            Consultando = true;
-            var resultados = _servicio.ConsultarVentasPendientes();
+            var resultados = await Task.Run(() => _servicio.ConsultarVentasPendientes());
             _todasLasVentas.Clear();
             foreach (var venta in resultados)
             {
@@ -462,8 +498,9 @@ public sealed class ComprobantesViewModel : ViewModelBase
             }
 
             AplicarFiltrosVentas();
+            AvisoVentasPendientes = MensajesComprobantes.SinVentasPendientes;
             Mensaje = resultados.Count == 0
-                ? "No hay ventas pendientes de comprobante."
+                ? MensajesComprobantes.SinVentasPendientes
                 : $"Se encontraron {resultados.Count} venta(s) pendiente(s).";
             return true;
         }
@@ -471,14 +508,11 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             Trace.TraceError("[DOC] Carga de ventas pendientes: {0}", ex);
             Mensaje = MensajesComprobantes.ErrorConsultaVentasPendientes;
+            AvisoVentasPendientes = MensajesComprobantes.VentasPendientesNoCargadas;
             _todasLasVentas.Clear();
             VentasPendientes.Clear();
             VentaSeleccionada = null;
             return false;
-        }
-        finally
-        {
-            Consultando = false;
         }
     }
 
@@ -535,7 +569,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     private void CrearComprobante()
     {
-        if (Registrando || EditandoComprobante)
+        if (Ocupado || EditandoComprobante)
         {
             return;
         }
@@ -563,7 +597,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     private void CancelarEmision()
     {
-        if (Registrando)
+        if (Ocupado)
         {
             return;
         }
@@ -574,7 +608,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     private void DescargarPdf()
     {
-        if (!PrevisualizacionVisible || VentaPrevisualizada is null || Registrando)
+        if (!PrevisualizacionVisible || VentaPrevisualizada is null || Ocupado)
         {
             return;
         }
@@ -612,81 +646,57 @@ public sealed class ComprobantesViewModel : ViewModelBase
         }
     }
 
-    private void ConfirmarEmision()
-{
-    if (Registrando || VentaPrevisualizada is null)
+    private async Task ConfirmarEmisionAsync()
     {
-        return;
-    }
-
-    var registroConfirmado = false;
-
-    try
-    {
-        Registrando = true;
-
-        _servicio.Registrar(
-            TipoComprobanteRegistro,
-            NumeroComprobanteRegistro,
-            FechaEmisionRegistroTexto,
-            VentaPrevisualizada.Venta.IdVenta);
-
-        registroConfirmado = true;
-
-        var ventaRegistrada = VentaPrevisualizada;
-
-        PrevisualizacionVisible = false;
-        VentaPrevisualizada = null;
-
-        _todasLasVentas.Remove(ventaRegistrada);
-        VentasPendientes.Remove(ventaRegistrada);
-
-        VentaSeleccionada = null;
-        NumeroComprobanteRegistro = string.Empty;
-
-        AplicarFiltrosVentas();
-
-        Mensaje = MensajesComprobantes.RegistroCorrecto;
-    }
-    catch (ReglaDeNegocioException ex)
-    {
-        Mensaje = ex.Message;
-    }
-    catch (Exception ex)
-    {
-        Trace.TraceError("[DOC] Registro de comprobante: {0}", ex);
-        Mensaje = MensajesComprobantes.ErrorRegistro;
-    }
-    finally
-    {
-        Registrando = false;
-    }
-
-    // Actualizar la colección de comprobantes después del registro.
-    if (registroConfirmado)
-    {
-        Consultar();
-
-        if (!string.Equals(
-            Mensaje,
-            MensajesComprobantes.ErrorConsulta,
-            StringComparison.Ordinal))
-        {
-            Mensaje = MensajesComprobantes.RegistroCorrecto;
-        }
-    }
-}
-
-    private void IniciarActualizacion()
-    {
-        if (!PuedeAdministrar || ComprobanteSeleccionado is null || Registrando)
+        if (Ocupado || VentaPrevisualizada is not { } venta)
         {
             return;
         }
 
+        var tipo = TipoComprobanteRegistro;
+        var numero = NumeroComprobanteRegistro;
+        var fecha = FechaEmisionRegistroTexto;
+
+        Registrando = true;
         try
         {
-            var comprobante = _servicio.ObtenerPorIdParaActualizar(ComprobanteSeleccionado.IdComprobante);
+            await Task.Run(() => _servicio.Registrar(tipo, numero, fecha, venta.IdVenta));
+
+            PrevisualizacionVisible = false;
+            VentaPrevisualizada = null;
+            _todasLasVentas.Remove(venta);
+            VentaSeleccionada = null;
+            NumeroComprobanteRegistro = string.Empty;
+            AplicarFiltrosVentas();
+
+            await RefrescarTrasGuardarAsync(MensajesComprobantes.RegistroCorrecto, recargarVentas: false);
+        }
+        catch (ReglaDeNegocioException ex)
+        {
+            Mensaje = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError("[DOC] Registro de comprobante: {0}", ex);
+            Mensaje = MensajesComprobantes.ErrorRegistro;
+        }
+        finally
+        {
+            Registrando = false;
+        }
+    }
+
+    private async Task IniciarActualizacionAsync()
+    {
+        if (!PuedeAdministrar || ComprobanteSeleccionado is not { } seleccionado || Ocupado)
+        {
+            return;
+        }
+
+        Consultando = true;
+        try
+        {
+            var comprobante = await Task.Run(() => _servicio.ObtenerPorIdParaActualizar(seleccionado.IdComprobante));
             ComprobanteEnEdicion = comprobante;
             TipoComprobanteRegistro = comprobante.TipoComprobante;
             NumeroComprobanteRegistro = comprobante.NumeroComprobante;
@@ -703,25 +713,29 @@ public sealed class ComprobantesViewModel : ViewModelBase
             Trace.TraceError("[DOC] Inicio de actualización: {0}", ex);
             Mensaje = MensajesComprobantes.ErrorActualizacion;
         }
+        finally
+        {
+            Consultando = false;
+        }
     }
 
-    private void ConfirmarActualizacion()
+    private async Task ConfirmarActualizacionAsync()
     {
-        if (!PuedeAdministrar || !EditandoComprobante || ComprobanteEnEdicion is null || Registrando)
+        if (!PuedeAdministrar || !EditandoComprobante || ComprobanteEnEdicion is not { } enEdicion || Ocupado)
         {
             return;
         }
 
+        var tipo = TipoComprobanteRegistro;
+        var numero = NumeroComprobanteRegistro;
+        var fecha = FechaEmisionRegistroTexto;
+
+        Registrando = true;
         try
         {
-            Registrando = true;
-            _servicio.Actualizar(
-                ComprobanteEnEdicion.IdComprobante,
-                TipoComprobanteRegistro,
-                NumeroComprobanteRegistro,
-                FechaEmisionRegistroTexto);
-            Mensaje = MensajesComprobantes.ActualizacionCorrecta;
+            await Task.Run(() => _servicio.Actualizar(enEdicion.IdComprobante, tipo, numero, fecha));
             FinalizarEdicion();
+            await RefrescarTrasGuardarAsync(MensajesComprobantes.ActualizacionCorrecta, recargarVentas: false);
         }
         catch (ReglaDeNegocioException ex)
         {
@@ -736,11 +750,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             Registrando = false;
         }
-
-        if (!EditandoComprobante)
-        {
-            RefrescarTrasGuardar(MensajesComprobantes.ActualizacionCorrecta, recargarVentas: false);
-        }
     }
 
     private void FinalizarEdicion()
@@ -752,16 +761,20 @@ public sealed class ComprobantesViewModel : ViewModelBase
         FechaEmisionRegistroTexto = FormatoVisible.Fecha(DateTime.Today);
     }
 
-    private void SolicitarAnulacion()
+    private async Task SolicitarAnulacionAsync()
     {
-        if (!PuedeAdministrar || ComprobanteSeleccionado is null || Registrando)
+        if (!PuedeAdministrar || ComprobanteSeleccionado is not { } seleccionado || Ocupado)
         {
             return;
         }
 
+        Consultando = true;
         try
         {
-            _ = _servicio.ObtenerPorIdParaActualizar(ComprobanteSeleccionado.IdComprobante);
+            _ = await Task.Run(() => _servicio.ObtenerPorIdParaActualizar(seleccionado.IdComprobante));
+
+            // La tabla sigue activa durante la lectura: el modal debe confirmar el comprobante que se validó.
+            ComprobanteSeleccionado = seleccionado;
             AnulacionVisible = true;
         }
         catch (ReglaDeNegocioException ex)
@@ -773,22 +786,26 @@ public sealed class ComprobantesViewModel : ViewModelBase
             Trace.TraceError("[DOC] Validación de anulación: {0}", ex);
             Mensaje = MensajesComprobantes.ErrorAnulacion;
         }
+        finally
+        {
+            Consultando = false;
+        }
     }
 
-    private void ConfirmarAnulacion()
+    private async Task ConfirmarAnulacionAsync()
     {
-        if (!PuedeAdministrar || !AnulacionVisible || ComprobanteSeleccionado is null || Registrando)
+        if (!PuedeAdministrar || !AnulacionVisible || ComprobanteSeleccionado is not { } seleccionado || Ocupado)
         {
             return;
         }
 
+        Registrando = true;
         try
         {
-            Registrando = true;
-            _servicio.Anular(ComprobanteSeleccionado.IdComprobante);
+            await Task.Run(() => _servicio.Anular(seleccionado.IdComprobante));
             AnulacionVisible = false;
             ComprobanteSeleccionado = null;
-            Mensaje = MensajesComprobantes.AnulacionCorrecta;
+            await RefrescarTrasGuardarAsync(MensajesComprobantes.AnulacionCorrecta, recargarVentas: true);
         }
         catch (ReglaDeNegocioException ex)
         {
@@ -803,17 +820,12 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             Registrando = false;
         }
-
-        if (!AnulacionVisible && Mensaje == MensajesComprobantes.AnulacionCorrecta)
-        {
-            RefrescarTrasGuardar(MensajesComprobantes.AnulacionCorrecta, recargarVentas: true);
-        }
     }
 
-    private void RefrescarTrasGuardar(string mensajeExito, bool recargarVentas)
+    private async Task RefrescarTrasGuardarAsync(string mensajeExito, bool recargarVentas)
     {
-        var errorRecarga = Consultar() ? null : Mensaje;
-        if (recargarVentas && !CargarVentasPendientes())
+        var errorRecarga = await RefrescarComprobantesAsync() ? null : Mensaje;
+        if (recargarVentas && !await RefrescarVentasPendientesAsync())
         {
             errorRecarga ??= Mensaje;
         }
@@ -824,7 +836,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     private void CancelarAnulacion()
     {
-        if (Registrando)
+        if (Ocupado)
         {
             return;
         }

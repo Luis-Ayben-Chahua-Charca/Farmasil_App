@@ -16,9 +16,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-002")]
-    public void HayUnaTarjetaPorVentaPendienteConSuCodigoFechaYMonto()
+    public async Task HayUnaTarjetaPorVentaPendienteConSuCodigoFechaYMonto()
     {
-        var vistaModelo = CrearVistaModelo(idsConComprobanteEmitido: 2);
+        var vistaModelo = await CrearVistaModelo(idsConComprobanteEmitido: 2);
 
         Assert.Equal(new[] { 1, 3 }, vistaModelo.VentasPendientes.Select(v => v.IdVenta));
         var tarjeta = vistaModelo.VentasPendientes[1];
@@ -30,9 +30,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-002")]
-    public void SeleccionarDesdeLaTarjetaLlevaElCodigoYElTotalALaFicha()
+    public async Task SeleccionarDesdeLaTarjetaLlevaElCodigoYElTotalALaFicha()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
         var tarjeta = vistaModelo.VentasPendientes.Single(v => v.IdVenta == 2);
 
         Assert.True(vistaModelo.SeleccionarVentaCommand.CanExecute(tarjeta));
@@ -47,9 +47,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void SeleccionarSinTarjetaNoCambiaLaFicha()
+    public async Task SeleccionarSinTarjetaNoCambiaLaFicha()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
         var elegida = vistaModelo.VentasPendientes[0];
         vistaModelo.SeleccionarVentaCommand.Execute(elegida);
 
@@ -62,9 +62,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void ElCodigoFiltraLasTarjetasPorCoincidenciaParcial()
+    public async Task ElCodigoFiltraLasTarjetasPorCoincidenciaParcial()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
 
         vistaModelo.BuscarCodigoVenta = "003";
         Assert.Equal(new[] { 3 }, vistaModelo.VentasPendientes.Select(v => v.IdVenta));
@@ -82,9 +82,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void LaFechaFiltraLasTarjetasPorDiaSinImportarLaHora()
+    public async Task LaFechaFiltraLasTarjetasPorDiaSinImportarLaHora()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
 
         vistaModelo.FechaFiltroVenta = new DateTime(2026, 11, 21);
 
@@ -94,9 +94,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void FiltrarQuitaLaSeleccionSiSuTarjetaDejaDeVerseYNoSePuedeElegirUnaOculta()
+    public async Task FiltrarQuitaLaSeleccionSiSuTarjetaDejaDeVerseYNoSePuedeElegirUnaOculta()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
         var primera = vistaModelo.VentasPendientes[0];
         vistaModelo.SeleccionarVentaCommand.Execute(primera);
 
@@ -111,9 +111,9 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
-    public void FiltrarConservaLaSeleccionSiSuTarjetaSigueVisibleAunqueElComboLaVacie()
+    public async Task FiltrarConservaLaSeleccionSiSuTarjetaSigueVisibleAunqueElComboLaVacie()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
         // Como DOC-CMB-CODIGO-VENTA: al vaciarse su lista, el combo deja la selección en null.
         vistaModelo.VentasPendientes.CollectionChanged += (_, e) =>
         {
@@ -134,14 +134,14 @@ public class ComprobantesTarjetasVentaPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-004")]
-    public void LaVentaPendienteSeNombraConSuCodigoVisible()
+    public async Task LaVentaPendienteSeNombraConSuCodigoVisible()
     {
-        var vistaModelo = CrearVistaModelo();
+        var vistaModelo = await CrearVistaModelo();
 
         Assert.Equal("VEN-2026-001", vistaModelo.VentasPendientes[0].ToString());
     }
 
-    private static ComprobantesViewModel CrearVistaModelo(params int[] idsConComprobanteEmitido)
+    private static async Task<ComprobantesViewModel> CrearVistaModelo(params int[] idsConComprobanteEmitido)
     {
         var ventas = new VentasFalsas();
         ventas.Agregar(Venta(1, new DateTime(2026, 11, 20, 9, 15, 0), 45.50m));
@@ -152,10 +152,12 @@ public class ComprobantesTarjetasVentaPruebas
             IdsVentasConComprobanteEmitido = idsConComprobanteEmitido
         };
         var sesion = new SesionSimulada();
-        return new ComprobantesViewModel(
+        var vistaModelo = new ComprobantesViewModel(
             new ComprobanteServicio(repositorio, ventas, sesion),
             new PdfServicioFalso(),
             sesion);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        return vistaModelo;
     }
 
     private static VentaDto Venta(int id, DateTime fechaHora, decimal monto) => new()
