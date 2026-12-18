@@ -9,13 +9,15 @@ internal sealed class VentasFalsas : IVentas
 
     public List<int> IdsConsultados { get; } = new();
     public List<FiltroVentas> Filtros { get; } = new();
-    public bool FallarAlConsultar { get; set; }
+
+    /// <summary>Falla solo la carga de ventas pendientes, que es la que excluye identificadores.</summary>
+    public bool FallarAlConsultarPendientes { get; set; }
 
     public void Agregar(VentaDto venta) => _ventas[venta.IdVenta] = venta;
 
     public IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro)
     {
-        if (FallarAlConsultar)
+        if (FallarAlConsultarPendientes && filtro.IdsExcluidos is not null)
         {
             throw new InvalidOperationException("Falla simulada al consultar ventas.");
         }

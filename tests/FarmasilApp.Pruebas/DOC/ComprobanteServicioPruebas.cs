@@ -111,7 +111,9 @@ public class ComprobanteServicioPruebas
         var resultados = CrearServicio(repositorio, ventas)
             .Consultar(null, null, null);
 
-        Assert.Equal(new[] { 25, 26 }, ventas.IdsConsultados);
+        // DEC-116: una sola consulta a Ventas con todas las ventas, no una por comprobante.
+        Assert.Equal(new[] { 25, 26 }, Assert.Single(ventas.Filtros).Ids);
+        Assert.Empty(ventas.IdsConsultados);
 
         Assert.Equal(
             new[] { 18.50m, 42.00m },
@@ -119,6 +121,29 @@ public class ComprobanteServicioPruebas
 
         Assert.Equal("Anulado", resultados[0].EstadoDocumento);
         Assert.Equal("Emitido", resultados[1].EstadoDocumento);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Tecnica", "T-004")]
+    public void UnaVentaConUnComprobanteAnuladoYOtroEmitidoSePideUnaSolaVez()
+    {
+        var repositorio = new ComprobanteRepositorioFalso
+        {
+            Resultados = new[]
+            {
+                Comprobante(11, 25, "B001-000011", "Emitido"),
+                Comprobante(10, 25, "B001-000010", "Anulado")
+            }
+        };
+        var ventas = new VentasFalsas();
+        ventas.Agregar(new VentaDto { IdVenta = 25, MontoTotal = 18.50m });
+
+        var resultados = CrearServicio(repositorio, ventas).Consultar(null, null, null);
+
+        Assert.Equal(new[] { 25 }, Assert.Single(ventas.Filtros).Ids);
+        Assert.Equal(new[] { 11, 10 }, resultados.Select(item => item.IdComprobante));
+        Assert.All(resultados, item => Assert.Equal(18.50m, item.MontoTotal));
     }
 
     [Fact]

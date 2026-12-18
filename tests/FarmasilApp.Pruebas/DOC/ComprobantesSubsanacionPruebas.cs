@@ -58,7 +58,7 @@ public sealed class ComprobantesSubsanacionPruebas
     {
         var repositorio = CrearRepositorio();
         var ventas = CrearVentas();
-        repositorio.DespuesDeAnular = () => ventas.FallarAlConsultar = true;
+        repositorio.DespuesDeAnular = () => ventas.FallarAlConsultarPendientes = true;
         var vistaModelo = await Crear(repositorio, ventas);
         await vistaModelo.AnularComprobanteCommand.ExecuteAsync();
 
