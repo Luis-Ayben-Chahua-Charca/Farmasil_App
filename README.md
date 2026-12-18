@@ -86,7 +86,7 @@ Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre 
    powershell -NoProfile -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS
    ```
 
-   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; el otro parámetro, `-Servidor`, vale por defecto `lpc:localhost\SQLEXPRESS`.
+   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`.
 
 3. Apunta la aplicación a esa base con `src/FarmasilApp.Vista/appsettings.local.json`. Ese archivo no se versiona y prevalece sobre `appsettings.json`:
 
@@ -106,7 +106,7 @@ Problemas frecuentes:
 | --- | --- |
 | PowerShell bloquea el script por la política de ejecución | Ejecútalo con `powershell -NoProfile -ExecutionPolicy Bypass -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS` |
 | `sqlcmd` no encuentra la instancia | Comprueba que el servicio `SQL Server (SQLEXPRESS)` está iniciado y que la instancia se llama `SQLEXPRESS` |
-| `sqlcmd` falla con un error de certificado | El `sqlcmd` instalado con `winget` cifra la conexión por defecto y no confía en el certificado de Express. `recrear.ps1` todavía no tiene un parámetro para confiar en él: avisa a R1 en lugar de cambiar el script en tu PR |
+| `sqlcmd` falla con un error de certificado | El `sqlcmd` instalado con `winget` cifra la conexión por defecto y no confía en el certificado de Express. Agrega `-ConfiarCertificado` al comando de `recrear.ps1` |
 | Error 1934 al cargar los datos | Es el `sqlcmd` antiguo (ODBC). El script ya usa `-I` para evitarlo; actualiza `sqlcmd` si aún aparece |
 | La aplicación no se conecta | Revisa que `appsettings.local.json` apunte a la base que creaste y que la cuenta de Windows con la que ejecutas tenga acceso a la instancia |
 
@@ -120,7 +120,7 @@ Problemas frecuentes:
 
 #### Pruebas contra la base de datos
 
-Las pruebas de `tests/FarmasilApp.Pruebas/BaseDatos/` ejecutan los repositorios reales contra SQL Server (DEC-113). Sin la variable `FARMASIL_BD_PRUEBAS` se omiten, como en la CI. Para ejecutarlas:
+Las pruebas de `tests/FarmasilApp.Pruebas/BaseDatos/` ejecutan los repositorios reales contra SQL Server (DEC-113). Sin la variable `FARMASIL_BD_PRUEBAS` se omiten. Para ejecutarlas en tu equipo:
 
 1. Crea o recrea la base de integración:
 
@@ -141,6 +141,8 @@ Las pruebas de `tests/FarmasilApp.Pruebas/BaseDatos/` ejecutan los repositorios 
    ```
 
 Cada prueba crea sus propios datos con valores únicos y los deja en la base, que es desechable. Si la variable apunta a una base cuyo nombre no termina en `_INTEGRACION`, las pruebas fallan antes de escribir: nunca usan `DB_FARMASIL` ni `DB_FARMASIL_PRUEBAS`.
+
+En la CI las ejecuta el job `pruebas-base-datos` (DEC-114), en Linux y en paralelo con `build-and-test`. El job inicia un contenedor de SQL Server 2025 Express con una contraseña de `sa` aleatoria, crea `DB_FARMASIL_INTEGRACION` con `recrear.ps1` y corre solo `Categoria=BaseDatos`. Falla si alguna prueba falla o se omite, o si no se ejecuta ninguna. Las versiones de la imagen y de `sqlcmd` están fijas en `.github/workflows/ci.yml`; para actualizarlas se cambian ahí.
 
 ### Cadena de conexión
 
@@ -175,7 +177,7 @@ La solución tiene un solo proyecto de pruebas, `tests/FarmasilApp.Pruebas`. Par
 dotnet test
 ```
 
-La CI (`build-and-test`) ejecuta las mismas pruebas en cada PR hacia `main`, y un PR con la CI en rojo no se fusiona.
+La CI ejecuta las mismas pruebas en cada PR hacia `main`: `build-and-test` corre todas menos las de la base, que corre `pruebas-base-datos`. Un PR con la CI en rojo no se fusiona.
 
 Para ejecutar solo una parte:
 

@@ -46,7 +46,7 @@ Abre el PR en GitHub (verás un banner "Compare & pull request" apenas hagas pus
 - **Título:** igual al commit, ej. `docs(actor-dueno): agregar caso de uso CU-01 actor dueño`
 - **Descripción:** debe incluir `Closes #<numero-issue>` (cierra el issue solo al fusionar) o, si el PR es un avance parcial que no termina el issue, `Refs #<numero-issue>` (lo enlaza sin cerrarlo; hay que cerrar el issue y mover la tarjeta a mano al terminar el trabajo).
 - **Checklist antes de avisar que está listo:**
-  - [ ] CI en verde: los checks `build-and-test` e `issue-link` deben pasar
+  - [ ] CI en verde: los checks `build-and-test`, `pruebas-base-datos` e `issue-link` deben pasar
   - [ ] Nada marcado `[pendiente]` sin explicar por qué
   - [ ] Cumple lo pedido en el issue
 
@@ -58,6 +58,7 @@ Abre el PR en GitHub (verás un banner "Compare & pull request" apenas hagas pus
 | --- | --- |
 | Todo cambio entra por PR | No se puede hacer push directo a `main`. |
 | `build-and-test` en verde | La solución compila y las pruebas pasan. Si falla, abre el detalle del check, corrige en tu rama y vuelve a hacer push. |
+| `pruebas-base-datos` en verde | Los repositorios funcionan contra un SQL Server real, con la base creada desde `database/` (README, «Pruebas contra la base de datos»). |
 | `issue-link` en verde | La descripción del PR tiene `Closes #<numero-issue>` o `Refs #<numero-issue>`. Si falta, edita la descripción y el check se vuelve a ejecutar solo. |
 | Aprobación de Leyni | Es la responsable del código de todo el repositorio (`.github/CODEOWNERS`). Si haces push después de la aprobación, la aprobación se descarta y hay que pedirla de nuevo. |
 | Conversaciones resueltas | Cada comentario de revisión debe quedar resuelto antes de fusionar. |
@@ -166,7 +167,7 @@ Dentro de cada proyecto, el código va en la carpeta de su módulo (plan, secci�
   }
   ```
 - **Alcance de la regla:** Se aplica a las pruebas que se escriban desde el #79. Las pruebas anteriores todavía no llevan los atributos y se etiquetan aparte, sin mezclarlo con otros cambios (DEC-070).
-- **Pruebas de integración:** Las pruebas contra la base de datos `DB_FARMASIL_PRUEBAS` no corresponden a este issue; están programadas para la iteración S4 (sección 11 del plan).
+- **Pruebas de integración:** Las pruebas contra SQL Server van en `tests/FarmasilApp.Pruebas/BaseDatos/`, con `[FactBaseDatos]` o `[TheoryBaseDatos]` y `[Trait("Categoria", BaseDatosIntegracion.Categoria)]` en la clase (DEC-113). Usan la base `DB_FARMASIL_INTEGRACION`, nunca `DB_FARMASIL_PRUEBAS`. En la CI las ejecuta `pruebas-base-datos`.
 
 ## Checklist rápido
 
