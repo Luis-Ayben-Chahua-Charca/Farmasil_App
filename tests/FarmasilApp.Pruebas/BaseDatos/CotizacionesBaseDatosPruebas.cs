@@ -86,17 +86,18 @@ public sealed class CotizacionesBaseDatosPruebas
         }
     }
 
-    // Cantidad de filas y suma de control de lo que la exportación lee del medicamento.
+    // Cantidad de filas y suma de control de lo que hay del medicamento o del proveedor, que son propios de la prueba.
     private static string Huellas(Surtido surtido) => (string)BaseDatosIntegracion.Escalar(
         """
         SELECT CONCAT(
             (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(BINARY_CHECKSUM(*)))
-             FROM dbo.TBL_COTIZACIONES_PROVEEDOR WHERE id_producto = @id),
+             FROM dbo.TBL_COTIZACIONES_PROVEEDOR WHERE id_producto = @id OR id_proveedor = @proveedor),
             '|',
             (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(BINARY_CHECKSUM(*)))
              FROM dbo.TBL_LISTA_REABASTECIMIENTO WHERE id_producto = @id));
         """,
-        ("@id", surtido.IdProducto))!;
+        ("@id", surtido.IdProducto),
+        ("@proveedor", surtido.IdProveedor))!;
 
     private static CotizacionProveedor[] Propias(Surtido surtido) =>
         Repositorio.Consultar().Where(c => c.IdProducto == surtido.IdProducto).ToArray();

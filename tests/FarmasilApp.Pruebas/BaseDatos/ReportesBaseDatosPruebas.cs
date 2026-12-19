@@ -4,6 +4,7 @@ using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.REP;
 using FarmasilApp.Persistencia.USR;
+using FarmasilApp.Pruebas.REP;
 using Microsoft.Data.SqlClient;
 
 namespace FarmasilApp.Pruebas.BaseDatos;
@@ -136,23 +137,67 @@ public sealed class ReportesBaseDatosPruebas
         Assert.Contains(ventas.MedicamentosConVentas(), medicamento => medicamento.IdProducto == surtido.IdProducto);
     }
 
+    /// <summary>Con el servicio completo: es él quien lee las ventas; el repositorio solo escribe el reporte.</summary>
     [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0021")]
     [Trait("Especificacion", "ESP-0023")]
+    [Trait("Especificacion", "ESP-0024")]
     [Trait("Tecnica", "T-007")]
-    public void ActualizarUnReporteNoCambiaLaVentaNiSuDetalle()
+    public void ExportarActualizarYEliminarUnReporteNoCambianLaVentaNiSuDetalle()
     {
+        var carpeta = Path.Combine(Path.GetTempPath(), $"farmasil-{Guid.NewGuid():N}");
+        var archivos = new ArchivoReportes(carpeta);
         using var puesto = new PuestoDeTrabajo();
         var surtido = DatosIntegracion.CrearSurtido();
         var idLote = DatosIntegracion.CrearRemesa(surtido, 10);
         var idVenta = puesto.Ventas.RegistrarVenta(
             DatosIntegracion.Carrito(puesto, surtido, (idLote, 2)), DatosIntegracion.Efectivo);
-        var id = Repositorio.Crear(TiposReporte.ConsolidadoGeneral, TiposReporte.FormatoPdf, null, Datos());
-        var antes = (Huella("TBL_REGISTRO_VENTAS", idVenta), Huella("TBL_DETALLE_VENTAS", idVenta));
+        var servicio = new ReportesServicio(
+            Repositorio,
+            puesto.Servicio<IVentas>(),
+            puesto.Servicio<IUsuarios>(),
+            new EscenarioReportes(),
+            archivos,
+            new SesionSimulada(),
+            TimeProvider.System);
+        var hoy = DatosIntegracion.Hoy;
+        var antes = Huellas(idVenta);
 
-        Assert.NotNull(Repositorio.Actualizar(id, Datos(1m)));
+        try
+        {
+            var generado = servicio.Exportar(hoy, hoy, surtido.IdProducto, incluirPersonal: true);
+            Assert.Equal(surtido.Precio * 2, Repositorio.Obtener(generado.IdReporte)!.TotalRecaudado);
+            Assert.Equal(antes, Huellas(idVenta));
 
-        Assert.Equal(antes, (Huella("TBL_REGISTRO_VENTAS", idVenta), Huella("TBL_DETALLE_VENTAS", idVenta)));
+            // Ayer el medicamento no existía: el total se recalcula con las ventas del nuevo intervalo.
+            servicio.Actualizar(generado.IdReporte, hoy.AddDays(-1), hoy.AddDays(-1), incluirPersonal: true);
+            var actualizado = Repositorio.Obtener(generado.IdReporte)!;
+            Assert.Equal(0m, actualizado.TotalRecaudado);
+            Assert.False(archivos.Existe(generado.RutaArchivo));
+            Assert.True(archivos.Existe(actualizado.RutaArchivo));
+            Assert.Equal(antes, Huellas(idVenta));
+
+            servicio.Eliminar(generado.IdReporte);
+            Assert.Null(Repositorio.Obtener(generado.IdReporte));
+            Assert.False(archivos.Existe(actualizado.RutaArchivo));
+            Assert.Equal(antes, Huellas(idVenta));
+        }
+        finally
+        {
+            if (Directory.Exists(carpeta))
+            {
+                foreach (var ruta in Directory.GetFiles(carpeta))
+                {
+                    archivos.Eliminar(ruta);
+                }
+
+                Directory.Delete(carpeta);
+            }
+        }
     }
+
+    private static ((int, int) Venta, (int, int) Detalle) Huellas(int idVenta) =>
+        (Huella("TBL_REGISTRO_VENTAS", idVenta), Huella("TBL_DETALLE_VENTAS", idVenta));
 
     // Cantidad de filas y suma de control de las columnas de la venta en una tabla.
     private static (int Filas, int Control) Huella(string tabla, int idVenta) => (
