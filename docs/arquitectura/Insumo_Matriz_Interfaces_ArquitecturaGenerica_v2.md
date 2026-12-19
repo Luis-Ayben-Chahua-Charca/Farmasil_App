@@ -1,10 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.04, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.05, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
 >
-> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124). v2.04 (19/12/2026, issue #112): la sección 5 bis deja de describir implementaciones simuladas; todas las interfaces usan la real.
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124). v2.04 (19/12/2026, issue #112): la sección 5 bis deja de describir implementaciones simuladas; todas las interfaces usan la real. v2.05 (19/12/2026, issue #285): se agrega `ILotes.Reservar` (DEC-125).
 
 ---
 
@@ -90,7 +90,7 @@ Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del mó
 - **Confianza:** alta.
 
 ### ILotes (provista por Lotes)
-- **Expone:** consulta de remesas disponibles (criterio FEFO), descuento/restitución de `stock_actual`, cambio de `estado_lote`, `medicamentosVendibles()` (DEC-044), que devuelve por cada medicamento `id_producto`, `nombre`, `accion_terapeutica`, `precio_venta` y el stock vendible (firmas formales en la sección 5 bis), y `datosRemesas(idsLote)` (DEC-057).
+- **Expone:** consulta de remesas disponibles (criterio FEFO), descuento/restitución de `stock_actual`, cambio de `estado_lote`, reserva de una remesa durante una transacción (DEC-125), `medicamentosVendibles()` (DEC-044), que devuelve por cada medicamento `id_producto`, `nombre`, `accion_terapeutica`, `precio_venta` y el stock vendible (firmas formales en la sección 5 bis), y `datosRemesas(idsLote)` (DEC-057).
 - **Requerida por:**
   - Ventas (ESP-0001: selección de remesa por FEFO y descuento de stock al confirmar la venta).
   - Alertas de Vencimiento (ESP-0014: bloquea la remesa cambiando `estado_lote` a `'Bloqueado por devolucion'`, y obtiene los datos de la remesa para el retiro; ESP-0016 la restituye a `'Disponible'`).
@@ -173,6 +173,7 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y se registra una sola vez
 | `ILotes` | `RemesasPorVencer(fechaLimite)` | Lista de `DatosRemesaDto` 'Disponible' con `StockActual` > 0 y vencimiento hasta la fecha límite, por vencimiento ascendente. | Consulta de ESP-0013 y proceso 1 de RNF-0010. Alertas calcula la fecha límite con su umbral; Lotes no conoce el umbral. |
 | `ILotes` | `RemesasDisponibles()` | Lista de `DatosRemesaDto` con `EstadoLote` 'Disponible' o 'Bloqueado por devolucion' y `StockActual` > 0, de cualquier proveedor, por vencimiento ascendente. | `ALV-CMB-LOTE-ALERTA` (ESP-0014): una remesa ya bloqueada admite otra alerta (PEN-020). |
 | `ILotes` | `Descontar(idLote, cantidad)` y `Restituir(idLote, cantidad)` | Nada. Aplican la regla única del estado de la remesa (DEC-034). | Ventas (ESP-0001, ESP-0003, ESP-0004) y Devoluciones (`Descontar`, ESP-0027). |
+| `ILotes` | `Reservar(idLote)` | Fecha de vencimiento de la remesa, o nulo si no existe. La reserva hasta que termine la transacción de quien llama y no la cambia. | Alertas de Vencimiento (ESP-0016): reserva la remesa antes que su retiro, en el mismo orden que la baja de la remesa (DEC-125). |
 | `ILotes` | `Bloquear(idLote)` y `Liberar(idLote)` | Nada. `Bloquear` deja 'Bloqueado por devolucion'; `Liberar` deja 'Disponible' si hay stock y 'Agotado' si no (DEC-034). | Alertas de Vencimiento (ESP-0014 y ESP-0016). |
 | `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `IdProducto`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive), `IdProducto`, `Ids` (solo esas ventas; vacío no devuelve ninguna) e `IdsExcluidos` (todas menos esas), todos opcionales (DEC-116). | Documentación (ESP-0009: ventas sin comprobante emitido, con `IdsExcluidos`; ESP-0010: importes de los comprobantes, con `Ids`) y Reportes (ESP-0021). |
 | `IVentas` | `ObtenerVenta(idVenta)` | `VentaDto` o nulo. | Documentación: comprobar que la venta existe al registrar (ESP-0009) y mostrar la del comprobante que se actualiza (ESP-0011). |

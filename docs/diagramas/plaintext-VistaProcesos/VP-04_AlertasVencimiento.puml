@@ -1,5 +1,5 @@
 @startuml VP-04_AlertasVencimiento
-' Vista de procesos FARMASIL_APP — VP-04_AlertasVencimiento (v01.00).
+' Vista de procesos FARMASIL_APP — VP-04_AlertasVencimiento (v02.00).
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -46,7 +46,7 @@ dentro del umbral;
 :Registrar la fecha y hora de la evaluación
 (fecha_ultima_verif);
 |Hilo de fondo|
-:Enviar el aviso de vencimientos>
+:Enviar el aviso de vencimientos; <<output>>
 note right
   El hilo de fondo solo lee remesas y escribe
   fecha_ultima_verif (DEC-018). No genera
@@ -55,7 +55,7 @@ note right
 end note
 
 |Vista y Controlador (hilo de UI)|
-:Recibir el aviso de vencimientos<
+:Recibir el aviso de vencimientos; <<input>>
 :Mostrar el aviso con la cantidad encontrada;
 
 |Actor|
@@ -87,9 +87,9 @@ y que la remesa exista;
 
 |Persistencia|
 :Iniciar la transacción;
-:Registrar el retiro en productos retirados;
 :Bloquear la remesa
 ('Bloqueado por devolución');
+:Registrar el retiro en productos retirados;
 if (¿Todo se registró sin error?) then (sí)
   :Confirmar la transacción;
 else (no)
@@ -107,7 +107,7 @@ stop
 legend right
   Efecto: la remesa bloqueada deja de proponerse en ventas (VP-01)
   y puede incluirse en una orden de devolución (VP-07).
-  Trazabilidad: RNF-0010 (proceso 1), ESP-0013, ESP-0014 · DEC-018, DEC-021
+  Trazabilidad: RNF-0010 (proceso 1), ESP-0013, ESP-0014 · DEC-018, DEC-021, DEC-125
   VL-03: EvaluacionVencimientos, ReglaAlertaVencimiento · VL-02: ProductoRetirado, Lote
   Tablas: TBL_ALERTAS_VENCIMIENTO, TBL_LOTES, TBL_PRODUCTOS_RETIRADOS
 endlegend
