@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 30.00 |
+| Versión | 32.00 |
 | Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -40,6 +40,8 @@
 | 28.00 | 19/12/2026 | Issue #112: OBS-009 y OBS-047 se cierran como Corregido. |
 | 29.00 | 19/12/2026 | Issue #116: se agrega OBS-058, las pruebas que retienen una transacción y corren en paralelo con las demás. |
 | 30.00 | 19/12/2026 | Issue #116: se corrige la causa de OBS-058 y se agrega OBS-059, la espera entre comprobantes y cambios de ventas distintas. |
+| 31.00 | 19/12/2026 | Issue #264: se agregan OBS-060, el bloqueo entre eliminar una alerta y dar de baja una remesa, y OBS-061, el número de lote repetido con dos registros a la vez. |
+| 32.00 | 19/12/2026 | Issue #264: se completa OBS-060 con las otras dos operaciones de Alertas afectadas y la solución decidida en DEC-125. |
 
 ## 1. Para qué existe
 
@@ -106,6 +108,8 @@ No sustituye a otros documentos:
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
 | OBS-058 | Las pruebas contra SQL Server fallan a veces por tiempo de espera. `AislamientoBaseDatosPruebas.EliminarDosVentasDistintasALaVezNoCancelaNinguna` retiene dos transacciones hasta que ambas llegan al mismo punto. Si entre medias otra prueba registra un comprobante, su espera se cuela en la cola y la segunda eliminación queda detrás: nadie avanza durante 20 s y fallan también pruebas ajenas. Ocurrió en 3 de 59 pasadas con solo las clases `Aislamiento`, `FlujosEntreModulos` y `CambiosDeVenta`. La pausa es de la prueba; que esperen también los comprobantes de otras ventas es de la aplicación (OBS-059). Solución aceptada por el Arquitecto, sin probar: que `Aislamiento`, `Concurrencia` y `CambiosDeVenta`, que fuerzan cruces, no corran en paralelo con las demás (`DisableParallelization`). | VEN, DOC | Calidad | Media | Nuevo | #274 | DEC-119, OBS-056, OBS-059 |  |
 | OBS-059 | Corregir o eliminar una venta hace esperar al comprobante de cualquier otra hasta que termina. `VentasRepositorio.LeerComprobantes` lee `TBL_COMPROBANTES_TRIBUTARIOS` por `id_venta` con `HOLDLOCK`, y ningún índice le sirve: `UX_TBL_COMPROBANTES_TRIBUTARIOS_VentaEmitido` es filtrado y la consulta cuenta también los anulados, así que recorre y reserva toda la tabla. Comprobado con dos ventas distintas; sin `HOLDLOCK` no se esperan. En la aplicación dura un momento y no daña datos. Propuesta, sin probar: índice en `id_venta` con `INCLUDE (estado_documento)`. Reduce la espera, no la elimina: dos ventas recientes sin comprobante comparten el mismo hueco del índice, así que no sustituye a la solución de OBS-058. Riesgo a medir: la emisión esperaría con su fila de la clave primaria ya tomada y, si la comprobación de la clave foránea al eliminar la venta recorre esa clave, habría un interbloqueo (1205) nuevo; si aparece, no se aplica. Cambia el esquema: antes se consulta al Arquitecto, que asigna la DEC. | VEN, DOC | Calidad | Baja | Nuevo | #274 | DEC-119, OBS-058 |  |
+| OBS-060 | Eliminar una alerta mientras se da de baja una remesa puede fallar. Con remesas distintas, la baja recorre toda `TBL_PRODUCTOS_RETIRADOS`, que no tiene índice por `id_lote`, y la alerta se cancela por interbloqueo (1205) o agota la espera de 30 s. Con la misma remesa, `AlertasServicio.Eliminar` la consulta con `ILotes.DatosRemesas`, que abre otra conexión: espera a la baja, y la baja espera a la alerta, sin que SQL Server lo detecte como interbloqueo. En los dos casos la alerta se revierte completa y la baja termina; si se agota la espera, la baja también puede fallar. No se vieron datos dañados y es raro con una sola persona, pero hace fallar las pruebas contra SQL Server, aun con la solución de OBS-058. Registrar una alerta (reserva el retiro antes que la remesa) y `VerificarEliminacion` (lee por otras conexiones con el retiro reservado) tienen el mismo defecto: visto en el código, no reproducido. Medido en SQL: hacen falta a la vez un índice en `id_lote`, reservar la remesa antes que el retiro y leerla dentro de la misma transacción. Solución: DEC-125, que además lee las órdenes de devolución pendientes antes de reservar la remesa, para no crear la misma espera con Devoluciones; se registra en el PR que la aplique. | ALV, LOT, DEV | Defecto latente | Media | Nuevo | #264 | ESP-0014, ESP-0016, ESP-0044, DEC-094, DEC-119, DEC-125, OBS-057, OBS-058 |  |
+| OBS-061 | Si dos puestos registran a la vez el mismo número de lote del mismo medicamento, la base rechaza el segundo, pero se muestra un error genérico en lugar de `MensajesLotes.NumeroLoteDuplicado`. `LotesServicio` lo comprueba antes de guardar y `LotesRepositorio` no traduce los errores 2601 y 2627, como sí hacen USR, PRV, PAG y DOC. Visto en el código, no reproducido. No daña datos. | LOT | Defecto latente | Baja | Nuevo | #264 | ESP-0041, ESP-0043 |  |
 
 ## 5. Observaciones cerradas
 
@@ -179,6 +183,8 @@ OBS-056 sale del fallo de la CI del PR #273 (ejecución 50314257203), y OBS-057,
 OBS-058 sale de repetir las pruebas del issue #116 contra `DB_FARMASIL_INTEGRACION`, el 19/12/2026, con apoyo de un agente de IA. La causa se vio en las esperas del propio servidor (`sys.dm_exec_requests`) durante el fallo.
 
 OBS-059 la encontró el Arquitecto el 19/12/2026 al revisar OBS-058, en el código y en el plan de la consulta. El bloqueo se midió el mismo día en `DB_FARMASIL_INTEGRACION`, con dos conexiones.
+
+OBS-060 y OBS-061 salen de revisar las pruebas del issue #264, el 19/12/2026, con apoyo de un agente de IA. OBS-060 se vio en los interbloqueos que guarda SQL Server (`system_health`) y se reprodujo con las mismas consultas en una base desechable. Con `Categoria=BaseDatos`, fallaron 6 de 30 pasadas sin cambios, 4 de 30 con solo el índice y 0 de 25 con el índice y la solución de OBS-058.
 
 ## 7. Cobertura de este documento y auditoría de los PR desde S1
 
