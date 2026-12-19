@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 18.00 |
-| Fecha | 18/12/2026 |
+| Versión | 19.00 |
+| Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -28,6 +28,7 @@
 | 16.00 | 17/12/2026 | Issue #253: se cierra como Corregido HAL-063; la tarjeta de Ventas muestra el precio con el formato `Moneda` (DEC-101). |
 | 17.00 | 18/12/2026 | Issue #111: se registra HAL-064, visto al comprobar la actualización de una venta. |
 | 18.00 | 18/12/2026 | Issue #272: se cierra como Corregido HAL-064; el filtro «Acción terapéutica» de Ventas muestra «Todas» al abrir. |
+| 19.00 | 19/12/2026 | Issue #112: se registra HAL-065; HAL-064 sigue ocurriendo en la aplicación después del #272. |
 
 ## 1. Para qué existe
 
@@ -71,6 +72,7 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAL-065 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) sigue vacío en lugar de mostrar «Todas»: la corrección de HAL-064 (#272) pasa sus pruebas, pero no funciona en la aplicación. El catálogo se muestra completo: solo falta el texto. Si `VentaViewModel.CargarAccionesTerapeuticas` conserva «Todas» en la lista y quita solo las demás opciones, en lugar de vaciarla, el combo la muestra; se comprobó con un cambio temporal. Las pruebas imitan al combo y no reproducen lo que hace el de WPF. | VEN | Defecto | Baja | Nuevo | 19/12/2026 | HAL-064; los filtros de los demás módulos se revisaron y muestran su opción | |
 
 ## 5. Hallazgos cerrados
 
@@ -158,3 +160,5 @@ HAL-057 a HAL-059 los registró el agente el 06/12/2026 al aplicar el #216. HAL-
 HAL-063 lo registró el agente el 17/12/2026 al comprobar con UI Automation las tarjetas de Ventas en el #236, sobre `DB_FARMASIL_PRUEBAS` con `admin_prueba`. No se corrige en el #236: necesita su propio issue.
 
 HAL-064 lo registró el agente el 18/12/2026 al comprobar la actualización de una venta en el #111, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #111: necesita su propio issue.
+
+HAL-065 lo registró el agente el 19/12/2026 al recorrer una venta completa en el #112, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #112: necesita su propio issue. La corrección se comprueba en la aplicación, no solo con las pruebas.

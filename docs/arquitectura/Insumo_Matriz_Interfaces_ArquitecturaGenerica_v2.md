@@ -1,10 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.03, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.04, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
 >
-> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124).
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124). v2.04 (19/12/2026, issue #112): la sección 5 bis deja de describir implementaciones simuladas; todas las interfaces usan la real.
 
 ---
 
@@ -153,7 +153,7 @@ Documentación Tributaria, Alertas de Vencimiento, Reportes de Ventas y Comparac
 
 ## 5 bis. Firmas formales de las interfaces (issue #67, DEC-069)
 
-Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y tiene una implementación simulada, `<Modulo>Simulado`, con datos fijos tomados de `database/002_datos_prueba.sql` (mismos ids, sin estado en memoria). Todas se registran en un solo lugar, `AgregarModelo`, y cambiar la simulada por la real es cambiar esa línea. Los nombres de las operaciones van en PascalCase en C#. Las operaciones que escriben participan de la transacción que tenga abierta quien las llama (contexto de arquitectura, §5 punto 11).
+Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y se registra una sola vez, con su implementación real: `AgregarPersistencia` registra `ILotes` (`LotesSql`) e `IDevoluciones` (`DevolucionesContrato`), y `AgregarModelo`, las demás. Las simuladas que sustituían a los módulos pendientes se retiraron en el #112; las que aún sirven de doble viven solo en `tests/FarmasilApp.Pruebas/Simulados/`, con datos fijos y sin estado. Los nombres de las operaciones van en PascalCase en C#. Las operaciones que escriben participan de la transacción que tenga abierta quien las llama (contexto de arquitectura, §5 punto 11).
 
 | Interfaz (módulo) | Operación | Devuelve | Para qué |
 | --- | --- | --- | --- |

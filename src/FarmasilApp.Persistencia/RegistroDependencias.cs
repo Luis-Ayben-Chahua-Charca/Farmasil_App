@@ -31,7 +31,7 @@ namespace FarmasilApp.Persistencia;
 
 /// <summary>
 /// Registro de las dependencias de la capa Persistencia. La aplicación lo invoca una sola vez al arrancar (VP-00).
-/// Cada repositorio nuevo se agrega aquí.
+/// Cada repositorio nuevo se agrega aquí, y los contratos entre módulos que viven en esta capa.
 /// </summary>
 public static class RegistroDependencias
 {
@@ -66,6 +66,10 @@ public static class RegistroDependencias
         servicios.AddTransient<IRestriccionesRepositorio, RestriccionesRepositorio>();
         servicios.AddTransient<IUsuariosRepositorio, UsuariosRepositorio>();
         servicios.AddTransient<IVentasRepositorio, VentasRepositorio>();
+
+        // Contratos entre módulos que se resuelven con SQL propio (DEC-069); los demás los registra AgregarModelo.
+        servicios.AddSingleton<ILotes, LotesSql>();
+        servicios.AddSingleton<IDevoluciones, DevolucionesContrato>();
         return servicios;
     }
 }

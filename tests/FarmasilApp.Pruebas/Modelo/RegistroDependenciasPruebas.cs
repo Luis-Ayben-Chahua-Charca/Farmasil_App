@@ -11,6 +11,8 @@ using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia;
+using FarmasilApp.Persistencia.DEV;
+using FarmasilApp.Persistencia.LOT;
 using FarmasilApp.Pruebas.INV;
 using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
@@ -26,24 +28,36 @@ namespace FarmasilApp.Pruebas.Modelo;
 
 public class RegistroDependenciasPruebas
 {
-    /// <summary>Las interfaces entre módulos de DEC-069 y la implementación registrada para cada una.</summary>
+    /// <summary>Las interfaces entre módulos de DEC-069 y la implementación que usa la aplicación.</summary>
     public static TheoryData<Type, Type> Contratos => new()
     {
         { typeof(IPagos), typeof(MetodosPagoServicio) },
         { typeof(IRestricciones), typeof(RestriccionesServicio) },
         { typeof(IProveedores), typeof(ProveedoresContrato) },
         { typeof(IInventario), typeof(InventarioContrato) },
-        { typeof(ILotes), typeof(LotesSimulado) },
+        { typeof(ILotes), typeof(LotesSql) },
         { typeof(IVentas), typeof(VentasContrato) },
-        { typeof(IDevoluciones), typeof(DevolucionesSimulado) },
+        { typeof(IDevoluciones), typeof(DevolucionesContrato) },
         { typeof(IReabastecimiento), typeof(ReabastecimientoServicio) },
     };
 
+    /// <summary>El mismo registro y el mismo orden que App.OnStartup (VP-00), con una base que no existe.</summary>
+    private static ServiceCollection CrearServicios()
+    {
+        var configuracion = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DB_FARMASIL"] = "Server=prueba;Database=DB_FARMASIL" })
+            .Build();
+        var servicios = new ServiceCollection();
+        servicios.AgregarPersistencia(configuracion);
+        servicios.AgregarModelo();
+        servicios.AddSingleton<IEscritorReporte, EscenarioReportes>(); // El real está en la Vista (DEC-078).
+        return servicios;
+    }
+
     private static ServiceProvider CrearProveedor()
     {
-        var servicios = new ServiceCollection();
-        servicios.AgregarModelo();
-        // La Persistencia aporta el repositorio real; aquí basta uno de prueba para poder resolver InventarioServicio.
+        var servicios = CrearServicios();
+        // Los repositorios de prueba sustituyen a los reales: la última registración gana.
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<IMetodosPagoRepositorio, RepositorioDeMetodosPagoFalso>();
         servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
@@ -134,10 +148,7 @@ public class RegistroDependenciasPruebas
     [MemberData(nameof(Contratos))]
     public void CadaContratoSeRegistraUnaSolaVezConSuImplementacion(Type contrato, Type implementacion)
     {
-        // Una sola línea por interfaz; PAG ya usa su implementación real.
-        var servicios = new ServiceCollection();
-
-        servicios.AgregarModelo();
+        var servicios = CrearServicios();
 
         var registro = Assert.Single(servicios, servicio => servicio.ServiceType == contrato);
         Assert.Equal(implementacion, registro.ImplementationType);
@@ -169,7 +180,7 @@ public class RegistroDependenciasPruebas
     }
 
     [Fact]
-    public void LasSimuladasCompartenElRelojDelSistema()
+    public void ElRelojEsElDelSistema()
     {
         using var proveedor = CrearProveedor();
 
@@ -189,14 +200,8 @@ public class RegistroDependenciasPruebas
     [Fact]
     public void ElArranqueDeLaAplicacionResuelveTodasLasDependenciasDelModeloYLaPersistencia()
     {
-        // Mismo orden que App.OnStartup (VP-00). ValidateOnBuild falla si a algún servicio le falta una dependencia.
-        var configuracion = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DB_FARMASIL"] = "Server=prueba;Database=DB_FARMASIL" })
-            .Build();
-        var servicios = new ServiceCollection();
-        servicios.AgregarPersistencia(configuracion);
-        servicios.AgregarModelo();
-        servicios.AddSingleton<IEscritorReporte, EscenarioReportes>(); // El real está en la Vista (DEC-078).
+        // ValidateOnBuild falla si a algún servicio le falta una dependencia.
+        var servicios = CrearServicios();
 
         var excepcion = Record.Exception(() =>
         {
@@ -209,6 +214,22 @@ public class RegistroDependenciasPruebas
         });
 
         Assert.Null(excepcion);
+    }
+
+    /// <summary>#112: las simuladas viven solo en las pruebas, así que la aplicación no puede registrar ninguna.</summary>
+    [Fact]
+    public void ElProductoNoContieneImplementacionesSimuladas()
+    {
+        var capas = new[]
+        {
+            typeof(IPagos).Assembly,
+            typeof(OpcionesBaseDatos).Assembly,
+            typeof(FarmasilApp.VistaModelo.Comun.ViewModelBase).Assembly,
+        };
+
+        Assert.DoesNotContain(
+            capas.SelectMany(capa => capa.GetTypes()),
+            tipo => tipo.Name.Contains("Simulad", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

@@ -1,11 +1,13 @@
-namespace FarmasilApp.Modelo.PAG;
+using FarmasilApp.Modelo.PAG;
+
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="IPagos"/> mientras PAG no esté listo (plan, sección 10).
+/// Doble de <see cref="IPagos"/> para las pruebas sin base de datos.
 /// Devuelve siempre los métodos activos de database/002_datos_prueba.sql, con los mismos ids
 /// (los que tiene una base recién creada). No tiene estado.
 /// </summary>
-public sealed class PagosSimulado : IPagos
+internal sealed class PagosSimulado : IPagos
 {
     private static readonly IReadOnlyList<MetodoPagoDto> Activos = Array.AsReadOnly(new[]
     {

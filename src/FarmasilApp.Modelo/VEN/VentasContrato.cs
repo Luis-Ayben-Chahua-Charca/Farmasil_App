@@ -3,10 +3,9 @@ using FarmasilApp.Modelo.LOT;
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
-/// Implementación real de <see cref="IVentas"/>, respaldada por <see cref="IVentasRepositorio"/>: Documentación
+/// Implementación de <see cref="IVentas"/>, respaldada por <see cref="IVentasRepositorio"/>: Documentación
 /// Tributaria y Reportes ven las ventas registradas sin leer las tablas de VEN (DEC-069). El nombre del medicamento y el
-/// número de lote de cada línea los da <see cref="ILotes"/> (DEC-110). Reemplaza a <see cref="VentasSimulado"/>, que
-/// queda para las pruebas.
+/// número de lote de cada línea los da <see cref="ILotes"/> (DEC-110).
 /// </summary>
 public sealed class VentasContrato : IVentas
 {
