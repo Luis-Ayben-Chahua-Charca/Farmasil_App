@@ -135,4 +135,28 @@ public sealed class ReportesBaseDatosPruebas
         Assert.Equal("admin_prueba", Assert.Single(resumen.Personal).Nombre);
         Assert.Contains(ventas.MedicamentosConVentas(), medicamento => medicamento.IdProducto == surtido.IdProducto);
     }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0023")]
+    [Trait("Tecnica", "T-007")]
+    public void ActualizarUnReporteNoCambiaLaVentaNiSuDetalle()
+    {
+        using var puesto = new PuestoDeTrabajo();
+        var surtido = DatosIntegracion.CrearSurtido();
+        var idLote = DatosIntegracion.CrearRemesa(surtido, 10);
+        var idVenta = puesto.Ventas.RegistrarVenta(
+            DatosIntegracion.Carrito(puesto, surtido, (idLote, 2)), DatosIntegracion.Efectivo);
+        var id = Repositorio.Crear(TiposReporte.ConsolidadoGeneral, TiposReporte.FormatoPdf, null, Datos());
+        var antes = (Huella("TBL_REGISTRO_VENTAS", idVenta), Huella("TBL_DETALLE_VENTAS", idVenta));
+
+        Assert.NotNull(Repositorio.Actualizar(id, Datos(1m)));
+
+        Assert.Equal(antes, (Huella("TBL_REGISTRO_VENTAS", idVenta), Huella("TBL_DETALLE_VENTAS", idVenta)));
+    }
+
+    // Cantidad de filas y suma de control de las columnas de la venta en una tabla.
+    private static (int Filas, int Control) Huella(string tabla, int idVenta) => (
+        (int)BaseDatosIntegracion.Escalar($"SELECT COUNT(*) FROM dbo.{tabla} WHERE id_venta = @id;", ("@id", idVenta))!,
+        (int)BaseDatosIntegracion.Escalar(
+            $"SELECT CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM dbo.{tabla} WHERE id_venta = @id;", ("@id", idVenta))!);
 }

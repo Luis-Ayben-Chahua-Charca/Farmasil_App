@@ -302,6 +302,19 @@ public class ReportesServicioPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0024")]
     [Trait("Tecnica", "T-006")]
+    public void UnReporteSinArchivoSeEliminaDelIndice()
+    {
+        var generado = Servicio.Exportar(Inicio, Hoy, null, true);
+        _datos.Archivos.Clear();
+
+        Servicio.Eliminar(generado.IdReporte);
+
+        Assert.Empty(_datos.Reportes);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0024")]
+    [Trait("Tecnica", "T-006")]
     public void SiElArchivoEstaAbiertoNoSeEliminaNada()
     {
         var generado = Servicio.Exportar(Inicio, Hoy, null, true);
