@@ -1,13 +1,14 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.RES;
 
-namespace FarmasilApp.Modelo.RES;
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="IRestricciones"/> mientras RES no esté listo (plan, sección 10).
+/// Doble de <see cref="IRestricciones"/> para las pruebas sin base de datos.
 /// Devuelve las restricciones activas de database/002_datos_prueba.sql, con los mismos ids
 /// (los que tiene una base recién creada); la restricción 3, inactiva, no se devuelve. No tiene estado.
 /// </summary>
-public sealed class RestriccionesSimulado : IRestricciones
+internal sealed class RestriccionesSimulado : IRestricciones
 {
     private static readonly IReadOnlyList<RestriccionDto> Activas = new[]
     {

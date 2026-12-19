@@ -1,11 +1,13 @@
-namespace FarmasilApp.Modelo.DEV;
+using FarmasilApp.Modelo.DEV;
+
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="IDevoluciones"/> mientras DEV no esté listo (plan, sección 10).
+/// Doble de <see cref="IDevoluciones"/> para las pruebas sin base de datos.
 /// Devuelve siempre la orden pendiente de database/002_datos_prueba.sql: la orden 1, creada 2 días antes de hoy,
 /// con 2 unidades de la remesa PAR-002 (id 2). La orden 2 está 'Completada' y no cuenta. No tiene estado.
 /// </summary>
-public sealed class DevolucionesSimulado : IDevoluciones
+internal sealed class DevolucionesSimulado : IDevoluciones
 {
     private readonly TimeProvider _reloj;
 

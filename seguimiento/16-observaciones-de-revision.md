@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 27.00 |
-| Fecha | 18/12/2026 |
+| Versión | 28.00 |
+| Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -37,6 +37,7 @@
 | 25.00 | 18/12/2026 | Issue #274: se agregan OBS-056, el interbloqueo al leer ventas mientras se guarda otra, corregida en el mismo PR (DEC-119), y OBS-057, el caso raro que queda en las lecturas de órdenes pendientes. |
 | 26.00 | 18/12/2026 | Issue #119: OBS-021, OBS-022 y OBS-040 se cierran como Corregido. |
 | 27.00 | 19/12/2026 | Issue #118: OBS-024 y OBS-049 se cierran como Corregido. |
+| 28.00 | 19/12/2026 | Issue #112: OBS-009 y OBS-047 se cierran como Corregido. |
 
 ## 1. Para qué existe
 
@@ -84,7 +85,6 @@ No sustituye a otros documentos:
 | OBS-006 | En el PNG de `ART-MKP-RES-0001` la tabla de restricciones desborda la tarjeta por la derecha y la columna «Estado» queda cortada. | RES | Documento | Baja | En issue | #185 | #92 | #255 |
 | OBS-007 | La fila de ESP-0030 en el plan de pruebas 09 sigue diciendo «seleccionar medicamento, consultar…» y no menciona la búsqueda ni los filtros nuevos. | RES | Documento | Baja | En issue | #185 | ESP-0030, DEC-082, #102, #104 | #255 |
 | OBS-008 | ESP-0030 no valida el valor de los filtros de tipo y estado; la ESP-0038 de PRV sí valida `estadoFiltro`. Son combos cerrados, de riesgo bajo. | RES | Documento | Baja | En issue | #185 | ESP-0030, ESP-0038, DEC-079 | #255 |
-| OBS-009 | `PagosSimulado` y `PagosSimuladoPruebas` siguen en el código sin uso en producción. Pasa lo mismo con `ProveedoresSimulado`. Se retiran cuando Ventas use las implementaciones reales. | PAG, PRV | Calidad | Baja | En issue | #186, #184 | #112 | #112 |
 | OBS-016 | La guía de nomenclatura no define identificador para tres controles de la pantalla de DOC: «Limpiar filtros» de las ventas, el código de venta de la ficha y la tabla de detalle de la previsualización. En el #189 se quitaron los identificadores inventados; si esos controles deben tener ID, hay que registrarlos en la guía (DEC-060). | DOC | Documento | Baja | En issue | #189 | DEC-060, DEC-077 | #255 |
 | OBS-017 | Las ocho pruebas nuevas de DOC del PR #199 carecen de `Trait("Tecnica", ...)`; las dos de previsualización/PDF usan el ID de un control como `Especificacion` en vez de ESP-0009. La omisión dificulta filtrar la cobertura exigida por DEC-070, aunque las pruebas se ejecutan y pasan. | DOC | Calidad | Baja | En issue | #199 | DEC-070, ESP-0009, ESP-0011, ESP-0012 | #257 |
 | OBS-020 | La prueba `ElAvisoSeRecibeDesdeElEventoYPermiteNavegarALaConsulta` publica desde el contexto del propio test y no comprueba la rama `SynchronizationContext.Post`. Falta un caso con contexto emisor distinto que verifique que los cambios de propiedades ocurran al procesar la cola de interfaz; el código actual sí deriva el aviso al contexto configurado. | ALV, GEN | Cobertura | Baja | En issue | #200 | RNF-0010, DEC-021 | #257 |
@@ -99,7 +99,6 @@ No sustituye a otros documentos:
 | OBS-043 | La tabla de documentos del `README.md` cita versiones antiguas: el diccionario en v09.00, la guía de nomenclatura en v05.00, el plan 09 en v05.00 y el registro de pendientes en v03.00, entre otras. El PR #155 lo dejó fuera de alcance para «un issue aparte», que no se abrió. | GEN | Documento | Baja | En issue | #155 | `README.md` | #256 |
 | OBS-044 | `database/001_esquema.sql` no termina con salto de línea. La revisión del #156 lo pidió para los dos archivos del PR, y solo `recrear.ps1` quedó corregido. | GEN (BD) | Calidad | Baja | En issue | #156 | `database/001_esquema.sql` | #256 |
 | OBS-045 | El esquema nombra los valores por defecto `DF_<tabla>_<columna>`, y la revisión del #156 dijo que esa convención se añadiría al diccionario. El diccionario no recoge ninguna convención de nombres de restricciones (`PK_`, `FK_`, `CK_`, `UX_`, `IX_`, `DF_`). | GEN (BD) | Documento | Baja | En issue | #156 | `modelo/05-diccionario-datos.md`, `database/001_esquema.sql` | #256 |
-| OBS-047 | Las 6 pruebas de `InventarioSimuladoPruebas` no llevan `Trait` de ESP-0006, que el #166 dejó «pendientes de etiquetar». `InventarioSimulado` no se usa en producción, como los simulados de OBS-009: puede bastar con retirarlo junto con sus pruebas. | INV | Calidad | Baja | En issue | #166 | DEC-070, OBS-009 | #112 |
 | OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | En issue | #148 | DEC-043, DEC-077 | #256 |
 | OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | En issue | #164 | ESP-0001, DEC-054, DEC-067, #99 | #255 |
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
@@ -142,6 +141,8 @@ No sustituye a otros documentos:
 | OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | Corregido | 18/12/2026 | PR del #119: `CantidadSugerida` en el contrato, calculada con `ReglaReabastecimiento` |
 | OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | Corregido | 19/12/2026 | PR del #118: plan 09 v24.00 |
 | OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | Corregido | 19/12/2026 | PR del #118: `IUsuarios.NombresDeUsuario` (DEC-123) |
+| OBS-009 | `PagosSimulado` y `PagosSimuladoPruebas` siguen en el código sin uso en producción. Pasa lo mismo con `ProveedoresSimulado`. Se retiran cuando Ventas use las implementaciones reales. | Corregido | 19/12/2026 | PR del #112: las simuladas salen del producto; `PagosSimulado` y `ProveedoresSimulado` quedan como dobles en el proyecto de pruebas, y las pruebas de los dobles se eliminan |
+| OBS-047 | Las 6 pruebas de `InventarioSimuladoPruebas` no llevan `Trait` de ESP-0006, que el #166 dejó «pendientes de etiquetar». `InventarioSimulado` no se usa en producción, como los simulados de OBS-009: puede bastar con retirarlo junto con sus pruebas. | Corregido | 19/12/2026 | PR del #112: `InventarioSimulado` se elimina junto con sus pruebas |
 
 ## 6. Origen de las observaciones de esta versión
 

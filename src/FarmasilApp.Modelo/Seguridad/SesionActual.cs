@@ -4,8 +4,8 @@ using FarmasilApp.Modelo.USR;
 namespace FarmasilApp.Modelo.Seguridad;
 
 /// <summary>
-/// Sesión real de la aplicación: reemplaza a <see cref="SesionSimulada"/> (#88). Implementa <see cref="ISesion"/>, que
-/// ven los módulos, e <see cref="IAutenticacion"/>, que usan el inicio de sesión y la ventana principal.
+/// Sesión de la aplicación (#88). Implementa <see cref="ISesion"/>, que ven los módulos, e
+/// <see cref="IAutenticacion"/>, que usan el inicio de sesión y la ventana principal.
 /// </summary>
 /// <remarks>
 /// <para><b>Una sola sesión.</b> La aplicación la usa una persona a la vez (RNF-0003 v02.00): hay un único usuario

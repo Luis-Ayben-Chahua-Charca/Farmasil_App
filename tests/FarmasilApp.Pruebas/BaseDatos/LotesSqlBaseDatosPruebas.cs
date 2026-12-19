@@ -150,6 +150,74 @@ public sealed class LotesSqlBaseDatosPruebas
         Assert.Equal((5, "Disponible"), Leer(id));
     }
 
+    /// <summary>Solo se vende lo Disponible, con stock y que vence después de hoy, primero lo que vence antes (DEC-033).</summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0001")]
+    [Trait("Tecnica", "T-001")]
+    public void SoloLasRemesasVendiblesSeSugierenDeLaPrimeraEnVencerALaUltima()
+    {
+        var r = CrearRemesasDeTodosLosEstados();
+
+        Assert.Equal(new[] { r.Proxima, r.Media, r.Lejana }, Lectura.SugerirFefo(r.Surtido.IdProducto).Select(x => x.IdLote));
+        Assert.Equal(
+            9, Assert.Single(Lectura.MedicamentosVendibles(), m => m.IdProducto == r.Surtido.IdProducto).StockVendible);
+
+        BaseDatosIntegracion.Escalar(
+            "UPDATE dbo.TBL_PRODUCTOS SET estado_producto = N'Descontinuado' WHERE id_producto = @id;",
+            ("@id", r.Surtido.IdProducto));
+
+        Assert.Empty(Lectura.SugerirFefo(r.Surtido.IdProducto));
+        Assert.DoesNotContain(Lectura.MedicamentosVendibles(), m => m.IdProducto == r.Surtido.IdProducto);
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0014")]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public void SeDevuelveYSeRetiraTodoLoQueTieneStockAunqueEsteVencidoOBloqueado()
+    {
+        var r = CrearRemesasDeTodosLosEstados();
+        var esperadas = new[] { r.Vencida, r.VenceHoy, r.Proxima, r.Bloqueada, r.Media, r.Lejana };
+
+        Assert.Equal(esperadas, Lectura.RemesasDevolvibles(r.Surtido.IdProveedor).Select(x => x.IdLote));
+        Assert.Equal(
+            esperadas,
+            Lectura.RemesasDisponibles().Where(x => x.IdProveedor == r.Surtido.IdProveedor).Select(x => x.IdLote));
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-001")]
+    public void PorVencerIncluyeLaFechaLimiteYLoVencidoPeroNoLoBloqueadoNiLoAgotado()
+    {
+        var r = CrearRemesasDeTodosLosEstados();
+
+        int[] PorVencer(DateOnly limite) => Lectura.RemesasPorVencer(limite)
+            .Where(x => x.IdProveedor == r.Surtido.IdProveedor).Select(x => x.IdLote).ToArray();
+
+        Assert.Equal(new[] { r.Vencida, r.VenceHoy, r.Proxima }, PorVencer(Hoy.AddMonths(2)));
+        Assert.Equal(new[] { r.Vencida, r.VenceHoy }, PorVencer(Hoy.AddMonths(2).AddDays(-1)));
+    }
+
+    private static LotesSql Lectura =>
+        new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql(), TimeProvider.System);
+
+    /// <summary>Un medicamento con una remesa en cada situación, creadas sin orden de vencimiento.</summary>
+    private static (Surtido Surtido, int Lejana, int Proxima, int Media, int Vencida, int VenceHoy, int Bloqueada)
+        CrearRemesasDeTodosLosEstados()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        DatosIntegracion.CrearRemesa(surtido, 0, Hoy.AddMonths(1), DatosIntegracion.Agotado);
+        return (
+            surtido,
+            DatosIntegracion.CrearRemesa(surtido, 4, Hoy.AddMonths(8)),
+            DatosIntegracion.CrearRemesa(surtido, 3, Hoy.AddMonths(2)),
+            DatosIntegracion.CrearRemesa(surtido, 2, Hoy.AddMonths(4)),
+            DatosIntegracion.CrearRemesa(surtido, 9, Hoy.AddDays(-1)),
+            DatosIntegracion.CrearRemesa(surtido, 9, Hoy),
+            DatosIntegracion.CrearRemesa(surtido, 9, Hoy.AddMonths(3), DatosIntegracion.Bloqueada));
+    }
+
     /// <summary>
     /// DEC-116 y OBS-052: con un parámetro por remesa, SQL Server rechazaba la consulta desde 2099 identificadores.
     /// </summary>

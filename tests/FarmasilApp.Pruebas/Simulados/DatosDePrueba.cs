@@ -1,4 +1,6 @@
-namespace FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.Comun;
+
+namespace FarmasilApp.Pruebas;
 
 /// <summary>Medicamento de database/002_datos_prueba.sql.</summary>
 internal sealed record ProductoDePrueba(
@@ -21,9 +23,8 @@ internal sealed record LoteDePrueba(
     int IdProveedor);
 
 /// <summary>
-/// Fuente única de los datos fijos que usan las implementaciones simuladas de los módulos que dependen del catálogo y de las remesas
-/// (Inventario, Lotes). Reproduce database/002_datos_prueba.sql con los mismos ids, que son los de una base recién creada (IDENTITY).
-/// Los vencimientos son relativos a la fecha de hoy, como en el script (DATEADD(MONTH, n, hoy)). Se borra junto con las simuladas.
+/// Datos fijos del catálogo y de las remesas que usa <see cref="LotesSimulado"/>. Reproduce database/002_datos_prueba.sql con los mismos ids, que son los de una base recién creada (IDENTITY).
+/// Los vencimientos son relativos a la fecha de hoy, como en el script (DATEADD(MONTH, n, hoy)).
 /// </summary>
 internal static class DatosDePrueba
 {

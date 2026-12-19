@@ -1,13 +1,14 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.PRV;
 
-namespace FarmasilApp.Modelo.PRV;
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="IProveedores"/> mientras PRV no esté listo (plan, sección 10).
+/// Doble de <see cref="IProveedores"/> para las pruebas sin base de datos.
 /// Devuelve siempre los proveedores de database/002_datos_prueba.sql, con los mismos ids
 /// (los que tiene una base recién creada). No tiene estado.
 /// </summary>
-public sealed class ProveedoresSimulado : IProveedores
+internal sealed class ProveedoresSimulado : IProveedores
 {
     private static readonly IReadOnlyList<ProveedorDto> Todos = new[]
     {

@@ -7,9 +7,6 @@ using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.REA;
 using FarmasilApp.Modelo.REP;
 using FarmasilApp.Persistencia;
-using FarmasilApp.Persistencia.ALV;
-using FarmasilApp.Persistencia.DEV;
-using FarmasilApp.Persistencia.LOT;
 using FarmasilApp.Vista.Principal;
 using FarmasilApp.Vista.REP;
 using FarmasilApp.VistaModelo.Comun;
@@ -48,9 +45,6 @@ public partial class App : Application
         var servicios = new ServiceCollection();
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
-        servicios.AgregarLotesSql();
-        servicios.AgregarDevolucionesSql();
-        servicios.AgregarConsultaAlertasSql();
         servicios.AgregarVistaModelo();
         servicios.AddSingleton<IMensajeServicio, MensajeServicio>();
         // Issue #84: la interfaz pertenece a VistaModelo; la implementación WPF usa MigraDoc.
