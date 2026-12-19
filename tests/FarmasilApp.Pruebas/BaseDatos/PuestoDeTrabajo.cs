@@ -7,9 +7,6 @@ using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia;
-using FarmasilApp.Persistencia.ALV;
-using FarmasilApp.Persistencia.DEV;
-using FarmasilApp.Persistencia.LOT;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,7 +14,7 @@ namespace FarmasilApp.Pruebas.BaseDatos;
 
 /// <summary>
 /// Los servicios reales contra SQL Server, con el mismo registro de dependencias que <c>App.xaml.cs</c>; solo la sesión es
-/// simulada (la cuenta 1 de <c>002_datos_prueba.sql</c>). Cada instancia tiene su propio
+/// simulada (la cuenta 1 de <c>002_datos_prueba.sql</c>), salvo que se pida la real. Cada instancia tiene su propio
 /// <see cref="ContextoTransaccionSql"/> y sus conexiones: dos instancias son dos computadoras usando el sistema.
 /// </summary>
 /// <remarks>
@@ -28,7 +25,7 @@ internal sealed class PuestoDeTrabajo : IDisposable
 {
     private readonly ServiceProvider _proveedor;
 
-    public PuestoDeTrabajo(LotesObservados? lotes = null, ProveedoresObservados? proveedores = null)
+    public PuestoDeTrabajo(LotesObservados? lotes = null, ProveedoresObservados? proveedores = null, bool sesionReal = false)
     {
         var configuracion = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -40,10 +37,10 @@ internal sealed class PuestoDeTrabajo : IDisposable
         var servicios = new ServiceCollection();
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
-        servicios.AgregarLotesSql();
-        servicios.AgregarDevolucionesSql();
-        servicios.AgregarConsultaAlertasSql();
-        servicios.AddSingleton<ISesion>(new SesionSimulada());
+        if (!sesionReal)
+        {
+            servicios.AddSingleton<ISesion>(new SesionSimulada());
+        }
 
         if (lotes is not null)
         {

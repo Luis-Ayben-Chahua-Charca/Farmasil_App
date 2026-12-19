@@ -3,8 +3,7 @@ using FarmasilApp.Modelo.Comun;
 namespace FarmasilApp.Modelo.PRV;
 
 /// <summary>
-/// Implementación real de <see cref="IProveedores"/> respaldada por la base de datos.
-/// Sustituye a <see cref="ProveedoresSimulado"/> cuando el módulo PRV está listo (plan, sección 10).
+/// Implementación de <see cref="IProveedores"/> respaldada por la base de datos.
 /// </summary>
 public sealed class ProveedoresContrato : IProveedores
 {

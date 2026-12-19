@@ -131,6 +131,8 @@ public class CambioDeSesionPruebas
         servicios.AddSingleton<ILotesRepositorio, RegistroDependenciasPruebas.RepositorioLotesFalso>();
         servicios.AddSingleton<IDevolucionesRepositorio, RegistroDependenciasPruebas.RepositorioDevolucionesFalso>();
         servicios.AddSingleton<IVentasRepositorio, RepositorioVentasFalso>();
+        servicios.AddSingleton<ILotes, LotesSimulado>();
+        servicios.AddSingleton<IDevoluciones, DevolucionesSimulado>();
         servicios.AddSingleton<IReabastecimientoRepositorio, RepositorioReabastecimientoFalso>();
         servicios.AddSingleton<IUltimaGeneracion, UltimaGeneracionFalsa>();
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();

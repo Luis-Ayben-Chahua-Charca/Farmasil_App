@@ -1,15 +1,15 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.Seguridad;
 
-namespace FarmasilApp.Modelo.Seguridad;
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="ISesion"/> para las pruebas. Desde el #88 la aplicación usa
-/// <see cref="SesionActual"/> y esta clase ya no se registra en <c>AgregarModelo</c>.
+/// Doble de <see cref="ISesion"/> para las pruebas; la aplicación usa <see cref="SesionActual"/>.
 /// La sesión es siempre la misma cuenta de los datos de prueba, <c>admin_prueba</c> (id 1, Administrador)
 /// o <c>tecnico_prueba</c> (id 2, Tecnico), según el rol con que se construya: database/002_datos_prueba.sql.
 /// No tiene estado: no hay inicio ni cierre de sesión.
 /// </summary>
-public sealed class SesionSimulada : ISesion
+internal sealed class SesionSimulada : ISesion
 {
     public SesionSimulada(Rol rol = Rol.Administrador)
     {

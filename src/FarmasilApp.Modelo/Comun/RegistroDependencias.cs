@@ -23,8 +23,8 @@ namespace FarmasilApp.Modelo.Comun;
 public static class RegistroDependencias
 {
     /// <summary>
-    /// Cada servicio del Modelo y cada interfaz entre módulos (<c>ILotes</c>, <c>IPagos</c>, …) se registra aquí,
-    /// con su implementación simulada mientras el módulo dueño no esté listo (plan, sección 10).
+    /// Cada servicio del Modelo y cada interfaz entre módulos se registra aquí. <c>ILotes</c> e <c>IDevoluciones</c>
+    /// los registra la Persistencia, donde están sus implementaciones.
     /// </summary>
     public static IServiceCollection AgregarModelo(this IServiceCollection servicios)
     {
@@ -49,11 +49,10 @@ public static class RegistroDependencias
         // El hash no tiene estado: una sola instancia sirve a Usuarios y al inicio de sesión (#88).
         servicios.AddSingleton<IHashContrasenas, HashContrasenasPbkdf2>();
 
-        // Contratos entre módulos (DEC-069): una línea por interfaz. Cuando el módulo dueño esté listo,
-        // se cambia solo la implementación de su línea por la real; las simuladas no tienen estado.
+        // Contratos entre módulos (DEC-069): una línea por interfaz.
         servicios.TryAddSingleton(TimeProvider.System);
         // Sesión real (#88): una sola instancia para ISesion (los módulos) e IAutenticacion (inicio de sesión y ventana
-        // principal). SesionSimulada ya no se registra: queda solo en las pruebas.
+        // principal).
         servicios.AddSingleton<SesionActual>();
         servicios.AddSingleton<ISesion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IAutenticacion>(proveedor => proveedor.GetRequiredService<SesionActual>());
@@ -63,12 +62,7 @@ public static class RegistroDependencias
         servicios.AddSingleton<IRestricciones, RestriccionesServicio>();
         servicios.AddSingleton<IProveedores, ProveedoresContrato>();
         servicios.AddSingleton<IInventario, InventarioContrato>();
-        // ILotes real (LotesSql) vive en Persistencia, que el Modelo no ve: la reemplaza AgregarLotesSql (#101).
-        servicios.AddSingleton<ILotes, LotesSimulado>();
-        // IVentas real (#100): lee con IVentasRepositorio, que aporta la Persistencia. VentasSimulado queda en las pruebas.
         servicios.AddSingleton<IVentas, VentasContrato>();
-        servicios.AddSingleton<IDevoluciones, DevolucionesSimulado>();
-        // IReabastecimiento real (#119): su repositorio lo aporta la Persistencia.
         servicios.AddSingleton<IReabastecimiento, ReabastecimientoServicio>();
 
         return servicios;

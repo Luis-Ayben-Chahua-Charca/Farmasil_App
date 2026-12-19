@@ -1,15 +1,16 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.LOT;
 
-namespace FarmasilApp.Modelo.LOT;
+namespace FarmasilApp.Pruebas;
 
 /// <summary>
-/// Implementación simulada de <see cref="ILotes"/> mientras LOT no esté listo (plan, sección 10).
+/// Doble de <see cref="ILotes"/> para las pruebas sin base de datos.
 /// Devuelve siempre las remesas de database/002_datos_prueba.sql, con los mismos ids y con vencimientos relativos
 /// a la fecha de hoy. No tiene estado: <see cref="Descontar"/>, <see cref="Restituir"/>, <see cref="Bloquear"/> y
 /// <see cref="Liberar"/> solo validan sus argumentos, así que el stock no baja. Las pruebas de flujo con stock
 /// se hacen contra la base.
 /// </summary>
-public sealed class LotesSimulado : ILotes
+internal sealed class LotesSimulado : ILotes
 {
     private static readonly EstadoLote[] EstadosConExistencias = { EstadoLote.Disponible, EstadoLote.BloqueadoPorDevolucion };
 
