@@ -2,7 +2,7 @@
 
 | Artefacto | Registro de pendientes y decisiones |
 | --- | --- |
-| Versión | 61.00 |
+| Versión | 62.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -65,6 +65,7 @@
 | 60.00 | 18/12/2026 | Issue #119: se incorpora DEC-120, sobre la fecha de la última generación de la lista de reabastecimiento, el ciclo común de los procesos programados y el botón «Limpiar» en REA y COT. |
 | 61.00 | 18/12/2026 | Issue #117: se incorpora DEC-121, sobre los proveedores dados de baja en la comparativa de precios. PEN-002 sigue abierto. |
 
+| 62.00 | 18/12/2026 | Issue #117: se incorpora DEC-122, sobre las dos pestañas de la pantalla de cotizaciones. |
 ## 1. Para qué existe y por qué tiene esta forma
 
 El catálogo arrastraba pendientes dispersos en seis lugares distintos: comentarios de ilaciones y especificaciones, el Anexo de `02-ilaciones.md`, los huecos de `04-trazabilidad.md`, los vacíos del Diccionario de Datos, los pendientes de `09-pruebas-software.md` y los riesgos abiertos. Ninguno decía quién debía resolverlos ni qué bloqueaban, y varios ya estaban resueltos en un documento mientras otro seguía declarándolos abiertos.
@@ -274,6 +275,7 @@ Preguntas en el orden en que conviene hacerlas, para salir de la reunión con to
 | DEC-120 | 18/12/2026 | Reabastecimiento (#119). (1) La fecha de la última generación (RNF-0010, proceso 2) se guarda en `%LOCALAPPDATA%\FARMASIL\procesos.json`, por base, identificada por su nombre y su fecha de creación, sin servidor ni cadena de conexión. Se comprueba al iniciar y cada 24 horas; la lista se genera si pasaron 15 días o más, o si no hay una fecha válida. La fecha se registra solo si la generación terminó sin error y había algún medicamento 'Disponible'. (2) Los dos procesos programados comparten el ciclo en `ProcesoProgramado` (VL-03). (3) DEC-097 y DEC-098 se extienden a REA (`REA-BTN-LIMPIAR-ITEM`) y a COT. (4) SEC-02 se alinea con DEC-040 y DEC-056: REA lee `VW_STOCK_VENDIBLE` y no pide el stock a Lotes. | RNF-0010 pedía guardar la fecha en la configuración local sin decir dónde. La carpeta de la cuenta siempre se puede escribir y sobrevive a una actualización; junto al ejecutable no hay esa garantía, y en la base cambiaría el esquema y contradiría RNF-0010. La fecha de creación evita que una base recreada para los datos reales herede la espera de las pruebas. Sin «Limpiar» no habría cómo volver a crear después de seleccionar un ítem. | Arquitecto | RNF-0010 v05.00, SEC-02, VL-03, guía 06, plan 09, README, `ProcesoDiarioVencimientos`, DEC-020, DEC-040, DEC-056, DEC-097, DEC-098, DEC-115, #117, #119 |
 | DEC-121 | 18/12/2026 | La comparativa de precios (ESP-0050) usa solo proveedores 'Activo': sus cotizaciones se comparan, se destacan como mejor precio y se pueden elegir y exportar. El historial conserva todas, y las de un proveedor de baja se pueden corregir y eliminar (ESP-0051, ESP-0052). Si el proveedor se reactiva, vuelve a la comparativa. El estado del medicamento no filtra la comparativa. | ESP-0050 no decía qué pasa cuando un proveedor se da de baja después de cotizar, y el mejor precio podía ser de alguien a quien ya no se compra. ESP-0049 ya exige un proveedor activo al registrar. Se descartó mostrarlos marcados y sin poder elegirlos, porque ocupan una columna sin utilidad y el historial ya los conserva. | Arquitecto | ESP-0050 v04.00, ILA-0050 v04.00, SEC-03, plan 09, DEC-039, DEC-091, PEN-002, #117 |
 
+| DEC-122 | 18/12/2026 | ART-MKP-COT-0001 se reparte en dos pestañas, como Ventas (DEC-110). `COT-PNL-COMPARATIVA`, «Comparativa»: la matriz, la exportación y la ficha. `COT-PNL-COTIZACIONES-REGISTRADAS`, «Cotizaciones registradas»: el historial, con «Actualizar» y «Eliminar». Los filtros son comunes. Elegir una fila del historial no carga la ficha; «Actualizar» la carga, inicia la edición y abre «Comparativa». Mientras se edita, «Actualizar» y «Eliminar» quedan deshabilitados, y buscar no descarta lo escrito en la ficha. | La matriz, el historial y la ficha juntos quedaban apretados al tamaño inicial. Leyni pidió el mismo reparto que Ventas. La selección deja de cargar la ficha porque ya no se ven juntas. Se descartó dejar la ficha fija al lado de las pestañas, que no da ancho a la matriz, y llevarla a la pestaña del historial, que aleja el registro de la comparación y se aparta del mockup. | Leyni (pestañas); Arquitecto (reparto y reglas) | CotizacionesView, `CotizacionesViewModel`, guía 06, plan 09, ESP-0050 v04.00, ILA-0050 v04.00, ESP-0051 v03.00, ILA-0051 v03.00, DEC-042, DEC-091, DEC-098, DEC-110, DEC-118, DEC-120, #117 |
 ## 6. Cuestiones cerradas
 
 Se registran aquí las cuestiones que tenían un `PEN-NNN` asignado al cerrarse. Las resueltas antes de crear este registro constan en la sección 5 y en el historial de commits de la rama `docs/49-diagramas-comportamiento`.
