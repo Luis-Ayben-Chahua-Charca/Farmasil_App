@@ -5,6 +5,7 @@ using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.COT;
 using FarmasilApp.Modelo.REA;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
@@ -37,6 +38,7 @@ public static class RegistroDependencias
         servicios.AddTransient<MetodosPagoServicio>();
         servicios.AddTransient<ProveedoresServicio>();
         servicios.AddTransient<ReabastecimientoServicio>();
+        servicios.AddTransient<CotizacionesServicio>();
         servicios.AddSingleton<GeneracionListaReabastecimiento>();
         servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
