@@ -10,6 +10,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
     [Trait("Tecnica", "T-002")]
+    [Trait("Tecnica", "T-007")]
     public void ActualizarCambiaDatosCorregiblesYConservaLaVenta()
     {
         var repositorio = new ComprobanteRepositorioFalso
