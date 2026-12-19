@@ -56,9 +56,11 @@ public class CotizacionesViewModelPruebas
         _datos.Cotizar(1, 3, 3m);
         var vm = await AbrirAsync();
 
+        vm.PestanaSeleccionada = 1;
         vm.Seleccionada = vm.Historial.Single();
-        Assert.False(vm.Ficha.Editable);
         vm.ActualizarCommand.Execute(null);
+
+        Assert.Equal(0, vm.PestanaSeleccionada);
 
         Assert.True(vm.Ficha.Editable);
         Assert.False(vm.Ficha.PuedeCrear);
@@ -112,5 +114,78 @@ public class CotizacionesViewModelPruebas
 
         Assert.Contains("Paracetamol;4;3.00", Assert.Single(_datos.Archivos).Contenido);
         Assert.Single(_mensajes.Exitos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0051")]
+    public async Task ElegirUnaFilaDelHistorialNoTocaLaFicha()
+    {
+        _datos.Cotizar(1, 1, 3m);
+        var vm = await AbrirAsync();
+        Assert.False(vm.ActualizarCommand.CanExecute(null));
+        vm.PrecioTexto = "9";
+
+        vm.Seleccionada = vm.Historial.Single();
+
+        Assert.Equal((0, "9"), (vm.IdMedicamentoFicha, vm.PrecioTexto));
+        Assert.True(vm.CrearCommand.CanExecute(null));
+        Assert.True(vm.ActualizarCommand.CanExecute(null));
+        Assert.True(vm.EliminarCommand.CanExecute(null));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0051")]
+    public async Task SeGuardaLaCotizacionEnEdicionAunqueCambieLaFilaElegida()
+    {
+        _datos.Cotizar(1, 1, 3m);
+        _datos.Cotizar(2, 2, 5m);
+        var vm = await AbrirAsync();
+        var editada = vm.Historial.Single(c => c.IdProducto == 1);
+        var otra = vm.Historial.Single(c => c.IdProducto == 2);
+        vm.Seleccionada = editada;
+        vm.ActualizarCommand.Execute(null);
+
+        vm.Seleccionada = otra;
+
+        Assert.False(vm.ActualizarCommand.CanExecute(null));
+        Assert.False(vm.EliminarCommand.CanExecute(null));
+        Assert.NotNull(vm.MotivoCambiarCotizacion);
+
+        vm.PrecioTexto = "2.50";
+        await vm.ConfirmarActualizacionCommand.ExecuteAsync();
+
+        Assert.Equal(2.50m, vm.Historial.Single(c => c.IdCotizacion == editada.IdCotizacion).Precio);
+        Assert.Equal(5m, vm.Historial.Single(c => c.IdCotizacion == otra.IdCotizacion).Precio);
+        Assert.Equal((0, string.Empty), (vm.PestanaSeleccionada, vm.PrecioTexto));
+        Assert.True(vm.CrearCommand.CanExecute(null));
+        Assert.Null(vm.MotivoCambiarCotizacion);
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0050")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BuscarNoDescartaLoEscritoEnLaFicha(bool editando)
+    {
+        _datos.Cotizar(1, 1, 3m);
+        var vm = await AbrirAsync();
+        if (editando)
+        {
+            vm.Seleccionada = vm.Historial.Single();
+            vm.ActualizarCommand.Execute(null);
+        }
+        else
+        {
+            vm.IdMedicamentoFicha = 1;
+            vm.IdProveedorFicha = 1;
+        }
+
+        vm.PrecioTexto = "7.10";
+        vm.Promocion = "2x1";
+        await vm.LeerCommand.ExecuteAsync();
+
+        Assert.Equal((1, 1), (vm.IdMedicamentoFicha, vm.IdProveedorFicha));
+        Assert.Equal(("7.10", "2x1"), (vm.PrecioTexto, vm.Promocion));
+        Assert.Equal(editando, vm.Ficha.EnEdicion);
     }
 }

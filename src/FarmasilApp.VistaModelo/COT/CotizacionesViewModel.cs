@@ -10,12 +10,14 @@ namespace FarmasilApp.VistaModelo.COT;
 
 /// <summary>VistaModelo de la comparación de precios (ESP-0049 a ESP-0052). Solo la abre el Administrador.</summary>
 /// <remarks>
-/// Ficha (DEC-098, DEC-120): «Registrar» solo se habilita sin selección. Con una cotización seleccionada en el
-/// historial, la ficha es de solo lectura hasta «Actualizar», y entonces se corrigen precio, fecha y promoción
-/// (ESP-0051).
+/// Dos pestañas (DEC-122): «Comparativa», con la ficha, y «Cotizaciones registradas», con el historial. Elegir una fila
+/// del historial no toca la ficha; «Actualizar» la carga, inicia la edición y abre «Comparativa». La cotización en
+/// edición se guarda aparte de la fila seleccionada, que puede cambiar mientras tanto.
 /// </remarks>
 public sealed class CotizacionesViewModel : ViewModelBase
 {
+    private const int PestanaComparativa = 0;
+
     private static readonly OpcionCotizacion TodosLosMedicamentos = new(0, "Todos");
     private static readonly OpcionCotizacion SinElegir = new(0, "Sin elegir");
 
@@ -41,6 +43,8 @@ public sealed class CotizacionesViewModel : ViewModelBase
     private DateTime? _fecha;
     private string? _promocion;
     private CotizacionConsulta? _seleccionada;
+    private CotizacionConsulta? _editando;
+    private int _pestana = PestanaComparativa;
     private string _mensaje = string.Empty;
 
     public CotizacionesViewModel(CotizacionesServicio servicio, IMensajeServicio mensajes)
@@ -55,9 +59,9 @@ public sealed class CotizacionesViewModel : ViewModelBase
 
         LeerCommand = new AsyncRelayCommand(ConsultarAsync);
         CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
-        ActualizarCommand = new RelayCommand(() => Ficha.IniciarEdicion(), () => Ficha.PuedeIniciarEdicion);
+        ActualizarCommand = new RelayCommand(Actualizar, () => PuedeElegirCotizacion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
-        EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => Ficha.PuedeDarDeBaja);
+        EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeElegirCotizacion);
         LimpiarCommand = new RelayCommand(Limpiar);
         ExportarCommand = new AsyncRelayCommand(ExportarAsync);
     }
@@ -163,20 +167,31 @@ public sealed class CotizacionesViewModel : ViewModelBase
         set => Establecer(ref _promocion, value);
     }
 
+    /// <summary>Pestaña abierta: 0 es «Comparativa» y 1, «Cotizaciones registradas».</summary>
+    public int PestanaSeleccionada
+    {
+        get => _pestana;
+        set => Establecer(ref _pestana, value);
+    }
+
+    /// <summary>Fila elegida en el historial. No carga la ficha: solo habilita «Actualizar» y «Eliminar».</summary>
     public CotizacionConsulta? Seleccionada
     {
         get => _seleccionada;
         set
         {
-            if (!Establecer(ref _seleccionada, value))
+            if (Establecer(ref _seleccionada, value))
             {
-                return;
+                NotificarComandos();
             }
-
-            Ficha.Seleccionar(value is not null);
-            CargarFicha();
         }
     }
+
+    /// <summary>Por qué «Actualizar» y «Eliminar» están deshabilitados; <c>null</c> si no se está editando.</summary>
+    public string? MotivoCambiarCotizacion =>
+        Ficha.EnEdicion ? "Termine la edición en «Comparativa»: guarde los cambios o pulse «Limpiar»." : null;
+
+    private bool PuedeElegirCotizacion => Seleccionada is not null && !Ficha.EnEdicion;
 
     public string Mensaje
     {
@@ -224,6 +239,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
         // Se guardan antes de cambiar las listas: el combo pierde su selección al cambiarlas.
         var filtro = IdFiltroProducto;
         var exportar = IdProveedorExportar;
+        var (productoFicha, proveedorFicha) = (IdMedicamentoFicha, IdProveedorFicha);
 
         _medicamentos = medicamentos;
         _proveedoresActivos = proveedores.Select(p => new OpcionCotizacion(p.IdProveedor, p.RazonSocial)).ToArray();
@@ -235,6 +251,23 @@ public sealed class CotizacionesViewModel : ViewModelBase
         Notificar(nameof(IdFiltroProducto));
         _idProveedorExportar = _proveedoresActivos.Any(p => p.Id == exportar) ? exportar : 0;
         Notificar(nameof(IdProveedorExportar));
+        ActualizarListasDeLaFicha(productoFicha, proveedorFicha);
+    }
+
+    // Buscar recarga las listas, pero no descarta lo escrito en la ficha (DEC-122).
+    private void ActualizarListasDeLaFicha(int producto, int proveedor)
+    {
+        if (_editando is not null)
+        {
+            return;
+        }
+
+        MedicamentosFicha = _medicamentos;
+        ProveedoresFicha = _proveedoresActivos;
+        _idMedicamentoFicha = _medicamentos.Any(m => m.Id == producto) ? producto : 0;
+        _idProveedorFicha = _proveedoresActivos.Any(p => p.Id == proveedor) ? proveedor : 0;
+        Notificar(nameof(IdMedicamentoFicha));
+        Notificar(nameof(IdProveedorFicha));
     }
 
     private void Mostrar(ConsultaCotizaciones consulta)
@@ -266,7 +299,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
             Historial.Add(cotizacion);
         }
 
-        Limpiar();
+        Seleccionada = null;
     }
 
     private void Elegir(int idProducto, int idProveedor) => _elegidos[idProducto] = idProveedor;
@@ -280,12 +313,13 @@ public sealed class CotizacionesViewModel : ViewModelBase
 
         await Task.Run(() => _servicio.Registrar(producto, proveedor, precio, fecha, promocion));
         _mensajes.MostrarExito(MensajesCotizaciones.Titulo, MensajesCotizaciones.CotizacionRegistrada);
+        Limpiar();
         await ConsultarAsync();
     });
 
     private Task ConfirmarActualizacionAsync() => EjecutarAsync("Actualización", MensajesCotizaciones.ErrorOperacion, async () =>
     {
-        if (Seleccionada is not { } cotizacion)
+        if (_editando is not { } cotizacion)
         {
             return;
         }
@@ -296,6 +330,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
 
         await Task.Run(() => _servicio.Actualizar(cotizacion.IdCotizacion, precio, fecha, promocion));
         _mensajes.MostrarExito(MensajesCotizaciones.Titulo, MensajesCotizaciones.CotizacionActualizada);
+        Limpiar();
         await ConsultarAsync();
     });
 
@@ -330,40 +365,46 @@ public sealed class CotizacionesViewModel : ViewModelBase
 
     private DateTime HoyComoFecha() => _servicio.Hoy.ToDateTime(TimeOnly.MinValue);
 
-    /// <summary>Quita la selección, vacía la ficha y descarta la edición sin guardar; no escribe en la base.</summary>
-    private void Limpiar()
+    private void Actualizar()
     {
-        Seleccionada = null;
-        CargarFicha();
-        Ficha.Reiniciar();
-    }
-
-    private void CargarFicha()
-    {
-        if (Seleccionada is { } cotizacion)
+        if (Seleccionada is not { } cotizacion)
         {
-            // Solo las suyas: el proveedor puede estar de baja y aun así se corrige o elimina (DEC-121).
-            MedicamentosFicha = new[] { new OpcionCotizacion(cotizacion.IdProducto, cotizacion.NombreMedicamento) };
-            ProveedoresFicha = new[] { new OpcionCotizacion(cotizacion.IdProveedor, cotizacion.NombreProveedor) };
-            _idMedicamentoFicha = cotizacion.IdProducto;
-            _idProveedorFicha = cotizacion.IdProveedor;
-            PrecioTexto = FormatoVisible.Monto(cotizacion.Precio);
-            Fecha = cotizacion.Fecha.ToDateTime(TimeOnly.MinValue);
-            Promocion = cotizacion.Promocion;
-        }
-        else
-        {
-            MedicamentosFicha = _medicamentos;
-            ProveedoresFicha = _proveedoresActivos;
-            _idMedicamentoFicha = 0;
-            _idProveedorFicha = 0;
-            PrecioTexto = string.Empty;
-            Fecha = HoyComoFecha();
-            Promocion = null;
+            return;
         }
 
+        _editando = cotizacion;
+
+        // Solo los suyos: el proveedor puede estar de baja y aun así se corrige (DEC-121).
+        MedicamentosFicha = new[] { new OpcionCotizacion(cotizacion.IdProducto, cotizacion.NombreMedicamento) };
+        ProveedoresFicha = new[] { new OpcionCotizacion(cotizacion.IdProveedor, cotizacion.NombreProveedor) };
+        _idMedicamentoFicha = cotizacion.IdProducto;
+        _idProveedorFicha = cotizacion.IdProveedor;
         Notificar(nameof(IdMedicamentoFicha));
         Notificar(nameof(IdProveedorFicha));
+        PrecioTexto = FormatoVisible.Monto(cotizacion.Precio);
+        Fecha = cotizacion.Fecha.ToDateTime(TimeOnly.MinValue);
+        Promocion = cotizacion.Promocion;
+
+        Ficha.Seleccionar(true);
+        Ficha.IniciarEdicion();
+        PestanaSeleccionada = PestanaComparativa;
+    }
+
+    /// <summary>Vacía la ficha y descarta la edición sin guardar; no escribe en la base.</summary>
+    private void Limpiar()
+    {
+        _editando = null;
+        Seleccionada = null;
+        MedicamentosFicha = _medicamentos;
+        ProveedoresFicha = _proveedoresActivos;
+        _idMedicamentoFicha = 0;
+        _idProveedorFicha = 0;
+        Notificar(nameof(IdMedicamentoFicha));
+        Notificar(nameof(IdProveedorFicha));
+        PrecioTexto = string.Empty;
+        Fecha = HoyComoFecha();
+        Promocion = null;
+        Ficha.Reiniciar();
     }
 
     private void NotificarComandos()
@@ -372,6 +413,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         EliminarCommand.NotificarPuedeEjecutar();
+        Notificar(nameof(MotivoCambiarCotizacion));
     }
 
     private async Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion)

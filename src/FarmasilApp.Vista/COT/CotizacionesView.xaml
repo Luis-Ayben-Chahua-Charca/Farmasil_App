@@ -13,30 +13,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Comparador de cotizaciones" FontSize="28" FontWeight="Bold"/>
-                <TextBlock Text="Precios ofrecidos por cada proveedor, para decidir a quién pedir"
-                           Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-                <TextBlock Text="Archivo para" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-EXPORTAR"
-                          ItemsSource="{Binding ProveedoresExportar}"
-                          DisplayMemberPath="Nombre"
-                          SelectedValuePath="Id"
-                          SelectedValue="{Binding IdProveedorExportar}"
-                          ToolTip="Proveedor del archivo"
-                          MinWidth="180" Height="32" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
-                <Button AutomationProperties.AutomationId="COT-BTN-EXPORTAR-PROVEEDOR"
-                        Content="Exportar CSV" Command="{Binding ExportarCommand}"
-                        Height="32" Padding="12,0"/>
-            </StackPanel>
-        </Grid>
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Comparador de cotizaciones" FontSize="28" FontWeight="Bold"/>
+            <TextBlock Text="Precios ofrecidos por cada proveedor, para decidir a quién pedir"
+                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+        </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
@@ -72,190 +53,220 @@
 
         <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
 
-        <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2.6*"/>
-                <ColumnDefinition Width="*" MinWidth="240"/>
-            </Grid.ColumnDefinitions>
+        <TabControl Grid.Row="3" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
+            <TabItem Header="Comparativa" AutomationProperties.AutomationId="COT-PNL-COMPARATIVA">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.6*"/>
+                        <ColumnDefinition Width="*" MinWidth="240"/>
+                    </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Margin="0,0,16,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+                    <Grid Grid.Column="0" Margin="0,0,8,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                <TextBlock Text="Matriz comparativa" Style="{StaticResource EstiloTituloFicha}"/>
+                        <TextBlock Text="Matriz comparativa" Style="{StaticResource EstiloTituloFicha}" VerticalAlignment="Center"/>
 
-                <!-- Una columna por proveedor activo; el precio más bajo de cada fila, en verde (DEC-121). -->
-                <comun:PanelIdentificado Grid.Row="1"
-                                         AutomationProperties.AutomationId="COT-TBL-COMPARATIVA-PRECIOS"
-                                         Background="White" BorderBrush="{StaticResource PincelBorde}"
-                                         BorderThickness="1" MinHeight="120">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Background="#F8F9FA">
-                                <TextBlock Text="Medicamento" Width="135" Padding="8,6" FontWeight="SemiBold"/>
-                                <ItemsControl ItemsSource="{Binding Columnas}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Nombre}" ToolTip="{Binding Nombre}"
-                                                       Width="92" Padding="6" FontWeight="SemiBold"
-                                                       TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Text="Mejor Precio" Width="105" Padding="8,6" FontWeight="SemiBold"/>
-                                <TextBlock Text="Proveedor elegido" Width="140" Padding="8,6" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8">
+                                                                <TextBlock Text="Archivo para" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-EXPORTAR"
+                                          ItemsSource="{Binding ProveedoresExportar}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedValuePath="Id"
+                                          SelectedValue="{Binding IdProveedorExportar}"
+                                          ToolTip="Proveedor del archivo CSV"
+                                          MinWidth="140" Height="32" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
+                                <Button AutomationProperties.AutomationId="COT-BTN-EXPORTAR-PROVEEDOR"
+                                        Content="Exportar CSV" Command="{Binding ExportarCommand}"
+                                        Height="32" Padding="12,0"/>
                             </StackPanel>
 
-                            <ItemsControl ItemsSource="{Binding Filas}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{StaticResource PincelBorde}" BorderThickness="0,1,0,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Medicamento}" ToolTip="{Binding Medicamento}"
-                                                           Width="135" Padding="8,6" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-                                                <ItemsControl ItemsSource="{Binding Precios}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <StackPanel Orientation="Horizontal"/>
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock Text="{Binding Texto}" Width="92"
-                                                                       Padding="4,6" TextAlignment="Center">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="{x:Type TextBlock}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding EsMejor}" Value="True">
-                                                                                <Setter Property="Background" Value="#D4EDDA"/>
-                                                                                <Setter Property="Foreground" Value="#155724"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Text="{Binding MejorPrecio}" ToolTip="{Binding MejorPrecio}"
-                                                           Width="105" Padding="8,6" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-                                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-SELECCIONADO"
-                                                          ItemsSource="{Binding Opciones}"
-                                                          DisplayMemberPath="Nombre"
-                                                          SelectedValuePath="Id"
-                                                          SelectedValue="{Binding IdProveedorElegido}"
-                                                          Width="128" Margin="6,3"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+                        <!-- Una columna por proveedor activo; el precio más bajo de cada fila, en verde (DEC-121). -->
+                        <comun:PanelIdentificado Grid.Row="1"
+                                                 AutomationProperties.AutomationId="COT-TBL-COMPARATIVA-PRECIOS"
+                                                 Background="White" BorderBrush="{StaticResource PincelBorde}"
+                                                 BorderThickness="1" MinHeight="120">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Background="#F8F9FA">
+                                        <TextBlock Text="Medicamento" Width="105" Padding="8,6" FontWeight="SemiBold"/>
+                                        <ItemsControl ItemsSource="{Binding Columnas}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Nombre}" ToolTip="{Binding Nombre}"
+                                                               Width="92" Padding="6" FontWeight="SemiBold"
+                                                               TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="Mejor Precio" Width="90" Padding="8,6" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Proveedor elegido" Width="122" Padding="8,6" FontWeight="SemiBold"/>
+                                    </StackPanel>
+
+                                    <ItemsControl ItemsSource="{Binding Filas}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource PincelBorde}" BorderThickness="0,1,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Medicamento}" ToolTip="{Binding Medicamento}"
+                                                                   Width="105" Padding="8,6" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <ItemsControl ItemsSource="{Binding Precios}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <StackPanel Orientation="Horizontal"/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding Texto}" Width="92"
+                                                                               Padding="4,6" TextAlignment="Center">
+                                                                        <TextBlock.Style>
+                                                                            <Style TargetType="{x:Type TextBlock}">
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding EsMejor}" Value="True">
+                                                                                        <Setter Property="Background" Value="#D4EDDA"/>
+                                                                                        <Setter Property="Foreground" Value="#155724"/>
+                                                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </TextBlock.Style>
+                                                                    </TextBlock>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <TextBlock Text="{Binding MejorPrecio}" ToolTip="{Binding MejorPrecio}"
+                                                                   Width="90" Padding="8,6" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-SELECCIONADO"
+                                                                  ItemsSource="{Binding Opciones}"
+                                                                  DisplayMemberPath="Nombre"
+                                                                  SelectedValuePath="Id"
+                                                                  SelectedValue="{Binding IdProveedorElegido}"
+                                                                  Width="110" Margin="6,3"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </comun:PanelIdentificado>
+                    </Grid>
+
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource EstiloFicha}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="Ficha de la cotización" Style="{StaticResource EstiloTituloFicha}"/>
+
+                                <TextBlock Text="Medicamento"/>
+                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PRODUCTO"
+                                          ItemsSource="{Binding MedicamentosFicha}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedValuePath="Id"
+                                          SelectedValue="{Binding IdMedicamentoFicha}"
+                                          IsEnabled="{Binding Ficha.PuedeCrear}"
+                                          Margin="0,5,0,10"/>
+
+                                <TextBlock Text="Proveedor"/>
+                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR"
+                                          ItemsSource="{Binding ProveedoresFicha}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedValuePath="Id"
+                                          SelectedValue="{Binding IdProveedorFicha}"
+                                          IsEnabled="{Binding Ficha.PuedeCrear}"
+                                          Margin="0,5,0,10"/>
+
+                                <TextBlock Text="Precio ofrecido (S/)"/>
+                                <TextBox AutomationProperties.AutomationId="COT-NUM-PRECIO-COTIZADO"
+                                         Text="{Binding PrecioTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding Ficha.Editable}" Margin="0,5,0,10"/>
+
+                                <TextBlock Text="Fecha de cotización"/>
+                                <DatePicker AutomationProperties.AutomationId="COT-FEC-FECHA-COTIZACION"
+                                            SelectedDate="{Binding Fecha}"
+                                            IsEnabled="{Binding Ficha.Editable}" Margin="0,5,0,10"/>
+
+                                <TextBlock Text="Promoción"/>
+                                <TextBox AutomationProperties.AutomationId="COT-TXA-PROMOCION"
+                                         Text="{Binding Promocion, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding Ficha.Editable}"
+                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="100"
+                                         VerticalScrollBarVisibility="Auto" Margin="0,5,0,12"/>
+
+                                <WrapPanel>
+                                    <Button AutomationProperties.AutomationId="COT-BTN-CREAR-COTIZACION"
+                                            Content="Registrar" Command="{Binding CrearCommand}"
+                                            Margin="0,0,8,8" Padding="12,5"/>
+                                    <Button AutomationProperties.AutomationId="COT-BTN-CONFIRMAR-ACTUALIZACION"
+                                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
+                                            Command="{Binding ConfirmarActualizacionCommand}"
+                                            Margin="0,0,8,8"/>
+                                    <Button AutomationProperties.AutomationId="COT-BTN-LIMPIAR-COTIZACION"
+                                            Style="{StaticResource EstiloBotonLimpiar}"
+                                            Command="{Binding LimpiarCommand}"
+                                            Margin="0,0,8,8" Padding="12,5"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                     </ScrollViewer>
-                </comun:PanelIdentificado>
+                </Grid>
+            </TabItem>
 
-                <TextBlock Grid.Row="2" Text="Historial de cotizaciones" Margin="0,14,0,0"
-                           Style="{StaticResource EstiloTituloFicha}"/>
+            <TabItem Header="Cotizaciones registradas"
+                     AutomationProperties.AutomationId="COT-PNL-COTIZACIONES-REGISTRADAS">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <DataGrid Grid.Row="3"
-                          AutomationProperties.AutomationId="COT-TBL-COTIZACIONES"
-                          ItemsSource="{Binding Historial}"
-                          SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal"
-                          MinHeight="120">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
-                        <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="1.5*"/>
-                        <DataGridTextColumn Header="Precio"
-                                            Binding="{Binding Precio, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                            Width="80"/>
-                        <DataGridTextColumn Header="Fecha"
-                                            Binding="{Binding Fecha, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                            Width="85"/>
-                        <DataGridTextColumn Header="Promoción" Binding="{Binding Promocion}" Width="2*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
+                    <DataGrid
+                              AutomationProperties.AutomationId="COT-TBL-COTIZACIONES"
+                              ItemsSource="{Binding Historial}"
+                              SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              MinHeight="120">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
+                            <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Precio"
+                                                Binding="{Binding Precio, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
+                                                Width="80"/>
+                            <DataGridTextColumn Header="Fecha"
+                                                Binding="{Binding Fecha, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                                                Width="85"/>
+                            <DataGridTextColumn Header="Promoción" Binding="{Binding Promocion}" Width="2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
 
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                <Border Style="{StaticResource EstiloFicha}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="Ficha de la cotización" Style="{StaticResource EstiloTituloFicha}"/>
-
-                        <TextBlock Text="Medicamento"/>
-                        <ComboBox AutomationProperties.AutomationId="COT-CMB-PRODUCTO"
-                                  ItemsSource="{Binding MedicamentosFicha}"
-                                  DisplayMemberPath="Nombre"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding IdMedicamentoFicha}"
-                                  IsEnabled="{Binding Ficha.PuedeCrear}"
-                                  Margin="0,5,0,10"/>
-
-                        <TextBlock Text="Proveedor"/>
-                        <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR"
-                                  ItemsSource="{Binding ProveedoresFicha}"
-                                  DisplayMemberPath="Nombre"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding IdProveedorFicha}"
-                                  IsEnabled="{Binding Ficha.PuedeCrear}"
-                                  Margin="0,5,0,10"/>
-
-                        <TextBlock Text="Precio ofrecido (S/)"/>
-                        <TextBox AutomationProperties.AutomationId="COT-NUM-PRECIO-COTIZADO"
-                                 Text="{Binding PrecioTexto, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding Ficha.Editable}" Margin="0,5,0,10"/>
-
-                        <TextBlock Text="Fecha de cotización"/>
-                        <DatePicker AutomationProperties.AutomationId="COT-FEC-FECHA-COTIZACION"
-                                    SelectedDate="{Binding Fecha}"
-                                    IsEnabled="{Binding Ficha.Editable}" Margin="0,5,0,10"/>
-
-                        <TextBlock Text="Promoción"/>
-                        <TextBox AutomationProperties.AutomationId="COT-TXA-PROMOCION"
-                                 Text="{Binding Promocion, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding Ficha.Editable}"
-                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="100"
-                                 VerticalScrollBarVisibility="Auto" Margin="0,5,0,12"/>
-
-                        <WrapPanel>
-                            <Button AutomationProperties.AutomationId="COT-BTN-CREAR-COTIZACION"
-                                    Content="Registrar" Command="{Binding CrearCommand}"
-                                    Margin="0,0,8,8" Padding="12,5"/>
+                    <WrapPanel Grid.Row="1">
                             <Button AutomationProperties.AutomationId="COT-BTN-ACTUALIZAR-COTIZACION"
                                     Content="Actualizar" Command="{Binding ActualizarCommand}"
-                                    Margin="0,0,8,8" Padding="12,5"/>
-                            <Button AutomationProperties.AutomationId="COT-BTN-CONFIRMAR-ACTUALIZACION"
-                                    Style="{StaticResource EstiloBotonConfirmarActualizacion}"
-                                    Command="{Binding ConfirmarActualizacionCommand}"
-                                    Margin="0,0,8,8"/>
+                                    Margin="0,8,8,0" Padding="12,5"
+                                    ToolTip="{Binding MotivoCambiarCotizacion}"
+                                    ToolTipService.ShowOnDisabled="True"/>
                             <Button AutomationProperties.AutomationId="COT-BTN-ELIMINAR-COTIZACION"
                                     Content="Eliminar" Command="{Binding EliminarCommand}"
-                                    Margin="0,0,8,8" Padding="12,5"/>
-                            <Button AutomationProperties.AutomationId="COT-BTN-LIMPIAR-COTIZACION"
-                                    Style="{StaticResource EstiloBotonLimpiar}"
-                                    Command="{Binding LimpiarCommand}"
-                                    Margin="0,0,8,8" Padding="12,5"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-            </ScrollViewer>
-        </Grid>
+                                    Margin="0,8,8,0" Padding="12,5"
+                                    ToolTip="{Binding MotivoCambiarCotizacion}"
+                                    ToolTipService.ShowOnDisabled="True"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>
