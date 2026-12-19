@@ -74,6 +74,9 @@ internal sealed class RepositorioDeUsuariosFalso : IUsuariosRepositorio
 
     public CuentaUsuario? Obtener(int idUsuario) => Buscar(idUsuario)?.ComoCuenta();
 
+    public IReadOnlyDictionary<int, string> Nombres(IReadOnlyCollection<int> ids) =>
+        _cuentas.Where(c => ids.Contains(c.IdUsuario)).ToDictionary(c => c.IdUsuario, c => c.NombreUsuario);
+
     public bool ExisteNombre(string nombreUsuario, int? excluirIdUsuario)
     {
         UltimoExisteNombre = (nombreUsuario, excluirIdUsuario);

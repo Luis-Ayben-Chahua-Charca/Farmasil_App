@@ -2,11 +2,14 @@ namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
 /// Línea de una venta (TBL_DETALLE_VENTAS): una por remesa vendida (DEC-036).
-/// Incluye producto y lote para la previsualización de DOC.
+/// Incluye producto y lote para la previsualización de DOC y para Reportes.
 /// </summary>
 public sealed class DetalleVentaDto
 {
     public int IdLote { get; init; }
+
+    /// <summary>Medicamento de la remesa. Reportes agrupa y filtra por él (DEC-124).</summary>
+    public int IdProducto { get; init; }
 
     public string NombreProducto { get; init; } = string.Empty;
 

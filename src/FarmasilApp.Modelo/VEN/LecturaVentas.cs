@@ -84,7 +84,8 @@ internal sealed class LecturaVentas
             .ToArray());
     }
 
-    /// <summary>Medicamentos con alguna venta registrada, por nombre (opciones de <c>VEN-CMB-PRODUCTO-VENTA</c>).</summary>
+    /// <summary>Medicamentos con alguna venta registrada, por nombre (opciones de <c>VEN-CMB-PRODUCTO-VENTA</c> y de
+    /// <c>REP-CMB-FILTRO-MEDICAMENTO</c>).</summary>
     public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas()
     {
         var lotes = _repositorio.LotesVendidos();
@@ -136,6 +137,7 @@ internal sealed class LecturaVentas
                 .Select(linea => new DetalleVentaDto
                 {
                     IdLote = linea.IdLote,
+                    IdProducto = remesas[linea.IdLote].IdProducto,
                     NombreProducto = remesas[linea.IdLote].NombreMedicamento,
                     NumeroLote = remesas[linea.IdLote].NumeroLote,
                     Cantidad = linea.Cantidad,

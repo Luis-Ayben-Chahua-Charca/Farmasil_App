@@ -19,6 +19,12 @@ public interface IUsuariosRepositorio
     /// <summary>La cuenta con ese identificador, o <c>null</c> si no existe.</summary>
     CuentaUsuario? Obtener(int idUsuario);
 
+    /// <summary>
+    /// Nombre de usuario de las cuentas con esos identificadores, activas o no. Los que no existen no aparecen
+    /// (DEC-123).
+    /// </summary>
+    IReadOnlyDictionary<int, string> Nombres(IReadOnlyCollection<int> ids);
+
     /// <summary>Si existe una cuenta con ese nombre, sin contar la cuenta <paramref name="excluirIdUsuario"/>.</summary>
     bool ExisteNombre(string nombreUsuario, int? excluirIdUsuario);
 

@@ -35,4 +35,6 @@ internal sealed class VentasFalsas : IVentas
         IdsConsultados.Add(idVenta);
         return _ventas.GetValueOrDefault(idVenta);
     }
+
+    public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas() => Array.Empty<MedicamentoConVentasDto>();
 }

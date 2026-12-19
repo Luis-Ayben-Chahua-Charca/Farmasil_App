@@ -43,6 +43,16 @@ public sealed class VentasSimulado : IVentas
         return Ventas(Ahora()).FirstOrDefault(venta => venta.IdVenta == idVenta);
     }
 
+    public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas()
+    {
+        return Ventas(Ahora())
+            .SelectMany(venta => venta.Detalle)
+            .Select(linea => new MedicamentoConVentasDto(linea.IdProducto, linea.NombreProducto))
+            .Distinct()
+            .OrderBy(medicamento => medicamento.Nombre, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+    }
+
     /// <summary>Ahora, sin fracciones de segundo, como DATETIME2(0) en el script.</summary>
     private DateTime Ahora()
     {
@@ -110,6 +120,7 @@ public sealed class VentasSimulado : IVentas
         return new DetalleVentaDto
         {
             IdLote = idLote,
+            IdProducto = producto.IdProducto,
             NombreProducto = producto.Nombre,
             NumeroLote = lote.NumeroLote,
             Cantidad = cantidad,

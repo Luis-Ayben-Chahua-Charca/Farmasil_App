@@ -18,4 +18,7 @@ public interface IVentas
     /// <summary>Venta con ese identificador o <c>null</c> si no existe.</summary>
     /// <exception cref="ArgumentOutOfRangeException">El identificador no es positivo.</exception>
     VentaDto? ObtenerVenta(int idVenta);
+
+    /// <summary>Medicamentos con alguna venta registrada, por nombre. Es el filtro de Reportes (DEC-124).</summary>
+    IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas();
 }

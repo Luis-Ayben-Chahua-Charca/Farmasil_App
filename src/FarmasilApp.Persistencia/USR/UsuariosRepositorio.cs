@@ -77,6 +77,30 @@ public sealed class UsuariosRepositorio : IUsuariosRepositorio
         return lector.Read() ? LeerCuenta(lector) : null;
     }
 
+    public IReadOnlyDictionary<int, string> Nombres(IReadOnlyCollection<int> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+
+        var sql = $"""
+            SELECT u.id_usuario, u.nombre_usuario
+            FROM dbo.TBL_USUARIOS AS u
+            WHERE u.id_usuario IN {ListaDeIds.Subconsulta("@ids")};
+            """;
+
+        using var conexion = Abrir();
+        using var comando = new SqlCommand(sql, conexion);
+        ListaDeIds.Agregar(comando, "@ids", ids);
+
+        var nombres = new Dictionary<int, string>();
+        using var lector = comando.ExecuteReader();
+        while (lector.Read())
+        {
+            nombres.Add(lector.GetInt32(0), lector.GetString(1));
+        }
+
+        return nombres;
+    }
+
     public bool ExisteNombre(string nombreUsuario, int? excluirIdUsuario)
     {
         const string sql = """
