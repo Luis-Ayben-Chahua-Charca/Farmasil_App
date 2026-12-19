@@ -1,4 +1,9 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.COT;
+using FarmasilApp.Modelo.INV;
+using FarmasilApp.Modelo.PRV;
+using FarmasilApp.Modelo.REA;
+using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.COT;
 
@@ -41,6 +46,58 @@ public sealed class CotizacionesBaseDatosPruebas
         Assert.False(Repositorio.Actualizar(primera, 1m, hoy, null));
         Assert.Single(Propias(surtido));
     }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0050")]
+    [Trait("Tecnica", "T-006")]
+    public void ExportarElCsvNoEscribeEnLaBase()
+    {
+        var carpeta = Path.Combine(Path.GetTempPath(), $"farmasil-{Guid.NewGuid():N}");
+        using var puesto = new PuestoDeTrabajo();
+        var surtido = DatosIntegracion.CrearSurtido();
+        Repositorio.Crear(
+            surtido.IdProducto, surtido.IdProveedor, 2.50m, DatosIntegracion.Hoy, null, BaseDatosIntegracion.IdUsuarioSemilla);
+        puesto.Servicio<IReabastecimientoRepositorio>().Agregar(
+            surtido.IdProducto, OrigenReabastecimiento.Manual, Prioridad.Normal, DatosIntegracion.Hoy);
+        var servicio = new CotizacionesServicio(
+            Repositorio,
+            puesto.Servicio<IInventario>(),
+            puesto.Servicio<IProveedores>(),
+            puesto.Servicio<IReabastecimiento>(),
+            new ArchivoCotizaciones(carpeta),
+            new SesionSimulada(),
+            TimeProvider.System);
+        var antes = Huellas(surtido);
+
+        try
+        {
+            var ruta = servicio.Exportar(
+                surtido.IdProveedor, new Dictionary<int, int> { [surtido.IdProducto] = surtido.IdProveedor });
+
+            Assert.Contains("2.50", File.ReadAllText(ruta));
+            Assert.Equal(antes, Huellas(surtido));
+        }
+        finally
+        {
+            if (Directory.Exists(carpeta))
+            {
+                Directory.Delete(carpeta, recursive: true);
+            }
+        }
+    }
+
+    // Cantidad de filas y suma de control de lo que hay del medicamento o del proveedor, que son propios de la prueba.
+    private static string Huellas(Surtido surtido) => (string)BaseDatosIntegracion.Escalar(
+        """
+        SELECT CONCAT(
+            (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(BINARY_CHECKSUM(*)))
+             FROM dbo.TBL_COTIZACIONES_PROVEEDOR WHERE id_producto = @id OR id_proveedor = @proveedor),
+            '|',
+            (SELECT CONCAT(COUNT(*), ':', CHECKSUM_AGG(BINARY_CHECKSUM(*)))
+             FROM dbo.TBL_LISTA_REABASTECIMIENTO WHERE id_producto = @id));
+        """,
+        ("@id", surtido.IdProducto),
+        ("@proveedor", surtido.IdProveedor))!;
 
     private static CotizacionProveedor[] Propias(Surtido surtido) =>
         Repositorio.Consultar().Where(c => c.IdProducto == surtido.IdProducto).ToArray();

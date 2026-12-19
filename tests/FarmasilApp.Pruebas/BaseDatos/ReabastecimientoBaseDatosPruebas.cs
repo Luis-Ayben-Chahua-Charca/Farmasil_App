@@ -32,6 +32,7 @@ public sealed class ReabastecimientoBaseDatosPruebas : IDisposable
     [Trait("Especificacion", "ESP-0047")]
     [Trait("Especificacion", "ESP-0048")]
     [Trait("Tecnica", "T-006")]
+    [Trait("Tecnica", "T-007")]
     public void ElItemSeAgregaSeConsultaSeActualizaYSeElimina()
     {
         var surtido = CrearBajoElMinimo(minimo: 10);

@@ -77,6 +77,21 @@ public sealed class GeneracionListaReabastecimientoPruebas
     }
 
     [Fact]
+    [Trait("Tecnica", "T-006")]
+    public void UnItemAutomaticoEliminadoVuelveSiSigueBajoElMinimo()
+    {
+        _inventario.Poner(1, "Paracetamol", stockMinimo: 5);
+        Assert.True(Proceso().GenerarSiCorresponde());
+        Assert.True(((IReabastecimientoRepositorio)_repositorio).Eliminar(Assert.Single(_repositorio.Items).IdReabastecimiento));
+        _ultima.Fecha = Hoy.AddDays(-15);
+
+        Assert.True(Proceso().GenerarSiCorresponde());
+
+        var item = Assert.Single(_repositorio.Items);
+        Assert.Equal((1, OrigenReabastecimiento.Automatico), (item.IdProducto, item.Origen));
+    }
+
+    [Fact]
     [Trait("Decision", "DEC-020")]
     [Trait("Tecnica", "T-012")]
     public void SiLaDuenaSeAdelantaElMedicamentoYaFiguraYSeContinua()

@@ -249,6 +249,20 @@ public class CotizacionesServicioPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "ESP-0052")]
+    [Trait("Tecnica", "T-006")]
+    public void LaCotizacionDeUnProveedorDeBajaSePuedeEliminar()
+    {
+        var datos = new EscenarioCotizaciones();
+        var deBaja = datos.Cotizar(1, 3, 1m);
+        var servicio = datos.Servicio();
+
+        servicio.Eliminar(deBaja);
+
+        Assert.Empty(datos.Cotizaciones);
+    }
+
+    [Fact]
     [Trait("Tecnica", "T-012")]
     public void ElTecnicoNoPuedeUsarNingunaOperacion()
     {
