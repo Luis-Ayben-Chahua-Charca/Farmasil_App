@@ -8,6 +8,7 @@ skinparam sequence {
 
 actor "Duena\n(Administrador)" as U
 participant "Comparacion de precios" as COT
+participant "Proveedores" as PRV
 participant "Reabastecimiento" as REA
 database "DB_FARMASIL" as D
 
@@ -18,18 +19,22 @@ U -> COT : filtrarProducto(producto) [opcional]
 U -> COT : leerCotizacion() / ESP-0050
 COT -> D : SELECT TBL_COTIZACIONES_PROVEEDOR\n[WHERE id_producto = producto]
 D --> COT : cotizaciones
+COT -> PRV : ProveedoresActivos()
+PRV --> COT : activos
 
-loop por cada combinacion (producto, proveedor)
-  COT -> COT : vigente = cotizacion con\nfecha_cotizacion maxima
+loop por cada combinacion (producto, proveedor activo)
+  COT -> COT : vigente = fecha_cotizacion maxima\ny, si hay empate, id_cotizacion maximo
 end
-COT --> U : comparativa\n(precio mas bajo destacado por fila)
+COT --> U : comparativa de proveedores activos\n(precio mas bajo destacado por fila)\ne historial completo
 
-U -> COT : seleccionarProveedorExportar(proveedor)
+U -> COT : seleccionarProveedorPorFila(producto, proveedor)
+U -> COT : seleccionarProveedorExportar(proveedor activo)
 U -> COT : exportarProveedor()
-COT -> REA : itemsPendientes(proveedor, comparativa)
-REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO\nUNIENDO comparativa\nWHERE proveedor_seleccionado = proveedor
-D --> REA : itemsProveedor
-REA --> COT : itemsProveedor
+COT -> REA : ListaReabastecimiento()
+REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO
+D --> REA : items
+REA --> COT : items con cantidad sugerida
+COT -> COT : combinar items con la comparativa\ndonde proveedorElegido = proveedorExportar
 COT -> COT : generarArchivoCSV(itemsProveedor)
 COT --> U : archivo CSV disponible\npara descarga o impresion
 
