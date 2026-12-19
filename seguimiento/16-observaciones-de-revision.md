@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 28.00 |
+| Versión | 29.00 |
 | Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -38,6 +38,7 @@
 | 26.00 | 18/12/2026 | Issue #119: OBS-021, OBS-022 y OBS-040 se cierran como Corregido. |
 | 27.00 | 19/12/2026 | Issue #118: OBS-024 y OBS-049 se cierran como Corregido. |
 | 28.00 | 19/12/2026 | Issue #112: OBS-009 y OBS-047 se cierran como Corregido. |
+| 29.00 | 19/12/2026 | Issue #116: se agrega OBS-058, las pruebas que retienen una transacción y corren en paralelo con las demás. |
 
 ## 1. Para qué existe
 
@@ -102,6 +103,7 @@ No sustituye a otros documentos:
 | OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | En issue | #148 | DEC-043, DEC-077 | #256 |
 | OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | En issue | #164 | ESP-0001, DEC-054, DEC-067, #99 | #255 |
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
+| OBS-058 | Las pruebas contra SQL Server fallan a veces por tiempo de espera. `AislamientoBaseDatosPruebas.EliminarDosVentasDistintasALaVezNoCancelaNinguna` retiene dos transacciones hasta que ambas llegan al mismo punto. Si entre medias otra prueba registra un comprobante, su espera se cuela en la cola y la segunda eliminación queda detrás: nadie avanza durante 20 s y fallan también pruebas ajenas. Ocurrió en 3 de 59 pasadas con solo las clases `Aislamiento`, `FlujosEntreModulos` y `CambiosDeVenta`. Es un defecto de las pruebas: la aplicación no tiene esa pausa y termina enseguida. Propuesta, sin probar: que las clases que fuerzan cruces no corran en paralelo con las demás (`DisableParallelization`). | VEN, DOC | Calidad | Media | Nuevo | #274 | DEC-119, OBS-056 |  |
 
 ## 5. Observaciones cerradas
 
@@ -171,6 +173,8 @@ OBS-043 a OBS-050 salen de la auditoría del issue #190, hecha el 06/12/2026 con
 OBS-053 a OBS-055 salen del sondeo de concurrencia del issue #263, hecho el 18/12/2026 contra `DB_FARMASIL_INTEGRACION` con apoyo de un agente de IA. OBS-054 la encontró el Arquitecto al revisar la consulta. No provienen de la revisión de un PR.
 
 OBS-056 sale del fallo de la CI del PR #273 (ejecución 50314257203), y OBS-057, de las mediciones del issue #274 contra una base desechable, hechas el 18/12/2026 con apoyo de un agente de IA. No provienen de la revisión de un PR.
+
+OBS-058 sale de repetir las pruebas del issue #116 contra `DB_FARMASIL_INTEGRACION`, el 19/12/2026, con apoyo de un agente de IA. La causa se vio en las esperas del propio servidor (`sys.dm_exec_requests`) durante el fallo.
 
 ## 7. Cobertura de este documento y auditoría de los PR desde S1
 
