@@ -126,6 +126,12 @@ internal sealed class LotesSimulado : ILotes
         ValidarLoteYCantidad(idLote, cantidad);
     }
 
+    public DateOnly? Reservar(int idLote)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idLote);
+        return DatosRemesas(new[] { idLote }).SingleOrDefault()?.FechaVencimiento;
+    }
+
     public void Bloquear(int idLote)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idLote);

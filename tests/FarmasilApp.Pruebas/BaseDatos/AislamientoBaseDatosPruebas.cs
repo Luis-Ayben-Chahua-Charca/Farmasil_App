@@ -15,6 +15,7 @@ namespace FarmasilApp.Pruebas.BaseDatos;
 /// #274, DEC-119, contra SQL Server: leer no se interbloquea con una escritura en curso ni mezcla lo de antes con lo de
 /// después, y ninguna operación deja su nivel de aislamiento en la conexión del pool. Los cruces se fuerzan.
 /// </summary>
+[Collection(CrucesForzados.Nombre)]
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 [Trait("Tecnica", "T-012")]
 public sealed class AislamientoBaseDatosPruebas

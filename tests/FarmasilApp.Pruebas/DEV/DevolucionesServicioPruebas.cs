@@ -1622,6 +1622,7 @@ public sealed class DevolucionesServicioPruebas
 
         public void Bloquear(int idLote) { }
 
+        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) { }
     }
 }

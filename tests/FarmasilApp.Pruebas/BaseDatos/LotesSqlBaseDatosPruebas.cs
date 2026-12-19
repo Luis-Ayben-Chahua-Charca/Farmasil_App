@@ -137,6 +137,23 @@ public sealed class LotesSqlBaseDatosPruebas
     }
 
     [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-012")]
+    public void ReservarDevuelveElVencimientoYNoCambiaLaRemesa()
+    {
+        var id = CrearRemesa(5, "Bloqueado por devolucion", Hoy.AddMonths(6));
+
+        EnTransaccion(lotes =>
+        {
+            Assert.Equal(Hoy.AddMonths(6), lotes.Reservar(id));
+            Assert.Null(lotes.Reservar(int.MaxValue));
+            Assert.Throws<ArgumentOutOfRangeException>(() => lotes.Reservar(0));
+        });
+
+        Assert.Equal((5, "Bloqueado por devolucion"), Leer(id));
+    }
+
+    [FactBaseDatos]
     [Trait("Especificacion", "ESP-0043")]
     [Trait("Tecnica", "T-012")]
     public void SinLaTransaccionDeQuienLlamaNoEscribe()
@@ -146,6 +163,7 @@ public sealed class LotesSqlBaseDatosPruebas
             new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql(), TimeProvider.System);
 
         Assert.Throws<InvalidOperationException>(() => lotes.Descontar(id, 1));
+        Assert.Throws<InvalidOperationException>(() => lotes.Reservar(id));
 
         Assert.Equal((5, "Disponible"), Leer(id));
     }

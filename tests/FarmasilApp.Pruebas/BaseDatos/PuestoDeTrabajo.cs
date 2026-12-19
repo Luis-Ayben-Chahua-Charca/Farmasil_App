@@ -91,6 +91,8 @@ internal sealed class LotesObservados : ILotes
 
     public Action? DespuesDeSugerirFefo { get; init; }
 
+    public Action? DespuesDeRemesasDisponibles { get; init; }
+
     public Action<int>? AntesDeDescontar { get; init; }
 
     public Action<int>? DespuesDeDescontar { get; init; }
@@ -122,7 +124,12 @@ internal sealed class LotesObservados : ILotes
 
     public IReadOnlyList<DatosRemesaDto> RemesasPorVencer(DateOnly fechaLimite) => _real.RemesasPorVencer(fechaLimite);
 
-    public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => _real.RemesasDisponibles();
+    public IReadOnlyList<DatosRemesaDto> RemesasDisponibles()
+    {
+        var remesas = _real.RemesasDisponibles();
+        DespuesDeRemesasDisponibles?.Invoke();
+        return remesas;
+    }
 
     public void Descontar(int idLote, int cantidad)
     {
@@ -136,6 +143,8 @@ internal sealed class LotesObservados : ILotes
         _real.Restituir(idLote, cantidad);
         DespuesDeRestituir?.Invoke(idLote);
     }
+
+    public DateOnly? Reservar(int idLote) => _real.Reservar(idLote);
 
     public void Bloquear(int idLote)
     {

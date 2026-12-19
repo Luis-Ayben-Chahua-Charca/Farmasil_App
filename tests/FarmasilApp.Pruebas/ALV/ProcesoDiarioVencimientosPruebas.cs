@@ -216,6 +216,8 @@ public sealed class ProcesoDiarioVencimientosPruebas
             TotalConsultasRetiros++;
             return Array.Empty<AlertaConsulta>();
         }
+        public AlertaRetiro? ObtenerRetiro(int idRetiro) =>
+            throw new NotSupportedException("El proceso diario no elimina retiros.");
         public T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion)
         {
             TotalEscriturasRetiros++;
@@ -238,6 +240,7 @@ public sealed class ProcesoDiarioVencimientosPruebas
         public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => throw new NotSupportedException();
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => throw new NotSupportedException();
         public void Bloquear(int idLote) => throw new NotSupportedException();
+        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) => throw new NotSupportedException();
         public void Descontar(int idLote, int cantidad) => throw new NotSupportedException();
         public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();

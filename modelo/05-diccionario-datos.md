@@ -372,9 +372,11 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 | `IX_TBL_REGISTRO_VENTAS_FechaHora` | `(fecha_hora)` | Ventas de un día o de un rango: ESP-0002, ESP-0021, ESP-0023. |
 | `IX_TBL_DETALLE_VENTAS_Lote` | `(id_lote)` | Ventas de una remesa: ESP-0043, ESP-0044. |
 | `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` INCLUDE `(id_devolucion, cantidad_devolver)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
+| `IX_TBL_PRODUCTOS_RETIRADOS_Lote` | `(id_lote)` | Retiros de una remesa: ESP-0016, y la baja de la remesa, que los deja sin ella: ESP-0044 (DEC-125). |
+| `IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta` | `(id_venta)` INCLUDE `(estado_documento)` | Comprobantes de una venta, al corregirla o eliminarla: ESP-0003, ESP-0004 (DEC-126). |
 | `IX_TBL_COTIZACIONES_PROVEEDOR_Vigente` | `(id_producto, id_proveedor, fecha_cotizacion DESC, id_cotizacion DESC)` | Cotización vigente de ESP-0050 (DEC-039). |
 
-Las búsquedas por `id_venta` y por `id_devolucion` las cubren las restricciones `UNIQUE (id_venta, id_lote)` y `UNIQUE (id_devolucion, id_lote)`. Los índices únicos filtrados de comprobantes y de alertas están en sus tablas.
+En las tablas de detalle, las búsquedas por `id_venta` y por `id_devolucion` las cubren las restricciones `UNIQUE (id_venta, id_lote)` y `UNIQUE (id_devolucion, id_lote)`. Los índices únicos filtrados de comprobantes y de alertas están en sus tablas.
 
 ---
 
@@ -436,10 +438,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 14.00
+**Versión:** 15.00
 **Fecha:** 19/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v15.00 (19/12/2026, issues #283 y #285):** se agregan los índices `IX_TBL_PRODUCTOS_RETIRADOS_Lote` (DEC-125) e `IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta` (DEC-126). Sin cambios en las tablas.
 
 > **Aplicado en v14.00 (19/12/2026, issue #118):** `TBL_REPORTES_VENTAS` incorpora `id_producto`, sin clave foránea, y `tipo_reporte` queda con dos valores cerrados (DEC-124).
 
