@@ -6,7 +6,7 @@
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
-> **Versión 23.00.** Issue #117 (DEC-121): en ESP-0049 a ESP-0052 se agregan los casos del proveedor dado de baja: comparativa y exportación, historial, y corrección o eliminación de sus cotizaciones. El número de casos pasa a 279.
+> **Versión 23.00.** Issue #117 (DEC-121): en ESP-0049 a ESP-0052 se agregan los casos del proveedor dado de baja: comparativa y exportación, historial, y corrección o eliminación de sus cotizaciones. Con DEC-122 (pestañas), se agregan en ESP-0050 y ESP-0051 los casos de la ficha separada del historial. El número de casos pasa a 282.
 
 > **Versión 22.00.** Issue #119 (DEC-120, OBS-022): en REA, las filas agregan la búsqueda parcial por nombre, la cantidad sugerida calculada y de solo lectura, y el botón «Limpiar»; la de la condición 2 de RNF-0010 agrega el stock vendible, los 15 días y la fecha de la última generación. No se añaden filas: siguen siendo 276 casos.
 
@@ -403,12 +403,15 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con varias cotizaciones por proveedor, verificar que la comparativa tome la más reciente de cada uno y destaque el precio más bajo. | T-004 |
 |  |  | Verificar que el CSV contenga solo ítems pendientes de la lista de reabastecimiento y del proveedor elegido, y que exportar no registre ninguna fila en la base. | T-006 |
 |  |  | Con dos cotizaciones del mismo día para un mismo proveedor y medicamento, verificar que la comparativa tome la de mayor identificador. | T-001 |
+|  |  | Con la ficha a medio escribir, o en edición, buscar y verificar que se conserve lo escrito. | T-002 |
 |  |  | Con un proveedor dado de baja, verificar que sus cotizaciones no se comparen, no cuenten como mejor precio ni se puedan elegir o exportar, que un medicamento cotizado solo por él no salga en la comparativa y que, al reactivarlo, vuelvan. | T-004 |
 |  |  | Con un proveedor dado de baja, verificar que el historial conserve sus cotizaciones con su nombre. | T-006 |
 | ESP-0051 | Actualización de cotización (Actualizar) | Camino básico: seleccionar cotización, corregir precio, fecha o promoción, y confirmar. | T-002 |
 |  |  | Verificar que el medicamento y el proveedor se muestren en solo lectura. | T-004 |
 | ESP-0052 | Eliminación de cotización (Eliminar) | Camino básico: seleccionar cotización, confirmar y verificar la eliminación; cancelar y verificar que no haya cambios. | T-002 |
 |  |  | Eliminar la cotización más reciente de un proveedor y verificar que la comparativa pase a usar la anterior. | T-006 |
+|  |  | Elegir una fila del historial y verificar que la ficha no cambie; «Actualizar» la carga, abre «Comparativa» y, mientras se edita, «Actualizar» y «Eliminar» quedan deshabilitados con su motivo. | T-002 |
+|  |  | Durante la edición, elegir otra fila del historial y guardar: verificar que se corrija la cotización en edición y no la elegida después. | T-004 |
 |  |  | Corregir y eliminar una cotización de un proveedor dado de baja. | T-006 |
 | Módulo 13 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que las cuatro operaciones sean rechazadas. | T-012 |
 
@@ -449,7 +452,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 279 |
+| Pruebas definidas | 282 |
 | Especificaciones con al menos una prueba | 52 de 52 |
 | Especificaciones con prueba de camino básico (T-002) | 52 de 52 |
 | Módulos con verificación de rol | 13 de 13 |

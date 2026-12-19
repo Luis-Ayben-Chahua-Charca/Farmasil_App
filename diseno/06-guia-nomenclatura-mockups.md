@@ -35,7 +35,7 @@
 | 16/12/2026 | 29.00 | Issue #225 (DEC-096): se retiran de la sección 6 las tarjetas de USR, PRV, INV, LOT, PAG, RES y ALV, con sus paneles y el botón de selección de Inventario. En esos módulos la tabla es la única lista y su descripción lo dice. La convención de tarjetas (DEC-062) queda para VEN, DOC y DEV. Los mockups no cambian (DEC-054). | AUT-0001 |
 | 18/12/2026 | 30.00 | Issue #111 (DEC-118): se incorporan en VEN **VEN-LBL-VENTA-EN-EDICION** y **VEN-BTN-LIMPIAR-VENTA**, y se describen en el inventario los botones **VEN-BTN-CREAR-VENTA**, **VEN-BTN-ACTUALIZAR-VENTA**, **VEN-BTN-CONFIRMAR-ACTUALIZACION** y **VEN-BTN-ELIMINAR-VENTA**. La pestaña «Ventas registradas» deja de ser de solo lectura. | AUT-0001 |
 | 18/12/2026 | 31.00 | Issue #119 (DEC-120): se incorporan en REA **REA-BTN-LIMPIAR-ITEM** y **REA-MNU-MODULO**. La regla de «Limpiar» se extiende a REA y a COT, cuyo botón se registrará con el issue #117. Los mockups no cambian (DEC-054). | AUT-0001 |
-| 18/12/2026 | 32.00 | Issue #117: se incorporan en COT **COT-BTN-LIMPIAR-COTIZACION** (DEC-120) y **COT-MNU-MODULO** (DEC-105). El mockup no cambia (DEC-054). | AUT-0001 |
+| 18/12/2026 | 32.00 | Issue #117: se incorporan en COT **COT-BTN-LIMPIAR-COTIZACION** (DEC-120), **COT-MNU-MODULO** (DEC-105) y las pestañas **COT-PNL-COMPARATIVA** y **COT-PNL-COTIZACIONES-REGISTRADAS** (DEC-122). El mockup no cambia (DEC-054). | AUT-0001 |
 
 ---
 
@@ -460,10 +460,12 @@ El botón visual «Generar Lista» no crea otra operación manual: la generació
 
 #### COT — Comparación de precios de proveedores (issue #106)
 
-Todos los controles pertenecen a la pantalla única **ART-MKP-COT-0001**, conforme a DEC-042 y DEC-091. Los datos de medicamento, proveedor e ítems por reabastecer se obtienen por `IInventario`, `IProveedores` e `IReabastecimiento` (sin lecturas SQL cruzadas). El campo visual «Tiempo de Entrega (días)» queda fuera de alcance (`PEN-034`). Solo accede el rol Administrador (DEC-075).
+Todos los controles pertenecen a la pantalla única **ART-MKP-COT-0001**, conforme a DEC-042 y DEC-091, repartida en dos pestañas (DEC-122): «Comparativa», con la matriz, la exportación y la ficha, y «Cotizaciones registradas», con el historial, «Actualizar» y «Eliminar». Los filtros, «Buscar» y el mensaje son comunes. Los datos de medicamento, proveedor e ítems por reabastecer se obtienen por `IInventario`, `IProveedores` e `IReabastecimiento` (sin lecturas SQL cruzadas). El campo visual «Tiempo de Entrega (días)» queda fuera de alcance (`PEN-034`). Solo accede el rol Administrador (DEC-075).
 
 | Componente | Tipo | Función | Mockup |
 | --- | --- | --- | --- |
+| COT-PNL-COMPARATIVA | Panel | Pestaña «Comparativa»: matriz, exportación y ficha (DEC-122). | ART-MKP-COT-0001 |
+| COT-PNL-COTIZACIONES-REGISTRADAS | Panel | Pestaña «Cotizaciones registradas»: historial, «Actualizar» y «Eliminar» (DEC-122). | Sin mockup |
 | COT-CMB-FILTRO-PRODUCTO | ComboBox | Filtro opcional por medicamento de la comparativa e historial (`ESP-0050`). | ART-MKP-COT-0001 |
 | COT-SRH-PRODUCTO | Búsqueda | Búsqueda textual opcional por nombre de medicamento; separado de **COT-BTN-LEER-COTIZACION**. | ART-MKP-COT-0001 |
 | COT-BTN-LEER-COTIZACION | Botón | Ejecuta la consulta filtrada de comparativa e historial (`ESP-0050`). | ART-MKP-COT-0001 |
@@ -478,7 +480,7 @@ Todos los controles pertenecen a la pantalla única **ART-MKP-COT-0001**, confor
 | COT-FEC-FECHA-COTIZACION | Fecha | Fecha de obtención de la cotización (no posterior a la fecha actual). | ART-MKP-COT-0001 |
 | COT-TXA-PROMOCION | Área de texto | Notas opcionales de promoción o descuento (`promocion`). | ART-MKP-COT-0001 |
 | COT-BTN-CREAR-COTIZACION | Botón | Registra una nueva cotización sin sobrescribir el historial (`ESP-0049`). | ART-MKP-COT-0001 |
-| COT-BTN-ACTUALIZAR-COTIZACION | Botón | Habilita la edición de la cotización seleccionada (`ESP-0051`). | ART-MKP-COT-0001 |
+| COT-BTN-ACTUALIZAR-COTIZACION | Botón | Carga en la ficha la cotización elegida en el historial, inicia la edición y abre «Comparativa» (`ESP-0051`, DEC-122). | ART-MKP-COT-0001 |
 | COT-BTN-CONFIRMAR-ACTUALIZACION | Botón | «Guardar cambios»: confirma la corrección de la cotización en dos pasos (`DEC-046`). | ART-MKP-COT-0001 |
 | COT-BTN-ELIMINAR-COTIZACION | Botón | Abre el modal de confirmación de eliminación (`ESP-0052`). | ART-MKP-COT-0001 |
 | COT-MDL-CONFIRMAR-ELIMINACION | Modal | Confirmación de eliminación física en la pantalla única. | ART-MKP-COT-0001 |
@@ -503,7 +505,7 @@ Los componentes ya definidos en las especificaciones se mantienen. El inventario
 | **DEV** | DEV-PNL-ORDENES, DEV-CRD-ORDEN, DEV-CMB-FILTRO-PROVEEDOR, DEV-SRH-ORDEN, DEV-BTN-LEER-DEVOLUCION, DEV-CMB-PROVEEDOR, DEV-FEC-FECHA-DEVOLUCION, DEV-CMB-MOTIVO-DEVOLUCION, DEV-CMB-LOTE-DEVOLUCION, DEV-NUM-CANTIDAD-DEVOLVER, DEV-BTN-AGREGAR-LINEA, DEV-BTN-QUITAR-LINEA, DEV-CMB-ESTADO-ORDEN, DEV-TXA-COMENTARIO, DEV-TBL-DETALLE-DEVOLUCION, DEV-BTN-CREAR-DEVOLUCION, DEV-BTN-ACTUALIZAR-DEVOLUCION, DEV-BTN-CONFIRMAR-ACTUALIZACION, DEV-BTN-ELIMINAR-DEVOLUCION, DEV-MDL-CONFIRMAR-ELIMINACION, DEV-TXT-MSJ, DEV-BTN-CONFIRMAR-SI, DEV-BTN-CONFIRMAR-NO, DEV-MNU-MODULO |
 | **LOT** | LOT-TBL-LOTES, LOT-CMB-PRODUCTO, LOT-CMB-PROVEEDOR-LOTE, LOT-TXT-NUMERO-LOTE, LOT-FEC-FECHA-VENCIMIENTO, LOT-NUM-STOCK-LOTE, LOT-FEC-FECHA-INGRESO, LOT-CMB-ESTADO-LOTE, LOT-CMB-FILTRO-PRODUCTO, LOT-SRH-NUMERO-LOTE, LOT-CMB-FILTRO-ESTADO-LOTE, LOT-BTN-CREAR-LOTE, LOT-BTN-LEER-LOTE, LOT-BTN-ACTUALIZAR-LOTE, LOT-BTN-CONFIRMAR-ACTUALIZACION, LOT-BTN-ELIMINAR-LOTE, LOT-MDL-CONFIRMAR-ELIMINACION, LOT-TXT-MSJ, LOT-BTN-CONFIRMAR-SI, LOT-BTN-CONFIRMAR-NO, LOT-MNU-MODULO |
 | **RES** | RES-SRH-MEDICAMENTO, RES-CMB-FILTRO-TIPO, RES-CMB-FILTRO-ESTADO, RES-TBL-RESTRICCIONES-VENTA, RES-CMB-MEDICAMENTO, RES-CMB-TIPO-RESTRICCION, RES-TXT-CONDICION-CLIENTE, RES-TXA-MOTIVO-ADVERTENCIA, RES-CMB-ESTADO-ALERTA, RES-BTN-CREAR-RESTRICCION, RES-BTN-LEER-RESTRICCION, RES-BTN-ACTUALIZAR-RESTRICCION, RES-BTN-CONFIRMAR-ACTUALIZACION, RES-BTN-ELIMINAR-RESTRICCION, RES-MDL-CONFIRMAR-ELIMINACION, RES-TXT-MSJ, RES-BTN-CONFIRMAR-SI, RES-BTN-CONFIRMAR-NO, RES-MNU-MODULO |
-| **COT** | COT-CMB-FILTRO-PRODUCTO, COT-SRH-PRODUCTO, COT-BTN-LEER-COTIZACION, COT-TBL-COMPARATIVA-PRECIOS, COT-CMB-PROVEEDOR-SELECCIONADO, COT-CMB-PROVEEDOR-EXPORTAR, COT-BTN-EXPORTAR-PROVEEDOR, COT-TBL-COTIZACIONES, COT-CMB-PRODUCTO, COT-CMB-PROVEEDOR, COT-NUM-PRECIO-COTIZADO, COT-FEC-FECHA-COTIZACION, COT-TXA-PROMOCION, COT-BTN-CREAR-COTIZACION, COT-BTN-ACTUALIZAR-COTIZACION, COT-BTN-CONFIRMAR-ACTUALIZACION, COT-BTN-ELIMINAR-COTIZACION, COT-MDL-CONFIRMAR-ELIMINACION, COT-TXT-MSJ, COT-BTN-CONFIRMAR-SI, COT-BTN-CONFIRMAR-NO, COT-BTN-LIMPIAR-COTIZACION, COT-MNU-MODULO |
+| **COT** | COT-CMB-FILTRO-PRODUCTO, COT-SRH-PRODUCTO, COT-BTN-LEER-COTIZACION, COT-TBL-COMPARATIVA-PRECIOS, COT-CMB-PROVEEDOR-SELECCIONADO, COT-CMB-PROVEEDOR-EXPORTAR, COT-BTN-EXPORTAR-PROVEEDOR, COT-TBL-COTIZACIONES, COT-CMB-PRODUCTO, COT-CMB-PROVEEDOR, COT-NUM-PRECIO-COTIZADO, COT-FEC-FECHA-COTIZACION, COT-TXA-PROMOCION, COT-BTN-CREAR-COTIZACION, COT-BTN-ACTUALIZAR-COTIZACION, COT-BTN-CONFIRMAR-ACTUALIZACION, COT-BTN-ELIMINAR-COTIZACION, COT-MDL-CONFIRMAR-ELIMINACION, COT-TXT-MSJ, COT-BTN-CONFIRMAR-SI, COT-BTN-CONFIRMAR-NO, COT-BTN-LIMPIAR-COTIZACION, COT-MNU-MODULO, COT-PNL-COMPARATIVA, COT-PNL-COTIZACIONES-REGISTRADAS |
 
 En REP, **REP-TBL-REPORTES** identifica exclusivamente el historial/índice; **REP-PNL-VISTA-PREVIA** identifica el panel que muestra el archivo seleccionado y **REP-TBL-DETALLE-REPORTE** la tabla de contenido dentro de ese panel. **REP-SRH-REPORTE** es el campo de búsqueda y **REP-BTN-LEER-REPORTE** es la acción que aplica el filtro. El único botón de generación es **REP-BTN-GENERAR-REPORTE**.
 
