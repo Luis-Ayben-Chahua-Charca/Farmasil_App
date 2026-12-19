@@ -333,21 +333,32 @@ public sealed class VentaViewModel : ViewModelBase
         });
     }
 
+    // La lista no se vacía: el combo de WPF pierde lo que muestra al quitar la opción elegida y no la recupera en la
+    // aplicación (HAL-065). Solo salen las acciones que dejaron de figurar; «Todas» queda siempre primera.
     private void CargarAccionesTerapeuticas(IReadOnlyList<MedicamentoVendibleDto> catalogo)
     {
-        // Se guarda antes de vaciar la lista: el combo pierde su selección al vaciarse.
-        var elegida = AccionSeleccionada;
+        var acciones = catalogo.Select(m => m.AccionTerapeutica).Distinct().Order().ToList();
 
-        AccionesTerapeuticas.Clear();
-        AccionesTerapeuticas.Add(TodasLasAcciones);
-        foreach (var accion in catalogo.Select(m => m.AccionTerapeutica).Distinct().Order())
+        if (AccionSeleccionada != TodasLasAcciones && !acciones.Contains(AccionSeleccionada))
         {
-            AccionesTerapeuticas.Add(accion);
+            AccionSeleccionada = TodasLasAcciones;
         }
 
-        // Se avisa aunque el valor no cambie, para que el combo vuelva a mostrar la elegida, o «Todas» si ya no figura.
-        _accionSeleccionada = AccionesTerapeuticas.Contains(elegida) ? elegida : TodasLasAcciones;
-        Notificar(nameof(AccionSeleccionada));
+        for (var i = AccionesTerapeuticas.Count - 1; i > 0; i--)
+        {
+            if (!acciones.Contains(AccionesTerapeuticas[i]))
+            {
+                AccionesTerapeuticas.RemoveAt(i);
+            }
+        }
+
+        for (var i = 0; i < acciones.Count; i++)
+        {
+            if (!AccionesTerapeuticas.Contains(acciones[i]))
+            {
+                AccionesTerapeuticas.Insert(i + 1, acciones[i]);
+            }
+        }
     }
 
     private void CargarMetodosPago(IReadOnlyList<MetodoPagoDto> metodos)

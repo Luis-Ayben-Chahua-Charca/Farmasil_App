@@ -54,15 +54,16 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
-    public async Task AlRecargarSeAvisaLaAccionSeleccionadaParaQueElFiltroLaMuestre()
+    public async Task AlRecargarTodasNoSaleDeLaLista()
     {
         var vm = await CrearAsync();
-        var avisos = VaciarSeleccionAlRecargar(vm);
+        var salidas = OpcionesQueSalen(vm);
 
         await vm.InicializarCommand.ExecuteAsync();
 
+        Assert.Empty(salidas);
+        Assert.Equal(new[] { "Todas", "Analgesico y antipiretico", "Antibiotico" }, vm.AccionesTerapeuticas);
         Assert.Equal(VentaViewModel.TodasLasAcciones, vm.AccionSeleccionada);
-        Assert.Contains(nameof(VentaViewModel.AccionSeleccionada), avisos);
     }
 
     [Fact]
@@ -70,10 +71,11 @@ public class VentaViewModelPruebas
     {
         var vm = await CrearAsync();
         vm.AccionSeleccionada = "Antibiotico";
-        VaciarSeleccionAlRecargar(vm);
+        var salidas = OpcionesQueSalen(vm);
 
         await vm.InicializarCommand.ExecuteAsync();
 
+        Assert.Empty(salidas);
         Assert.Equal("Antibiotico", vm.AccionSeleccionada);
         Assert.Equal(3, Assert.Single(vm.Medicamentos).IdProducto);
     }
@@ -83,7 +85,6 @@ public class VentaViewModelPruebas
     {
         var vm = await CrearAsync();
         vm.AccionSeleccionada = "Antiinflamatorio";
-        VaciarSeleccionAlRecargar(vm);
 
         await vm.InicializarCommand.ExecuteAsync();
 
@@ -91,23 +92,20 @@ public class VentaViewModelPruebas
         Assert.Equal(2, vm.Medicamentos.Count);
     }
 
-    /// <summary>
-    /// Imita al combo, que pierde su selección cuando se vacía la lista de opciones, y devuelve los avisos de cambio que
-    /// llegan después.
-    /// </summary>
-    private static List<string?> VaciarSeleccionAlRecargar(VentaViewModel vm)
+    /// <summary>Opciones que la recarga quita de la lista; vaciarla cuenta como quitarlas todas.</summary>
+    private static List<string> OpcionesQueSalen(VentaViewModel vm)
     {
-        var avisos = new List<string?>();
+        var salidas = new List<string>();
         vm.AccionesTerapeuticas.CollectionChanged += (_, e) =>
         {
             if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
             {
-                vm.AccionSeleccionada = null!;
-                avisos.Clear();
+                salidas.Add("(todas)");
             }
+
+            salidas.AddRange(e.OldItems?.Cast<string>() ?? Enumerable.Empty<string>());
         };
-        vm.PropertyChanged += (_, e) => avisos.Add(e.PropertyName);
-        return avisos;
+        return salidas;
     }
 
     [Fact]
