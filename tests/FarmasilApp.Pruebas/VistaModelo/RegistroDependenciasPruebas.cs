@@ -1,5 +1,8 @@
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.COT;
+using FarmasilApp.Pruebas.COT;
+using FarmasilApp.VistaModelo.COT;
 using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Pruebas.ALV;
 using FarmasilApp.Modelo.INV;
@@ -51,6 +54,8 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IVentasRepositorio, RepositorioVentasFalso>();
         servicios.AddSingleton<IReabastecimientoRepositorio, RepositorioReabastecimientoFalso>();
         servicios.AddSingleton<IUltimaGeneracion, UltimaGeneracionFalsa>();
+        servicios.AddSingleton<ICotizacionesRepositorio, EscenarioCotizaciones>();
+        servicios.AddSingleton<IArchivoCotizaciones, EscenarioCotizaciones>();
 
         // Repositorio falso del módulo DOC.
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();
@@ -83,6 +88,7 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<DevolucionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<UsuariosViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<ReabastecimientoViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<CotizacionesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<VentaViewModel>());
     }
 
@@ -106,7 +112,8 @@ public class RegistroDependenciasPruebas
     "Usuarios",
     "Proveedores",
     "Devoluciones a proveedores",
-    "Reabastecimiento"
+    "Reabastecimiento",
+    "Cotizaciones"
     },
     modulos);
     }
@@ -129,12 +136,13 @@ public class RegistroDependenciasPruebas
             [typeof(ProveedoresViewModel)] = "PRV",
             [typeof(DevolucionesViewModel)] = "DEV",
             [typeof(ReabastecimientoViewModel)] = "REA",
+            [typeof(CotizacionesViewModel)] = "COT",
         };
         using var proveedor = CrearProveedor();
 
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
 
-        Assert.Equal(11, modulos.Length);
+        Assert.Equal(12, modulos.Length);
         Assert.All(modulos, modulo =>
         {
             Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);

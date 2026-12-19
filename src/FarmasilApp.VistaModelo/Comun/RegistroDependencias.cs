@@ -7,6 +7,7 @@ using FarmasilApp.VistaModelo.DOC;
 using FarmasilApp.VistaModelo.Principal;
 using FarmasilApp.VistaModelo.PAG;
 using FarmasilApp.VistaModelo.PRV;
+using FarmasilApp.VistaModelo.COT;
 using FarmasilApp.VistaModelo.REA;
 using FarmasilApp.VistaModelo.RES;
 using FarmasilApp.VistaModelo.USR;
@@ -41,6 +42,7 @@ public static class RegistroDependencias
         servicios.AgregarModuloNavegable<ProveedoresViewModel>("PRV", "Proveedores", Rol.Administrador);
         servicios.AgregarModuloNavegable<DevolucionesViewModel>("DEV", "Devoluciones a proveedores", Rol.Administrador);
         servicios.AgregarModuloNavegable<ReabastecimientoViewModel>("REA", "Reabastecimiento", Rol.Administrador);
+        servicios.AgregarModuloNavegable<CotizacionesViewModel>("COT", "Cotizaciones", Rol.Administrador);
 
         return servicios;
     }

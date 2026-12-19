@@ -39,7 +39,8 @@ public class MainViewModelPruebas
         "Usuarios",
         "Proveedores",
         "Devoluciones a proveedores",
-        "Reabastecimiento"
+        "Reabastecimiento",
+        "Cotizaciones"
     };
 
     [Fact]
