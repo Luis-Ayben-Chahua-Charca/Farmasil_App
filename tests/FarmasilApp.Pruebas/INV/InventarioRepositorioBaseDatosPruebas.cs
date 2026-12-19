@@ -1,3 +1,4 @@
+using System.Globalization;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.INV;
@@ -5,7 +6,7 @@ using FarmasilApp.Pruebas.BaseDatos;
 
 namespace FarmasilApp.Pruebas.INV;
 
-/// <summary>ESP-0005, ESP-0007 y ESP-0008 contra SQL Server (DEC-113): dominios y baja condicional.</summary>
+/// <summary>ESP-0005 a ESP-0008 contra SQL Server (DEC-113): consulta, actualización, dominios y baja condicional.</summary>
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 public sealed class InventarioRepositorioBaseDatosPruebas
 {
@@ -107,12 +108,120 @@ public sealed class InventarioRepositorioBaseDatosPruebas
             ("@id", surtido.IdProducto)));
     }
 
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-006")]
+    public void ConsultarDevuelveLosDatosDelProductoConSuStockFisico()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        DatosIntegracion.CrearRemesa(surtido, 5);
+        DatosIntegracion.CrearRemesa(surtido, 3, DatosIntegracion.Hoy.AddDays(-1));
+        var sinRemesas = DatosIntegracion.CrearSurtido();
+
+        var producto = Assert.Single(Repositorio.Consultar(null, surtido.IdProveedor, null));
+
+        Assert.Equal(surtido.IdProducto, producto.IdProducto);
+        Assert.Equal(surtido.Precio, producto.PrecioVenta);
+        Assert.Equal("Disponible", producto.EstadoProducto);
+        // El stock físico cuenta también la remesa vencida (DEC-056).
+        Assert.Equal(8, producto.StockFisico);
+        Assert.Equal(0, Assert.Single(Repositorio.Consultar(null, sinRemesas.IdProveedor, null)).StockFisico);
+    }
+
+    [TheoryBaseDatos]
+    [InlineData("50%")]
+    [InlineData("a_b")]
+    [InlineData("[x]")]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-001")]
+    public void LaBusquedaPorNombreTomaLosComodinesComoTexto(string fragmento)
+    {
+        var proveedor = DatosIntegracion.CrearSurtido().IdProveedor;
+        var marca = BaseDatosIntegracion.Unico("m");
+        var buscado = Repositorio.Crear(Producto(proveedor, nombre: $"{marca} {fragmento} fin"));
+        // Coincidiría si '%', '_' o '[x]' actuaran como comodines.
+        Repositorio.Crear(Producto(proveedor, nombre: $"{marca} 50 mg acb x fin"));
+
+        var resultado = Repositorio.Consultar($"{marca} {fragmento}", null, null);
+
+        Assert.Equal(buscado, Assert.Single(resultado).IdProducto);
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-001")]
+    public void LaBusquedaAdmiteElCodigoYSeCombinaConLosFiltros()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var accion = BaseDatosIntegracion.Unico("accion");
+        var conAccion = Repositorio.Crear(Producto(surtido.IdProveedor, accion: accion));
+        var codigo = surtido.IdProducto.ToString(CultureInfo.InvariantCulture);
+
+        Assert.Contains(Repositorio.Consultar(codigo, null, null), p => p.IdProducto == surtido.IdProducto);
+        Assert.Equal(conAccion, Assert.Single(Repositorio.Consultar(null, null, accion)).IdProducto);
+        Assert.Equal(2, Repositorio.Consultar(null, surtido.IdProveedor, null).Count);
+        Assert.Empty(Repositorio.Consultar(codigo, null, accion));
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-006")]
+    public void LasListasDelFiltroNoRepitenValoresNiOfrecenAccionesEnBlanco()
+    {
+        var proveedor = DatosIntegracion.CrearSurtido().IdProveedor;
+        var accion = BaseDatosIntegracion.Unico("accion");
+        Repositorio.Crear(Producto(proveedor, accion: accion));
+        Repositorio.Crear(Producto(proveedor, accion: accion));
+        Repositorio.Crear(Producto(proveedor, accion: "   "));
+
+        var acciones = Repositorio.ObtenerAccionesTerapeuticas();
+
+        Assert.Single(acciones, a => a == accion);
+        Assert.DoesNotContain(acciones, string.IsNullOrWhiteSpace);
+        Assert.Single(Repositorio.ObtenerProveedores(), p => p == proveedor);
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarCambiaLaFichaSinTocarElCodigoNiElEstado()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var otroProveedor = DatosIntegracion.CrearSurtido().IdProveedor;
+        var cambios = Producto(otroProveedor, precio: 7.25m, stockMinimo: 4);
+
+        Repositorio.Actualizar(surtido.IdProducto, cambios);
+
+        var producto = Assert.Single(
+            Repositorio.Consultar(null, otroProveedor, null), p => p.IdProducto == surtido.IdProducto);
+        Assert.Equal(cambios.Nombre, producto.Nombre);
+        Assert.Equal(cambios.AccionTerapeutica, producto.AccionTerapeutica);
+        Assert.Equal(7.25m, producto.PrecioVenta);
+        Assert.Equal(4, producto.StockMinimo);
+        Assert.Equal("Disponible", producto.EstadoProducto);
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarUnProductoQueNoExisteFalla()
+    {
+        var proveedor = DatosIntegracion.CrearSurtido().IdProveedor;
+
+        Assert.Throws<InvalidOperationException>(() => Repositorio.Actualizar(int.MaxValue, Producto(proveedor)));
+    }
+
     private static InventarioRepositorio Repositorio => new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena));
 
-    private static ProductoEscritura Producto(int idProveedor, decimal precio = 1m, int stockMinimo = 0) => new()
+    private static ProductoEscritura Producto(
+        int idProveedor,
+        decimal precio = 1m,
+        int stockMinimo = 0,
+        string? nombre = null,
+        string accion = "Prueba") => new()
     {
-        Nombre = BaseDatosIntegracion.Unico("Producto"),
-        AccionTerapeutica = "Prueba",
+        Nombre = nombre ?? BaseDatosIntegracion.Unico("Producto"),
+        AccionTerapeutica = accion,
         PrecioVenta = precio,
         IdProveedor = idProveedor,
         StockMinimo = stockMinimo,
