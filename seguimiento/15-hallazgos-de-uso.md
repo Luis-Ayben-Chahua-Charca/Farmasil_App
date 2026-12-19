@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 19.00 |
+| Versión | 20.00 |
 | Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -29,6 +29,7 @@
 | 17.00 | 18/12/2026 | Issue #111: se registra HAL-064, visto al comprobar la actualización de una venta. |
 | 18.00 | 18/12/2026 | Issue #272: se cierra como Corregido HAL-064; el filtro «Acción terapéutica» de Ventas muestra «Todas» al abrir. |
 | 19.00 | 19/12/2026 | Issue #112: se registra HAL-065; HAL-064 sigue ocurriendo en la aplicación después del #272. |
+| 20.00 | 19/12/2026 | Issue #279: se cierra como Corregido HAL-065; el filtro «Acción terapéutica» de Ventas muestra «Todas», comprobado en la aplicación. |
 
 ## 1. Para qué existe
 
@@ -72,7 +73,6 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-065 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) sigue vacío en lugar de mostrar «Todas»: la corrección de HAL-064 (#272) pasa sus pruebas, pero no funciona en la aplicación. El catálogo se muestra completo: solo falta el texto. Si `VentaViewModel.CargarAccionesTerapeuticas` conserva «Todas» en la lista y quita solo las demás opciones, en lugar de vaciarla, el combo la muestra; se comprobó con un cambio temporal. Las pruebas imitan al combo y no reproducen lo que hace el de WPF. | VEN | Defecto | Baja | Nuevo | 19/12/2026 | HAL-064; los filtros de los demás módulos se revisaron y muestran su opción | |
 
 ## 5. Hallazgos cerrados
 
@@ -142,6 +142,7 @@ No sustituye a otros documentos:
 | HAL-062 | DEV: el filtro de proveedor solo ofrecía proveedores activos, así que las órdenes de un proveedor dado de baja no se podían buscar por proveedor. Confirma AUD-PAN-037, en el código (`DevolucionesViewModel.cs:280-291`). Encontrado en el #217. | Corregido | 11/12/2026 | PR #240 (#217); comprobado en la aplicación con ORD-2026-002 |
 | HAL-063 | En la tarjeta de Ventas `VEN-CRD-PRODUCTO` el precio se lee «S/  2.50», con dos espacios: el texto «S/ » y el monto van en dos `Run` separados por un salto de línea, que añade otro espacio. DEC-101 fija «S/ 0.00», como ya muestra el total de la venta. | Corregido | 17/12/2026 | PR del #253; un solo `Run` con el formato `Moneda` (DEC-101) |
 | HAL-064 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) se ve vacío en lugar de mostrar «Todas». El filtro funciona: solo falta el texto. `VentaViewModel.InicializarAsync` vacía la lista de opciones, el combo pierde su selección y, como el valor no cambió, nadie le avisa. | Corregido | 18/12/2026 | PR del #272; la VistaModelo avisa la selección después de cargar las opciones y conserva la acción elegida, o «Todas» si ya no figura |
+| HAL-065 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) sigue vacío en lugar de mostrar «Todas»: la corrección de HAL-064 (#272) pasa sus pruebas, pero no funciona en la aplicación. El catálogo se muestra completo: solo falta el texto. Si `VentaViewModel.CargarAccionesTerapeuticas` conserva «Todas» en la lista y quita solo las demás opciones, en lugar de vaciarla, el combo la muestra; se comprobó con un cambio temporal. Las pruebas imitan al combo y no reproducen lo que hace el de WPF. | Corregido | 19/12/2026 | PR del #279, junto con el #112; la recarga conserva las opciones de la lista en lugar de vaciarla, y se comprobó en la aplicación |
 
 ## 6. Origen de los hallazgos de esta versión
 
