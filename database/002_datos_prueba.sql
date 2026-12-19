@@ -259,25 +259,28 @@ VALUES
 
 INSERT INTO dbo.TBL_REPORTES_VENTAS
     (tipo_reporte, formato, fecha_inicio, fecha_fin,
-     total_recaudado, fecha_generacion, ruta_archivo)
+     total_recaudado, fecha_generacion, ruta_archivo, id_producto)
 VALUES
 (
-    N'Ventas Diarias',
+    N'Consolidado general',
     N'PDF',
     DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
     DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
     5.00,
     DATEADD(DAY, -9, CAST(GETDATE() AS DATETIME2(0))),
-    N'reportes/ventas-diarias-prueba.pdf'
+    N'reportes/ventas-diarias-prueba.pdf',
+    NULL
 ),
 (
-    N'Ventas Mensuales',
-    N'Excel',
+    N'Ventas por medicamento',
+    N'PDF',
     DATEADD(MONTH, -1, CAST(GETDATE() AS DATE)),
     CAST(GETDATE() AS DATE),
     7.50,
     CAST(GETDATE() AS DATETIME2(0)),
-    N'reportes/ventas-mensuales-prueba.xlsx'
+    N'reportes/ventas-mensuales-prueba.pdf',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Paracetamol 500 mg')
 );
 
 ------------------------------------------------------------
