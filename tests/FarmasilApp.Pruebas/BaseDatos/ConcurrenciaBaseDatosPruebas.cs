@@ -444,6 +444,51 @@ public sealed class ConcurrenciaBaseDatosPruebas
         (int)BaseDatosIntegracion.Escalar(
             "SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WHERE numero_lote = @numero;", ("@numero", numeroLote))!;
 
+    // =============================
+    // Comprobante de una venta contra el cambio de otra (DEC-126)
+    // =============================
+
+    /// <summary>
+    /// La eliminación ya leyó los comprobantes de su venta y no confirmó. Sin índice por venta, habría reservado toda la
+    /// tabla. Entre las dos ventas hay una tercera con comprobante: la lectura reserva también la clave siguiente.
+    /// </summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0004")]
+    [Trait("Especificacion", "ESP-0009")]
+    public void EmitirUnComprobanteNoEsperaALaEliminacionDeOtraVenta()
+    {
+        var surtido = CrearSurtido();
+        var remesa = CrearRemesa(surtido, 6);
+        using var caja = new PuestoDeTrabajo();
+        var eliminada = Vender();
+        var intermedia = Vender();
+        var otra = Vender();
+        Emitir(intermedia);
+        Task<Exception?>? emision = null;
+        var termino = false;
+        using var oficina = new PuestoDeTrabajo(new LotesObservados
+        {
+            DespuesDeRestituir = _ =>
+            {
+                emision = EnOtroHilo(() => Emitir(otra));
+                termino = emision.Wait(Limite / 4);
+            },
+        });
+
+        oficina.Ventas.EliminarVenta(
+            oficina.Ventas.ConsultarVentas(Hoy, surtido.IdProducto).Single(venta => venta.IdVenta == eliminada));
+
+        Assert.NotNull(emision);
+        Assert.True(emision.Wait(Limite), "La emisión no terminó.");
+        Assert.Null(emision.Result);
+        Assert.True(termino, "La emisión esperó a la eliminación de otra venta.");
+
+        int Vender() => caja.Ventas.RegistrarVenta(Carrito(caja, surtido, (remesa, 2)), Efectivo);
+
+        void Emitir(int idVenta) => caja.RepositorioComprobantes.Registrar(
+            BaseDatosIntegracion.Unico("B")[..20], "Boleta", Hoy.ToDateTime(TimeOnly.MinValue), idVenta);
+    }
+
     /// <summary>
     /// Un puesto que, en su primer descuento, espera a que el otro también tenga insertado su detalle, y después retiene
     /// la remesa un momento para que el otro la pida mientras tanto.
