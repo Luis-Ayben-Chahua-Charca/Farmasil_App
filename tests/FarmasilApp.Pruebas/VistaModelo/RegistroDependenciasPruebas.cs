@@ -1,8 +1,11 @@
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.COT;
+using FarmasilApp.Modelo.REP;
 using FarmasilApp.Pruebas.COT;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.VistaModelo.COT;
+using FarmasilApp.VistaModelo.REP;
 using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Pruebas.ALV;
 using FarmasilApp.Modelo.INV;
@@ -56,6 +59,10 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IUltimaGeneracion, UltimaGeneracionFalsa>();
         servicios.AddSingleton<ICotizacionesRepositorio, EscenarioCotizaciones>();
         servicios.AddSingleton<IArchivoCotizaciones, EscenarioCotizaciones>();
+        servicios.AddSingleton<IReportesRepositorio, EscenarioReportes>();
+        servicios.AddSingleton<IArchivoReportes, EscenarioReportes>();
+        servicios.AddSingleton<IEscritorReporte, EscenarioReportes>();
+        servicios.AddSingleton<IAperturaArchivos, AperturaArchivosFalsa>();
 
         // Repositorio falso del módulo DOC.
         servicios.AddSingleton<IComprobanteRepositorio, ComprobanteRepositorioFalso>();
@@ -89,6 +96,7 @@ public class RegistroDependenciasPruebas
         Assert.NotNull(proveedor.GetRequiredService<UsuariosViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<ReabastecimientoViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<CotizacionesViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<ReportesViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<VentaViewModel>());
     }
 
@@ -109,6 +117,7 @@ public class RegistroDependenciasPruebas
     "Alertas de vencimiento",
     "Métodos de pago",
     "Restricciones de venta",
+    "Reportes de ventas",
     "Usuarios",
     "Proveedores",
     "Devoluciones a proveedores",
@@ -132,6 +141,7 @@ public class RegistroDependenciasPruebas
             [typeof(AlertasViewModel)] = "ALV",
             [typeof(MetodosPagoViewModel)] = "PAG",
             [typeof(RestriccionesViewModel)] = "RES",
+            [typeof(ReportesViewModel)] = "REP",
             [typeof(UsuariosViewModel)] = "USR",
             [typeof(ProveedoresViewModel)] = "PRV",
             [typeof(DevolucionesViewModel)] = "DEV",
@@ -142,7 +152,7 @@ public class RegistroDependenciasPruebas
 
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
 
-        Assert.Equal(12, modulos.Length);
+        Assert.Equal(13, modulos.Length);
         Assert.All(modulos, modulo =>
         {
             Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);

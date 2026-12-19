@@ -226,9 +226,20 @@ CREATE TABLE dbo.TBL_REPORTES_VENTAS
     total_recaudado DECIMAL(10,2) NOT NULL,
     fecha_generacion DATETIME2(0) NOT NULL,
     ruta_archivo NVARCHAR(255) NOT NULL,
+    id_producto INT NULL,
 
     CONSTRAINT PK_TBL_REPORTES_VENTAS
         PRIMARY KEY (id_reporte),
+
+    CONSTRAINT CK_TBL_REPORTES_VENTAS_tipo_reporte
+        CHECK (tipo_reporte IN ('Consolidado general', 'Ventas por medicamento')),
+
+    -- Medicamento del filtro, sin clave foranea: la tabla es un indice de archivos (DEC-001, DEC-124).
+    CONSTRAINT CK_TBL_REPORTES_VENTAS_id_producto
+        CHECK (
+            (tipo_reporte = 'Consolidado general' AND id_producto IS NULL)
+            OR (tipo_reporte = 'Ventas por medicamento' AND id_producto IS NOT NULL)
+        ),
 
     CONSTRAINT CK_TBL_REPORTES_VENTAS_formato
         CHECK (formato IN ('PDF', 'Excel', 'HTML')),

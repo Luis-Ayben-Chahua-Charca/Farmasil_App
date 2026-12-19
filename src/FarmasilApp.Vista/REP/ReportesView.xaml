@@ -1,0 +1,275 @@
+<UserControl x:Class="FarmasilApp.Vista.REP.ReportesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
+             xmlns:rep="clr-namespace:FarmasilApp.Vista.REP"
+             MinWidth="760"
+             MinHeight="560"
+             comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
+
+        <Style x:Key="EstiloRotuloCifra" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="#5F6670"/>
+        </Style>
+        <Style x:Key="EstiloCifra" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="EstiloTextoDerecha" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Reportes de ventas" FontSize="24" FontWeight="Bold" Margin="0,0,0,8"/>
+
+        <TabControl Grid.Row="1" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
+            <TabItem Header="Resumen de ventas" AutomationProperties.AutomationId="REP-PNL-RESUMEN-VENTAS">
+                <Grid Margin="10,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*" MinHeight="140"/>
+                        <RowDefinition Height="*" MinHeight="140"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="{Binding ReporteEnEdicion}"
+                               Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
+                               FontWeight="Bold" Foreground="{StaticResource PincelMarca}" Margin="0,0,0,8"/>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="125"/>
+                            <ColumnDefinition Width="125"/>
+                            <ColumnDefinition Width="1.6*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="Período"/>
+                            <ComboBox AutomationProperties.AutomationId="REP-CMB-PERIODO"
+                                      ItemsSource="{Binding Periodos}"
+                                      DisplayMemberPath="Nombre"
+                                      SelectedValuePath="Valor"
+                                      SelectedValue="{Binding Periodo}"
+                                      Height="32" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="Desde"/>
+                            <DatePicker AutomationProperties.AutomationId="REP-FEC-FECHA-INICIO"
+                                        SelectedDate="{Binding FechaInicio}"
+                                        IsEnabled="{Binding FechasEditables}"
+                                        Height="32" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                            <TextBlock Text="Hasta"/>
+                            <DatePicker AutomationProperties.AutomationId="REP-FEC-FECHA-FIN"
+                                        SelectedDate="{Binding FechaFin}"
+                                        IsEnabled="{Binding FechasEditables}"
+                                        Height="32" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3">
+                            <TextBlock Text="Medicamento"/>
+                            <ComboBox AutomationProperties.AutomationId="REP-CMB-FILTRO-MEDICAMENTO"
+                                      ItemsSource="{Binding MedicamentosFiltro}"
+                                      DisplayMemberPath="Nombre"
+                                      SelectedValuePath="Id"
+                                      SelectedValue="{Binding IdMedicamento}"
+                                      IsEnabled="{Binding MedicamentoEditable}"
+                                      Height="32" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+                        <Button AutomationProperties.AutomationId="REP-BTN-GENERAR-REPORTE"
+                                Content="Exportar PDF" Command="{Binding ExportarCommand}"
+                                Visibility="{Binding MedicamentoEditable, Converter={StaticResource BooleanAVisibilidad}}"
+                                Margin="0,0,8,0" Padding="12,5"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-CONFIRMAR-ACTUALIZACION"
+                                Content="Guardar cambios" Command="{Binding GuardarCambiosCommand}"
+                                Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
+                                Margin="0,0,8,0" Padding="12,5"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-LIMPIAR-REPORTE"
+                                Content="Limpiar" Command="{Binding LimpiarCommand}"
+                                Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
+                                Margin="0,0,8,0" Padding="12,5"/>
+                        <CheckBox AutomationProperties.AutomationId="REP-CHK-INCLUIR-PERSONAL"
+                                  Content="Incluir en el PDF las ventas por personal"
+                                  IsChecked="{Binding IncluirPersonal}"
+                                  VerticalAlignment="Center" Margin="4,0,16,0"/>
+                        <TextBlock Text="{Binding Mensaje}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </WrapPanel>
+
+                    <UniformGrid Grid.Row="3" Columns="3" Margin="0,6,0,6">
+                        <StackPanel>
+                            <TextBlock Text="Ventas" Style="{StaticResource EstiloRotuloCifra}"/>
+                            <TextBlock AutomationProperties.AutomationId="REP-LBL-CANTIDAD-VENTAS"
+                                       Text="{Binding CantidadVentas}" Style="{StaticResource EstiloCifra}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Unidades vendidas" Style="{StaticResource EstiloRotuloCifra}"/>
+                            <TextBlock AutomationProperties.AutomationId="REP-LBL-UNIDADES-VENDIDAS"
+                                       Text="{Binding UnidadesVendidas}" Style="{StaticResource EstiloCifra}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Total vendido" Style="{StaticResource EstiloRotuloCifra}"/>
+                            <TextBlock AutomationProperties.AutomationId="REP-LBL-TOTAL-VENDIDO"
+                                       Text="{Binding TotalVendido}" Style="{StaticResource EstiloCifra}"/>
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <DockPanel Grid.Row="4" Margin="0,0,0,6">
+                        <TextBlock DockPanel.Dock="Top" Text="Dinero vendido en el período" FontWeight="Bold" Margin="0,0,0,4"/>
+                        <rep:GraficoLineas AutomationProperties.AutomationId="REP-GRF-VENTAS-PERIODO"
+                                           AutomationProperties.Name="Dinero vendido en el período"
+                                           Puntos="{Binding Puntos}"/>
+                    </DockPanel>
+
+                    <Grid Grid.Row="5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Ventas por personal" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="145"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <rep:GraficoCircular AutomationProperties.AutomationId="REP-GRF-VENTAS-PERSONAL"
+                                                     AutomationProperties.Name="Ventas por personal"
+                                                     Sectores="{Binding Sectores}"/>
+                                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="10,0,0,0">
+                                    <ItemsControl ItemsSource="{Binding Sectores}" VerticalAlignment="Center" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,0,0,8" Background="Transparent">
+                                                    <DockPanel.ToolTip>
+                                                        <ItemsControl ItemsSource="{Binding MasVendidos}"/>
+                                                    </DockPanel.ToolTip>
+                                                    <Border Width="12" Height="12" CornerRadius="3" Margin="0,2,8,0"
+                                                            VerticalAlignment="Top" Background="{Binding Color}"/>
+                                                    <StackPanel>
+                                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="Bold"/>
+                                                            <Run Text="{Binding Porcentaje, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Detalle}" Foreground="#5F6670"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </DockPanel>
+
+                        <DockPanel Grid.Column="2">
+                            <TextBlock DockPanel.Dock="Top" Text="Medicamentos vendidos" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <DataGrid AutomationProperties.AutomationId="REP-TBL-DETALLE-REPORTE"
+                                      ItemsSource="{Binding Detalle}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      SelectionMode="Single"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Medicamento" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Unidades" Binding="{Binding Unidades}" Width="75"
+                                                        ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                                    <DataGridTextColumn Header="Total vendido"
+                                                        Binding="{Binding Total, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
+                                                        Width="100" ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Reportes guardados" AutomationProperties.AutomationId="REP-PNL-REPORTES-GUARDADOS">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" AutomationProperties.AutomationId="REP-BTN-LEER-REPORTE"
+                                Content="Buscar" Command="{Binding LeerReportesCommand}"
+                                IsDefault="True" Margin="10,0,0,0" Padding="16,5"/>
+                        <TextBlock DockPanel.Dock="Left" Text="Número o tipo" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <comun:BusquedaComun AutomationProperties.AutomationId="REP-SRH-REPORTE"
+                                             Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource EstiloBusquedaComun}"/>
+                    </DockPanel>
+
+                    <TextBlock Grid.Row="1" Text="{Binding MensajeReportes}" Margin="0,6" TextWrapping="Wrap"/>
+
+                    <DataGrid Grid.Row="2"
+                              AutomationProperties.AutomationId="REP-TBL-REPORTES"
+                              ItemsSource="{Binding Reportes}"
+                              SelectedItem="{Binding Seleccionado, Mode=TwoWay}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              MinHeight="120">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="N.º" Binding="{Binding IdReporte}" Width="45"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="1.1*"/>
+                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Desde"
+                                                Binding="{Binding FechaInicio, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                                                Width="82"/>
+                            <DataGridTextColumn Header="Hasta"
+                                                Binding="{Binding FechaFin, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                                                Width="82"/>
+                            <DataGridTextColumn Header="Formato" Binding="{Binding Formato}" Width="62"/>
+                            <DataGridTextColumn Header="Total vendido"
+                                                Binding="{Binding TotalRecaudado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
+                                                Width="95" ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                            <DataGridTextColumn Header="Generado"
+                                                Binding="{Binding FechaGeneracion, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
+                                                Width="115"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <WrapPanel Grid.Row="3">
+                        <Button AutomationProperties.AutomationId="REP-BTN-ABRIR-REPORTE"
+                                Content="Abrir" Command="{Binding AbrirCommand}"
+                                Margin="0,8,8,0" Padding="12,5"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-ACTUALIZAR-REPORTE"
+                                Content="Modificar" Command="{Binding ModificarCommand}"
+                                Margin="0,8,8,0" Padding="12,5"
+                                ToolTip="{Binding MotivoCambiarReporte}"
+                                ToolTipService.ShowOnDisabled="True"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-ELIMINAR-REPORTE"
+                                Content="Eliminar" Command="{Binding EliminarCommand}"
+                                Margin="0,8,8,0" Padding="12,5"
+                                ToolTip="{Binding MotivoCambiarReporte}"
+                                ToolTipService.ShowOnDisabled="True"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

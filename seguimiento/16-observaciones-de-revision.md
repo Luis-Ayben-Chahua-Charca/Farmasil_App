@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 26.00 |
+| Versión | 27.00 |
 | Fecha | 18/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -36,6 +36,7 @@
 | 24.00 | 18/12/2026 | Issue #263: se agregan OBS-053 a OBS-055, encontradas al preparar las pruebas contra SQL Server y corregidas en el mismo PR (DEC-117 y ESP-0027). |
 | 25.00 | 18/12/2026 | Issue #274: se agregan OBS-056, el interbloqueo al leer ventas mientras se guarda otra, corregida en el mismo PR (DEC-119), y OBS-057, el caso raro que queda en las lecturas de órdenes pendientes. |
 | 26.00 | 18/12/2026 | Issue #119: OBS-021, OBS-022 y OBS-040 se cierran como Corregido. |
+| 27.00 | 19/12/2026 | Issue #118: OBS-024 y OBS-049 se cierran como Corregido. |
 
 ## 1. Para qué existe
 
@@ -87,7 +88,6 @@ No sustituye a otros documentos:
 | OBS-016 | La guía de nomenclatura no define identificador para tres controles de la pantalla de DOC: «Limpiar filtros» de las ventas, el código de venta de la ficha y la tabla de detalle de la previsualización. En el #189 se quitaron los identificadores inventados; si esos controles deben tener ID, hay que registrarlos en la guía (DEC-060). | DOC | Documento | Baja | En issue | #189 | DEC-060, DEC-077 | #255 |
 | OBS-017 | Las ocho pruebas nuevas de DOC del PR #199 carecen de `Trait("Tecnica", ...)`; las dos de previsualización/PDF usan el ID de un control como `Especificacion` en vez de ESP-0009. La omisión dificulta filtrar la cobertura exigida por DEC-070, aunque las pruebas se ejecutan y pasan. | DOC | Calidad | Baja | En issue | #199 | DEC-070, ESP-0009, ESP-0011, ESP-0012 | #257 |
 | OBS-020 | La prueba `ElAvisoSeRecibeDesdeElEventoYPermiteNavegarALaConsulta` publica desde el contexto del propio test y no comprueba la rama `SynchronizationContext.Post`. Falta un caso con contexto emisor distinto que verifique que los cambios de propiedades ocurran al procesar la cola de interfaz; el código actual sí deriva el aviso al contexto configurado. | ALV, GEN | Cobertura | Baja | En issue | #200 | RNF-0010, DEC-021 | #257 |
-| OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | REP | Documento | Baja | En issue | #205 | ESP-0022, #108, #118, plan 09 | #118 |
 | OBS-026 | Las tres pruebas nuevas de RegistroDevolucionesSqlPruebas y AgregarPersistenciaRegistraDevolucionesRepositorio carecen de Trait de Especificacion y Tecnica (cuatro métodos, cinco casos). Se ejecutan y pasan, pero no pueden filtrarse por la trazabilidad exigida desde #79; no se pide etiquetar las pruebas antiguas modificadas. | DEV | Calidad | Baja | En issue | #206 | DEC-070, plan 09, #105 | #257 |
 | OBS-028 | VP-07_OrdenDevolucion.puml todavía indica actualizar DEV-TBL-ORDENES-DEVOLUCION (línea 148), identificador retirado por DEC-083 en favor de DEV-PNL-ORDENES. Es preexistente al PR #206 y su XAML sí usa el panel correcto; alinear la fuente y regenerar su PNG en el issue de seguimiento. No bloquea la implementación. | DEV | Documento | Baja | En issue | #206 | DEC-083, ESP-0026, VP-07, #96 | #256 |
 | OBS-029 | ACD-03_MatrizAccesoRepositorio.puml no refleja la lectura H5 de DEC-087: la fila de Lotes muestra `TBL_PRODUCTOS` solo como «R IInvent.», sin la lectura de solo lectura que Lotes hace en su Persistencia, y la leyenda todavía dice que H5 «se eliminó», en referencia a la lectura de Devoluciones que retiró DEC-057. AFD-04 ya muestra la lectura vigente. Alinear la celda y la leyenda y regenerar el PNG. No bloquea: el código sigue DEC-087. | GEN | Documento | Baja | En issue | — (revisión de diagramas) | DEC-055, DEC-057, DEC-087, ACD-03, AFD-04 | #256 |
@@ -101,7 +101,6 @@ No sustituye a otros documentos:
 | OBS-045 | El esquema nombra los valores por defecto `DF_<tabla>_<columna>`, y la revisión del #156 dijo que esa convención se añadiría al diccionario. El diccionario no recoge ninguna convención de nombres de restricciones (`PK_`, `FK_`, `CK_`, `UX_`, `IX_`, `DF_`). | GEN (BD) | Documento | Baja | En issue | #156 | `modelo/05-diccionario-datos.md`, `database/001_esquema.sql` | #256 |
 | OBS-047 | Las 6 pruebas de `InventarioSimuladoPruebas` no llevan `Trait` de ESP-0006, que el #166 dejó «pendientes de etiquetar». `InventarioSimulado` no se usa en producción, como los simulados de OBS-009: puede bastar con retirarlo junto con sus pruebas. | INV | Calidad | Baja | En issue | #166 | DEC-070, OBS-009 | #112 |
 | OBS-048 | `riesgos/10-gestion-riesgos.md` (línea 111) todavía cita `ART-MKP-DOC-0002` como artefacto de un riesgo vigente, aunque DEC-077 dejó DOC en `ART-MKP-DOC-0001`. El #148 dejó estas citas para los issues por módulo; en ILA y ESP solo quedan en notas de versión. | DOC | Documento | Baja | En issue | #148 | DEC-043, DEC-077 | #256 |
-| OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | REP, USR | Defecto latente | Media | En issue | #165 | DEC-059, DEC-069, #118 | #118 |
 | OBS-050 | ESP-0001 sigue en estado *Pendiente* porque el #164 lo ató a exportar el PNG de `ART-MKP-VEN-0001`. El PNG es del 22/09/2026 y el HTML se cambió el 13/11/2026. Hay que exportar el PNG o desligar el estado de la exportación (DEC-054). | VEN | Documento | Baja | En issue | #164 | ESP-0001, DEC-054, DEC-067, #99 | #255 |
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
 
@@ -141,6 +140,8 @@ No sustituye a otros documentos:
 | OBS-021 | El PR #201 marca ILA/ESP-0045 a 0048 como `Concluido`, pero las cuatro filas del módulo 12 en la matriz 04 siguen `Pendiente`. Tras resolver los bloqueos de alcance, alinear el estado documental de ambos artefactos; esta diferencia de seguimiento no demuestra que la implementación esté terminada. | Corregido | 18/12/2026 | PR del #119: la matriz 04 marca ESP-0045 a 0048 como Concluido |
 | OBS-022 | El plan 09 de REA enumera filtros de prioridad y origen, pero no la búsqueda parcial por nombre ni la cantidad sugerida calculada y de solo lectura que incorpora el PR #201. Alinear los casos documentales con el contrato que se implementará en #119; el PR actual no cambia código ejecutable. | Corregido | 18/12/2026 | PR del #119: plan 09 v22.00 |
 | OBS-040 | `ItemReabastecimientoDto` del código (y `ReabastecimientoSimulado`) todavía no tiene `CantidadSugerida`, que DEC-091 agrega al contrato. Se incorpora al implementar REA real o COT. | Corregido | 18/12/2026 | PR del #119: `CantidadSugerida` en el contrato, calculada con `ReglaReabastecimiento` |
+| OBS-024 | ILA/ESP-0022 incorporan búsqueda opcional por identificador o tipo de reporte, pero el módulo REP del plan 09 conserva solo el listado y apertura sin casos de esos filtros. Alinear los casos documentales antes de automatizar la consulta; no bloquea la adecuación porque el contrato de búsqueda sí está descrito y la implementación corresponde a #118. | Corregido | 19/12/2026 | PR del #118: plan 09 v24.00 |
+| OBS-049 | Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, ESP-0023, DEC-059), y `ISesion` solo expone la sesión actual. El #165 lo dejó escrito como pendiente en `Insumo_Matriz_Interfaces_ArquitecturaGenerica_v2.md` (línea 176), pero el issue de REP no lo menciona. | Corregido | 19/12/2026 | PR del #118: `IUsuarios.NombresDeUsuario` (DEC-123) |
 
 ## 6. Origen de las observaciones de esta versión
 

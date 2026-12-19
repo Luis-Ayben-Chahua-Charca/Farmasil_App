@@ -18,6 +18,8 @@
                     xmlns:vistaCot="clr-namespace:FarmasilApp.Vista.COT"
                     xmlns:vmRea="clr-namespace:FarmasilApp.VistaModelo.REA;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaRea="clr-namespace:FarmasilApp.Vista.REA"
+                    xmlns:vmRep="clr-namespace:FarmasilApp.VistaModelo.REP;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaRep="clr-namespace:FarmasilApp.Vista.REP"
                     xmlns:vmRes="clr-namespace:FarmasilApp.VistaModelo.RES;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaRes="clr-namespace:FarmasilApp.Vista.RES"
                     xmlns:vmUsr="clr-namespace:FarmasilApp.VistaModelo.USR;assembly=FarmasilApp.VistaModelo"
@@ -75,6 +77,11 @@
     <!-- Venta: carrito con contratos simulados (ESP-0001, Issue #89). -->
     <DataTemplate DataType="{x:Type vmVen:VentaViewModel}">
         <vistaVen:VentaView />
+    </DataTemplate>
+
+    <!-- Reportes de ventas: resumen, exportación a PDF y reportes guardados (ESP-0021 a ESP-0024). -->
+    <DataTemplate DataType="{x:Type vmRep:ReportesViewModel}">
+        <vistaRep:ReportesView />
     </DataTemplate>
 
     <!-- Inicio de sesión: pantalla mínima sin mockup (RNF-0006, condición 1; DEC-080). -->

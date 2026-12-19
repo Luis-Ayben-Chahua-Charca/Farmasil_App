@@ -20,4 +20,6 @@ public sealed class VentasContrato : IVentas
     public IReadOnlyList<VentaDto> ConsultarVentas(FiltroVentas filtro) => _lectura.Consultar(filtro);
 
     public VentaDto? ObtenerVenta(int idVenta) => _lectura.Obtener(idVenta);
+
+    public IReadOnlyList<MedicamentoConVentasDto> MedicamentosConVentas() => _lectura.MedicamentosConVentas();
 }

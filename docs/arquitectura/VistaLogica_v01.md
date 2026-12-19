@@ -48,7 +48,7 @@ Las composiciones son dos: `Venta`–`DetalleVenta` y `OrdenDevolucion`–`Detal
 
 - **Generalización.** `RegistroDesactivable` reúne el estado Activo/Inactivo y la operación `desactivar()` que comparten `Usuario`, `MetodoPago`, `Proveedor` y `RestriccionVenta` (ESP-0020, ESP-0032, ESP-0036, ESP-0040). `ProcesoProgramado` generaliza los dos procesos de RNF-0010: `EvaluacionVencimientos` (al iniciar y cada 24 horas) y `GeneracionListaReabastecimiento` (cada 15 días).
 - **Realización.** `Venta`, `OrdenDevolucion` y `CotizacionProveedor` realizan `IAuditable`, que registra al usuario autor. La autoría queda así en una sola relación con `Usuario`, en lugar de tres asociaciones de negocio.
-- **Estereotipos.** «entity» para clases persistentes, «service» para procesos sin estado persistente, «enumeration» para los doce dominios cerrados del diccionario y, en el diagrama de dominio, «desactivable» y «auditable» como referencia a VL-03. `tipoReporte` queda como texto porque su dominio está pendiente con la dueña (PEN-001).
+- **Estereotipos.** «entity» para clases persistentes, «service» para procesos sin estado persistente, «enumeration» para los doce dominios cerrados del diccionario y, en el diagrama de dominio, «desactivable» y «auditable» como referencia a VL-03. `tipoReporte` queda como texto: sus dos valores los fija el sistema según el filtro y son provisionales hasta que la dueña los confirme (PEN-001, DEC-124).
 - **Restricciones.** Se escriben entre llaves junto a la clase. Por ejemplo, en `Lote`: `{stockActual >= 0}`, `{unique (medicamento, numeroLote)}` y `{desbloquear solo si no estaVencido(hoy)}`.
 
 ### 3.4 Modelo-Vista-Controlador (VL-04)

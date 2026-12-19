@@ -189,6 +189,16 @@ public class ConsultaVentasPruebas
         Assert.Equal("PAR-001", Assert.Single(venta.Detalle).NumeroLote);
     }
 
+    /// <summary>Reportes filtra y agrupa por medicamento con el contrato, sin usar Inventario (DEC-124).</summary>
+    [Fact]
+    public void ElContratoDaElMedicamentoDeCadaLineaYLosQueTienenVentas()
+    {
+        var contrato = new VentasContrato(RepositorioConVentas(), new LotesVentaFalso(new RelojFijo(Hoy)));
+
+        Assert.Equal(1, Assert.Single(contrato.ObtenerVenta(1)!.Detalle).IdProducto);
+        Assert.Equal(new[] { 3, 2, 1 }, contrato.MedicamentosConVentas().Select(medicamento => medicamento.IdProducto));
+    }
+
     [Fact]
     public void ElContratoFiltraPorIntervaloDeDiasYMedicamento()
     {

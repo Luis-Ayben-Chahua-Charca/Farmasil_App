@@ -1,5 +1,6 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.00)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.01)
+' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
 ' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0052, RNF-0006, RNF-0010.
 ' Tipos según la tabla de correspondencia del diccionario (C# / .NET 10 LTS, DEC-028).
 ' v02.00 (08/11/2026, auditorías de la base de datos, issue #63): stockActual sin valor inicial y
@@ -137,6 +138,7 @@ package "ReportesVentas (REP)" {
     - totalRecaudado : decimal
     - fechaGeneracion : DateTime
     - rutaArchivo : string
+    - idProducto : int [0..1]
     -- responsabilidades --
     Índice de reportes generados; sin
     referencias a otras entidades (log)
