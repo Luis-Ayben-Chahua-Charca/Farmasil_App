@@ -11,6 +11,7 @@ namespace FarmasilApp.Pruebas.BaseDatos;
 /// #111, contra SQL Server: actualizar (ESP-0003) y eliminar (ESP-0004) una venta cambian a la vez la venta y sus remesas,
 /// o no cambian nada, y no se cruzan con la emisión de un comprobante (DEC-118).
 /// </summary>
+[Collection(CrucesForzados.Nombre)]
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 public sealed class CambiosDeVentaBaseDatosPruebas
 {

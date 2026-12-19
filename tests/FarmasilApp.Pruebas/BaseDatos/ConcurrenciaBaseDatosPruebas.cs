@@ -11,6 +11,7 @@ namespace FarmasilApp.Pruebas.BaseDatos;
 /// #263, T-012 contra SQL Server: dos operaciones a la vez, cada una desde su <see cref="PuestoDeTrabajo"/>, con su
 /// conexión y su transacción. El cruce se fuerza en un punto concreto, para que el resultado no dependa de la suerte.
 /// </summary>
+[Collection(CrucesForzados.Nombre)]
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 [Trait("Tecnica", "T-012")]
 public sealed class ConcurrenciaBaseDatosPruebas
