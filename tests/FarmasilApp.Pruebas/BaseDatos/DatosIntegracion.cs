@@ -50,18 +50,20 @@ internal static class DatosIntegracion
         return new Surtido(idProveedor, idProducto, precio);
     }
 
-    public static int CrearRemesa(Surtido surtido, int stock) =>
+    /// <summary>Una remesa que vence en seis meses, si no se indica otra fecha.</summary>
+    public static int CrearRemesa(Surtido surtido, int stock, DateOnly? vencimiento = null, string estado = Disponible) =>
         (int)BaseDatosIntegracion.Escalar(
             """
             INSERT INTO dbo.TBL_LOTES
                 (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor)
             OUTPUT INSERTED.id_lote
-            VALUES (@producto, @numero, @vencimiento, @stock, N'Disponible', @ingreso, @proveedor);
+            VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor);
             """,
             ("@producto", surtido.IdProducto),
             ("@numero", BaseDatosIntegracion.Unico("INT")),
-            ("@vencimiento", Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue)),
+            ("@vencimiento", (vencimiento ?? Hoy.AddMonths(6)).ToDateTime(TimeOnly.MinValue)),
             ("@stock", stock),
+            ("@estado", estado),
             ("@ingreso", Hoy.AddMonths(-1).ToDateTime(TimeOnly.MinValue)),
             ("@proveedor", surtido.IdProveedor))!;
 

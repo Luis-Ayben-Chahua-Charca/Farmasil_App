@@ -193,11 +193,14 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
 
         Assert.Equal("Pendiente", EstadoOrden(idOrden));
         Assert.Equal((5, Bloqueada), Remesa(remesa));
+        var pendiente = Assert.Single(puesto.Servicio<IDevoluciones>().OrdenesPendientesDeRemesa(remesa));
+        Assert.Equal((idOrden, Hoy, 5), (pendiente.IdDevolucion, pendiente.FechaCreacion, pendiente.CantidadDevolver));
 
         Completar(puesto, idOrden, (remesa, 5));
 
         Assert.Equal("Completada", EstadoOrden(idOrden));
         Assert.Equal((0, Bloqueada), Remesa(remesa));
+        Assert.Empty(puesto.Servicio<IDevoluciones>().OrdenesPendientesDeRemesa(remesa));
     }
 
     [FactBaseDatos]
