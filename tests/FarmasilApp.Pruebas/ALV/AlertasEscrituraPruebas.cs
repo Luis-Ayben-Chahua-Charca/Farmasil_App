@@ -268,6 +268,24 @@ public sealed class AlertasEscrituraPruebas
         Servicio(r, lotes).VerificarEliminacion(1);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0014")]
+    [Trait("Tecnica", "T-001")]
+    public void ElCodigoDigemidAdmiteCienCaracteresYRechazaCientoUno()
+    {
+        var r = new RepositorioFalso();
+        var lotes = new LotesFalso();
+        lotes.Items.Add(Remesa(3, Hoy.AddDays(20)));
+        var servicio = Servicio(r, lotes);
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => servicio.Registrar(3, false, new string('x', 101)));
+        Assert.Equal(MensajesAlertas.CodigoDigemidLargo, error.Message);
+        Assert.Empty(r.Retiros);
+
+        servicio.Registrar(3, false, new string('x', 100));
+        Assert.Equal(100, Assert.Single(r.Retiros).AlertaDigemid!.Length);
+    }
+
     private static AlertasServicio Servicio(RepositorioFalso r, LotesFalso lotes,
         DevolucionesFalso? devoluciones = null, Rol rol = Rol.Administrador)
         => new(r, lotes, new SesionSimulada(rol), new RelojFijo(), devoluciones ?? new DevolucionesFalso());
