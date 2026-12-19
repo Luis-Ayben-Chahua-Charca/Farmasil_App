@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 23.00 |
-| Fecha | 18/12/2026 |
+| Versión | 24.00 |
+| Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 24.00.** Issue #118 (DEC-123, DEC-124, OBS-024): las filas de ESP-0021 a ESP-0024 siguen la consulta en pantalla con exportación a PDF. Se agregan los casos de los períodos, el filtro por medicamento, el gráfico, la búsqueda de reportes y las fallas al registrar, actualizar o eliminar. El número de casos pasa a 292.
 
 > **Versión 23.00.** Issue #117 (DEC-121): en ESP-0049 a ESP-0052 se agregan los casos del proveedor dado de baja: comparativa y exportación, historial, y corrección o eliminación de sus cotizaciones. Con DEC-122 (pestañas), se agregan en ESP-0050 y ESP-0051 los casos de la ficha separada del historial. El número de casos pasa a 282.
 
@@ -228,22 +230,32 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
-| ESP-0021 | Generación de reportes de ventas (Crear) | Camino básico: seleccionar tipo, formato e intervalo, consolidar y registrar el reporte. | T-002 |
-|  |  | Valores límite sobre el intervalo: inicio igual al fin, inicio posterior al fin, intervalo sin ventas e intervalo de un año. | T-001 |
-|  |  | Verificar que el reporte incluya el usuario responsable de cada venta, resolviendo la unión con la tabla de usuarios. | T-006 |
+| ESP-0021 | Generación de reportes de ventas (Crear) | Camino básico: elegir el período y exportar el PDF; verificar el archivo, su registro y que se abra. | T-002 |
+|  |  | Consultar el resumen con cualquier filtro y verificar que no se cree ningún archivo ni registro. | T-007 |
+|  |  | Valores límite sobre el intervalo: inicio igual al fin, inicio posterior al fin, fecha vacía, intervalo sin ventas e intervalo de un año. | T-001 |
+|  |  | Consultar con ventas registradas el último día del intervalo, incluidas las posteriores a la medianoche, y verificar que entren en el total vendido. | T-001 |
+|  |  | Verificar el intervalo de cada período predefinido, incluido «Mes anterior» en enero. | T-001 |
+|  |  | Gráfico de líneas: 62 días van por día y 63 por mes; los días o meses sin ventas valen 0. | T-001 |
+|  |  | Filtrar por un medicamento en ventas que tienen otros y verificar que las unidades, el dinero y los gráficos cuenten solo sus líneas. | T-001 |
+|  |  | Verificar las ventas de cada persona, también de una cuenta inactiva, resolviendo la unión con la tabla de usuarios. | T-006 |
+|  |  | Cambiar el filtro mientras una consulta anterior sigue en curso y verificar que su resultado se descarte. | T-006 |
+|  |  | Provocar una falla al registrar el reporte y verificar que el archivo generado no quede en la carpeta. | T-006 |
 |  |  | Verificar que la consolidación no modifique ninguna venta ni línea de detalle. | T-007 |
-|  |  | Presentar al cliente un reporte de ventas diarias con el detalle del personal responsable. | T-005 |
-|  |  | Generar un reporte con ventas registradas el último día del intervalo, incluidas las posteriores a la medianoche, y verificar que entren en el total recaudado. | T-001 |
+|  |  | Presentar al cliente la pantalla y un PDF con las ventas por personal. | T-005 |
 | ESP-0022 | Consulta de reportes de ventas (Leer) | Camino básico: listar los reportes y abrir el archivo seleccionado en solo lectura. | T-002 |
-|  |  | Verificar que el reporte se visualice en el formato con el que fue generado y no se regenere al consultarlo. | T-004 |
+|  |  | Buscar por número, por una parte del tipo, sin criterio y con un criterio sin resultados. | T-001 |
+|  |  | Verificar que el archivo se abra como se generó y no se regenere al consultarlo. | T-004 |
 |  |  | Consultar un reporte cuyo archivo fue movido o borrado y verificar el manejo del error. | T-001 |
 | ESP-0023 | Actualización del intervalo de un reporte (Actualizar) | Camino básico: seleccionar reporte, modificar el intervalo, recalcular y actualizar el registro. | T-002 |
 |  |  | Comparar las dos tablas de origen antes y después de la operación y verificar que sean idénticas. | T-007 |
-|  |  | Verificar que el reporte regenerado conserve el formato original, recalcule el total recaudado e incluya el usuario responsable de cada venta. | T-006 |
+|  |  | Verificar que el reporte regenerado conserve el tipo, el formato y el medicamento, recalcule el total y reemplace el archivo anterior. | T-006 |
+|  |  | Cambiar la fila elegida durante la edición y verificar que se guarde el reporte que se estaba modificando. | T-001 |
+|  |  | Provocar una falla al actualizar y verificar que se conserven el registro y el archivo anteriores. | T-006 |
 |  |  | Valores límite sobre el nuevo intervalo, incluyendo inicio posterior al fin. | T-001 |
 | ESP-0024 | Eliminación de un reporte generado (Eliminar) | Camino básico: seleccionar reporte, confirmar y verificar la eliminación del índice y del archivo. | T-002 |
 |  |  | Verificar que las ventas y su detalle permanezcan íntegros tras la eliminación. | T-007 |
 |  |  | Eliminar un reporte cuyo archivo ya no existe en disco y verificar que el índice se elimine sin dejar el sistema inconsistente. | T-006 |
+|  |  | Eliminar un reporte cuyo archivo está abierto en otro programa y verificar que se conserven el registro y el archivo. | T-006 |
 | Módulo 6 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que las cuatro operaciones sean rechazadas, conforme a RNF-0006. | T-012 |
 
 ## Módulo 7 — Gestión de Devoluciones a Proveedores (EDU-0011)
@@ -452,7 +464,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 282 |
+| Pruebas definidas | 292 |
 | Especificaciones con al menos una prueba | 52 de 52 |
 | Especificaciones con prueba de camino básico (T-002) | 52 de 52 |
 | Módulos con verificación de rol | 13 de 13 |

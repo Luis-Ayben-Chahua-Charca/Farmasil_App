@@ -1,10 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.02, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.03, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
 >
-> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116).
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124).
 
 ---
 
@@ -100,7 +100,7 @@ Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del mó
 - **Nota (09/11/2026):** se agregan `medicamentosVendibles()` y `datosRemesas(idsLote)` a las operaciones expuestas y se actualizan los consumidores según DEC-044, DEC-056 y DEC-057.
 
 ### IVentas (provista por Ventas)
-- **Expone:** consulta de ventas y su detalle, por fecha/producto.
+- **Expone:** consulta de ventas y su detalle, por fecha/producto, y los medicamentos que tienen ventas.
 - **Requerida por:** Documentación Tributaria (ESP-0009: el comprobante recupera `monto_total` y valida que la venta no tenga ya un comprobante emitido, vía `id_venta` FK) y Reportes de Ventas (ESP-0021: consolidación de `TBL_REGISTRO_VENTAS` UNIENDO `TBL_DETALLE_VENTAS` por rango de fechas).
 - **Confianza:** alta.
 - **Nota:** esta es la arista que **reemplaza** a la antigua Ventas→Inventario directa: Documentación y Reportes dependen de Ventas, no de Inventario, y Ventas a su vez depende de Lotes, no de Inventario directamente (ver Sección 1, punto 1).
@@ -136,10 +136,15 @@ Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del mó
 
 ### ISesion (provista por Usuarios) — transversal
 - **Expone:** verificación de sesión activa y rol, registro de autoría (`id_usuario`): `UsuarioActual`, `ExigirRol(rol)` y `ExigirAlgunRol(roles)`. Hasta el issue #67 se llamaba `IUsuarios`; DEC-069 la nombra `ISesion`, como en VL-04.
-- **Requerida transversalmente por:** Ventas (`TBL_REGISTRO_VENTAS.id_usuario`, FK almacenada), Devoluciones (`TBL_ORDENES_DEVOLUCION.id_usuario`, FK almacenada), Comparación de Precios (`TBL_COTIZACIONES_PROVEEDOR.id_usuario`, FK almacenada) y Reportes de Ventas (`usuario_responsable`, **calculado al vuelo** — ver nota).
-- **Confianza:** alta (las tres primeras son FK declaradas en el diccionario de datos; la cuarta está sustentada en el pseudocódigo de ESP-0021, no en una columna de la tabla — ver nota).
-- **Nota sobre Reportes de Ventas:** `TBL_REPORTES_VENTAS` **no tiene ninguna clave foránea** (el diccionario lo dice explícito: "log de salida sin referencias foráneas, por lo que su eliminación física en ILA-0024 es legítima"). `usuario_responsable` no es una columna de esa tabla: ESP-0021 lo consolida en el momento de generar el reporte vía `CONSULTAR TBL_REGISTRO_VENTAS UNIENDO TBL_DETALLE_VENTAS UNIENDO TBL_USUARIOS`, y el valor solo vive en el archivo de salida (PDF/Excel), nunca se persiste. La dependencia `REP→USR` sigue siendo real (sin ese JOIN no hay forma de mostrar el usuario), pero un agente que solo lea el esquema de `TBL_REPORTES_VENTAS` no la va a encontrar ahí — por eso se deja esta aclaración explícita.
+- **Requerida transversalmente por:** Ventas (`TBL_REGISTRO_VENTAS.id_usuario`, FK almacenada), Devoluciones (`TBL_ORDENES_DEVOLUCION.id_usuario`, FK almacenada) y Comparación de Precios (`TBL_COTIZACIONES_PROVEEDOR.id_usuario`, FK almacenada). Reportes de Ventas usa la sesión para el rol y `IUsuarios` para los nombres.
+- **Confianza:** alta (son FK declaradas en el diccionario de datos).
 - **Representación sugerida en el diagrama:** no dibujar como flecha de dependencia con lollipop; usar la misma convención visual que RNF-0006 (aspecto transversal adosado a los módulos que aplican, por ejemplo un ícono o un marco punteado alrededor de todo el diagrama), consistente con la Sección 3.
+
+### IUsuarios (provista por Usuarios) — transversal
+- **Expone:** `NombresDeUsuario(ids)`, de solo lectura: el nombre de cada cuenta, también de las inactivas, sin hash, rol ni estado (DEC-123).
+- **Requerida transversalmente por:** Reportes de Ventas, para mostrar al responsable de cada venta (`usuario_responsable`, calculado al vuelo).
+- **Confianza:** alta.
+- **Nota:** es la consulta transversal de DEC-059 y no agrega una arista. `TBL_REPORTES_VENTAS` no tiene ninguna clave foránea: `usuario_responsable` no es una columna suya y nunca se persiste. `id_producto`, del reporte de un medicamento, tampoco es clave foránea (DEC-124).
 
 ### IDocumentacion, IAlertasVencimiento, IReportes, IComparacionPrecios — sin consumidores
 Documentación Tributaria, Alertas de Vencimiento, Reportes de Ventas y Comparación de Precios de Proveedores no son requeridas por ningún otro módulo (sus columnas están en 0 en toda la matriz). Son módulos **terminales**: consumen de otros pero nadie consume de ellos. Esto es coherente con su naturaleza: son los módulos más cercanos a "vista de salida" del sistema (comprobante fiscal, alerta operativa, reporte gerencial, comparativo de proveedores), no infraestructura que otros módulos necesiten para funcionar. En el diagrama, ninguno de los cuatro necesita dibujar una bola de interfaz de salida.
@@ -169,14 +174,16 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y tiene una implementació
 | `ILotes` | `RemesasDisponibles()` | Lista de `DatosRemesaDto` con `EstadoLote` 'Disponible' o 'Bloqueado por devolucion' y `StockActual` > 0, de cualquier proveedor, por vencimiento ascendente. | `ALV-CMB-LOTE-ALERTA` (ESP-0014): una remesa ya bloqueada admite otra alerta (PEN-020). |
 | `ILotes` | `Descontar(idLote, cantidad)` y `Restituir(idLote, cantidad)` | Nada. Aplican la regla única del estado de la remesa (DEC-034). | Ventas (ESP-0001, ESP-0003, ESP-0004) y Devoluciones (`Descontar`, ESP-0027). |
 | `ILotes` | `Bloquear(idLote)` y `Liberar(idLote)` | Nada. `Bloquear` deja 'Bloqueado por devolucion'; `Liberar` deja 'Disponible' si hay stock y 'Agotado' si no (DEC-034). | Alertas de Vencimiento (ESP-0014 y ESP-0016). |
-| `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive), `IdProducto`, `Ids` (solo esas ventas; vacío no devuelve ninguna) e `IdsExcluidos` (todas menos esas), todos opcionales (DEC-116). | Documentación (ESP-0009: ventas sin comprobante emitido, con `IdsExcluidos`; ESP-0010: importes de los comprobantes, con `Ids`) y Reportes (ESP-0021). |
+| `IVentas` (VEN) | `ConsultarVentas(filtro)` | Lista de `VentaDto`: `IdVenta`, `FechaHora`, `MontoTotal`, `IdMetodoPago`, `IdUsuario` y su `Detalle` (`DetalleVentaDto`: `IdLote`, `IdProducto`, `NombreProducto`, `NumeroLote`, `Cantidad`, `PrecioUnitario`; los dos campos nuevos los usa la vista previa de DOC, DEC-084). El `FiltroVentas` tiene `Desde`, `Hasta` (ambos días inclusive), `IdProducto`, `Ids` (solo esas ventas; vacío no devuelve ninguna) e `IdsExcluidos` (todas menos esas), todos opcionales (DEC-116). | Documentación (ESP-0009: ventas sin comprobante emitido, con `IdsExcluidos`; ESP-0010: importes de los comprobantes, con `Ids`) y Reportes (ESP-0021). |
 | `IVentas` | `ObtenerVenta(idVenta)` | `VentaDto` o nulo. | Documentación: comprobar que la venta existe al registrar (ESP-0009) y mostrar la del comprobante que se actualiza (ESP-0011). |
+| `IVentas` | `MedicamentosConVentas()` | Lista de `MedicamentoConVentasDto`: `IdProducto`, `Nombre`, ordenada por nombre. | Reportes: filtro por medicamento (ESP-0021) y nombre del medicamento de cada reporte guardado (ESP-0022), sin depender de Inventario (DEC-124). |
+| `IUsuarios` (USR) | `NombresDeUsuario(ids)` | Diccionario de `id_usuario` a `nombre_usuario`, también de cuentas inactivas; los que no existen se omiten. | Reportes: responsable de cada venta (ESP-0021 y ESP-0023, DEC-123). |
 | `IDevoluciones` (DEV) | `OrdenesPendientesDeRemesa(idLote)` | Lista de `OrdenPendienteDto`: `IdDevolucion`, `FechaCreacion`, `CantidadDevolver`. | Alertas impide eliminar una alerta si la remesa está en una orden pendiente (ESP-0016). |
 | `IReabastecimiento` (REA) | `ListaReabastecimiento()` | Lista de `ItemReabastecimientoDto`: `IdProducto`, `Origen` ('Automatico' o 'Manual'), `Prioridad` ('Normal' o 'Urgente'), `FechaInclusion` y `CantidadSugerida` (`MAX(stock_minimo − stock vendible, 0)`, calculada por REA sin persistirla; PEN-033, DEC-091). | Comparación de precios: solo los medicamentos pendientes (ESP-0050). |
 
 **Reglas comunes.** Las listas son de solo lectura (`IReadOnlyList`). Las operaciones rechazan argumentos inválidos (identificadores o cantidades no positivos) con `ArgumentOutOfRangeException` o `ArgumentNullException`. Las que escriben, en la implementación real, lanzan `InvalidOperationException` si la remesa no existe o el stock no alcanza. Un módulo solo usa las interfaces de los módulos a los que apunta el grafo de la sección 4.
 
-**Pendiente fuera de este issue.** Reportes necesita el nombre del usuario responsable de cada venta (ESP-0021, DEC-059) y `ISesion` solo expone la sesión actual; esa consulta transversal se define cuando se implemente REP.
+**Resuelto en el #118.** El nombre del usuario responsable de cada venta lo da `IUsuarios`; `ISesion` sigue exponiendo solo la sesión actual (DEC-123).
 
 ---
 
@@ -203,5 +210,5 @@ El diagrama de componentes en FigJam (13 módulos) ya fue construido y verificad
 
 ## 8. Ambigüedades detectadas en la auditoría final (no bloquean el cierre de este issue)
 
-1. **`usuario_responsable` de Reportes de Ventas no es una columna de BD.** Ver la nota en la explicación de `ISesion` (Sección 5). Si en algún momento se decide persistir quién generó cada reporte (hoy no se persiste, `TBL_REPORTES_VENTAS` no tiene FKs), eso sería un cambio al diccionario de datos, no a esta arquitectura.
+1. **`usuario_responsable` de Reportes de Ventas no es una columna de BD.** Ver la nota de `IUsuarios` (Sección 5). Si en algún momento se decide persistir quién generó cada reporte (hoy no se persiste, `TBL_REPORTES_VENTAS` no tiene FKs), eso sería un cambio al diccionario de datos, no a esta arquitectura.
 2. ~~**El valor `'Mermas'` de `TBL_REPORTES_VENTAS.tipo_reporte` no tiene una fuente de datos distinta documentada.**~~ **Resuelto el 13/10/2026:** se descartó el tipo 'Mermas', que no tenía respaldo en ningún requisito (ESP-0021 v04.00, Diccionario de Datos v06.00). No hace falta la arista `Reportes de Ventas → Alertas de Vencimiento`.

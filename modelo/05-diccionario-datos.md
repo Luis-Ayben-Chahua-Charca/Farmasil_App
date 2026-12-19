@@ -228,17 +228,18 @@ Reglas de seguridad clínica para protección en el punto de venta.
 | Campo | Tipo de dato | Restricciones | Descripción |
 | --- | --- | --- | --- |
 | id_reporte | INT | PK, IDENTITY(1,1) | Identificador único del reporte emitido. |
-| tipo_reporte | NVARCHAR(50) | NOT NULL | Criterio de agrupación de las ventas consolidadas, por ejemplo 'Ventas Diarias'. El dominio cerrado está pendiente de confirmación por la dueña (ver ESP-0021). |
-| **formato** | **NVARCHAR(10)** | **NOT NULL, CHECK (formato IN ('PDF', 'Excel', 'HTML'))** | **Formato del archivo generado: 'PDF', 'Excel' o 'HTML'. Campo agregado en v06.00: ESP-0023 regenera el reporte en este formato.** |
+| tipo_reporte | NVARCHAR(50) | NOT NULL, CHECK (tipo_reporte IN ('Consolidado general', 'Ventas por medicamento')) | 'Consolidado general', con todos los medicamentos, o 'Ventas por medicamento', con uno solo. Lo fija el filtro de la pantalla, no se elige en un ComboBox. Valores provisionales hasta que la dueña vea la pantalla (PEN-001, DEC-124). |
+| **formato** | **NVARCHAR(10)** | **NOT NULL, CHECK (formato IN ('PDF', 'Excel', 'HTML'))** | **Formato del archivo generado: 'PDF', 'Excel' o 'HTML'. Campo agregado en v06.00: ESP-0023 regenera el reporte en este formato. Hoy solo se genera 'PDF' (DEC-124).** |
 | fecha_inicio | DATE | NOT NULL | Fecha desde la cual se extrajeron los datos consolidados. |
 | fecha_fin | DATE | NOT NULL, CHECK (fecha_fin >= fecha_inicio) | Fecha hasta la cual se extrajeron los datos consolidados (inclusive: las ventas de ese día entran completas, DEC-037). |
-| **total_recaudado** | **DECIMAL(10,2)** | **NOT NULL, CHECK (total_recaudado >= 0)** | **Suma de `monto_total` de las ventas del intervalo. Campo agregado en v06.00: ESP-0022 lo muestra en REP-TBL-REPORTES y ESP-0023 lo recalcula.** |
+| **total_recaudado** | **DECIMAL(10,2)** | **NOT NULL, CHECK (total_recaudado >= 0)** | **Suma del dinero vendido en el intervalo; con un medicamento, solo el de sus líneas (DEC-124). Campo agregado en v06.00: ESP-0022 lo muestra en REP-TBL-REPORTES y ESP-0023 lo recalcula.** |
 | fecha_generacion | DATETIME2(0) | NOT NULL | Auditoría de cuándo se procesó el archivo. |
 | ruta_archivo | NVARCHAR(255) | NOT NULL | Dirección física o URL de descarga del documento. |
+| id_producto | INT | NULL, sin clave foránea, CHECK según `tipo_reporte` | Medicamento del reporte: obligatorio en 'Ventas por medicamento' y nulo en 'Consolidado general'. No es clave foránea porque la tabla es un log de salida (DEC-001, DEC-124). |
 
 *Educción asociada: EDU-0010. Es un log de salida sin referencias foráneas, por lo que su eliminación física en ILA-0024 es legítima.*
 
-*Aclaración sobre `usuario_responsable`: el reporte incluye la identificación del personal que realizó cada venta (EDU-0010), pero **`usuario_responsable` no es una columna de esta tabla ni de ninguna otra**. Es un valor calculado al vuelo, que ESP-0021 obtiene al generar el reporte uniendo `TBL_REGISTRO_VENTAS.id_usuario` con `TBL_USUARIOS`, y que solo existe dentro del archivo de salida (`ruta_archivo`). Nunca se persiste en `TBL_REPORTES_VENTAS`, que conserva únicamente el índice del reporte.*
+*Aclaración sobre `usuario_responsable`: la pantalla muestra las ventas de cada persona y el PDF las incluye si se marca (EDU-0010, DEC-124), pero **`usuario_responsable` no es una columna de esta tabla ni de ninguna otra**. Es un valor calculado al vuelo, que ESP-0021 obtiene al generar el reporte uniendo `TBL_REGISTRO_VENTAS.id_usuario` con `TBL_USUARIOS`. Nunca se persiste en `TBL_REPORTES_VENTAS`, que conserva únicamente el índice del reporte.*
 
 *Cambio en v06.00: se descarta el tipo 'Mermas', que no tenía respaldo en ningún requisito, y se agregan `formato` y `total_recaudado`, que ESP-0022 y ESP-0023 ya usaban sin que existieran en la tabla.*
 
@@ -303,7 +304,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 **Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`.
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_comprobante`, `tipo_restriccion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` queda abierto hasta cerrar PEN-001, y `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_comprobante`, `tipo_restriccion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -435,10 +436,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 13.00
-**Fecha:** 18/12/2026
+**Versión:** 14.00
+**Fecha:** 19/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v14.00 (19/12/2026, issue #118):** `TBL_REPORTES_VENTAS` incorpora `id_producto`, sin clave foránea, y `tipo_reporte` queda con dos valores cerrados (DEC-124).
 
 > **Aplicado en v13.00 (18/12/2026, issue #274):** `IX_TBL_DETALLE_DEVOLUCION_Lote` incluye `id_devolucion` y `cantidad_devolver`, y la base tiene activa `ALLOW_SNAPSHOT_ISOLATION` (DEC-119). Sin cambios en las tablas.
 

@@ -109,6 +109,7 @@ Problemas frecuentes:
 | `sqlcmd` falla con un error de certificado | El `sqlcmd` instalado con `winget` cifra la conexión por defecto y no confía en el certificado de Express. Agrega `-ConfiarCertificado` al comando de `recrear.ps1` |
 | Error 1934 al cargar los datos | Es el `sqlcmd` antiguo (ODBC). El script ya usa `-I` para evitarlo; actualiza `sqlcmd` si aún aparece |
 | Ventas o Devoluciones falla al leer en una base creada antes del 18/12/2026 | Le falta la opción `ALLOW_SNAPSHOT_ISOLATION` (DEC-119). Recrea la base con `recrear.ps1`, o actívala con `sqlcmd -S "lpc:localhost\SQLEXPRESS" -E -Q "ALTER DATABASE [DB_FARMASIL_PRUEBAS] SET ALLOW_SNAPSHOT_ISOLATION ON;"` |
+| Reportes falla en una base creada antes del 19/12/2026 | Le falta la columna `TBL_REPORTES_VENTAS.id_producto` (DEC-124). Recrea la base con `recrear.ps1` |
 | La aplicación no se conecta | Revisa que `appsettings.local.json` apunte a la base que creaste y que la cuenta de Windows con la que ejecutas tenga acceso a la instancia |
 
 #### Las tres bases

@@ -1,5 +1,5 @@
 @startuml AFD-01_MapaEstiloHeterogeneo
-' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-01 Mapa del estilo heterogéneo — v01.01 — 04/12/2026
+' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-01 Mapa del estilo heterogéneo — v01.02 — 19/12/2026
 ' Estilo dominante: repositorio DB_FARMASIL con invocación explícita (ACD-01). Estilo secundario: flujo de datos,
 ' en cuatro subsistemas (DEC-089). Las fuentes y los sumideros de cada flujo son tablas o vistas del repositorio.
 ' Fuentes: ArquitecturaSoftware.pdf ("Arquitectura orientada al flujo de datos"), ACD-01, ACD-03, RNF-0010,
@@ -41,7 +41,7 @@ rectangle "Operaciones de mostrador, hilo de UI" as UI {
 }
 
 rectangle "Aviso en la ventana principal\n(evento)" as AVISO
-rectangle "Archivo PDF, Excel o HTML" as ARCHIVO
+rectangle "Archivo PDF" as ARCHIVO
 rectangle "Remesas vendibles\nen el carrito de Ventas" as CARRITO
 
 BD --> F2 : remesas y umbral

@@ -97,6 +97,8 @@ Verificado en la revisión del PR (17/11/2026):
 
 La evidencia visual de la ejecución en FarmasilApp (pantalla y PDF generado) está en `docs/pruebas/evidencias-pdf/`.
 
+Los reportes de ventas usan la misma biblioteca, con los gráficos de líneas y circular de MigraDoc (issue #118, DEC-124).
+
 Quedan fuera del alcance de la integración PDF local:
 
 - emisión oficial de comprobantes electrónicos con validez tributaria;
