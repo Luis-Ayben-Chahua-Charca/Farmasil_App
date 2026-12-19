@@ -36,6 +36,7 @@ public class MainViewModelPruebas
         "Alertas de vencimiento",
         "Métodos de pago",
         "Restricciones de venta",
+        "Reportes de ventas",
         "Usuarios",
         "Proveedores",
         "Devoluciones a proveedores",

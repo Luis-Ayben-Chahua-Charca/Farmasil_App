@@ -1,7 +1,9 @@
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.DEV;
-using FarmasilApp.Persistencia;
+using FarmasilApp.Modelo.REP;
 using FarmasilApp.Persistencia.DEV;
+using FarmasilApp.Persistencia;
+using FarmasilApp.Pruebas.REP;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +24,7 @@ public sealed class RegistroDevolucionesSqlPruebas
         var servicios = new ServiceCollection();
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
+        servicios.AddSingleton<IEscritorReporte, EscenarioReportes>(); // El real está en la Vista (DEC-078).
         servicios.AgregarDevolucionesSql();
 
         using var proveedor = servicios.BuildServiceProvider(new ServiceProviderOptions

@@ -5,6 +5,7 @@ using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.REA;
+using FarmasilApp.Modelo.REP;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.USR;
@@ -14,6 +15,7 @@ using FarmasilApp.Pruebas.INV;
 using FarmasilApp.Pruebas.PAG;
 using FarmasilApp.Pruebas.PRV;
 using FarmasilApp.Pruebas.REA;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.Pruebas.RES;
 using FarmasilApp.Pruebas.USR;
 using FarmasilApp.Pruebas.VEN;
@@ -194,6 +196,7 @@ public class RegistroDependenciasPruebas
         var servicios = new ServiceCollection();
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
+        servicios.AddSingleton<IEscritorReporte, EscenarioReportes>(); // El real está en la Vista (DEC-078).
 
         var excepcion = Record.Exception(() =>
         {

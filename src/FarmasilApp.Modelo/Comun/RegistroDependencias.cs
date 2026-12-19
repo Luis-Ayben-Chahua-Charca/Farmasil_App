@@ -7,6 +7,7 @@ using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.COT;
 using FarmasilApp.Modelo.REA;
+using FarmasilApp.Modelo.REP;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.USR;
@@ -40,6 +41,7 @@ public static class RegistroDependencias
         servicios.AddTransient<ReabastecimientoServicio>();
         servicios.AddTransient<CotizacionesServicio>();
         servicios.AddSingleton<GeneracionListaReabastecimiento>();
+        servicios.AddTransient<ReportesServicio>();
         servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
         servicios.AddTransient<VentaServicio>();
@@ -55,6 +57,8 @@ public static class RegistroDependencias
         servicios.AddSingleton<SesionActual>();
         servicios.AddSingleton<ISesion>(proveedor => proveedor.GetRequiredService<SesionActual>());
         servicios.AddSingleton<IAutenticacion>(proveedor => proveedor.GetRequiredService<SesionActual>());
+        // Consulta transversal de los nombres de usuario (DEC-123): no es una dependencia de negocio.
+        servicios.AddSingleton<IUsuarios, UsuariosContrato>();
         servicios.AddSingleton<IPagos, MetodosPagoServicio>();
         servicios.AddSingleton<IRestricciones, RestriccionesServicio>();
         servicios.AddSingleton<IProveedores, ProveedoresContrato>();

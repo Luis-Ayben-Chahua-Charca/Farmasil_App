@@ -72,6 +72,10 @@ internal sealed class PuestoDeTrabajo : IDisposable
 
     public ILotes Lotes => _proveedor.GetRequiredService<ILotes>();
 
+    /// <summary>Cualquier otro servicio o contrato del registro real.</summary>
+    public T Servicio<T>()
+        where T : notnull => _proveedor.GetRequiredService<T>();
+
     public void Dispose() => _proveedor.Dispose();
 
     private static void Envolver<T>(ServiceCollection servicios, Func<T, T> envoltura)
