@@ -185,7 +185,8 @@ public class ComprobantesViewModelPruebas
 
 
     [Fact]
-    [Trait("Especificacion", "DOC-MDL-PREVISUALIZAR-COMPROBANTE")]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-001")]
     public async Task PrevisualizacionNoSeAbreSiFaltaElNumeroDeComprobante()
     {
         var ventas = new VentasFalsas();
@@ -205,7 +206,8 @@ public class ComprobantesViewModelPruebas
     }
 
     [Fact]
-    [Trait("Especificacion", "DOC-MDL-PREVISUALIZAR-COMPROBANTE")]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-006")]
     public async Task DescargarPdfEnvíaAlServicioLosDatosDeLaVentaPrevisualizada()
     {
         var repositorio = new ComprobanteRepositorioFalso();

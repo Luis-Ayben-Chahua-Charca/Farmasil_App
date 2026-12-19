@@ -172,6 +172,8 @@ public class RegistroDependenciasPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-006")]
     public void AgregarPersistenciaRegistraDevolucionesRepositorio()
     {
         var servicios = new ServiceCollection();
