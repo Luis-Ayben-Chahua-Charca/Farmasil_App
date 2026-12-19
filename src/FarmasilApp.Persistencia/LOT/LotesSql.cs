@@ -484,6 +484,19 @@ public sealed class LotesSql : ILotes
                 Hoy));
     }
 
+    public DateOnly? Reservar(
+        int idLote)
+    {
+        ArgumentOutOfRangeException
+            .ThrowIfNegativeOrZero(
+                idLote);
+
+        return LeerParaEscribir(
+                _contextoTransaccion.ExigirActual(),
+                idLote)
+            ?.FechaVencimiento;
+    }
+
     public void Bloquear(
         int idLote)
     {

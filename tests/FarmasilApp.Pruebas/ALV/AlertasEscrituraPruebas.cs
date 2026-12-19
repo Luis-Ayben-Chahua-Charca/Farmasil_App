@@ -163,6 +163,111 @@ public sealed class AlertasEscrituraPruebas
         Assert.Single(r.Retiros);
     }
 
+    /// <summary>DEC-125: el orden contrario se interbloquea con la baja de la remesa (OBS-060).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0014")]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-012")]
+    public void LaRemesaSeReservaAntesQueElRetiroYLasOrdenesSeLeenSinNadaReservado()
+    {
+        var pasos = new List<string>();
+        var r = new RepositorioFalso { Pasos = pasos };
+        var lotes = new LotesFalso { Pasos = pasos };
+        lotes.Items.Add(Remesa(3, Hoy.AddDays(20)));
+        var servicio = Servicio(r, lotes, new DevolucionesFalso { Pasos = pasos });
+
+        var id = servicio.Registrar(3, false, null);
+        Assert.Equal(new[] { "transacción", "bloquear 3", "insertar" }, pasos);
+
+        pasos.Clear();
+        servicio.VerificarEliminacion(id);
+        Assert.Equal(new[] { "leer retiro", "órdenes 3", "datos de la remesa" }, pasos);
+
+        pasos.Clear();
+        servicio.Eliminar(id);
+        Assert.Equal(
+            new[] { "leer retiro", "órdenes 3", "transacción", "reservar 3", "reservar retiro", "eliminar", "liberar 3" },
+            pasos);
+    }
+
+    /// <summary>La baja terminó entre la primera lectura y la reserva: la clave foránea dejó el retiro sin remesa.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-012")]
+    public void SiLaRemesaSeDaDeBajaAMitadElRetiroSeEliminaComoHistorico()
+    {
+        var r = new RepositorioFalso();
+        r.Retiros.Add(Retiro(1, 3, Hoy.AddDays(20)));
+        r.AlEmpezar = () => r.Cambiar(1, Retiro(1, null, Hoy.AddDays(20)));
+        var lotes = new LotesFalso();
+
+        Assert.Equal(MensajesAlertas.Eliminada, Servicio(r, lotes).Eliminar(1));
+
+        Assert.Empty(r.Retiros);
+        Assert.Empty(lotes.Liberados);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-012")]
+    public void SiOtraPersonaYaEliminoElRetiroSeAvisa()
+    {
+        var r = new RepositorioFalso();
+        r.Retiros.Add(Retiro(1, 3, Hoy.AddDays(20)));
+        r.AlEmpezar = () => r.Cambiar(1, null);
+        var lotes = new LotesFalso();
+        lotes.Items.Add(Remesa(3, Hoy.AddDays(20)));
+
+        var error = Assert.Throws<ReglaDeNegocioException>(() => Servicio(r, lotes).Eliminar(1));
+
+        Assert.Equal(MensajesAlertas.RetiroObligatorio, error.Message);
+        Assert.Empty(lotes.Liberados);
+    }
+
+    /// <summary>Nunca se elimina ni se libera sobre una remesa que no es la reservada.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-012")]
+    public void SiElRetiroNoCorrespondeALaRemesaReservadaNoSeElimina(int idLoteAlReservar)
+    {
+        var r = new RepositorioFalso();
+        r.Retiros.Add(Retiro(1, 3, Hoy.AddDays(20)));
+        r.AlEmpezar = () => r.Cambiar(1, Retiro(1, idLoteAlReservar, Hoy.AddDays(20)));
+        var lotes = new LotesFalso();
+        lotes.Items.Add(Remesa(4, Hoy.AddDays(20)));
+
+        Assert.Throws<InvalidOperationException>(() => Servicio(r, lotes).Eliminar(1));
+
+        Assert.Empty(lotes.Liberados);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-003")]
+    public void LaComprobacionPreviaRechazaLoMismoQueLaEliminacion()
+    {
+        var r = new RepositorioFalso();
+        r.Retiros.Add(Retiro(1, 3, Hoy));
+        r.Retiros.Add(Retiro(2, null, Hoy.AddDays(-90)));
+        var lotes = new LotesFalso();
+        lotes.Items.Add(Remesa(3, Hoy));
+
+        string Rechazo(int id, bool pendiente = false) => Assert.Throws<ReglaDeNegocioException>(
+            () => Servicio(r, lotes, new DevolucionesFalso { Pendiente = pendiente }).VerificarEliminacion(id)).Message;
+
+        Assert.Equal(MensajesAlertas.RetiroObligatorio, Rechazo(0));
+        Assert.Equal(MensajesAlertas.RetiroObligatorio, Rechazo(9));
+        Assert.Equal(MensajesAlertas.DevolucionPendiente, Rechazo(1, pendiente: true));
+        Assert.Equal(MensajesAlertas.RemesaVencida, Rechazo(1));
+        Servicio(r, lotes).VerificarEliminacion(2);
+
+        // La remesa se dio de baja después de leer el retiro.
+        lotes.Items.Clear();
+        Servicio(r, lotes).VerificarEliminacion(1);
+    }
+
     private static AlertasServicio Servicio(RepositorioFalso r, LotesFalso lotes,
         DevolucionesFalso? devoluciones = null, Rol rol = Rol.Administrador)
         => new(r, lotes, new SesionSimulada(rol), new RelojFijo(), devoluciones ?? new DevolucionesFalso());
@@ -185,8 +290,12 @@ public sealed class AlertasEscrituraPruebas
     private sealed class DevolucionesFalso : IDevoluciones
     {
         public bool Pendiente { get; set; }
+        public List<string> Pasos { get; init; } = new();
         public IReadOnlyList<OrdenPendienteDto> OrdenesPendientesDeRemesa(int idLote)
-            => Pendiente ? new[] { new OrdenPendienteDto { IdDevolucion = 1 } } : Array.Empty<OrdenPendienteDto>();
+        {
+            Pasos.Add($"órdenes {idLote}");
+            return Pendiente ? new[] { new OrdenPendienteDto { IdDevolucion = 1 } } : Array.Empty<OrdenPendienteDto>();
+        }
     }
     private sealed class LotesFalso : ILotes
     {
@@ -194,15 +303,29 @@ public sealed class AlertasEscrituraPruebas
         public List<int> Bloqueados { get; } = new();
         public List<int> Liberados { get; } = new();
         public bool FallarAlBloquear { get; set; }
+        public List<string> Pasos { get; init; } = new();
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => Items;
         public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> ids)
-            => Items.Where(r => ids.Contains(r.IdLote)).ToArray();
+        {
+            Pasos.Add("datos de la remesa");
+            return Items.Where(r => ids.Contains(r.IdLote)).ToArray();
+        }
+        public DateOnly? Reservar(int idLote)
+        {
+            Pasos.Add($"reservar {idLote}");
+            return Items.SingleOrDefault(r => r.IdLote == idLote)?.FechaVencimiento;
+        }
         public void Bloquear(int idLote)
         {
+            Pasos.Add($"bloquear {idLote}");
             if (FallarAlBloquear) throw new InvalidOperationException("Fallo simulado en LOT");
             Bloqueados.Add(idLote);
         }
-        public void Liberar(int idLote) => Liberados.Add(idLote);
+        public void Liberar(int idLote)
+        {
+            Pasos.Add($"liberar {idLote}");
+            Liberados.Add(idLote);
+        }
         public IReadOnlyList<DatosRemesaDto> RemesasPorVencer(DateOnly fechaLimite) => Items;
         public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => Items;
         public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => throw new NotSupportedException();
@@ -214,11 +337,29 @@ public sealed class AlertasEscrituraPruebas
     {
         public List<AlertaRetiro> Retiros { get; } = new();
         private int _siguiente = 10;
+        public List<string> Pasos { get; init; } = new();
+
+        /// <summary>Lo que hace otra persona entre la primera lectura y la transacción.</summary>
+        public Action? AlEmpezar { get; set; }
+
+        public void Cambiar(int idRetiro, AlertaRetiro? retiro)
+        {
+            Retiros.RemoveAll(x => x.IdRetiro == idRetiro);
+            if (retiro is not null) Retiros.Add(retiro);
+        }
+
+        public AlertaRetiro? ObtenerRetiro(int idRetiro)
+        {
+            Pasos.Add("leer retiro");
+            return Retiros.FirstOrDefault(x => x.IdRetiro == idRetiro);
+        }
         public int ObtenerUmbralMesesActivo() => 2;
         public void ActualizarFechaUltimaVerificacion(DateTime fechaHoraLocal) { }
         public IReadOnlyList<AlertaConsulta> ConsultarRetiros() => Array.Empty<AlertaConsulta>();
         public T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion)
         {
+            Pasos.Add("transacción");
+            AlEmpezar?.Invoke();
             var copia = Retiros.ToArray();
             var idAntes = _siguiente;
             try { return operacion(new UnidadFalsa(this)); }
@@ -228,9 +369,14 @@ public sealed class AlertasEscrituraPruebas
         {
             private readonly RepositorioFalso _r;
             public UnidadFalsa(RepositorioFalso r) => _r = r;
-            public AlertaRetiro? ObtenerRetiro(int idRetiro) => _r.Retiros.FirstOrDefault(x => x.IdRetiro == idRetiro);
+            public AlertaRetiro? ObtenerRetiro(int idRetiro)
+            {
+                _r.Pasos.Add("reservar retiro");
+                return _r.Retiros.FirstOrDefault(x => x.IdRetiro == idRetiro);
+            }
             public int Insertar(NuevaAlertaRetiro r)
             {
+                _r.Pasos.Add("insertar");
                 var id = ++_r._siguiente;
                 _r.Retiros.Add(new AlertaRetiro
                 {
@@ -253,7 +399,11 @@ public sealed class AlertasEscrituraPruebas
                 });
                 return true;
             }
-            public bool Eliminar(int idRetiro) => _r.Retiros.RemoveAll(x => x.IdRetiro == idRetiro) == 1;
+            public bool Eliminar(int idRetiro)
+            {
+                _r.Pasos.Add("eliminar");
+                return _r.Retiros.RemoveAll(x => x.IdRetiro == idRetiro) == 1;
+            }
             public int ContarRetiros(int idLote) => _r.Retiros.Count(x => x.IdLote == idLote);
         }
     }

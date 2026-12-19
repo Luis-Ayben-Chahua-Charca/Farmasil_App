@@ -14,10 +14,6 @@ internal static class TransaccionSql
     public static T Confirmada<T>(SqlConnection conexion, Func<SqlTransaction, T> operacion) =>
         Ejecutar(conexion, IsolationLevel.ReadCommitted, operacion);
 
-    /// <summary>Escritura que depende de que nadie agregue ni quite filas de lo que leyó.</summary>
-    public static T Serializable<T>(SqlConnection conexion, Func<SqlTransaction, T> operacion) =>
-        Ejecutar(conexion, IsolationLevel.Serializable, operacion);
-
     /// <summary>
     /// Lectura en varias consultas que ven la base en el mismo instante, sin esperar a las escrituras ni detenerlas.
     /// No sirve para decidir una escritura: no ve la que está a punto de confirmarse. Exige

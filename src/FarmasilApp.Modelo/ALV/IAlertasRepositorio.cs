@@ -9,6 +9,12 @@ public interface IAlertasRepositorio
     void ActualizarFechaUltimaVerificacion(DateTime fechaHoraLocal);
     IReadOnlyList<AlertaConsulta> ConsultarRetiros();
 
+    /// <summary>
+    /// El retiro, leído sin transacción y sin reservarlo; nulo si no existe. Puede cambiar después: quien vaya a escribir
+    /// lo vuelve a leer con <see cref="IAlertasUnidadTrabajo.ObtenerRetiro"/> (DEC-125).
+    /// </summary>
+    AlertaRetiro? ObtenerRetiro(int idRetiro);
+
     /// <summary>La implementación SQL confirma o revierte todas las escrituras ALV de este delegado.</summary>
     T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion);
 }

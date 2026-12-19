@@ -12,7 +12,8 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
 
     /// <summary>
     /// El contexto llega solo por inyección (DEC-094): es el singleton que comparte la transacción con
-    /// <c>ILotes.Bloquear</c> y <c>ILotes.Liberar</c>. Un contexto propio dejaría esas escrituras fuera de ella.
+    /// <c>ILotes.Reservar</c>, <c>ILotes.Bloquear</c> y <c>ILotes.Liberar</c>. Un contexto propio dejaría esas operaciones
+    /// fuera de ella.
     /// </summary>
     public AlertasRepositorio(
         OpcionesBaseDatos opciones,
@@ -88,18 +89,50 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
         return resultado;
     }
 
+    public AlertaRetiro? ObtenerRetiro(int idRetiro)
+    {
+        const string sql = """
+            SELECT id_retiro, id_lote, nombre_producto, numero_lote,
+                   fecha_vencimiento, es_lote_defectuoso, alerta_digemid
+            FROM dbo.TBL_PRODUCTOS_RETIRADOS
+            WHERE id_retiro = @id;
+            """;
+        using var conexion = new SqlConnection(_opciones.CadenaConexion);
+        using var comando = new SqlCommand(sql, conexion);
+        comando.Parameters.Add("@id", SqlDbType.Int).Value = idRetiro;
+        conexion.Open();
+        return LeerRetiro(comando);
+    }
+
     public T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion)
     {
         ArgumentNullException.ThrowIfNull(operacion);
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         conexion.Open();
 
-        // SERIALIZABLE protege el conteo de retiros ante borrados/altas concurrentes.
-        return TransaccionSql.Serializable(conexion, transaccion =>
+        // Alcanza con READ COMMITTED: quien agrega o quita un retiro reservó antes su remesa, así que nadie cambia los que se
+        // cuentan (DEC-125). Con SERIALIZABLE, el conteo se interbloqueaba con la baja de otra remesa.
+        return TransaccionSql.Confirmada(conexion, transaccion =>
         {
             using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
             return operacion(new UnidadTrabajo(conexion, transaccion));
         });
+    }
+
+    private static AlertaRetiro? LeerRetiro(SqlCommand comando)
+    {
+        using var lector = comando.ExecuteReader();
+        if (!lector.Read()) return null;
+        return new AlertaRetiro
+        {
+            IdRetiro = lector.GetInt32(0),
+            IdLote = lector.IsDBNull(1) ? null : lector.GetInt32(1),
+            NombreProducto = lector.GetString(2),
+            NumeroLote = lector.GetString(3),
+            FechaVencimiento = DateOnly.FromDateTime(lector.GetDateTime(4)),
+            EsLoteDefectuoso = lector.GetBoolean(5),
+            AlertaDigemid = lector.IsDBNull(6) ? null : lector.GetString(6)
+        };
     }
 
     private sealed class UnidadTrabajo : IAlertasUnidadTrabajo
@@ -119,18 +152,7 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
                 """;
             using var cmd = Comando(sql);
             cmd.Parameters.Add("@id", SqlDbType.Int).Value = idRetiro;
-            using var lector = cmd.ExecuteReader();
-            if (!lector.Read()) return null;
-            return new AlertaRetiro
-            {
-                IdRetiro = lector.GetInt32(0),
-                IdLote = lector.IsDBNull(1) ? null : lector.GetInt32(1),
-                NombreProducto = lector.GetString(2),
-                NumeroLote = lector.GetString(3),
-                FechaVencimiento = DateOnly.FromDateTime(lector.GetDateTime(4)),
-                EsLoteDefectuoso = lector.GetBoolean(5),
-                AlertaDigemid = lector.IsDBNull(6) ? null : lector.GetString(6)
-            };
+            return LeerRetiro(cmd);
         }
 
         public int Insertar(NuevaAlertaRetiro retiro)
@@ -177,8 +199,9 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
 
         public int ContarRetiros(int idLote)
         {
+            // Sin pistas de bloqueo: la remesa ya está reservada por quien llama (DEC-125).
             const string sql = """
-                SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WITH (UPDLOCK, HOLDLOCK)
+                SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS
                 WHERE id_lote = @lote;
                 """;
             using var cmd = Comando(sql);

@@ -273,6 +273,8 @@ public sealed class AlertasViewModelPruebas
 
         public void Bloquear(int idLote) => throw new NotSupportedException();
 
+        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
+
         public void Liberar(int idLote) => throw new NotSupportedException();
     }
 
@@ -305,6 +307,8 @@ public sealed class AlertasViewModelPruebas
                 Origen = "Retirado"
             }
         }.Where(a => conRetiroSinRemesa || a.IdLote is not null).ToArray();
+
+        public AlertaRetiro? ObtenerRetiro(int idRetiro) => throw new NotSupportedException();
 
         public T EjecutarTransaccion<T>(Func<IAlertasUnidadTrabajo, T> operacion) => throw new NotSupportedException();
     }

@@ -59,9 +59,9 @@ public sealed class AlertasServicio
         };
         return _repositorio.EjecutarTransaccion(u =>
         {
-            var id = u.Insertar(retiro);
-            _lotes.Bloquear(idLote); // Misma transacción por ContextoTransaccionSql (DEC-094).
-            return id;
+            // La remesa antes que el retiro, como la baja (DEC-125). Misma transacción por ContextoTransaccionSql (DEC-094).
+            _lotes.Bloquear(idLote);
+            return u.Insertar(retiro);
         });
     }
 
@@ -79,48 +79,70 @@ public sealed class AlertasServicio
         });
     }
 
-    /// <summary>Comprobación previa al diálogo; Eliminar repite las verificaciones bajo transacción.</summary>
+    /// <summary>
+    /// Comprobación previa al diálogo. Solo lee, sin transacción ni reservas: <see cref="Eliminar"/> repite las
+    /// verificaciones (DEC-125).
+    /// </summary>
     public void VerificarEliminacion(int idRetiro)
     {
         _sesion.ExigirRol(Rol.Administrador);
-        if (idRetiro <= 0) throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
-        _repositorio.EjecutarTransaccion(u =>
-        {
-            var retiro = u.ObtenerRetiro(idRetiro)
-                ?? throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
-            VerificarRestriccionesEliminacion(retiro);
-            return true;
-        });
+        var retiro = LeerRetiroSinOrdenPendiente(idRetiro);
+        if (retiro.IdLote is not int idLote) return; // Retiro histórico, FK ya anulada.
+
+        // Si la remesa se dio de baja entre las dos lecturas, el retiro ya es histórico.
+        var remesa = _lotes.DatosRemesas(new[] { idLote }).SingleOrDefault();
+        if (remesa is not null) ExigirNoVencida(remesa.FechaVencimiento);
     }
 
-    /// <summary>ESP-0016. Retira una fila; solo llama Liberar si no quedan retiros para la remesa.</summary>
+    /// <summary>
+    /// ESP-0016. Retira una fila; solo llama Liberar si no quedan retiros para la remesa. Reserva la remesa antes que el
+    /// retiro, como la baja de la remesa, y con algo reservado no lee por otra conexión: en el orden contrario, las dos
+    /// operaciones se esperarían entre sí (DEC-125).
+    /// </summary>
     public string Eliminar(int idRetiro)
     {
         _sesion.ExigirRol(Rol.Administrador);
-        if (idRetiro <= 0) throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
+        var previo = LeerRetiroSinOrdenPendiente(idRetiro);
         return _repositorio.EjecutarTransaccion(u =>
         {
+            // Misma transacción que las escrituras, por ContextoTransaccionSql (DEC-094).
+            var vencimiento = previo.IdLote is int leida ? _lotes.Reservar(leida) : null;
             var retiro = u.ObtenerRetiro(idRetiro)
                 ?? throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
-            VerificarRestriccionesEliminacion(retiro);
+
+            // Nulo también si la remesa se dio de baja después de la primera lectura: el retiro pasó a ser histórico.
+            if (retiro.IdLote is int idLote)
+            {
+                if (idLote != previo.IdLote || vencimiento is not DateOnly fecha)
+                    throw new InvalidOperationException("La remesa del retiro no es la que se reservó.");
+                ExigirNoVencida(fecha);
+            }
+
             if (!u.Eliminar(idRetiro)) throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
             if (!retiro.IdLote.HasValue) return MensajesAlertas.Eliminada;
             if (u.ContarRetiros(retiro.IdLote.Value) > 0) return MensajesAlertas.EliminadaConOtrosRetiros;
-            _lotes.Liberar(retiro.IdLote.Value); // Misma transacción por ContextoTransaccionSql (DEC-094).
+            _lotes.Liberar(retiro.IdLote.Value);
             return MensajesAlertas.Eliminada;
         });
     }
 
-    private void VerificarRestriccionesEliminacion(AlertaRetiro retiro)
+    /// <summary>
+    /// Lecturas previas a la transacción. Las órdenes se leen por la conexión de Devoluciones: con la remesa reservada
+    /// esperarían a una orden que se está completando, y esa orden esperaría la remesa (DEC-125).
+    /// </summary>
+    private AlertaRetiro LeerRetiroSinOrdenPendiente(int idRetiro)
     {
-        if (!retiro.IdLote.HasValue) return; // Retiro histórico, FK ya anulada.
-        var idLote = retiro.IdLote.Value;
-        if (_devoluciones.OrdenesPendientesDeRemesa(idLote).Count != 0)
+        if (idRetiro <= 0) throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
+        var retiro = _repositorio.ObtenerRetiro(idRetiro)
+            ?? throw new ReglaDeNegocioException(MensajesAlertas.RetiroObligatorio);
+        if (retiro.IdLote is int idLote && _devoluciones.OrdenesPendientesDeRemesa(idLote).Count != 0)
             throw new ReglaDeNegocioException(MensajesAlertas.DevolucionPendiente);
-        var remesa = _lotes.DatosRemesas(new[] { idLote }).SingleOrDefault();
-        if (remesa is null) throw new InvalidOperationException("La remesa referenciada no está disponible en ILotes.");
-        if (remesa.FechaVencimiento <= Hoy)
-            throw new ReglaDeNegocioException(MensajesAlertas.RemesaVencida);
+        return retiro;
+    }
+
+    private void ExigirNoVencida(DateOnly vencimiento)
+    {
+        if (vencimiento <= Hoy) throw new ReglaDeNegocioException(MensajesAlertas.RemesaVencida);
     }
 
     private void ExigirAcceso() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);

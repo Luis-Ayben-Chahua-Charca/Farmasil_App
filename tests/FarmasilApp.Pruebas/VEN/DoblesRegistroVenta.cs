@@ -247,5 +247,6 @@ internal sealed class LotesVentaFalso : ILotes
 
     public void Bloquear(int idLote) => _base.Bloquear(idLote);
 
+    public DateOnly? Reservar(int idLote) => _base.Reservar(idLote);
     public void Liberar(int idLote) => _base.Liberar(idLote);
 }

@@ -7,7 +7,8 @@ namespace FarmasilApp.Modelo.LOT;
 /// </summary>
 /// <remarks>
 /// Las operaciones que escriben (<see cref="Descontar"/>, <see cref="Restituir"/>, <see cref="Bloquear"/> y
-/// <see cref="Liberar"/>) participan de la transacción que tenga abierta quien las llama: no abren una propia (DEC-069).
+/// <see cref="Liberar"/>) y <see cref="Reservar"/> participan de la transacción que tenga abierta quien las llama: no abren
+/// una propia (DEC-069).
 /// Las implementaciones reales lanzan <see cref="InvalidOperationException"/> si la remesa no existe o el stock no alcanza.
 /// Todas las operaciones rechazan identificadores y cantidades no positivos con <see cref="ArgumentOutOfRangeException"/>.
 /// </remarks>
@@ -51,6 +52,13 @@ public interface ILotes
 
     /// <summary>Suma existencias y aplica la regla única del estado de la remesa (DEC-034).</summary>
     void Restituir(int idLote, int cantidad);
+
+    /// <summary>
+    /// Reserva la remesa hasta que termine la transacción de quien llama, sin cambiarla, y devuelve su vencimiento; nulo si
+    /// la remesa no existe. Alertas la llama antes de reservar un retiro, en el mismo orden que la baja de la remesa
+    /// (ESP-0016, DEC-125).
+    /// </summary>
+    DateOnly? Reservar(int idLote);
 
     /// <summary>Deja la remesa en 'Bloqueado por devolucion' (ESP-0014).</summary>
     void Bloquear(int idLote);

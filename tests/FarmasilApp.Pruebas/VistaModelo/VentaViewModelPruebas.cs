@@ -371,6 +371,7 @@ public class VentaViewModelPruebas
 
         public void Bloquear(int idLote) => throw Falla();
 
+        public DateOnly? Reservar(int idLote) => throw Falla();
         public void Liberar(int idLote) => throw Falla();
     }
 }
