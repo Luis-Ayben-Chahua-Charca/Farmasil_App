@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 21.00 |
-| Fecha | 19/12/2026 |
+| Versión | 22.00 |
+| Fecha | 20/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -31,6 +31,7 @@
 | 19.00 | 19/12/2026 | Issue #112: se registra HAL-065; HAL-064 sigue ocurriendo en la aplicación después del #272. |
 | 20.00 | 19/12/2026 | Issue #279: se cierra como Corregido HAL-065; el filtro «Acción terapéutica» de Ventas muestra «Todas», comprobado en la aplicación. |
 | 21.00 | 19/12/2026 | Issue #114: se registra HAL-066 y se cierra como Corregido; al tamaño mínimo, el menú dejaba «Cerrar sesión» fuera de la ventana. |
+| 22.00 | 20/12/2026 | Issue #115, pruebas exploratorias de VEN, REP, REA y COT: se registran HAL-067 a HAL-072. El Arquitecto respondió el mismo día, y la dueña, PEN-040. HAL-067 a HAL-069, HAL-071 y HAL-072 pasan a *En issue* con su propio issue (#292 a #296; DEC-128 a DEC-131, que registra cada issue). HAL-070 queda *Nuevo*, como mejora posterior a la entrega. |
 
 ## 1. Para qué existe
 
@@ -74,6 +75,12 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAL-067 | Una restricción 'Bloqueante' impide vender el medicamento a cualquier cliente, aunque describa una condición del cliente. Con la de Amoxicilina («Alergia a penicilinas»), «Agregar producto» siempre rechaza la línea con «No completar la venta si el cliente presenta alergia.». El mensaje es condicional, pero la pantalla no permite indicar que el cliente no tiene esa condición. La única salida es desactivar la restricción, y eso la quita para todos. Cumple ESP-0001 y DEC-036; corregirlo cambia esa regla. | VEN, RES | Diseño | Alta | En issue | 20/12/2026 | ESP-0001, ESP-0025, DEC-036, DEC-118, PEN-040 | #294 (DEC-131) |
+| HAL-068 | «Ventas registradas» (`VEN-PNL-VENTAS-REGISTRADAS`) abre vacía y no muestra la venta recién registrada hasta pulsar «Consultar» (`VEN-BTN-LEER-VENTA`) por primera vez. Después de esa primera consulta sí se actualiza sola. Reportes, Reabastecimiento y Cotizaciones cargan sus datos al abrirse. Cumple ESP-0002, que pide pulsar el botón. | VEN | Usabilidad | Media | En issue | 20/12/2026 | ESP-0002, ESP-0001 | #293 (DEC-128) |
+| HAL-069 | Los datos de prueba (`database/002_datos_prueba.sql`) no permiten probar los flujos principales. Solo Paracetamol y Amoxicilina tienen una remesa vendible, y Amoxicilina está bloqueada por HAL-067, así que en Ventas solo se puede vender Paracetamol. Los cuatro medicamentos de la lista de reabastecimiento no tienen cotizaciones, así que «Exportar CSV» de Cotizaciones responde siempre «No hay medicamentos de la lista de reabastecimiento asignados a ese proveedor en la comparativa.». | VEN, REA, COT | Mejora | Media | En issue | 20/12/2026 | ESP-0001, ESP-0050, PEN-002 | #292 (sin DEC) |
+| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | Nuevo | 20/12/2026 | RNF-0010, ESP-0045 | — |
+| HAL-071 | Un aviso de regla de negocio se muestra con el ícono rojo de error. Por ejemplo, «No hay medicamentos de la lista de reabastecimiento…» al exportar el CSV de Cotizaciones. `IMensajeServicio` solo ofrece `MostrarExito` y `MostrarError`, y nueve VistaModelo muestran así el mensaje de una `ReglaDeNegocioException`. | COT y transversal | Usabilidad | Baja | En issue | 20/12/2026 | `CotizacionesViewModel.cs:427`, `IMensajeServicio`, DEC-072 | #295 (DEC-129) |
+| HAL-072 | Comprobantes tributarios dice «emitir»: «Confirmar emisión», el estado 'Emitido' y «Fecha de emisión». En realidad DOC solo registra el número de un comprobante emitido fuera de FARMASIL, y su PDF es un borrador sin validez tributaria (DEC-090). Ese vocabulario puede hacer creer que la aplicación emite boletas. Emitirlas obligaría a cumplir el estándar electrónico de SUNAT, según el régimen tributario de la farmacia. No se sabe cómo emite hoy la dueña sus boletas (sistema POS, SUNAT en línea o boletas físicas). | DOC | Diseño | Media | En issue | 20/12/2026 | EDU de DOC, ESP-0009, DEC-090, PEN-003 | #296 (DEC-130) |
 
 ## 5. Hallazgos cerrados
 
@@ -167,3 +174,5 @@ HAL-064 lo registró el agente el 18/12/2026 al comprobar la actualización de u
 HAL-065 lo registró el agente el 19/12/2026 al recorrer una venta completa en el #112, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #112: necesita su propio issue. La corrección se comprueba en la aplicación, no solo con las pruebas.
 
 HAL-066 lo registró el agente el 19/12/2026 al medir el menú con UI Automation en el #114, con la pantalla real sobre `DB_FARMASIL_INTEGRACION` a 1080x600. Se corrige en el mismo #114 por indicación del Arquitecto, porque ese issue rehace el menú.
+
+HAL-067 a HAL-072 salen de las pruebas exploratorias del #115, el 20/12/2026. Leyni vio HAL-067, HAL-068 y HAL-072 al probar Ventas y Comprobantes. El agente (Auditor) los confirmó en el código y en la aplicación, y encontró HAL-069 a HAL-071 al recorrer Ventas, Reportes, Reabastecimiento y Cotizaciones. Usó la pantalla real sobre su propia base `DB_FARMASIL_AUDITOR_INTEGRACION`, recién creada con `recrear.ps1`, y la cuenta `admin_prueba`. Reportes cuadró con la base: tres ventas en el mes, seis unidades y S/ 15.00. No se registra como hallazgo. HAL-072 depende además del régimen tributario de la farmacia, que se pregunta a la dueña en PEN-003.
