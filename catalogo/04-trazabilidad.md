@@ -65,14 +65,14 @@
 
 | Módulo | Educción | Ilación | Fase CRUD | Especificación | Rol autorizado | Estado | Tipos de prueba |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | EDU-0001 | ILA-0001 | Crear | ESP-0001 | A y T | Pendiente | T-001, T-002, T-004, T-005, T-006, T-008, T-012 |
-| 1 | EDU-0001 | ILA-0002 | Leer | ESP-0002 | A y T | Pendiente | T-001, T-002, T-006, T-008 |
-| 1 | EDU-0001 | ILA-0003 | Actualizar | ESP-0003 | A | Pendiente | T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-015 |
-| 1 | EDU-0001 | ILA-0004 | Eliminar | ESP-0004 | A | Pendiente | T-001, T-002, T-003, T-006, T-007 |
-| 2 | EDU-0002 | ILA-0005 | Crear | ESP-0005 | A | Pendiente | T-001, T-002, T-004, T-005, T-006, T-015 |
+| 1 | EDU-0001 | ILA-0001 | Crear | ESP-0001 | A y T | Concluido | T-001, T-002, T-004, T-005, T-006, T-008, T-012 |
+| 1 | EDU-0001 | ILA-0002 | Leer | ESP-0002 | A y T | Concluido | T-001, T-002, T-006, T-008 |
+| 1 | EDU-0001 | ILA-0003 | Actualizar | ESP-0003 | A | Concluido | T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-015 |
+| 1 | EDU-0001 | ILA-0004 | Eliminar | ESP-0004 | A | Concluido | T-001, T-002, T-003, T-006, T-007 |
+| 2 | EDU-0002 | ILA-0005 | Crear | ESP-0005 | A | Concluido | T-001, T-002, T-004, T-005, T-006, T-015 |
 | 2 | EDU-0002 | ILA-0006 | Leer | ESP-0006 | A y T | Concluido | T-001, T-002, T-006, T-007, T-008 |
-| 2 | EDU-0002 | ILA-0007 | Actualizar | ESP-0007 | A | Pendiente | T-001, T-002, T-005, T-006, T-007, T-015 |
-| 2 | EDU-0002 | ILA-0008 | Eliminar | ESP-0008 | A | Pendiente | T-001, T-002, T-003, T-006, T-007 |
+| 2 | EDU-0002 | ILA-0007 | Actualizar | ESP-0007 | A | Concluido | T-001, T-002, T-005, T-006, T-007, T-015 |
+| 2 | EDU-0002 | ILA-0008 | Eliminar | ESP-0008 | A | Concluido | T-001, T-002, T-003, T-006, T-007 |
 | 3 | EDU-0003 | ILA-0009 | Crear | ESP-0009 | A y T | Pendiente | T-001, T-002, T-004, T-005, T-006, T-012 |
 | 3 | EDU-0003 | ILA-0010 | Leer | ESP-0010 | A y T | Concluido | T-001, T-002, T-006, T-008 |
 | 3 | EDU-0003 | ILA-0011 | Actualizar | ESP-0011 | A | Concluido | T-001, T-002, T-004, T-005 |
@@ -89,34 +89,34 @@
 | 6 | EDU-0010 | ILA-0022 | Leer | ESP-0022 | A | Concluido | T-001, T-002, T-004, T-008, T-015 |
 | 6 | EDU-0010 | ILA-0023 | Actualizar | ESP-0023 | A | Concluido | T-001, T-002, T-006, T-007 |
 | 6 | EDU-0010 | ILA-0024 | Eliminar | ESP-0024 | A | Concluido | T-001, T-002, T-006, T-007 |
-| 7 | EDU-0011 | ILA-0025 | Crear | ESP-0025 | A | Pendiente | T-001, T-002, T-004, T-005, T-006 |
+| 7 | EDU-0011 | ILA-0025 | Crear | ESP-0025 | A | Concluido | T-001, T-002, T-004, T-005, T-006 |
 | 7 | EDU-0011 | ILA-0026 | Leer | ESP-0026 | A | Concluido | T-001, T-002, T-006, T-008 |
-| 7 | EDU-0011 | ILA-0027 | Actualizar | ESP-0027 | A | Pendiente | T-001, T-002, T-003, T-005, T-006, T-012 |
+| 7 | EDU-0011 | ILA-0027 | Actualizar | ESP-0027 | A | Concluido | T-001, T-002, T-003, T-005, T-006, T-012 |
 | 7 | EDU-0011 | ILA-0028 | Eliminar | ESP-0028 | A | Concluido | T-001, T-002, T-006, T-007 |
 | 8 | EDU-0012 | ILA-0029 | Crear | ESP-0029 | A | Concluido | T-001, T-002, T-005, T-006, T-012 |
 | 8 | EDU-0012 | ILA-0030 | Leer | ESP-0030 | A y T | Concluido | T-001, T-002, T-008, T-016 |
 | 8 | EDU-0012 | ILA-0031 | Actualizar | ESP-0031 | A | Concluido | T-001, T-002, T-005, T-006 |
 | 8 | EDU-0012 | ILA-0032 | Eliminar | ESP-0032 | A | Concluido | T-001, T-002, T-006, T-007, T-020 |
-| 9 | EDU-0013 | ILA-0033 | Crear | ESP-0033 | A | Pendiente | T-001, T-002, T-006, T-012 |
-| 9 | EDU-0013 | ILA-0034 | Leer | ESP-0034 | A | Pendiente | T-002, T-004, T-012 |
-| 9 | EDU-0013 | ILA-0035 | Actualizar | ESP-0035 | A | Pendiente | T-002, T-003, T-004, T-012 |
-| 9 | EDU-0013 | ILA-0036 | Eliminar | ESP-0036 | A | Pendiente | T-002, T-003, T-006, T-007, T-012 |
-| 10 | EDU-0014 | ILA-0037 | Crear | ESP-0037 | A | Pendiente | T-001, T-002, T-004, T-006 |
-| 10 | EDU-0014 | ILA-0038 | Leer | ESP-0038 | A | Pendiente | T-001, T-002 |
-| 10 | EDU-0014 | ILA-0039 | Actualizar | ESP-0039 | A | Pendiente | T-001, T-002, T-007 |
-| 10 | EDU-0014 | ILA-0040 | Eliminar | ESP-0040 | A | Pendiente | T-002, T-003, T-006, T-007 |
-| 11 | EDU-0015 | ILA-0041 | Crear | ESP-0041 | A | Pendiente | T-001, T-002, T-005, T-006, T-012 |
-| 11 | EDU-0015 | ILA-0042 | Leer | ESP-0042 | A y T | Pendiente | T-001, T-002, T-004 |
-| 11 | EDU-0015 | ILA-0043 | Actualizar | ESP-0043 | A | Pendiente | T-001, T-002, T-006, T-012 |
-| 11 | EDU-0015 | ILA-0044 | Eliminar | ESP-0044 | A | Pendiente | T-002, T-003, T-006, T-007, T-012 |
+| 9 | EDU-0013 | ILA-0033 | Crear | ESP-0033 | A | Concluido | T-001, T-002, T-006, T-012 |
+| 9 | EDU-0013 | ILA-0034 | Leer | ESP-0034 | A | Concluido | T-002, T-004, T-012 |
+| 9 | EDU-0013 | ILA-0035 | Actualizar | ESP-0035 | A | Concluido | T-002, T-003, T-004, T-012 |
+| 9 | EDU-0013 | ILA-0036 | Eliminar | ESP-0036 | A | Concluido | T-002, T-003, T-006, T-007, T-012 |
+| 10 | EDU-0014 | ILA-0037 | Crear | ESP-0037 | A | Concluido | T-001, T-002, T-004, T-006 |
+| 10 | EDU-0014 | ILA-0038 | Leer | ESP-0038 | A | Concluido | T-001, T-002 |
+| 10 | EDU-0014 | ILA-0039 | Actualizar | ESP-0039 | A | Concluido | T-001, T-002, T-007 |
+| 10 | EDU-0014 | ILA-0040 | Eliminar | ESP-0040 | A | Concluido | T-002, T-003, T-006, T-007 |
+| 11 | EDU-0015 | ILA-0041 | Crear | ESP-0041 | A | Concluido | T-001, T-002, T-005, T-006, T-012 |
+| 11 | EDU-0015 | ILA-0042 | Leer | ESP-0042 | A y T | Concluido | T-001, T-002, T-004 |
+| 11 | EDU-0015 | ILA-0043 | Actualizar | ESP-0043 | A | Concluido | T-001, T-002, T-006, T-012 |
+| 11 | EDU-0015 | ILA-0044 | Eliminar | ESP-0044 | A | Concluido | T-002, T-003, T-006, T-007, T-012 |
 | 12 | EDU-0016 | ILA-0045 | Crear | ESP-0045 | A | Concluido | T-001, T-002, T-006 |
 | 12 | EDU-0016 | ILA-0046 | Leer | ESP-0046 | A | Concluido | T-001, T-002 |
 | 12 | EDU-0016 | ILA-0047 | Actualizar | ESP-0047 | A | Concluido | T-002, T-004 |
 | 12 | EDU-0016 | ILA-0048 | Eliminar | ESP-0048 | A | Concluido | T-002, T-007 |
-| 13 | EDU-0017 | ILA-0049 | Crear | ESP-0049 | A | Pendiente | T-001, T-002, T-007 |
+| 13 | EDU-0017 | ILA-0049 | Crear | ESP-0049 | A | Concluido | T-001, T-002, T-007 |
 | 13 | EDU-0017 | ILA-0050 | Leer | ESP-0050 | A | Pendiente | T-002, T-004, T-006 |
-| 13 | EDU-0017 | ILA-0051 | Actualizar | ESP-0051 | A | Pendiente | T-002, T-004 |
-| 13 | EDU-0017 | ILA-0052 | Eliminar | ESP-0052 | A | Pendiente | T-002, T-006 |
+| 13 | EDU-0017 | ILA-0051 | Actualizar | ESP-0051 | A | Concluido | T-002, T-004 |
+| 13 | EDU-0017 | ILA-0052 | Eliminar | ESP-0052 | A | Concluido | T-002, T-006 |
 
 `A` = Administrador (ACT-0001) · `T` = Técnico (ACT-0002). Los tipos de prueba corresponden al catálogo del capítulo 10 del Catálogo de Requisitos, según `09-pruebas-software.md`.
 
@@ -194,9 +194,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 05.00
-**Fecha:** 09/11/2026
+**Versión:** 06.00
+**Fecha:** 20/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 06.00** (issue #255; OBS-050, DEC-054): cada fila de la matriz extendida toma el estado de su especificación. Pasan a Concluido 24 filas, ESP-0001 entre ellas; siguen Pendientes ESP-0009, ESP-0021 y ESP-0050. La verificación «Estado coincidente entre ilación y especificación» se comprobó con `02-ilaciones.md` y `03-especificaciones.md`: coinciden las 52.
 
 Sigue la estructura de la plantilla oficial de trazabilidad de la asignatura (Educción, Ilación, Especificación, Otros artefactos), ampliada con las columnas que el catálogo necesita para verificarse: rol autorizado, estado y cobertura de pruebas.
 
