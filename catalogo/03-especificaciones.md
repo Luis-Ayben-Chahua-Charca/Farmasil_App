@@ -555,8 +555,8 @@
 | Código especificación | ESP-0030 |
 | --- | --- |
 | Nombre | Consulta de restricciones de venta |
-| Versión | 04.00 |
-| Fecha | 16/12/2026 |
+| Versión | 05.00 |
+| Fecha | 20/12/2026 |
 | Autor de la plantilla | AUT-0006 |
 | Actor | ACT-0001, ACT-0002 |
 | Fuente | Entrevista 1 |
@@ -568,7 +568,7 @@
 | Código de artefactos asociados | ART-MKP-RES-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Es una de las nueve operaciones disponibles para ambos roles: la técnica necesita verificar las advertencias sanitarias de un medicamento antes de completar una venta.<br>**Versión 03.00:** (issue #92, DEC-082) la búsqueda y los filtros opcionales reciben identificadores separados de la ficha; la salida conserva todas las columnas de esta especificación, que ya se representan en el PNG de **ART-MKP-RES-0001**. El Técnico solo consulta (DEC-075).<br>**Versión 04.00:** (issue #225; DEC-096) la consulta se muestra solo en la tabla **RES-TBL-RESTRICCIONES-VENTA**, que conserva sus columnas, y seleccionar una fila carga la ficha. Se retiran las tarjetas de Restricciones de venta. |
+| Comentario | Es una de las nueve operaciones disponibles para ambos roles: la técnica necesita verificar las advertencias sanitarias de un medicamento antes de completar una venta.<br>**Versión 03.00:** (issue #92, DEC-082) la búsqueda y los filtros opcionales reciben identificadores separados de la ficha; la salida conserva todas las columnas de esta especificación, que ya se representan en el PNG de **ART-MKP-RES-0001**. El Técnico solo consulta (DEC-075).<br>**Versión 04.00:** (issue #225; DEC-096) la consulta se muestra solo en la tabla **RES-TBL-RESTRICCIONES-VENTA**, que conserva sus columnas, y seleccionar una fila carga la ficha. Se retiran las tarjetas de Restricciones de venta.<br>**Versión 05.00:** (issue #255; OBS-008, DEC-107) los filtros **RES-CMB-FILTRO-TIPO** y **RES-CMB-FILTRO-ESTADO** no se validan: son combos cerrados y un valor fuera de ellos no lo escribe la usuaria, es un error de programación. Por eso esta especificación no lleva el VALIDAR de **ESP-0038**, que no se contradice. |
 
 | Código especificación | ESP-0031 |
 | --- | --- |
