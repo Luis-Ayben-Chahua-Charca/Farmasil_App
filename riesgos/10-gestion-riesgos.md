@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 12.00 · **Fecha:** 14/11/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 13.00 · **Fecha:** 20/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -22,6 +22,7 @@ generales (RG)**, según la observación del profesor.
 | 10.00 | 11/11/2026 | ILA-0006-R03 cita el mockup ART-MKP-INV-0001: la versión 09.00 citaba un mockup numerado que DEC-042 retiró, porque Inventario tiene una sola pantalla (issue #158, que completa la adecuación de Inventario y Lotes del #72). No cambia ningún estado ni el conteo de riesgos. |
 | 11.00 | 13/11/2026 | ILA-0002-R03 cita el mockup ART-MKP-VEN-0001, porque DEC-042 retiró el mockup numerado 0002 (issue #66). ILA-0003-R03 aclara que la cantidad de una línea ya no se edita: se quita la línea y se vuelve a agregar con la validación del alta (DEC-067). No cambia ningún estado ni el conteo de riesgos. |
 | 12.00 | 14/11/2026 | ILA-0020-R03 cita ART-MKP-PAG-0001: DEC-042 consolidó en esa pantalla las operaciones de Métodos de Pago (issue #76). No cambia ningún estado ni el conteo de riesgos. |
+| 13.00 | 20/12/2026 | ILA-0010-R02 cita ART-MKP-DOC-0001: DEC-077 dejó Documentación tributaria en esa pantalla (issue #256, OBS-048). No cambia ningún estado ni el conteo de riesgos. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"** o **"v09 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -108,7 +109,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0009-R02 | Ambigüedad sobre si numeroComprobante debe ser único o puede repetirse entre tipos. | Baja | 10% | 3 | Resuelto | v02 — ESP-0009 valida unicidad global de `numero_comprobante`. | ESP-0009 |
 | ILA-0009-R03 | Inconsistencia si el monto del comprobante no coincide con el de la venta. | Baja | 10% | 4 | Resuelto | v02 — ESP-0009 recupera `monto_total` de la venta y lo muestra en solo lectura. | ESP-0009 |
 | ILA-0010-R01 | Ambigüedad sobre si la búsqueda combinada (fecha/tipo/número) exige todos los campos o admite filtros parciales. | Media-alta | 75% | 2 | Pendiente | Declarar los filtros como opcionales e independientes. | ESP-0010 |
-| ILA-0010-R02 | Exposición de datos tributarios a la técnica, que consulta comprobantes con la misma vista que la dueña. | Baja | 10% | 4 | Pendiente | Evaluar columnas visibles por rol; hoy la matriz de permisos autoriza ILA-0010 a ambos roles. | ART-MKP-DOC-0002, Matriz de permisos |
+| ILA-0010-R02 | Exposición de datos tributarios a la técnica, que consulta comprobantes con la misma vista que la dueña. | Baja | 10% | 4 | Pendiente | Evaluar columnas visibles por rol; hoy la matriz de permisos autoriza ILA-0010 a ambos roles. | ART-MKP-DOC-0001, Matriz de permisos |
 | ILA-0011-R01 | No se define si un comprobante ya reportado en declaración tributaria puede modificarse (solo existe 'Emitido'/'Anulado'). | Alta | 90% | 5 | Pendiente | Definir un estado o marca de "declarado" que bloquee la edición. | ESP-0011 |
 | ILA-0011-R02 | Riesgo de que actualizar codigoVenta rompa la trazabilidad con la venta original. | Baja | 10% | 3 | Resuelto | v02 — ESP-0011 muestra `id_venta` en solo lectura. | ESP-0011 |
 | ILA-0012-R01 | No se define si la eliminación es física o lógica. | Baja | 10% | 5 | Resuelto | v02 — ESP-0012 aplica baja lógica `estado_documento = 'Anulado'`. | ESP-0012 |

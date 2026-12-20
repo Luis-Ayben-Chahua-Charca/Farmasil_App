@@ -354,6 +354,7 @@ Las tablas y las columnas no se renombran. Las restricciones se nombran explíci
 | Unicidad | `UQ_<tabla>_<columnas>` | `UQ_TBL_DETALLE_VENTAS_id_venta_id_lote` |
 | Único filtrado | `UX_<tabla>_<nombre>` | `UX_TBL_ALERTAS_VENCIMIENTO_Activa` |
 | Verificación | `CK_<tabla>_<columna>` | `CK_TBL_LOTES_estado_lote` |
+| Valor por defecto | `DF_<tabla>_<columna>` | `DF_TBL_PRODUCTOS_stock_minimo` |
 | Índice | `IX_<tabla>_<columnas>` | `IX_TBL_LOTES_FEFO` |
 | Vista | `VW_<nombre>` | `VW_STOCK_FISICO` |
 
@@ -438,10 +439,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 15.00
-**Fecha:** 19/12/2026
+**Versión:** 16.00
+**Fecha:** 20/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v16.00 (20/12/2026, issue #256):** la convención de nombres de restricciones incluye el valor por defecto, `DF_<tabla>_<columna>`, que ya usa el esquema (OBS-045). Sin cambios en las tablas.
 
 > **Aplicado en v15.00 (19/12/2026, issues #283 y #285):** se agregan los índices `IX_TBL_PRODUCTOS_RETIRADOS_Lote` (DEC-125) e `IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta` (DEC-126). Sin cambios en las tablas.
 

@@ -4,19 +4,21 @@ Sistema de gestión para farmacia. Universidad Nacional de San Agustín, Ingenie
 
 ## Contenido
 
-| Archivo | Versión | Descripción |
-| --- | --- | --- |
-| `01-educciones.md` | v05.00 y posteriores | 13 educciones. Requisitos tal como los expresó el cliente. |
-| `02-ilaciones.md` | — | 52 ilaciones. Cuatro fases CRUD por educción. |
-| `03-especificaciones.md` | — | 52 especificaciones en pseudocódigo. |
-| `04-trazabilidad.md` | v04.00 | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
-| `05-diccionario-datos.md` | v09.00 | 16 tablas de `DB_FARMASIL`, correspondencia de tipos y relaciones. |
-| `06-guia-nomenclatura-mockups.md` | v05.00 | Prefijos por módulo, tipos de componente e inventario completo. |
-| `07-matriz-permisos.md` | v03.00 | Actores, roles y permisos por operación. |
-| `08-requisitos-no-funcionales.md` | — | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |
-| `09-pruebas-software.md` | v05.00 | 257 pruebas sobre las 52 especificaciones y los 10 requisitos no funcionales. |
-| `10-gestion-riesgos.md` | v07.00 | 127 riesgos (11 generales y 116 de las 52 ilaciones), 74 resueltos, con su estado verificado contra el catálogo vigente. Insumo de la plantilla GRI_0002. |
-| `11-registro-pendientes.md` | v03.00 | Cuestiones abiertas (PEN), agenda para la dueña y registro de decisiones (DEC). Carpeta `seguimiento/`. |
+| Documento | Contenido |
+| --- | --- |
+| [`catalogo/01-educciones.md`](catalogo/01-educciones.md) | 13 educciones. Requisitos tal como los expresó el cliente. |
+| [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 52 ilaciones. Cuatro fases CRUD por educción. |
+| [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 52 especificaciones en pseudocódigo. |
+| [`catalogo/04-trazabilidad.md`](catalogo/04-trazabilidad.md) | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
+| [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 16 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
+| [`diseno/06-guia-nomenclatura-mockups.md`](diseno/06-guia-nomenclatura-mockups.md) | Prefijos por módulo, tipos de componente, inventario completo e identidad visual. |
+| [`diseno/07-matriz-permisos.md`](diseno/07-matriz-permisos.md) | Actores, roles y permisos por operación. |
+| [`catalogo/08-requisitos-no-funcionales.md`](catalogo/08-requisitos-no-funcionales.md) | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |
+| [`pruebas de software/09-pruebas-software.md`](pruebas%20de%20software/09-pruebas-software.md) | Plan de pruebas sobre las 52 especificaciones y los 10 requisitos no funcionales. |
+| [`riesgos/10-gestion-riesgos.md`](riesgos/10-gestion-riesgos.md) | Riesgos generales y de las 52 ilaciones, con su estado verificado contra el catálogo. Insumo de la plantilla GRI_0002. |
+| [`seguimiento/11-registro-pendientes.md`](seguimiento/11-registro-pendientes.md) | Cuestiones abiertas (PEN), agenda para la dueña y registro de decisiones (DEC). |
+
+La versión vigente de cada documento está en su propio historial de versiones.
 
 El plan de implementación (roles, calendario de sprints y definición de terminado) está en [`docs/plan/plan-implementacion.md`](docs/plan/plan-implementacion.md).
 
