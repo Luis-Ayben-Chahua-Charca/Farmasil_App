@@ -129,18 +129,18 @@ public sealed class InventarioRepositorioBaseDatosPruebas
     }
 
     [TheoryBaseDatos]
-    [InlineData("50%")]
-    [InlineData("a_b")]
-    [InlineData("[x]")]
+    [InlineData("50%", "50 mg")]
+    [InlineData("a_b", "acb")]
+    [InlineData("[x]", "x")]
     [Trait("Especificacion", "ESP-0006")]
     [Trait("Tecnica", "T-001")]
-    public void LaBusquedaPorNombreTomaLosComodinesComoTexto(string fragmento)
+    public void LaBusquedaPorNombreTomaLosComodinesComoTexto(string fragmento, string senuelo)
     {
         var proveedor = DatosIntegracion.CrearSurtido().IdProveedor;
         var marca = BaseDatosIntegracion.Unico("m");
         var buscado = Repositorio.Crear(Producto(proveedor, nombre: $"{marca} {fragmento} fin"));
         // Coincidiría si '%', '_' o '[x]' actuaran como comodines.
-        Repositorio.Crear(Producto(proveedor, nombre: $"{marca} 50 mg acb x fin"));
+        Repositorio.Crear(Producto(proveedor, nombre: $"{marca} {senuelo} fin"));
 
         var resultado = Repositorio.Consultar($"{marca} {fragmento}", null, null);
 
@@ -154,7 +154,7 @@ public sealed class InventarioRepositorioBaseDatosPruebas
     {
         var surtido = DatosIntegracion.CrearSurtido();
         var accion = BaseDatosIntegracion.Unico("accion");
-        var conAccion = Repositorio.Crear(Producto(surtido.IdProveedor, accion: accion));
+        var conAccion = Repositorio.Crear(Producto(surtido.IdProveedor, nombre: "Producto sin cifras", accion: accion));
         var codigo = surtido.IdProducto.ToString(CultureInfo.InvariantCulture);
 
         Assert.Contains(Repositorio.Consultar(codigo, null, null), p => p.IdProducto == surtido.IdProducto);

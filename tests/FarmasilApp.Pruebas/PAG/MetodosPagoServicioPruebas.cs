@@ -74,7 +74,6 @@ public class MetodosPagoServicioPruebas
     [InlineData(Rol.Administrador)]
     [InlineData(Rol.Tecnico)]
     [Trait("Especificacion", "RNF-0006")]
-    [Trait("Tecnica", "T-012")]
     public void ConsultarPermiteAdministradorYTecnico(Rol rol)
     {
         var repositorio = new RepositorioDeMetodosPagoFalso();

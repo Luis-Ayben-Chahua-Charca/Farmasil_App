@@ -468,7 +468,6 @@ public class LotesServicioPruebas
     [Trait("Tecnica", "T-012")]
     [Trait("Especificacion", "ESP-0041")]
     [Trait("Especificacion", "ESP-0042")]
-    [Trait("Tecnica", "T-012")]
     public void TecnicoPuedeConsultarPeroNoPuedeCrearActualizarNiDarDeBaja()
     {
         var repositorio = new RepositorioLotesFalso
@@ -742,26 +741,6 @@ public class LotesServicioPruebas
         Assert.Equal(MensajesLotes.DevolucionPendiente, excepcion.Message);
         Assert.Null(repositorio.UltimaBaja);
     }
-
-    /// <summary>
-    /// Con movimientos la remesa no se borra: el repositorio la deja Agotada (DEC-009, DEC-029) y el servicio
-    /// devuelve ese resultado. El efecto en la base se comprueba contra SQL Server, no aquí.
-    /// </summary>
-
-    /// <summary>
-    /// Sin movimientos el repositorio borra la remesa (DEC-009, DEC-029) y el servicio devuelve ese resultado.
-    /// </summary>
-
-    /// <summary>
-    /// La baja lógica no borra la remesa, así que las ventas conservan su rastreo por lote. Aquí solo se comprueba que
-    /// el servicio delega en el repositorio y devuelve «Agotada»; el rastreo en la base se comprueba contra SQL Server.
-    /// </summary>
-
-    /// <summary>
-    /// Una remesa con un retiro pero sin ventas ni devoluciones se borra, y el retiro queda con id_lote nulo
-    /// (DEC-006). Aquí solo se comprueba que el servicio delega en el repositorio y devuelve «Eliminada»; el id_lote
-    /// nulo lo pone la clave foránea y se comprueba contra SQL Server.
-    /// </summary>
 
     private static RemesaConsulta Remesa(
         EstadoLote estado = EstadoLote.Disponible,
