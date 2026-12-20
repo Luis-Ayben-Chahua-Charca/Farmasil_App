@@ -10,30 +10,27 @@
         <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
 
         <Style x:Key="EstiloRotuloCifra" TargetType="{x:Type TextBlock}">
-            <Setter Property="Foreground" Value="#5F6670"/>
+            <Setter Property="Foreground" Value="{DynamicResource PincelSecundario}"/>
         </Style>
         <Style x:Key="EstiloCifra" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="22"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PincelTextoFuerte}"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
-        </Style>
-        <Style x:Key="EstiloTextoDerecha" TargetType="{x:Type TextBlock}">
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="Margin" Value="0,0,6,0"/>
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="16,12">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Reportes de ventas" FontSize="24" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="Reportes de ventas" Style="{StaticResource EstiloTituloPantalla}" Margin="0,0,0,12"/>
 
         <TabControl Grid.Row="1" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
             <TabItem Header="Resumen de ventas" AutomationProperties.AutomationId="REP-PNL-RESUMEN-VENTAS">
-                <Grid Margin="10,8">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -45,13 +42,13 @@
 
                     <TextBlock Text="{Binding ReporteEnEdicion}"
                                Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
-                               FontWeight="Bold" Foreground="{StaticResource PincelMarca}" Margin="0,0,0,8"/>
+                               FontWeight="Bold" Foreground="{DynamicResource PincelMarca}" Margin="0,0,0,8"/>
 
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="125"/>
-                            <ColumnDefinition Width="125"/>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="1.6*"/>
                         </Grid.ColumnDefinitions>
 
@@ -61,22 +58,19 @@
                                       ItemsSource="{Binding Periodos}"
                                       DisplayMemberPath="Nombre"
                                       SelectedValuePath="Valor"
-                                      SelectedValue="{Binding Periodo}"
-                                      Height="32" VerticalContentAlignment="Center"/>
+                                      SelectedValue="{Binding Periodo}" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="0,0,10,0">
                             <TextBlock Text="Desde"/>
                             <DatePicker AutomationProperties.AutomationId="REP-FEC-FECHA-INICIO"
                                         SelectedDate="{Binding FechaInicio}"
-                                        IsEnabled="{Binding FechasEditables}"
-                                        Height="32" VerticalContentAlignment="Center"/>
+                                        IsEnabled="{Binding FechasEditables}" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="0,0,10,0">
                             <TextBlock Text="Hasta"/>
                             <DatePicker AutomationProperties.AutomationId="REP-FEC-FECHA-FIN"
                                         SelectedDate="{Binding FechaFin}"
-                                        IsEnabled="{Binding FechasEditables}"
-                                        Height="32" VerticalContentAlignment="Center"/>
+                                        IsEnabled="{Binding FechasEditables}" Margin="0,5,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="3">
                             <TextBlock Text="Medicamento"/>
@@ -85,24 +79,22 @@
                                       DisplayMemberPath="Nombre"
                                       SelectedValuePath="Id"
                                       SelectedValue="{Binding IdMedicamento}"
-                                      IsEnabled="{Binding MedicamentoEditable}"
-                                      Height="32" VerticalContentAlignment="Center"/>
+                                      IsEnabled="{Binding MedicamentoEditable}" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
 
-                    <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,0">
                         <Button AutomationProperties.AutomationId="REP-BTN-GENERAR-REPORTE"
+                                Style="{StaticResource EstiloBotonPrincipal}"
                                 Content="Exportar PDF" Command="{Binding ExportarCommand}"
                                 Visibility="{Binding MedicamentoEditable, Converter={StaticResource BooleanAVisibilidad}}"
-                                Margin="0,0,8,0" Padding="12,5"/>
-                        <Button AutomationProperties.AutomationId="REP-BTN-CONFIRMAR-ACTUALIZACION"
-                                Content="Guardar cambios" Command="{Binding GuardarCambiosCommand}"
+                                Margin="0,0,8,0"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-CONFIRMAR-ACTUALIZACION" Style="{StaticResource EstiloBotonConfirmarActualizacion}" Command="{Binding GuardarCambiosCommand}"
                                 Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
-                                Margin="0,0,8,0" Padding="12,5"/>
-                        <Button AutomationProperties.AutomationId="REP-BTN-LIMPIAR-REPORTE"
-                                Content="Limpiar" Command="{Binding LimpiarCommand}"
+                                Margin="0,0,8,0"/>
+                        <Button AutomationProperties.AutomationId="REP-BTN-LIMPIAR-REPORTE" Style="{StaticResource EstiloBotonLimpiar}" Command="{Binding LimpiarCommand}"
                                 Visibility="{Binding Editando, Converter={StaticResource BooleanAVisibilidad}}"
-                                Margin="0,0,8,0" Padding="12,5"/>
+                                Margin="0,0,8,0"/>
                         <CheckBox AutomationProperties.AutomationId="REP-CHK-INCLUIR-PERSONAL"
                                   Content="Incluir en el PDF las ventas por personal"
                                   IsChecked="{Binding IncluirPersonal}"
@@ -167,7 +159,7 @@
                                                             <Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="Bold"/>
                                                             <Run Text="{Binding Porcentaje, Mode=OneWay}"/>
                                                         </TextBlock>
-                                                        <TextBlock Text="{Binding Detalle}" Foreground="#5F6670"/>
+                                                        <TextBlock Text="{Binding Detalle}" Foreground="{DynamicResource PincelSecundario}"/>
                                                     </StackPanel>
                                                 </DockPanel>
                                             </DataTemplate>
@@ -184,16 +176,15 @@
                                       AutoGenerateColumns="False"
                                       IsReadOnly="True"
                                       CanUserAddRows="False"
-                                      SelectionMode="Single"
-                                      HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal">
+                                      SelectionMode="Single">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Medicamento" Binding="{Binding Nombre}" Width="*"/>
-                                    <DataGridTextColumn Header="Unidades" Binding="{Binding Unidades}" Width="75"
-                                                        ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                                    <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Unidades" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Unidades}" Width="88"/>
                                     <DataGridTextColumn Header="Total vendido"
+                                                        HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                        ElementStyle="{StaticResource EstiloTextoNumero}"
                                                         Binding="{Binding Total, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                                        Width="100" ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                                                        Width="116"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -202,7 +193,7 @@
             </TabItem>
 
             <TabItem Header="Reportes guardados" AutomationProperties.AutomationId="REP-PNL-REPORTES-GUARDADOS">
-                <Grid Margin="10">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -213,11 +204,11 @@
                     <DockPanel>
                         <Button DockPanel.Dock="Right" AutomationProperties.AutomationId="REP-BTN-LEER-REPORTE"
                                 Content="Buscar" Command="{Binding LeerReportesCommand}"
-                                IsDefault="True" Margin="10,0,0,0" Padding="16,5"/>
+                                IsDefault="True" Margin="10,0,0,0"/>
                         <TextBlock DockPanel.Dock="Left" Text="Número o tipo" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <comun:BusquedaComun AutomationProperties.AutomationId="REP-SRH-REPORTE"
                                              Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
-                                             Style="{StaticResource EstiloBusquedaComun}"/>
+                                             Style="{StaticResource EstiloBusquedaComun}" Margin="0"/>
                     </DockPanel>
 
                     <TextBlock Grid.Row="1" Text="{Binding MensajeReportes}" Margin="0,6" TextWrapping="Wrap"/>
@@ -230,41 +221,42 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
                               MinHeight="120">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="N.º" Binding="{Binding IdReporte}" Width="45"/>
+                            <DataGridTextColumn Header="N.º" Binding="{Binding IdReporte}" Width="46"/>
                             <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="1.1*"/>
-                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="1.3*"/>
                             <DataGridTextColumn Header="Desde"
                                                 Binding="{Binding FechaInicio, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                                Width="82"/>
+                                                Width="88"/>
                             <DataGridTextColumn Header="Hasta"
                                                 Binding="{Binding FechaFin, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                                Width="82"/>
-                            <DataGridTextColumn Header="Formato" Binding="{Binding Formato}" Width="62"/>
+                                                Width="88"/>
+                            <DataGridTextColumn Header="Formato" Binding="{Binding Formato}" Width="72"/>
                             <DataGridTextColumn Header="Total vendido"
+                                                HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                ElementStyle="{StaticResource EstiloTextoNumero}"
                                                 Binding="{Binding TotalRecaudado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                                Width="95" ElementStyle="{StaticResource EstiloTextoDerecha}"/>
+                                                Width="108"/>
                             <DataGridTextColumn Header="Generado"
                                                 Binding="{Binding FechaGeneracion, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
-                                                Width="115"/>
+                                                Width="126"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <WrapPanel Grid.Row="3">
+                    <WrapPanel Grid.Row="3" Style="{StaticResource EstiloFilaBotones}">
                         <Button AutomationProperties.AutomationId="REP-BTN-ABRIR-REPORTE"
                                 Content="Abrir" Command="{Binding AbrirCommand}"
-                                Margin="0,8,8,0" Padding="12,5"/>
+                                Margin="0,0,8,8"/>
                         <Button AutomationProperties.AutomationId="REP-BTN-ACTUALIZAR-REPORTE"
-                                Content="Modificar" Command="{Binding ModificarCommand}"
-                                Margin="0,8,8,0" Padding="12,5"
+                                Content="Actualizar" Command="{Binding ModificarCommand}"
+                                Margin="0,0,8,8"
                                 ToolTip="{Binding MotivoCambiarReporte}"
                                 ToolTipService.ShowOnDisabled="True"/>
                         <Button AutomationProperties.AutomationId="REP-BTN-ELIMINAR-REPORTE"
+                                Style="{StaticResource EstiloBotonBaja}"
                                 Content="Eliminar" Command="{Binding EliminarCommand}"
-                                Margin="0,8,8,0" Padding="12,5"
+                                Margin="0,0,8,8"
                                 ToolTip="{Binding MotivoCambiarReporte}"
                                 ToolTipService.ShowOnDisabled="True"/>
                     </WrapPanel>

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using FarmasilApp.VistaModelo.Comun;
@@ -25,11 +26,11 @@ public abstract class GraficoBase : FrameworkElement
         Unloaded += (_, _) => Senalar(-1, default);
     }
 
-    protected static Brush PincelTexto { get; } = Pincel("#333333");
+    protected static Brush PincelTexto { get; } = Pincel("#334155");
 
-    protected static Brush PincelTextoSecundario { get; } = Pincel("#5F6670");
+    protected static Brush PincelTextoSecundario { get; } = Pincel("#64748B");
 
-    protected static Pen LapizGuia { get; } = Lapiz("#E3E6EA", 1);
+    protected static Pen LapizGuia { get; } = Lapiz("#E2E8F0", 1);
 
     /// <summary>Elemento bajo el mouse, o -1.</summary>
     protected int ElementoSenalado => _elementoSenalado;
@@ -63,7 +64,7 @@ public abstract class GraficoBase : FrameworkElement
         texto,
         FormatoVisible.Cultura,
         FlowDirection.LeftToRight,
-        new Typeface("Arial"),
+        new Typeface(TextElement.GetFontFamily(this), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
         tamano,
         pincel,
         VisualTreeHelper.GetDpi(this).PixelsPerDip);
