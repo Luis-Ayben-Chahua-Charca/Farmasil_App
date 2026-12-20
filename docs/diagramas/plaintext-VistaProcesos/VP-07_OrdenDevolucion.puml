@@ -1,5 +1,6 @@
 @startuml VP-07_OrdenDevolucion
-' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v02.00).
+' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v02.01).
+' v02.01 (issue #256, OBS-028): al terminar se actualiza el panel de tarjetas DEV-PNL-ORDENES, que reemplazó a la tabla (DEC-083).
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -151,7 +152,7 @@ endif
 
 |Vista y Controlador (hilo de UI)|
 if (¿Orden actualizada?) then (sí)
-  :Actualizar DEV-TBL-ORDENES-DEVOLUCION;
+  :Actualizar DEV-PNL-ORDENES;
 else (no)
   :Informar que la orden no se actualizó;
 endif
