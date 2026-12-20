@@ -4,6 +4,7 @@
         Title="{Binding Titulo}"
         Width="520"
         Height="360"
+        Style="{StaticResource EstiloVentana}"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -15,14 +16,9 @@
         <KeyBinding Key="Escape"
                     Command="{Binding CancelarCommand}"/>
     </Window.InputBindings>
-    <Grid Background="#A60F172A">
+    <Grid Background="{DynamicResource PincelVelo}">
         <Border Width="480"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Background="White"
-                BorderBrush="#E2E8F0"
-                BorderThickness="1"
-                CornerRadius="8">
+                Style="{StaticResource EstiloModal}">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="20"
                                   Opacity="0.3"
@@ -36,27 +32,23 @@
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0"
-                        Padding="20,16"
-                        Background="#FEF2F2"
-                        BorderBrush="#FEE2E2"
-                        BorderThickness="0,0,0,1"
-                        CornerRadius="8,8,0,0">
+                        Style="{StaticResource EstiloModalCabecera}">
                     <StackPanel Orientation="Horizontal">
                         <Border Width="36"
                                 Height="36"
                                 Margin="0,0,12,0"
-                                Background="#DC2626"
+                                Background="{DynamicResource PincelPeligro}"
                                 CornerRadius="18">
                             <TextBlock Text="!"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource PincelSuperficie}"
                                        FontSize="18"
                                        FontWeight="Bold"/>
                         </Border>
                         <TextBlock Text="{Binding Titulo}"
                                    VerticalAlignment="Center"
-                                   Foreground="#991B1B"
+                                   Foreground="{DynamicResource PincelRojoTexto}"
                                    FontSize="16"
                                    FontWeight="Bold"
                                    TextWrapping="Wrap"/>
@@ -67,18 +59,13 @@
                             Margin="24,20">
                     <TextBlock AutomationProperties.AutomationId="{Binding AutomationIdMensaje}"
                                Text="{Binding Mensaje}"
-                               Foreground="#334155"
                                FontSize="14"
                                LineHeight="21"
                                TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <Border Grid.Row="2"
-                        Padding="20,16"
-                        Background="#F8FAFC"
-                        BorderBrush="#F1F5F9"
-                        BorderThickness="0,1,0,0"
-                        CornerRadius="0,0,8,8">
+                        Style="{StaticResource EstiloModalPie}">
                     <StackPanel Orientation="Horizontal"
                                 HorizontalAlignment="Right">
                         <Button AutomationProperties.AutomationId="{Binding AutomationIdCancelar}"
