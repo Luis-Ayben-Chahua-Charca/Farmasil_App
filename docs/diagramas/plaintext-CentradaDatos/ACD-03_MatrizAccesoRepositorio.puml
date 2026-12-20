@@ -1,10 +1,11 @@
 @startuml ACD-03_MatrizAccesoRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.00
+' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.01
 ' Acceso de cada módulo a cada tabla o vista de DB_FARMASIL, extraído de la precondición y el procedimiento de las
 ' 52 especificaciones (catalogo/03-especificaciones.md) y de RNF-0010 v04.00, con las decisiones DEC-055 a DEC-057.
 ' C crear, R leer, U actualizar, D eliminar. No se incluye la lectura de TBL_USUARIOS por la sesión (transversal,
 ' RNF-0006) ni el respaldo, que lee la base completa.
 ' Tampoco se dibuja la resolución del nombre del autor en ESP-0021 y ESP-0023, que es transversal como la sesión (DEC-059).
+' v01.01 (issue #256, OBS-029): Lotes lee TBL_PRODUCTOS con la lectura H5 de DEC-087, como en AFD-04; sus validaciones siguen por IInventario.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 12
@@ -24,7 +25,7 @@ legend top left
 | <b>DEV</b> Devoluciones | |<#DDEBF7> R IProv. | |<#DDEBF7> R ILotes | |<#DDEBF7> R U ILotes | | | | | | |<#D9D4F7> CRU |<#D9D4F7> CRUD | | | | |
 | <b>RES</b> Restricciones de Venta | | | |<#DDEBF7> R IInvent. |<#D9D4F7> CRU | | | | | | | | | | | | | |
 | <b>PRV</b> Proveedores | |<#D9D4F7> CRUD | | | | | | | | | | |<#FFD9A8> R H4 | | | | | |
-| <b>LOT</b> Lotes | |<#DDEBF7> R IProv. | |<#DDEBF7> R IInvent. | |<#D9D4F7> CRUD |<#D9D4F7> dueño |<#D9D4F7> dueño | | | | |<#FFD9A8> R H3 |<#FFD9A8> R H3 | | | | |
+| <b>LOT</b> Lotes | |<#DDEBF7> R IProv. | |<#FFD9A8> R IInvent. · R H5 | |<#D9D4F7> CRUD |<#D9D4F7> dueño |<#D9D4F7> dueño | | | | |<#FFD9A8> R H3 |<#FFD9A8> R H3 | | | | |
 | <b>REA</b> Reabastecimiento | | | |<#DDEBF7> R IInvent. | | | | | | | | | | | | |<#D9D4F7> CRUD | |
 | REA·GL  proceso de generación de la lista | | | |<#DDEBF7> R IInvent. | | | |<#FFD9A8> R H2 | | | | | | | | |<#D9D4F7> C | |
 | <b>COT</b> Comparación de Precios | |<#DDEBF7> R IProv. | |<#DDEBF7> R IInvent. | | | | | | | | | | | | |<#DDEBF7> R IReab. |<#D9D4F7> CRUD |
@@ -40,11 +41,12 @@ legend top left
 |= Color |= Significado |
 |<#D9D4F7> CRUD | el módulo dueño opera sobre sus propias tablas; es el único que las escribe (DEC-055) |
 |<#DDEBF7> R / U Ixxx | el dato de otro módulo se obtiene o se cambia por la interfaz del dueño (arista de la arquitectura genérica) |
-|<#FFD9A8> R Hn | lectura de verificación sobre una tabla o vista ajena, de solo lectura y sin invocar al dueño: lista cerrada H1 a H4 (DEC-055, DEC-056) |
+|<#FFD9A8> R Hn | lectura de verificación sobre una tabla o vista ajena, de solo lectura y sin invocar al dueño: lista cerrada H1 a H5 (DEC-055, DEC-056, DEC-087) |
 
 Los procesos programados de RNF-0010 pertenecen a un módulo: la evaluación de vencimientos (EV) a Alertas de Vencimiento y la generación de la lista (GL) a Reabastecimiento.
 TBL_LOTES solo la escribe Lotes. Ventas, Devoluciones y Alertas le piden descontar, restituir o bloquear una remesa por ILotes, con la regla única de DEC-034.
-H5 (Devoluciones leía TBL_PRODUCTOS en ESP-0026) se eliminó: el nombre del medicamento llega por ILotes (DEC-057).
+H5: Lotes lee TBL_PRODUCTOS para mostrar el medicamento de sus remesas y aplicar la vendibilidad en la misma consulta; sus validaciones siguen por IInventario (DEC-087).
+Devoluciones y Ventas no leen TBL_PRODUCTOS: el nombre del medicamento les llega por ILotes (DEC-057).
 Tampoco se dibuja la resolución del nombre del autor en ESP-0021 y ESP-0023, que es transversal como la sesión (DEC-059).
 endlegend
 @enduml
