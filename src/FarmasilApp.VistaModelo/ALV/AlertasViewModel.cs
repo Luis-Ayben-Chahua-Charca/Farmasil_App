@@ -10,9 +10,9 @@ namespace FarmasilApp.VistaModelo.ALV;
 
 /// <summary>VistaModelo ALV: ESP-0013/0014/0015/0016. Toda escritura pasa por AlertasServicio.</summary>
 /// <remarks>
-/// Ficha (DEC-098): con una alerta seleccionada es de solo lectura hasta «Modificar», «Registrar alerta» solo se
+/// Ficha (DEC-098): con una alerta seleccionada es de solo lectura hasta «Actualizar», «Registrar alerta» solo se
 /// habilita sin selección y en edición solo queda «Guardar cambios» (HAL-042). La Técnica registra alertas y no las
-/// modifica ni elimina (ILA-0014 sí; ILA-0015 e ILA-0016 no). Propio de ALV: «Modificar» y «Eliminar» piden además que
+/// modifica ni elimina (ILA-0014 sí; ILA-0015 e ILA-0016 no). Propio de ALV: «Actualizar» y «Eliminar» piden además que
 /// la alerta seleccionada sea un retiro, y en edición la remesa queda fija.
 /// </remarks>
 public sealed class AlertasViewModel : ViewModelBase
@@ -82,7 +82,7 @@ public sealed class AlertasViewModel : ViewModelBase
     public bool PuedeEliminar => Ficha.PuedeDarDeBaja && EsRetiroSeleccionado;
     public bool PuedeElegirRemesa => !EnEdicion;
     /// <summary>
-    /// Por qué «Modificar», «Guardar cambios» y «Eliminar alerta» están deshabilitados para la Técnica (DEC-075).
+    /// Por qué «Actualizar», «Guardar cambios» y «Eliminar alerta» están deshabilitados para la Técnica (DEC-075).
     /// Al Administrador no se le muestra (HAL-041): si los ve deshabilitados es por la selección, no por el rol.
     /// </summary>
     public string? MotivoSinPermiso => EsAdministrador ? null : MensajesAlertas.SoloAdministrador;

@@ -6,7 +6,7 @@ namespace FarmasilApp.Modelo.DOC;
 public static class MensajesComprobantes
 {
     /// <summary>Título de las ventanas de mensaje del módulo.</summary>
-    public const string Titulo = "Documentación tributaria";
+    public const string Titulo = "Comprobantes tributarios";
 
     public const string TipoInvalido = "El tipo de comprobante debe ser Boleta o Factura.";
     public const string NumeroObligatorio = "Ingrese el número de comprobante.";
