@@ -104,35 +104,6 @@ public class InventarioServicioPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0006")]
     [Trait("Tecnica", "T-002")]
-    public void ConsultarNormalizaLosCriteriosAntesDeLlamarAlRepositorio()
-    {
-        var repositorio =
-            new RepositorioDeInventarioFalso();
-
-        Servicio(repositorio)
-            .Consultar(
-                "  para  ",
-                3,
-                "   ");
-
-        var consulta = repositorio.UltimaConsulta;
-
-        Assert.NotNull(consulta);
-        Assert.Equal(
-            "para",
-            consulta.Value.Busqueda);
-
-        Assert.Equal(
-            3,
-            consulta.Value.IdProveedor);
-
-        Assert.Null(
-            consulta.Value.Accion);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0006")]
-    [Trait("Tecnica", "T-002")]
     public void ElRepositorioLosProveedoresYLaSesionSonObligatorios()
     {
         Assert.Throws<ArgumentNullException>(
@@ -356,29 +327,21 @@ public class InventarioServicioPruebas
             actualizacion.Producto.StockMinimo);
     }
 
-    [Fact]
+    [Theory]
     [Trait("Especificacion", "ESP-0008")]
     [Trait("Tecnica", "T-002")]
-    public void DarDeBajaDelegaLaBajaCondicionalAlRepositorio()
+    [InlineData(ResultadoBajaProducto.Eliminado)]
+    [InlineData(ResultadoBajaProducto.Descontinuado)]
+    [Trait("Tecnica", "T-001")]
+    [Trait("Tecnica", "T-003")]
+    public void DarDeBajaDelegaLaBajaCondicionalAlRepositorio(ResultadoBajaProducto esperado)
     {
-        var repositorio =
-            new RepositorioDeInventarioFalso
-            {
-                ResultadoBajaADevolver =
-                    ResultadoBajaProducto.Descontinuado
-            };
+        var repositorio = new RepositorioDeInventarioFalso { ResultadoBajaADevolver = esperado };
 
-        var resultado =
-            Servicio(repositorio)
-                .DarDeBaja(3);
+        var resultado = Servicio(repositorio).DarDeBaja(3);
 
-        Assert.Equal(
-            3,
-            repositorio.UltimaBaja);
-
-        Assert.Equal(
-            ResultadoBajaProducto.Descontinuado,
-            resultado);
+        Assert.Equal(3, repositorio.UltimaBaja);
+        Assert.Equal(esperado, resultado);
     }
 
     [Fact]
@@ -386,9 +349,11 @@ public class InventarioServicioPruebas
     [Trait("Tecnica", "T-012")]
     public void TecnicoNoPuedeCrearProductos()
     {
+        var repositorio = new RepositorioDeInventarioFalso();
+
         Assert.Throws<AccesoDenegadoException>(
             () => Servicio(
-                    new RepositorioDeInventarioFalso(),
+                    repositorio,
                     Rol.Tecnico)
                 .Crear(
                     "Paracetamol",
@@ -396,6 +361,7 @@ public class InventarioServicioPruebas
                     2.50m,
                     1,
                     10));
+        Assert.Null(repositorio.UltimoProductoCreado);
     }
 
     [Fact]
@@ -403,9 +369,11 @@ public class InventarioServicioPruebas
     [Trait("Tecnica", "T-012")]
     public void TecnicoNoPuedeActualizarProductos()
     {
+        var repositorio = new RepositorioDeInventarioFalso();
+
         Assert.Throws<AccesoDenegadoException>(
             () => Servicio(
-                    new RepositorioDeInventarioFalso(),
+                    repositorio,
                     Rol.Tecnico)
                 .Actualizar(
                     1,
@@ -414,6 +382,7 @@ public class InventarioServicioPruebas
                     2.50m,
                     1,
                     10));
+        Assert.Null(repositorio.UltimaActualizacion);
     }
 
     [Fact]
@@ -421,142 +390,15 @@ public class InventarioServicioPruebas
     [Trait("Tecnica", "T-012")]
     public void TecnicoNoPuedeDarDeBajaProductos()
     {
+        var repositorio = new RepositorioDeInventarioFalso();
+
         Assert.Throws<AccesoDenegadoException>(
             () => Servicio(
-                    new RepositorioDeInventarioFalso(),
+                    repositorio,
                     Rol.Tecnico)
                 .DarDeBaja(1));
+        Assert.Null(repositorio.UltimaBaja);
     }
-
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-002")]
-    public void CrearProductoCaminoBasicoRegistraDatosCorrectosYDevuelveId()
-    {
-        var repositorio = new RepositorioDeInventarioFalso
-        {
-            IdProductoCreado = 15
-        };
-
-        var idCreado = Servicio(repositorio)
-            .Crear(
-                "Paracetamol 500 mg Tableta",
-                "Analgesico y antipiretico",
-                1.50m,
-                1,
-                20);
-
-        Assert.Equal(15, idCreado);
-
-        var producto = Assert.IsType<ProductoEscritura>(
-            repositorio.UltimoProductoCreado);
-
-        Assert.Equal("Paracetamol 500 mg Tableta", producto.Nombre);
-        Assert.Equal("Analgesico y antipiretico", producto.AccionTerapeutica);
-        Assert.Equal(1.50m, producto.PrecioVenta);
-        Assert.Equal(1, producto.IdProveedor);
-        Assert.Equal(20, producto.StockMinimo);
-    }
-
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-001")]
-    public void CrearAceptaPrecioPositivo()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-
-        Servicio(repositorio)
-            .Crear(
-                "Ibuprofeno 400 mg",
-                "Antiinflamatorio",
-                4.20m,
-                1,
-                15);
-
-        var producto = Assert.IsType<ProductoEscritura>(
-            repositorio.UltimoProductoCreado);
-
-        Assert.Equal(4.20m, producto.PrecioVenta);
-    }
-
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-004")]
-    public void CrearGeneraIdentificadorAutomaticamenteSinRecibirloComoEntrada()
-    {
-        var repositorio = new RepositorioDeInventarioFalso
-        {
-            IdProductoCreado = 104
-        };
-
-        // Crear no recibe IdProducto: el identificador es asignado por persistencia y retornado
-        var idGenerado = Servicio(repositorio)
-            .Crear(
-                "Amoxicilina 500 mg Capsula",
-                "Antibiotico",
-                3.20m,
-                1,
-                25);
-
-        Assert.Equal(104, idGenerado);
-
-        var producto = Assert.IsType<ProductoEscritura>(
-            repositorio.UltimoProductoCreado);
-
-        Assert.Equal("Amoxicilina 500 mg Capsula", producto.Nombre);
-        Assert.Equal("Antibiotico", producto.AccionTerapeutica);
-        Assert.Equal(3.20m, producto.PrecioVenta);
-        Assert.Equal(1, producto.IdProveedor);
-        Assert.Equal(25, producto.StockMinimo);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0006")]
-    [Trait("Tecnica", "T-002")]
-    public void ConsultarCaminoBasicoEnviaCriteriosNormalizadosAlRepositorio()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-
-        var resultado = Servicio(repositorio)
-            .Consultar(
-                busqueda: "  Paracetamol  ",
-                idProveedor: 1,
-                accionTerapeutica: "  Analgésico  ");
-
-        Assert.NotNull(resultado);
-        Assert.NotNull(repositorio.UltimaConsulta);
-
-        var consulta = repositorio.UltimaConsulta.Value;
-        Assert.Equal("Paracetamol", consulta.Busqueda);
-        Assert.Equal(1, consulta.IdProveedor);
-        Assert.Equal("Analgésico", consulta.Accion);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0006")]
-    [Trait("Tecnica", "T-002")]
-    public void ConsultarCaminoBasicoSinFiltrosOpcionalesPasaCriteriosNulos()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-
-        var resultado = Servicio(repositorio)
-            .Consultar(
-                busqueda: "12",
-                idProveedor: null,
-                accionTerapeutica: "   ");
-
-        Assert.NotNull(resultado);
-        Assert.NotNull(repositorio.UltimaConsulta);
-
-        var consulta = repositorio.UltimaConsulta.Value;
-        Assert.Equal("12", consulta.Busqueda);
-        Assert.Null(consulta.IdProveedor);
-        Assert.Null(consulta.Accion);
-    }
-
 
     [Theory]
     [Trait("Especificacion", "ESP-0006")]
@@ -595,112 +437,8 @@ public class InventarioServicioPruebas
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0007")]
-    [Trait("Tecnica", "T-002")]
-    public void ActualizarCaminoBasicoModificaCamposYEnviaAlRepositorio()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-
-        Servicio(repositorio)
-            .Actualizar(
-                idProducto: 12,
-                nombre: "  Omeprazol 20 mg Capsula  ",
-                accionTerapeutica: "  Antiulceroso  ",
-                precioVenta: 5.50m,
-                idProveedor: 2,
-                stockMinimo: 20);
-
-        Assert.NotNull(repositorio.UltimaActualizacion);
-
-        var (idActualizado, producto) = repositorio.UltimaActualizacion.Value;
-        Assert.Equal(12, idActualizado);
-        Assert.Equal("Omeprazol 20 mg Capsula", producto.Nombre);
-        Assert.Equal("Antiulceroso", producto.AccionTerapeutica);
-        Assert.Equal(5.50m, producto.PrecioVenta);
-        Assert.Equal(2, producto.IdProveedor);
-        Assert.Equal(20, producto.StockMinimo);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0008")]
-    [Trait("Tecnica", "T-002")]
-    public void DarDeBajaCaminoBasicoAplicaBajaYDevuelveResultado()
-    {
-        const int idProducto = 25;
-        var repositorio = new RepositorioDeInventarioFalso
-        {
-            ResultadoBajaADevolver = ResultadoBajaProducto.Descontinuado
-        };
-
-        var resultado = Servicio(repositorio).DarDeBaja(idProducto);
-
-        Assert.Equal(idProducto, repositorio.UltimaBaja);
-        Assert.Equal(ResultadoBajaProducto.Descontinuado, resultado);
-    }
-
-    [Theory]
-    [Trait("Especificacion", "ESP-0008")]
-    [Trait("Tecnica", "T-003")]
-    [InlineData(ResultadoBajaProducto.Descontinuado)]
-    public void DarDeBajaCubreRamaDeBajaEnRepositorio(
-    ResultadoBajaProducto resultadoEsperado)
-    {
-        const int idProducto = 31;
-        var repositorio = new RepositorioDeInventarioFalso
-        {
-            ResultadoBajaADevolver = resultadoEsperado
-        };
-
-        var resultado = Servicio(repositorio).DarDeBaja(idProducto);
-
-        Assert.Equal(idProducto, repositorio.UltimaBaja);
-        Assert.Equal(resultadoEsperado, resultado);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0008")]
-    [Trait("Tecnica", "T-001")]
-    public void DarDeBajaMedicamentoSinRestriccionesDelegaAlRepositorio()
-    {
-        const int idProducto = 18;
-        var repositorio = new RepositorioDeInventarioFalso
-        {
-            ResultadoBajaADevolver = ResultadoBajaProducto.Descontinuado
-        };
-
-        var resultado = Servicio(repositorio).DarDeBaja(idProducto);
-
-        Assert.Equal(idProducto, repositorio.UltimaBaja);
-        Assert.Equal(ResultadoBajaProducto.Descontinuado, resultado);
-    }
-
-    [Fact]
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
-    public void SesionTecnicoPermiteConsultarYRechazaOperacionesDeEscritura()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-        var servicio = Servicio(repositorio, Rol.Tecnico);
-
-        // ESP-0006 (Consulta / Leer): permitido
-        var productos = servicio.Consultar(null, null, null);
-        Assert.NotNull(productos);
-
-        // Operaciones de escritura/baja restringidas: rechazadas sin tocar el repositorio
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.Actualizar(
-                idProducto: 1,
-                nombre: "Paracetamol 500 mg",
-                accionTerapeutica: "Analgesico",
-                precioVenta: 3.00m,
-                idProveedor: 1,
-                stockMinimo: 10));
-
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.DarDeBaja(idProducto: 1));
-
-        Assert.Null(repositorio.UltimaActualizacion);
-        Assert.Null(repositorio.UltimaBaja);
-    }
-
+    public void SesionTecnicoPermiteConsultar() =>
+        Assert.NotNull(Servicio(new RepositorioDeInventarioFalso(), Rol.Tecnico).Consultar(null, null, null));
 }

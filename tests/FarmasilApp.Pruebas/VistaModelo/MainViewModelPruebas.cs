@@ -73,6 +73,33 @@ public class MainViewModelPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0010")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnAvisoDeOtroHiloApareceAlProcesarLaColaDeLaInterfaz()
+    {
+        using var proveedor = CrearProveedor(out _, servicios => servicios.AddSingleton<CanalAvisosVencimientos>());
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        await IniciarSesionAsync(principal, "tecnico");
+        var interfaz = new ColaDeInterfaz();
+        principal.ConfigurarContextoAvisos(interfaz);
+        var cambios = new List<string?>();
+        principal.PropertyChanged += (_, e) => cambios.Add(e.PropertyName);
+
+        // El test publica sin ese contexto, como el proceso de fondo (DEC-021).
+        proveedor.GetRequiredService<CanalAvisosVencimientos>().Publicar(new AvisoVencimientos(
+            3, new DateOnly(2027, 1, 26), new DateTimeOffset(2026, 11, 26, 14, 0, 0, TimeSpan.Zero)));
+
+        Assert.False(principal.HayAvisoVencimientos);
+        Assert.Empty(cambios);
+
+        interfaz.Procesar();
+
+        Assert.True(principal.HayAvisoVencimientos);
+        Assert.Contains(nameof(MainViewModel.HayAvisoVencimientos), cambios);
+        Assert.Contains(nameof(MainViewModel.TextoAvisoVencimientos), cambios);
+    }
+
+    [Fact]
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
     public void AlArrancarMuestraElInicioDeSesionSinMenuNiSesion()
@@ -393,6 +420,22 @@ public class MainViewModelPruebas
         await IniciarSesionAsync(principal, "tecnico");
 
         Assert.Equal(new[] { "Ventas" }, Abiertos(principal));
+    }
+
+    /// <summary>La cola del hilo de la interfaz: guarda lo que se le envía hasta que se procesa.</summary>
+    private sealed class ColaDeInterfaz : SynchronizationContext
+    {
+        private readonly Queue<Action> _pendientes = new();
+
+        public override void Post(SendOrPostCallback d, object? state) => _pendientes.Enqueue(() => d(state));
+
+        public void Procesar()
+        {
+            while (_pendientes.TryDequeue(out var trabajo))
+            {
+                trabajo();
+            }
+        }
     }
 
     private static string[] Abiertos(MainViewModel principal) =>

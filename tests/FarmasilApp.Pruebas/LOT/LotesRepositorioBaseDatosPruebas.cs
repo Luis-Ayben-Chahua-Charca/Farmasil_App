@@ -142,6 +142,27 @@ public sealed class LotesRepositorioBaseDatosPruebas
             ("@numero", numero)));
     }
 
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-001")]
+    [Trait("Tecnica", "T-002")]
+    [Trait("Tecnica", "T-004")]
+    public void ConsultarCombinaLosFiltrosYOrdenaPorVencimiento()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var tardia = DatosIntegracion.CrearRemesa(surtido, 5, DatosIntegracion.Hoy.AddMonths(9));
+        var proxima = DatosIntegracion.CrearRemesa(surtido, 5, DatosIntegracion.Hoy.AddMonths(3));
+        var agotada = DatosIntegracion.CrearRemesa(surtido, 0, DatosIntegracion.Hoy.AddMonths(6), "Agotado");
+
+        var todas = Repositorio.Consultar(surtido.IdProducto, null, null);
+        var disponibles = Repositorio.Consultar(surtido.IdProducto, null, EstadoLote.Disponible);
+        var porNumero = Repositorio.Consultar(surtido.IdProducto, todas[0].NumeroLote, null);
+
+        Assert.Equal(new[] { proxima, agotada, tardia }, todas.Select(remesa => remesa.IdLote));
+        Assert.Equal(new[] { proxima, tardia }, disponibles.Select(remesa => remesa.IdLote));
+        Assert.Equal(proxima, Assert.Single(porNumero).IdLote);
+    }
+
     private static LotesRepositorio Repositorio => new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena));
 
     private static NuevaRemesa Remesa(Surtido surtido, string numero, int stock = 5) => new()

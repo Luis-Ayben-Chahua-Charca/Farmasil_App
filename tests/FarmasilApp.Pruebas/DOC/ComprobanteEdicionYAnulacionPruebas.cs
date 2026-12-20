@@ -9,6 +9,8 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 {
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
+    [Trait("Tecnica", "T-002")]
+    [Trait("Tecnica", "T-007")]
     public void ActualizarCambiaDatosCorregiblesYConservaLaVenta()
     {
         var repositorio = new ComprobanteRepositorioFalso
@@ -30,6 +32,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
+    [Trait("Tecnica", "T-001")]
     public void ActualizarRechazaComprobanteAnulado()
     {
         var repositorio = new ComprobanteRepositorioFalso
@@ -47,6 +50,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
+    [Trait("Tecnica", "T-001")]
     public void ActualizarRechazaNumeroQueYaPerteneceAOtroComprobante()
     {
         var repositorio = new ComprobanteRepositorioFalso
@@ -68,6 +72,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0012")]
+    [Trait("Tecnica", "T-007")]
     public void AnularConservaElComprobanteYLiberaLaVentaParaNuevaDocumentacion()
     {
         var repositorio = new ComprobanteRepositorioFalso
@@ -90,6 +95,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0011")]
+    [Trait("Tecnica", "T-012")]
     public void TecnicoNoPuedeActualizarComprobantes()
     {
         var repositorio = new ComprobanteRepositorioFalso
@@ -106,6 +112,7 @@ public sealed class ComprobanteEdicionYAnulacionPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0012")]
+    [Trait("Tecnica", "T-012")]
     public void TecnicoNoPuedeAnularComprobantes()
     {
         var repositorio = new ComprobanteRepositorioFalso
