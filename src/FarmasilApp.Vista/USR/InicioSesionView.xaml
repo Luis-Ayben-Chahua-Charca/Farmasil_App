@@ -15,15 +15,13 @@
                     Width="340"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
-            <TextBlock Text="{Binding Titulo}" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+            <TextBlock Text="{Binding Titulo}" Style="{StaticResource EstiloTituloPantalla}" Margin="0,0,0,20"/>
 
             <TextBlock Text="Nombre de usuario"/>
             <TextBox AutomationProperties.AutomationId="USR-TXT-USUARIO-SESION"
                      Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
                      MaxLength="50"
-                     Height="32"
-                     Margin="0,5,0,10"
-                     VerticalContentAlignment="Center"/>
+                     Margin="0,5,0,10"/>
 
             <TextBlock Text="Contraseña"/>
             <!-- La contraseña está enmascarada; el botón del ojo alterna a un TextBox con el mismo contenido
@@ -37,9 +35,7 @@
                 <PasswordBox Grid.Column="0"
                              AutomationProperties.AutomationId="USR-PWD-CONTRASENA-SESION"
                              comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
-                             comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}"
-                             Height="32"
-                             VerticalContentAlignment="Center">
+                             comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}">
                     <PasswordBox.Style>
                         <Style TargetType="{x:Type PasswordBox}" BasedOn="{StaticResource {x:Type PasswordBox}}">
                             <Style.Triggers>
@@ -52,9 +48,7 @@
                 </PasswordBox>
 
                 <TextBox Grid.Column="0"
-                         Text="{Binding Contrasena, UpdateSourceTrigger=PropertyChanged}"
-                         Height="32"
-                         VerticalContentAlignment="Center">
+                         Text="{Binding Contrasena, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.Style>
                         <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -72,8 +66,7 @@
                               AutomationProperties.Name="Mostrar u ocultar la contraseña"
                               IsChecked="{Binding ContrasenaVisible, Mode=TwoWay}"
                               ToolTip="Mostrar u ocultar la contraseña"
-                              Width="36"
-                              Height="32"
+                              Style="{StaticResource EstiloBotonAlternar}"
                               Margin="4,0,0,0"
                               Focusable="False">
                     <!-- Ojo abierto (E7B3) cuando está oculta; ojo tachado (ED1A) cuando se ve. -->
@@ -93,17 +86,16 @@
             </Grid>
 
             <TextBlock AutomationProperties.AutomationId="USR-LBL-ERROR-SESION"
+                       Style="{StaticResource EstiloTextoError}"
                        Text="{Binding Mensaje}"
-                       Foreground="#B00020"
-                       TextWrapping="Wrap"
                        MinHeight="20"
                        Margin="0,0,0,10"/>
 
             <Button AutomationProperties.AutomationId="USR-BTN-INICIAR-SESION"
+                    Style="{StaticResource EstiloBotonPrincipal}"
                     Content="Iniciar sesión"
                     Command="{Binding IniciarSesionCommand}"
-                    IsDefault="True"
-                    Padding="12,8"/>
+                    IsDefault="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

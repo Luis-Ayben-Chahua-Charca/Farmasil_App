@@ -6,10 +6,9 @@
              MinHeight="600"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
-    <Grid Margin="24">
+    <Grid Margin="20">
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -17,16 +16,13 @@
 
         <!-- Título -->
         <StackPanel Grid.Row="0"
-                    Margin="0,0,0,20">
+                    Margin="0,0,0,16">
 
-            <TextBlock Text="Inventario"
-                       FontSize="28"
-                       FontWeight="Bold"/>
+            <TextBlock Text="Inventario" Style="{StaticResource EstiloTituloPantalla}"/>
 
-            <TextBlock Text="Gestión de productos"
-                       Margin="0,4,0,0"
-                       FontSize="15"
-                       Foreground="Gray"/>
+            <TextBlock Text="{Binding Mensaje}"
+                       Style="{StaticResource EstiloTextoTenue}"
+                       Margin="0,4,0,0"/>
 
         </StackPanel>
 
@@ -48,7 +44,6 @@
 
                 <TextBox AutomationProperties.AutomationId="INV-SRH-PRODUCTO"
                          Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
-                         Height="32"
                          Margin="0,5,0,0"
                          ToolTip="Buscar por ID o nombre"/>
 
@@ -63,7 +58,6 @@
                           ItemsSource="{Binding Proveedores}"
                           DisplayMemberPath="Nombre"
                           SelectedItem="{Binding ProveedorSeleccionado}"
-                          Height="32"
                           Margin="0,5,0,0"/>
 
             </StackPanel>
@@ -76,7 +70,6 @@
                 <ComboBox AutomationProperties.AutomationId="INV-CMB-FILTRO-ACCION-TERAPEUTICA"
                           ItemsSource="{Binding AccionesTerapeuticas}"
                           SelectedItem="{Binding AccionTerapeuticaSeleccionada}"
-                          Height="32"
                           Margin="0,5,0,0"/>
 
             </StackPanel>
@@ -85,27 +78,19 @@
                     AutomationProperties.AutomationId="INV-BTN-LEER-PRODUCTO"
                     Content="Buscar"
                     Command="{Binding BuscarCommand}"
-                    Height="32"
-                    MinWidth="90"
-                    Margin="0,22,0,0"
-                    Padding="12,0"/>
+                    VerticalAlignment="Bottom"/>
 
         </Grid>
 
-        <!-- Mensaje -->
-        <TextBlock Grid.Row="2"
-                   Text="{Binding Mensaje}"
-                   Margin="0,0,0,10"
-                   Foreground="Gray"/>
 
         <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
              botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
              contenido, sin otra disposición. -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="2">
 
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="3*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Ficha de alta / actualización / baja -->
@@ -119,6 +104,10 @@
                     <Grid Grid.Row="0"
                           Margin="0,0,0,12">
 
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -129,12 +118,6 @@
                             <TextBlock Text="Ficha del producto"
                                        Style="{StaticResource EstiloTituloFicha}"/>
 
-                            <TextBlock Margin="0,3,0,0"
-                                       TextWrapping="Wrap"
-                                       Foreground="Gray"
-                                       FontSize="12"
-                                       Text="Complete los campos para crear un producto o seleccione uno para actualizarlo."/>
-
                         </StackPanel>
 
                         <StackPanel Grid.Column="1"
@@ -142,7 +125,7 @@
                                     VerticalAlignment="Center">
 
                             <TextBlock Text="Código: "
-                                       Foreground="Gray"
+                                       Style="{StaticResource EstiloTextoTenue}"
                                        VerticalAlignment="Center"/>
 
                             <TextBlock AutomationProperties.AutomationId="INV-LBL-ID-PRODUCTO"
@@ -152,6 +135,9 @@
 
                         </StackPanel>
 
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,3,0,0"
+                                   Style="{StaticResource EstiloTextoTenue}"
+                                   Text="Complete los campos para crear un producto o seleccione uno para actualizarlo."/>
                     </Grid>
 
                     <!-- Campos: de solo lectura con un producto seleccionado hasta «Actualizar producto», y siempre para la
@@ -165,7 +151,6 @@
                             <TextBox AutomationProperties.AutomationId="INV-TXT-NOMBRE-PRODUCTO"
                                      Text="{Binding NombreProducto,
                                                     UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32"
                                      Margin="0,5,0,0"
                                      MaxLength="100"/>
 
@@ -178,7 +163,6 @@
                             <TextBox AutomationProperties.AutomationId="INV-TXT-ACCION-TERAPEUTICA"
                                      Text="{Binding AccionTerapeuticaFicha,
                                                     UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32"
                                      Margin="0,5,0,0"
                                      MaxLength="150"/>
 
@@ -191,7 +175,6 @@
                             <TextBox AutomationProperties.AutomationId="INV-NUM-PRECIO-PRODUCTO"
                                      Text="{Binding PrecioVentaTexto,
                                                     UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32"
                                      Margin="0,5,0,0"/>
 
                         </StackPanel>
@@ -204,7 +187,6 @@
                                       ItemsSource="{Binding ProveedoresActivos}"
                                       SelectedItem="{Binding ProveedorFicha}"
                                       DisplayMemberPath="RazonSocial"
-                                      Height="32"
                                       Margin="0,5,0,0"/>
 
                         </StackPanel>
@@ -216,7 +198,6 @@
                             <TextBox AutomationProperties.AutomationId="INV-NUM-STOCK-MINIMO"
                                      Text="{Binding StockMinimoTexto,
                                                     UpdateSourceTrigger=PropertyChanged}"
-                                     Height="32"
                                      Margin="0,5,0,0"/>
 
                         </StackPanel>
@@ -237,44 +218,45 @@
                           IsReadOnly="True"
                           CanUserAddRows="False"
                           SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal"
                           MinHeight="150" MaxHeight="420">
 
                     <DataGrid.Columns>
 
                         <DataGridTextColumn Header="Código"
                                             Binding="{Binding IdProducto, Converter={StaticResource CodigoProducto}}"
-                                            Width="95"/>
+                                            Width="96"/>
 
                         <DataGridTextColumn Header="Producto"
+                                            ElementStyle="{StaticResource EstiloTextoCompleto}"
                                             Binding="{Binding Nombre}"
-                                            Width="2*"/>
+                                            Width="1.3*" MinWidth="84"/>
 
                         <DataGridTextColumn Header="Acción terapéutica"
                                             Binding="{Binding AccionTerapeutica}"
-                                            Width="2*"/>
+                                            Width="*"/>
 
                         <DataGridTextColumn Header="Precio (S/)"
+                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                            ElementStyle="{StaticResource EstiloTextoNumero}"
                                             Binding="{Binding PrecioVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
-                                            Width="105"/>
+                                            Width="66"/>
 
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding EstadoProducto}"
-                                            ElementStyle="{StaticResource EstiloTextoEstado}"
-                                            Width="120"/>
+                                            CellStyle="{StaticResource EstiloTextoEstado}"
+                                            Width="118"/>
 
                         <DataGridTextColumn Header="Stock físico"
+                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                            ElementStyle="{StaticResource EstiloTextoNumero}"
                                             Binding="{Binding StockFisico}"
-                                            Width="105"/>
+                                            Width="62"/>
 
                     </DataGrid.Columns>
 
                 </DataGrid>
 
-                <TextBlock Margin="0,10,0,0"
-                           Foreground="Gray"
-                           FontSize="12">
+                <TextBlock Margin="0,10,0,0" Style="{StaticResource EstiloTextoTenue}">
 
                     <Run Text="Estado actual: "/>
 
@@ -285,56 +267,43 @@
                 </TextBlock>
 
                 <!-- Acciones -->
-                <WrapPanel Margin="0,10,0,0">
+                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
 
                     <Button AutomationProperties.AutomationId="INV-BTN-CREAR-PRODUCTO"
+                            Style="{StaticResource EstiloBotonPrincipal}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
                             Content="Crear producto"
                             Command="{Binding CrearCommand}"
-                            MinWidth="120"
-                            Height="34"
-                            Margin="0,0,8,8"
-                            Padding="12,0"/>
+                            Margin="0,0,8,8"/>
 
                     <Button AutomationProperties.AutomationId="INV-BTN-ACTUALIZAR-PRODUCTO"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
                             Content="Actualizar producto"
                             Command="{Binding ActualizarCommand}"
-                            MinWidth="135"
-                            Height="34"
-                            Margin="0,0,8,8"
-                            Padding="12,0"/>
+                            Margin="0,0,8,8"/>
 
                     <Button AutomationProperties.AutomationId="INV-BTN-CONFIRMAR-ACTUALIZACION"
+                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            Content="Guardar cambios"
                             Command="{Binding ConfirmarActualizacionCommand}"
-                            MinWidth="125"
-                            Height="34"
-                            Margin="0,0,8,8"
-                            Padding="12,0"/>
+                            Margin="0,0,8,8"/>
 
                     <Button AutomationProperties.AutomationId="INV-BTN-ELIMINAR-PRODUCTO"
+                            Style="{StaticResource EstiloBotonBaja}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
                             Content="Dar de baja"
                             Command="{Binding EliminarCommand}"
-                            MinWidth="105"
-                            Height="34"
-                            Margin="0,0,8,8"
-                            Padding="12,0"/>
+                            Margin="0,0,8,8"/>
 
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                     <Button AutomationProperties.AutomationId="INV-BTN-LIMPIAR-PRODUCTO"
                             Style="{StaticResource EstiloBotonLimpiar}"
                             Command="{Binding LimpiarCommand}"
-                            MinWidth="90"
-                            Height="34"
-                            Margin="0,0,8,8"
-                            Padding="12,0"/>
+                            Margin="0,0,8,8"/>
 
                 </WrapPanel>
 
