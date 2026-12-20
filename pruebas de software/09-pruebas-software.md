@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 24.00 |
-| Fecha | 19/12/2026 |
+| Versión | 25.00 |
+| Fecha | 20/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 25.00.** Issue #255 (OBS-007, OBS-033): los casos de camino básico de ESP-0030 y ESP-0026 describen la búsqueda y los filtros que ya tiene la pantalla. No se añaden filas: siguen siendo 292 casos.
 
 > **Versión 24.00.** Issue #118 (DEC-123, DEC-124, OBS-024): las filas de ESP-0021 a ESP-0024 siguen la consulta en pantalla con exportación a PDF. Se agregan los casos de los períodos, el filtro por medicamento, el gráfico, la búsqueda de reportes y las fallas al registrar, actualizar o eliminar. El número de casos pasa a 292.
 
@@ -270,7 +272,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Verificar que al registrar la orden el stock de las remesas permanezca sin modificación, por quedar 'Pendiente'. | T-006 |
 |  |  | Presentar al cliente la orden generada con el número de lote de cada línea, para confirmar que sirve al trámite con el proveedor. | T-005 |
 |  |  | Agregar dos veces la misma remesa a una orden y verificar que se acumule en una sola línea y que el motor rechace una segunda fila de la misma remesa. | T-006 |
-| ESP-0026 | Consulta de orden de devolución (Leer) | Camino básico: listar las órdenes, seleccionar una y desplegar cabecera y detalle. | T-002 |
+| ESP-0026 | Consulta de orden de devolución (Leer) | Camino básico: buscar por código visible o número de lote en **DEV-SRH-ORDEN**, filtrar por proveedor en **DEV-CMB-FILTRO-PROVEEDOR**, presionar **DEV-BTN-LEER-DEVOLUCION**, seleccionar una orden y desplegar cabecera y detalle. | T-002 |
 |  |  | Verificar que el detalle muestre por cada línea el medicamento, el número de lote y la cantidad; leer la orden mientras otra operación la elimina, y verificar que conserve su detalle y que ninguna de las dos operaciones se cancele. | T-006 |
 |  |  | Partición sobre el estado de la orden: 'Pendiente', 'Completada' y 'Eliminada'. | T-001 |
 | ESP-0027 | Actualización de orden de devolución (Actualizar) | Camino básico: seleccionar orden 'Pendiente', modificar cabecera y líneas, y confirmar. | T-002 |
@@ -296,7 +298,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Registrar una 'Informativa' y verificar que la venta muestre la advertencia pero permita continuar. | T-006 |
 |  |  | Verificar que la restricción aplique al medicamento completo y no a una remesa concreta. | T-006 |
 |  |  | Presentar al cliente la advertencia mostrada al intentar vender un medicamento restringido a una gestante. | T-005 |
-| ESP-0030 | Consulta de restricciones de venta (Leer) | Camino básico: seleccionar medicamento, consultar y desplegar las restricciones asociadas. | T-002 |
+| ESP-0030 | Consulta de restricciones de venta (Leer) | Camino básico: buscar el medicamento en **RES-SRH-MEDICAMENTO**, filtrar por tipo y estado en **RES-CMB-FILTRO-TIPO** y **RES-CMB-FILTRO-ESTADO**, presionar **RES-BTN-LEER-RESTRICCION** y desplegar las restricciones asociadas. | T-002 |
 |  |  | Consultar un medicamento sin restricciones y verificar que el resultado vacío se maneje correctamente. | T-001 |
 |  |  | Verificar la legibilidad del motivo de advertencia en pantalla sin necesidad de desplazamiento. | T-016 |
 | ESP-0031 | Modificación de restricción de venta (Actualizar) | Camino básico: seleccionar restricción, modificar sus campos y confirmar. | T-002 |
