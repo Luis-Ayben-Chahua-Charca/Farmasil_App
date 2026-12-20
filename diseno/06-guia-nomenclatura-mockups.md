@@ -37,6 +37,7 @@
 | 18/12/2026 | 31.00 | Issue #119 (DEC-120): se incorporan en REA **REA-BTN-LIMPIAR-ITEM** y **REA-MNU-MODULO**. La regla de «Limpiar» se extiende a REA y a COT, cuyo botón se registrará con el issue #117. Los mockups no cambian (DEC-054). | AUT-0001 |
 | 18/12/2026 | 32.00 | Issue #117: se incorporan en COT **COT-BTN-LIMPIAR-COTIZACION** (DEC-120), **COT-MNU-MODULO** (DEC-105) y las pestañas **COT-PNL-COMPARATIVA** y **COT-PNL-COTIZACIONES-REGISTRADAS** (DEC-122). El mockup no cambia (DEC-054). | AUT-0001 |
 | 19/12/2026 | 33.00 | Issue #118 (DEC-124): se incorpora el tipo **GRF**, «Gráfico». En REP se retiran REP-CMB-TIPO-REPORTE, REP-CMB-FORMATO-REPORTE y REP-PNL-VISTA-PREVIA, y se incorporan las dos pestañas, los filtros, los totales, los gráficos, **REP-CHK-INCLUIR-PERSONAL**, **REP-BTN-ABRIR-REPORTE**, **REP-BTN-LIMPIAR-REPORTE** y **REP-MNU-MODULO**. El mockup no cambia. | AUT-0001 |
+| 19/12/2026 | 34.00 | Issue #114 (DEC-127): se incorpora la sección 4.3, «Identidad visual», con los colores, las medidas y el uso de cada pieza. Los botones de actualizar de PAG y REP pasan del rótulo «Modificar» a «Actualizar». Los mockups no cambian. | AUT-0001 |
 
 ---
 
@@ -185,6 +186,38 @@ Un **asterisco** en un identificador del mockup significa «ID propuesto por dis
 ### 4.2 Fuentes de los mockups (DEC-054)
 
 Los PNG están en `diseno/Mockups/` y las fuentes HTML en `diseno/Mockups/fuente/`; cada fuente se llama igual que su PNG. El PNG manda en lo aprobado, el HTML manda en la grafía de los identificadores y la especificación manda sobre ambos. Las diferencias entre PNG y HTML no obligan a rehacer ninguno.
+
+### 4.3 Identidad visual (DEC-127)
+
+Los mockups mandan en la disposición y el contenido de cada pantalla; esta sección manda en el aspecto, los títulos y el rótulo «Actualizar». El aspecto está en `src/FarmasilApp.Vista/Comun/`: `Estilos.xaml` tiene los colores y las medidas, y `Piezas.xaml`, la forma de cada pieza. Una vista usa las piezas sin fijar colores, altos ni márgenes propios de ellas.
+
+**Colores**
+
+| Uso | Valor |
+| --- | --- |
+| Marca: botón principal, foco y «FARMASIL» | `#0D6EFD` |
+| Texto del módulo y la pestaña abiertos | `#0A58CA` |
+| Fondo del módulo abierto y de la fila seleccionada | `#DBEAFE` |
+| Baja y eliminación | `#DC2626` |
+| Borde de un campo | `#8290A5` |
+| Texto secundario y deshabilitado | `#64748B` |
+| Estados: verde, gris, ámbar y rojo | Los de DEC-095, solo en `EstiloTextoEstado` |
+
+**Medidas:** Segoe UI 13; título de pantalla 24 y de ficha 16; botones y campos de 34 de alto; ficha, tabla y modal con esquinas de 12, y campos de 8.
+
+| Pieza | Estilo | Cuándo se usa |
+| --- | --- | --- |
+| Botón principal, azul lleno | `EstiloBotonPrincipal` | Crea, registra, emite, exporta o guarda |
+| Botón blanco con borde | El de todo botón | Lo demás: buscar, actualizar, limpiar, quitar una línea sin guardar |
+| Botón de borde rojo | `EstiloBotonBaja` | Da de baja, elimina, anula o desactiva algo guardado |
+| Botón rojo lleno | `EstiloBotonConfirmarSi` | Solo confirma la acción en un modal |
+| Fila de botones | `EstiloFilaBotones` | Bajo la tabla, en este orden: crear, actualizar, guardar cambios, baja y limpiar. Baja de línea si no cabe |
+| Ficha | `EstiloFicha`, `EstiloTituloFicha` | Agrupa los campos de un registro |
+| Tarjeta | `EstiloTarjeta` | Un registro elegible de VEN, DOC y DEV (DEC-096) |
+| Píldora | `EstiloTextoEstado` | Celda de estado o de tipo, como `CellStyle` de su columna |
+| Texto completo | `EstiloTextoCompleto` | Celda que pasa a otra línea: medicamento y lote. Las demás se cortan y muestran el texto en un tooltip |
+
+El título de cada pantalla es el nombre de su módulo en el menú.
 
 ---
 
@@ -340,7 +373,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | PAG-SRH-METODO | Barra de búsqueda | Filtro opcional de consulta por coincidencia parcial en `nombre_metodo` (ESP-0018). Se mantiene separado de **PAG-TXT-METODO-PAGO**, usado en captura y edición. | ART-MKP-PAG-0001 |
 | PAG-CMB-FILTRO-ESTADO | ComboBox | Filtro opcional de consulta por estado. Se mantiene separado de **PAG-CMB-ESTADO-METODO**, usado en captura y edición. | ART-MKP-PAG-0001 |
 | PAG-BTN-LEER-METODO | Botón | Ejecuta la consulta con los filtros opcionales de nombre y estado. | ART-MKP-PAG-0001 |
-| PAG-BTN-ACTUALIZAR-METODO | Botón | «Modificar»: inicia la edición del método seleccionado. | ART-MKP-PAG-0001 |
+| PAG-BTN-ACTUALIZAR-METODO | Botón | «Actualizar»: inicia la edición del método seleccionado. | ART-MKP-PAG-0001 |
 | PAG-BTN-CONFIRMAR-ACTUALIZACION | Botón | «Guardar cambios» confirma la edición (DEC-046); se agrega al mockup en el #76. | ART-MKP-PAG-0001 |
 | PAG-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
@@ -509,7 +542,7 @@ Los componentes ya definidos en las especificaciones se mantienen. El inventario
 | **RES** | RES-SRH-MEDICAMENTO, RES-CMB-FILTRO-TIPO, RES-CMB-FILTRO-ESTADO, RES-TBL-RESTRICCIONES-VENTA, RES-CMB-MEDICAMENTO, RES-CMB-TIPO-RESTRICCION, RES-TXT-CONDICION-CLIENTE, RES-TXA-MOTIVO-ADVERTENCIA, RES-CMB-ESTADO-ALERTA, RES-BTN-CREAR-RESTRICCION, RES-BTN-LEER-RESTRICCION, RES-BTN-ACTUALIZAR-RESTRICCION, RES-BTN-CONFIRMAR-ACTUALIZACION, RES-BTN-ELIMINAR-RESTRICCION, RES-MDL-CONFIRMAR-ELIMINACION, RES-TXT-MSJ, RES-BTN-CONFIRMAR-SI, RES-BTN-CONFIRMAR-NO, RES-MNU-MODULO |
 | **COT** | COT-CMB-FILTRO-PRODUCTO, COT-SRH-PRODUCTO, COT-BTN-LEER-COTIZACION, COT-TBL-COMPARATIVA-PRECIOS, COT-CMB-PROVEEDOR-SELECCIONADO, COT-CMB-PROVEEDOR-EXPORTAR, COT-BTN-EXPORTAR-PROVEEDOR, COT-TBL-COTIZACIONES, COT-CMB-PRODUCTO, COT-CMB-PROVEEDOR, COT-NUM-PRECIO-COTIZADO, COT-FEC-FECHA-COTIZACION, COT-TXA-PROMOCION, COT-BTN-CREAR-COTIZACION, COT-BTN-ACTUALIZAR-COTIZACION, COT-BTN-CONFIRMAR-ACTUALIZACION, COT-BTN-ELIMINAR-COTIZACION, COT-MDL-CONFIRMAR-ELIMINACION, COT-TXT-MSJ, COT-BTN-CONFIRMAR-SI, COT-BTN-CONFIRMAR-NO, COT-BTN-LIMPIAR-COTIZACION, COT-MNU-MODULO, COT-PNL-COMPARATIVA, COT-PNL-COTIZACIONES-REGISTRADAS |
 
-En REP, la pantalla tiene dos pestañas (DEC-124). **REP-PNL-RESUMEN-VENTAS**, «Resumen de ventas»: los filtros, los totales, los gráficos y los medicamentos vendidos, en **REP-TBL-DETALLE-REPORTE**; **REP-BTN-GENERAR-REPORTE** lleva el rótulo «Exportar PDF». **REP-PNL-REPORTES-GUARDADOS**, «Reportes guardados»: el historial, en **REP-TBL-REPORTES**, con su búsqueda y los botones «Abrir», «Modificar» (**REP-BTN-ACTUALIZAR-REPORTE**) y «Eliminar». El mockup ART-MKP-REP-0001 no se rehace: donde difiera, prevalece DEC-124.
+En REP, la pantalla tiene dos pestañas (DEC-124). **REP-PNL-RESUMEN-VENTAS**, «Resumen de ventas»: los filtros, los totales, los gráficos y los medicamentos vendidos, en **REP-TBL-DETALLE-REPORTE**; **REP-BTN-GENERAR-REPORTE** lleva el rótulo «Exportar PDF». **REP-PNL-REPORTES-GUARDADOS**, «Reportes guardados»: el historial, en **REP-TBL-REPORTES**, con su búsqueda y los botones «Abrir», «Actualizar» (**REP-BTN-ACTUALIZAR-REPORTE**) y «Eliminar». El mockup ART-MKP-REP-0001 no se rehace: donde difiera, prevalece DEC-124.
 
 En RES, **RES-SRH-MEDICAMENTO** y los dos **RES-CMB-FILTRO-…** son controles de consulta; **RES-CMB-MEDICAMENTO**, **RES-CMB-TIPO-RESTRICCION** y **RES-CMB-ESTADO-ALERTA** pertenecen a la ficha. **RES-TBL-RESTRICCIONES-VENTA** es la única lista de la consulta (DEC-096). Crear, actualizar, confirmar y desactivar son acciones exclusivas del Administrador; para el Técnico quedan visibles y deshabilitadas con el motivo «Solo disponible para el Administrador.» (DEC-075).
 

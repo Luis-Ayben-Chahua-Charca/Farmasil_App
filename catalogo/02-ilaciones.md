@@ -441,7 +441,7 @@
 | Código ilación | ILA-0023 |
 | --- | --- |
 | Nombre | Actualización del intervalo de un reporte de ventas |
-| Versión | 06.00 |
+| Versión | 07.00 |
 | Fecha | 19/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
@@ -450,12 +450,12 @@
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0023 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. **TBL_REPORTES_VENTAS** contiene al menos un reporte.<br>4. Se carga el mockup único **ART-MKP-REP-0001**.<br>5. **REP-BTN-ACTUALIZAR-REPORTE** se encuentra activo. |
-| Procedimiento | 1. El usuario selecciona un reporte en **REP-TBL-REPORTES**.<br>2. Presiona **REP-BTN-ACTUALIZAR-REPORTE** («Modificar»).<br>3. El sistema abre **REP-PNL-RESUMEN-VENTAS** en modo de edición, con las fechas del reporte en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN** y su medicamento fijo.<br>4. El usuario modifica el intervalo y presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**, o sale sin guardar con **REP-BTN-LIMPIAR-REPORTE**.<br>5. El sistema valida el intervalo y recalcula el reporte en modo de solo lectura, con el mismo criterio de ILA-0021.<br>6. Genera un archivo nuevo en el formato del reporte.<br>7. Actualiza en **TBL_REPORTES_VENTAS** el intervalo, el total recaudado, la fecha de generación y la ruta, y elimina el archivo anterior.<br>8. Actualiza **REP-TBL-REPORTES**. |
+| Procedimiento | 1. El usuario selecciona un reporte en **REP-TBL-REPORTES**.<br>2. Presiona **REP-BTN-ACTUALIZAR-REPORTE** («Actualizar»).<br>3. El sistema abre **REP-PNL-RESUMEN-VENTAS** en modo de edición, con las fechas del reporte en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN** y su medicamento fijo.<br>4. El usuario modifica el intervalo y presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**, o sale sin guardar con **REP-BTN-LIMPIAR-REPORTE**.<br>5. El sistema valida el intervalo y recalcula el reporte en modo de solo lectura, con el mismo criterio de ILA-0021.<br>6. Genera un archivo nuevo en el formato del reporte.<br>7. Actualiza en **TBL_REPORTES_VENTAS** el intervalo, el total recaudado, la fecha de generación y la ruta, y elimina el archivo anterior.<br>8. Actualiza **REP-TBL-REPORTES**. |
 | Postcondición | 1. El reporte queda actualizado con el nuevo intervalo en **TBL_REPORTES_VENTAS**.<br>2. Su tipo, formato y medicamento no cambian.<br>3. **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS** permanecen sin modificaciones.<br>4. Los cambios son visibles en **REP-TBL-REPORTES**. |
 | Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Corresponde a la fase Actualizar del CRUD. La edición se realiza dentro de **ART-MKP-REP-0001**; no se utiliza una pantalla adicional.<br>Si la actualización falla, se conservan el registro y el archivo anteriores.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124). |
+| Comentario | Corresponde a la fase Actualizar del CRUD. La edición se realiza dentro de **ART-MKP-REP-0001**; no se utiliza una pantalla adicional.<br>Si la actualización falla, se conservan el registro y el archivo anteriores.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124).<br>**Versión 07.00 (issue #114):** el botón pasa del rótulo «Modificar» a «Actualizar» (DEC-127). |
 
 | Código ilación | ILA-0024 |
 | --- | --- |
