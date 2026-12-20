@@ -11,7 +11,7 @@ namespace FarmasilApp.VistaModelo.PAG;
 /// VistaModelo de la pantalla única de Métodos de Pago (ESP-0017 a ESP-0020).
 /// </summary>
 /// <remarks>
-/// Ficha (DEC-098): con un método seleccionado es de solo lectura hasta «Modificar», «Crear» solo se habilita sin
+/// Ficha (DEC-098): con un método seleccionado es de solo lectura hasta «Actualizar», «Crear» solo se habilita sin
 /// selección (HAL-033) y en edición solo queda «Guardar cambios» (HAL-034). Para la Técnica es siempre de solo lectura.
 /// Los estados los decide <see cref="EstadoFicha"/>.
 /// </remarks>

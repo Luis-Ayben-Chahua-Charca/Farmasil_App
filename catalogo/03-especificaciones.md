@@ -421,7 +421,7 @@
 | Código especificación | ESP-0023 |
 | --- | --- |
 | Nombre | Actualización del intervalo de un reporte de ventas |
-| Versión | 06.00 |
+| Versión | 07.00 |
 | Fecha | 19/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
@@ -434,7 +434,7 @@
 | Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Corresponde a la fase Actualizar del CRUD. Solo cambia el intervalo: el tipo, el formato y el medicamento se conservan.<br>Mientras se edita, «Exportar PDF», «Modificar» y «Eliminar» quedan deshabilitados, y se guarda el reporte que se estaba editando aunque cambie la fila elegida (DEC-122).<br>El archivo anterior se elimina solo después de confirmar el registro (DEC-026). Si otro programa lo tiene abierto, la actualización no se revierte y el archivo queda en la carpeta.<br>Las tablas de ventas y detalle se consultan en modo de solo lectura.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124). |
+| Comentario | Corresponde a la fase Actualizar del CRUD. Solo cambia el intervalo: el tipo, el formato y el medicamento se conservan.<br>Mientras se edita, «Exportar PDF», «Actualizar» y «Eliminar» quedan deshabilitados, y se guarda el reporte que se estaba editando aunque cambie la fila elegida (DEC-122).<br>El archivo anterior se elimina solo después de confirmar el registro (DEC-026). Si otro programa lo tiene abierto, la actualización no se revierte y el archivo queda en la carpeta.<br>Las tablas de ventas y detalle se consultan en modo de solo lectura.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124).<br>**Versión 07.00 (issue #114):** el botón pasa del rótulo «Modificar» a «Actualizar» (DEC-127). |
 
 | Código especificación | ESP-0024 |
 | --- | --- |

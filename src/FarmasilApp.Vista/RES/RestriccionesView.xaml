@@ -5,21 +5,21 @@
              MinWidth="760"
              MinHeight="540"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="Restricciones de venta" FontSize="28" FontWeight="Bold"/>
-            <TextBlock Text="Consulta y gestión de restricciones por medicamento"
-                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Restricciones de venta" Style="{StaticResource EstiloTituloPantalla}"/>
+            <TextBlock Text="{Binding Mensaje}"
+                       Style="{StaticResource EstiloTextoTenue}"
+                       Margin="0,4,0,0"/>
         </StackPanel>
 
-        <Grid Grid.Row="1" Margin="0,0,0,14">
+        <Grid Grid.Row="1" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="*"/>
@@ -55,24 +55,20 @@
                     AutomationProperties.AutomationId="RES-BTN-LEER-RESTRICCION"
                     Content="Buscar"
                     Command="{Binding BuscarCommand}"
-                    Height="32"
-                    MinWidth="90"
-                    Margin="0,22,0,0"
-                    Padding="12,0"/>
+                    VerticalAlignment="Bottom"/>
         </Grid>
 
-        <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
 
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.3*"/>
-                <ColumnDefinition Width="2.6*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Style="{StaticResource EstiloFicha}"
-                    Margin="0,0,10,0">
+                    Margin="0,0,16,12">
                 <StackPanel>
-                    <TextBlock Text="Ficha de restricción" Style="{StaticResource EstiloTituloFicha}"/>
+                    <TextBlock Text="Ficha de la restricción" Style="{StaticResource EstiloTituloFicha}"/>
 
                     <!-- Campos de solo lectura con una restricción seleccionada hasta «Actualizar», y siempre para la
                          Técnica (DEC-098). -->
@@ -114,66 +110,56 @@
                 </StackPanel>
             </Border>
 
-            <Grid Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <DataGrid Grid.Row="0"
+            <StackPanel Grid.Column="1">
+                <DataGrid
                           AutomationProperties.AutomationId="RES-TBL-RESTRICCIONES-VENTA"
                           ItemsSource="{Binding Restricciones}"
                           SelectedItem="{Binding Seleccionada, Mode=TwoWay}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserAddRows="False"
-                          SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal" MaxHeight="420">
+                          SelectionMode="Single" MinHeight="150" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Medicamento"
-                                            Binding="{Binding NombreMedicamento}" Width="1.3*"/>
+                                            ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                            Binding="{Binding NombreMedicamento}" Width="1.1*" MinWidth="84"/>
                         <DataGridTextColumn Header="Condición del cliente"
-                                            Binding="{Binding CondicionCliente}" Width="1.2*"/>
+                                            Binding="{Binding CondicionCliente}" Width="*" MinWidth="70"/>
                         <DataGridTextColumn Header="Tipo"
-                                            Binding="{Binding Tipo}" ElementStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
+                                            Binding="{Binding Tipo}" CellStyle="{StaticResource EstiloTextoEstado}" Width="104"/>
                         <DataGridTextColumn Header="Motivo / advertencia"
-                                            Binding="{Binding MotivoAdvertencia}" Width="2*"/>
+                                            Binding="{Binding MotivoAdvertencia}" Width="1.6*"/>
                         <DataGridTextColumn Header="Estado"
-                                            Binding="{Binding Estado}" Width="90"/>
+                                            Binding="{Binding Estado}" CellStyle="{StaticResource EstiloTextoEstado}" Width="86"/>
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <UniformGrid Grid.Row="1" Columns="2"
-                             HorizontalAlignment="Right" Margin="0,12,0,0">
+                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
                     <Button AutomationProperties.AutomationId="RES-BTN-CREAR-RESTRICCION"
+                            Style="{StaticResource EstiloBotonPrincipal}"
                             Content="Crear" Command="{Binding CrearCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            MinWidth="78" Height="34" Margin="0,0,8,8"/>
+                            ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-ACTUALIZAR-RESTRICCION"
                             Content="Actualizar" Command="{Binding ActualizarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            MinWidth="92" Height="34" Margin="0,0,8,8"/>
+                            ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-CONFIRMAR-ACTUALIZACION"
-                            Content="Guardar cambios"
+                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                             Command="{Binding ConfirmarActualizacionCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            MinWidth="120" Height="34" Margin="0,0,8,8"/>
+                            ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="RES-BTN-ELIMINAR-RESTRICCION"
+                            Style="{StaticResource EstiloBotonBaja}"
                             Content="Desactivar" Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            MinWidth="95" Height="34" Margin="0,0,8,8"/>
+                            ToolTipService.ShowOnDisabled="True" Margin="0,0,8,8"/>
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                     <Button AutomationProperties.AutomationId="RES-BTN-LIMPIAR-RESTRICCION"
                             Style="{StaticResource EstiloBotonLimpiar}"
-                            Command="{Binding LimpiarCommand}"
-                            MinWidth="78" Height="34" Margin="0,0,8,8"/>
-                </UniformGrid>
-            </Grid>
+                            Command="{Binding LimpiarCommand}" Margin="0,0,8,8"/>
+                </WrapPanel>
+            </StackPanel>
         </Grid>
     </Grid>
 </UserControl>

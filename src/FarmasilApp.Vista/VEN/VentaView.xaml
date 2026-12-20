@@ -17,28 +17,31 @@
         <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
     </UserControl.Resources>
 
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Venta" FontSize="28" FontWeight="Bold" Margin="0,0,0,16"/>
+        <TextBlock Grid.Row="0" Style="{StaticResource EstiloTituloPantalla}" Text="Ventas" Margin="0,0,0,12"/>
 
         <!-- Dos pestañas en la misma pantalla (DEC-110): la venta en curso y la consulta de ventas registradas (ESP-0002). -->
         <TabControl Grid.Row="1" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
             <TabItem Header="Nueva venta" AutomationProperties.AutomationId="VEN-PNL-NUEVA-VENTA">
-                <Grid Margin="0,12,0,0">
+                <Grid>
+                    <!-- El catálogo y las opciones tienen tope: lo que sobra es para la tabla de la venta, que lee
+                         completos el medicamento y el lote también al tamaño mínimo (HAL-049). -->
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.7*"/>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="1.7*"/>
+                        <ColumnDefinition Width="0.42*" MinWidth="172" MaxWidth="280"/>
+                        <ColumnDefinition Width="0.47*" MinWidth="190" MaxWidth="280"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Vista del inventario: catálogo de medicamentos vendibles (ILotes, DEC-044). -->
-                    <DockPanel Grid.Column="0" Margin="0,0,20,0">
+                    <Border Grid.Column="0" Style="{StaticResource EstiloFicha}" Margin="0,0,12,0">
+                    <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
-                            <TextBlock Text="Catálogo" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                            <TextBlock Text="Catálogo" Style="{StaticResource EstiloTituloFicha}"/>
 
                             <TextBlock Text="Medicamento"/>
                             <comun:BusquedaComun AutomationProperties.AutomationId="VEN-SRH-PRODUCTO"
@@ -65,11 +68,7 @@
                                     <DataTemplate>
                                         <!-- PanelIdentificado para que UI Automation vea cada tarjeta (DEC-104, HAL-058). -->
                                         <comun:PanelIdentificado AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
-                                                BorderBrush="#D0D0D0"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="12"
-                                                Margin="0,0,10,10">
+                                                                 Style="{StaticResource EstiloTarjeta}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
                                                 <TextBlock Margin="0,5,0,0">
@@ -78,7 +77,6 @@
                                                 <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
                                                         Content="Añadir"
                                                         Margin="0,10,0,0"
-                                                        Padding="10,4"
                                                         Command="{Binding DataContext.SeleccionarProductoCommand,
                                                                   RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                                         CommandParameter="{Binding}"/>
@@ -89,16 +87,16 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </DockPanel>
+                    </Border>
 
                     <!-- Detalle del medicamento elegido, con la remesa FEFO propuesta. -->
-                    <StackPanel Grid.Column="1"
-                                AutomationProperties.AutomationId="VEN-PNL-DETALLE-MEDICAMENTO"
-                                Margin="0,0,20,0">
-                        <TextBlock Text="Opciones de selección" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <Border Grid.Column="1" Style="{StaticResource EstiloFicha}" Margin="0,0,12,0">
+                    <StackPanel AutomationProperties.AutomationId="VEN-PNL-DETALLE-MEDICAMENTO">
+                        <TextBlock Text="Opciones de selección" Style="{StaticResource EstiloTituloFicha}"/>
 
                         <TextBlock Text="{Binding MedicamentoSeleccionado.Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding MedicamentoSeleccionado.AccionTerapeutica}" Foreground="Gray" TextWrapping="Wrap"/>
-                        <TextBlock Margin="0,4,0,0">
+                        <TextBlock Text="{Binding MedicamentoSeleccionado.AccionTerapeutica}" Style="{StaticResource EstiloTextoTenue}"/>
+                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">
                                     <Setter Property="Visibility" Value="Visible"/>
@@ -118,7 +116,6 @@
                                   ItemsSource="{Binding Remesas}"
                                   SelectedItem="{Binding RemesaSeleccionada}"
                                   DisplayMemberPath="NumeroLote"
-                                  Height="32"
                                   Margin="0,5,0,0"/>
 
                         <TextBlock Text="Vencimiento" Margin="0,10,0,0"/>
@@ -131,64 +128,63 @@
                         <TextBox AutomationProperties.AutomationId="VEN-NUM-CANTIDAD-VENTA"
                                  Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="9"
-                                 Height="32"
-                                 Margin="0,5,0,0"
-                                 VerticalContentAlignment="Center"/>
+                                 Margin="0,5,0,0"/>
 
                         <Button AutomationProperties.AutomationId="VEN-BTN-AGREGAR-PRODUCTO"
                                 Content="Agregar producto"
                                 Command="{Binding AgregarProductoCommand}"
-                                Padding="12,8"
                                 Margin="0,14,0,0"/>
 
                         <TextBlock AutomationProperties.AutomationId="VEN-LBL-ADVERTENCIAS"
+                                   Style="{StaticResource EstiloTextoError}"
                                    Text="{Binding Advertencias}"
-                                   Foreground="#B00020"
-                                   TextWrapping="Wrap"
                                    MinHeight="20"
                                    Margin="0,12,0,0"/>
                     </StackPanel>
+                    </Border>
 
                     <!-- Detalle de la venta: líneas, total, método de pago y registro (DEC-066). -->
                     <!-- PanelIdentificado para que UI Automation vea el identificador del panel (DEC-104). -->
-                    <comun:PanelIdentificado Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA">
+                    <comun:PanelIdentificado Grid.Column="2" AutomationProperties.AutomationId="VEN-PNL-DETALLE-VENTA"
+                                             Style="{StaticResource EstiloFicha}" Margin="0">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" FontSize="18" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock DockPanel.Dock="Top" Text="Detalle de la venta" Style="{StaticResource EstiloTituloFicha}"/>
 
                         <!-- Solo al actualizar una venta registrada (ESP-0003, DEC-118). -->
                         <TextBlock DockPanel.Dock="Top"
                                    AutomationProperties.AutomationId="VEN-LBL-VENTA-EN-EDICION"
                                    Text="{Binding VentaEnEdicion}"
                                    Visibility="{Binding EditandoVenta, Converter={StaticResource BooleanAVisibilidad}}"
-                                   Foreground="{StaticResource PincelMarca}"
+                                   Foreground="{DynamicResource PincelMarca}"
                                    FontWeight="Bold"
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,8"/>
 
                         <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                             <!-- Los valores van en su propio TextBlock: un Run no se ve en UI Automation (AUD-PAN-044). -->
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Total: S/ " FontSize="16" FontWeight="Bold"/>
-                                <TextBlock AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
-                                           FontSize="16" FontWeight="Bold"
-                                           Text="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
-                            </StackPanel>
+                            <Border Style="{StaticResource EstiloDestacado}">
+                                <DockPanel TextElement.Foreground="{DynamicResource PincelTextoFuerte}">
+                                    <TextBlock AutomationProperties.AutomationId="VEN-LBL-MONTO-TOTAL"
+                                               DockPanel.Dock="Right" FontSize="20" FontWeight="Bold"
+                                               Text="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
+                                    <TextBlock Text="Total" FontSize="15" VerticalAlignment="Center"/>
+                                    <TextBlock Text="S/ " FontSize="20" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </Border>
 
                             <TextBlock Text="Método de pago" Margin="0,10,0,0"/>
                             <ComboBox AutomationProperties.AutomationId="VEN-CMB-METODO-PAGO"
                                       ItemsSource="{Binding MetodosPago}"
                                       SelectedItem="{Binding MetodoPagoSeleccionado}"
                                       DisplayMemberPath="Nombre"
-                                      Height="32"
                                       Margin="0,5,0,0"/>
 
                             <Button AutomationProperties.AutomationId="VEN-BTN-CREAR-VENTA"
                                     Content="Registrar venta"
                                     Command="{Binding CrearVentaCommand}"
-                                    Padding="12,8"
                                     Margin="0,12,0,0">
                                 <Button.Style>
-                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource EstiloBotonPrincipal}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding EditandoVenta}" Value="True">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -201,14 +197,12 @@
                             <!-- Al actualizar, guardar o descartar los cambios reemplazan a «Registrar venta» (DEC-118). -->
                             <StackPanel Visibility="{Binding EditandoVenta, Converter={StaticResource BooleanAVisibilidad}}">
                                 <Button AutomationProperties.AutomationId="VEN-BTN-CONFIRMAR-ACTUALIZACION"
-                                        Content="Guardar cambios"
+                                        Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                                         Command="{Binding ConfirmarActualizacionCommand}"
-                                        Padding="12,8"
                                         Margin="0,12,0,0"/>
                                 <Button AutomationProperties.AutomationId="VEN-BTN-LIMPIAR-VENTA"
                                         Style="{StaticResource EstiloBotonLimpiar}"
                                         Command="{Binding LimpiarVentaCommand}"
-                                        Padding="12,8"
                                         Margin="0,8,0,0"/>
                             </StackPanel>
 
@@ -224,7 +218,6 @@
                                 Content="Quitar producto"
                                 Command="{Binding QuitarProductoCommand}"
                                 HorizontalAlignment="Left"
-                                Padding="12,6"
                                 Margin="0,8,0,0"/>
 
                         <DataGrid AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA"
@@ -234,15 +227,13 @@
                                   IsReadOnly="True"
                                   CanUserAddRows="False"
                                   SelectionMode="Single"
-                                  HeadersVisibility="Column"
-                                  GridLinesVisibility="Horizontal"
-                                  MinHeight="150" MaxHeight="420">
+                                  MinHeight="132" MaxHeight="420">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="90"/>
-                                <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="70"/>
-                                <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
-                                <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="105"/>
-                                <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="75"/>
+                                <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="1.1*" MinWidth="84"/>
+                                <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
+                                <DataGridTextColumn Header="Cant." HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Cantidad}" Width="50"/>
+                                <DataGridTextColumn Header="Precio" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="62"/>
+                                <DataGridTextColumn Header="Subtotal" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="72"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
@@ -252,7 +243,7 @@
 
             <!-- Consulta de ventas registradas (ESP-0002), con su actualización (ESP-0003) y eliminación (ESP-0004). -->
             <TabItem Header="Ventas registradas" AutomationProperties.AutomationId="VEN-PNL-VENTAS-REGISTRADAS">
-                <Grid Margin="0,12,0,0">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -268,7 +259,6 @@
                             <DatePicker AutomationProperties.AutomationId="VEN-FEC-FECHA-VENTA"
                                         SelectedDate="{Binding FechaConsulta}"
                                         Width="160"
-                                        Height="32"
                                         Margin="0,5,0,0"/>
                         </StackPanel>
 
@@ -280,15 +270,13 @@
                                       SelectedValue="{Binding IdProductoConsulta}"
                                       DisplayMemberPath="Nombre"
                                       Width="240"
-                                      Height="32"
                                       Margin="0,5,0,0"/>
                         </StackPanel>
 
                         <Button AutomationProperties.AutomationId="VEN-BTN-LEER-VENTA"
                                 Content="Consultar"
                                 Command="{Binding LeerVentasCommand}"
-                                VerticalAlignment="Bottom"
-                                Padding="16,7"/>
+                                VerticalAlignment="Bottom"/>
                     </WrapPanel>
 
                     <TextBlock Grid.Row="1"
@@ -304,17 +292,15 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
                               MinHeight="120">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="N.º de venta" Binding="{Binding Codigo}" Width="140"/>
-                            <DataGridTextColumn Header="Fecha y hora" Binding="{Binding FechaHora}" Width="160"/>
-                            <DataGridTextColumn Header="Monto total" Binding="{Binding MontoTotal}" Width="*" MinWidth="110"/>
+                            <DataGridTextColumn Header="N.º de venta" Binding="{Binding Codigo}" Width="150"/>
+                            <DataGridTextColumn Header="Fecha y hora" Binding="{Binding FechaHora}" Width="*" MinWidth="150"/>
+                            <DataGridTextColumn Header="Monto total" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding MontoTotal}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <TextBlock Grid.Row="3" Text="Detalle de la venta seleccionada" FontSize="16" FontWeight="Bold" Margin="0,14,0,6"/>
+                    <TextBlock Grid.Row="3" Text="Detalle de la venta seleccionada" Style="{StaticResource EstiloTituloFicha}" Margin="0,14,0,8"/>
 
                     <DataGrid Grid.Row="4"
                               AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA-REGISTRADA"
@@ -323,34 +309,32 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
                               MinHeight="120">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="120"/>
-                            <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" Width="*" MinWidth="80"/>
-                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="80"/>
-                            <DataGridTextColumn Header="Precio unitario" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="110"/>
-                            <DataGridTextColumn Header="Subtotal" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="90"/>
+                            <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="2*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
+                            <DataGridTextColumn Header="Cantidad" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Cantidad}" Width="80"/>
+                            <DataGridTextColumn Header="Precio unitario" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="110"/>
+                            <DataGridTextColumn Header="Subtotal" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
                     <!-- Solo el Administrador (DEC-050). Deshabilitados explican el motivo (DEC-075, DEC-118). -->
-                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,12,0,0">
+                    <WrapPanel Grid.Row="5" Style="{StaticResource EstiloFilaBotones}">
                         <Button AutomationProperties.AutomationId="VEN-BTN-ACTUALIZAR-VENTA"
                                 Content="Actualizar venta"
                                 Command="{Binding ActualizarVentaCommand}"
                                 ToolTip="{Binding MotivoCambiarVenta}"
                                 ToolTipService.ShowOnDisabled="True"
-                                Padding="16,7"
-                                Margin="0,0,10,0"/>
+                                Margin="0,0,8,8"/>
                         <Button AutomationProperties.AutomationId="VEN-BTN-ELIMINAR-VENTA"
+                                Style="{StaticResource EstiloBotonBaja}"
                                 Content="Eliminar venta"
                                 Command="{Binding EliminarVentaCommand}"
                                 ToolTip="{Binding MotivoCambiarVenta}"
                                 ToolTipService.ShowOnDisabled="True"
-                                Padding="16,7"/>
-                    </StackPanel>
+                                Margin="0,0,8,8"/>
+                    </WrapPanel>
                 </Grid>
             </TabItem>
         </TabControl>

@@ -11,15 +11,15 @@
              MinHeight="560"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Gestión de Usuarios" FontSize="28" FontWeight="Bold"/>
-            <TextBlock Text="{Binding Mensaje}" Margin="0,4,0,0" FontSize="14" Foreground="Gray"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Usuarios" Style="{StaticResource EstiloTituloPantalla}"/>
+            <TextBlock Text="{Binding Mensaje}" Style="{StaticResource EstiloTextoTenue}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -56,10 +56,7 @@
                         AutomationProperties.AutomationId="USR-BTN-LEER-USUARIO"
                         Content="Buscar"
                         Command="{Binding BuscarCommand}"
-                        Margin="0,22,0,0"
-                        Height="32"
-                        MinWidth="90"
-                        Padding="12,0"/>
+                        VerticalAlignment="Bottom"/>
             </Grid>
 
             <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
@@ -67,8 +64,8 @@
                  contenido, sin otra disposición. -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="3*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Ficha (ESP-0033 y ESP-0035). -->
@@ -76,7 +73,7 @@
                         Style="{StaticResource EstiloFicha}"
                         Margin="0,0,16,12">
                     <StackPanel>
-                        <TextBlock Text="Ficha de Usuario" Style="{StaticResource EstiloTituloFicha}"/>
+                        <TextBlock Text="Ficha del usuario" Style="{StaticResource EstiloTituloFicha}"/>
 
                         <!-- Campos de la ficha: de solo lectura con una cuenta seleccionada hasta «Actualizar» (DEC-098). -->
                         <StackPanel IsEnabled="{Binding Ficha.Editable}">
@@ -84,23 +81,18 @@
                             <TextBox AutomationProperties.AutomationId="USR-TXT-NOMBRE-USUARIO"
                                      Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
                                      MaxLength="50"
-                                     Height="32"
-                                     Margin="0,5,0,10"
-                                     VerticalContentAlignment="Center"/>
+                                     Margin="0,5,0,10"/>
 
                             <TextBlock Text="Contraseña"/>
                             <PasswordBox AutomationProperties.AutomationId="USR-PWD-CONTRASENA"
                                          comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
-                                         Height="32"
-                                         Margin="0,5,0,10"
-                                         VerticalContentAlignment="Center"/>
+                                         Margin="0,5,0,10"/>
 
                             <TextBlock Text="Rol"/>
                             <ComboBox AutomationProperties.AutomationId="USR-CMB-ROL"
                                       ItemsSource="{Binding Roles}"
                                       SelectedItem="{Binding RolFicha}"
                                       ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}, Converter={StaticResource EtiquetaDominio}}"
-                                      Height="32"
                                       Margin="0,5,0,10">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
@@ -113,7 +105,6 @@
                             <ComboBox AutomationProperties.AutomationId="USR-CMB-ESTADO-USUARIO"
                                       ItemsSource="{Binding Estados}"
                                       SelectedItem="{Binding EstadoFicha}"
-                                      Height="32"
                                       Margin="0,5,0,0"/>
                         </StackPanel>
                     </StackPanel>
@@ -129,44 +120,40 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
                               MinHeight="150" MaxHeight="420">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
                             <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EtiquetaDominio}}" Width="120"/>
-                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" ElementStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
+                            <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" CellStyle="{StaticResource EstiloTextoEstado}" Width="100"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <WrapPanel Margin="0,10,0,0">
+                    <WrapPanel Style="{StaticResource EstiloFilaBotones}">
                         <Button AutomationProperties.AutomationId="USR-BTN-CREAR-USUARIO"
+                                Style="{StaticResource EstiloBotonPrincipal}"
                                 Content="Crear"
                                 Command="{Binding CrearCommand}"
-                                Padding="12,6"
-                                Margin="0,0,10,10"/>
+                                Margin="0,0,8,8"/>
                         <Button AutomationProperties.AutomationId="USR-BTN-ACTUALIZAR-USUARIO"
                                 Content="Actualizar"
                                 Command="{Binding ActualizarCommand}"
-                                Padding="12,6"
-                                Margin="0,0,10,10"/>
+                                Margin="0,0,8,8"/>
                         <!-- Segundo paso de la actualización, con el rótulo «Guardar cambios» (DEC-046). -->
                         <Button AutomationProperties.AutomationId="USR-BTN-CONFIRMAR-ACTUALIZACION"
                                 Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                                 Command="{Binding ConfirmarActualizacionCommand}"
-                                Margin="0,0,10,10"/>
+                                Margin="0,0,8,8"/>
                         <!-- Abre USR-MDL-CONFIRMAR-ELIMINACION, el modal común (IMensajeServicio.Confirmar). -->
                         <Button AutomationProperties.AutomationId="USR-BTN-ELIMINAR-USUARIO"
+                                Style="{StaticResource EstiloBotonBaja}"
                                 Content="Eliminar"
                                 Command="{Binding EliminarCommand}"
-                                Padding="12,6"
-                                Margin="0,0,10,10"/>
+                                Margin="0,0,8,8"/>
                         <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                         <Button AutomationProperties.AutomationId="USR-BTN-LIMPIAR-USUARIO"
                                 Style="{StaticResource EstiloBotonLimpiar}"
                                 Command="{Binding LimpiarCommand}"
-                                Padding="12,6"
-                                Margin="0,0,10,10"/>
+                                Margin="0,0,8,8"/>
                     </WrapPanel>
                 </StackPanel>
             </Grid>

@@ -5,7 +5,7 @@
              MinWidth="760"
              MinHeight="540"
              comun:ComandoAlCargar.Command="{Binding BuscarCommand}">
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -13,10 +13,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="Panel de reabastecimiento" FontSize="28" FontWeight="Bold"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Reabastecimiento" Style="{StaticResource EstiloTituloPantalla}"/>
             <TextBlock Text="Medicamentos por reponer según su stock vendible y su stock mínimo"
-                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+                       Style="{StaticResource EstiloTextoTenue}"
+                       Margin="0,4,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,14">
@@ -55,18 +56,15 @@
                     AutomationProperties.AutomationId="REA-BTN-LEER-ITEM"
                     Content="Buscar"
                     Command="{Binding BuscarCommand}"
-                    Height="32"
-                    MinWidth="90"
-                    Margin="0,22,0,0"
-                    Padding="12,0"/>
+                    VerticalAlignment="Bottom"/>
         </Grid>
 
-        <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
+        <TextBlock Grid.Row="2" Style="{StaticResource EstiloTextoTenue}" Text="{Binding Mensaje}" Margin="0,0,0,10"/>
 
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2.6*"/>
-                <ColumnDefinition Width="*" MinWidth="230"/>
+                <ColumnDefinition Width="*" MinWidth="200"/>
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="0,0,16,0">
@@ -77,53 +75,57 @@
                           IsReadOnly="True"
                           CanUserAddRows="False"
                           SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal"
                           MinHeight="150" MaxHeight="420">
                     <!-- Los urgentes, en rojo (ESP-0046). -->
                     <DataGrid.RowStyle>
-                        <Style TargetType="{x:Type DataGridRow}">
+                        <Style TargetType="{x:Type DataGridRow}" BasedOn="{StaticResource {x:Type DataGridRow}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Prioridad}" Value="Urgente">
-                                    <Setter Property="Foreground" Value="#991B1B"/>
-                                    <Setter Property="Background" Value="#FEE2E2"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PincelRojoTexto}"/>
+                                    <Setter Property="Background" Value="{DynamicResource PincelRojoFondo}"/>
                                 </DataTrigger>
+                                <!-- La fila elegida se distingue también entre las urgentes. -->
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource PincelSeleccion}"/>
+                                </Trigger>
                             </Style.Triggers>
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
-                        <DataGridTextColumn Header="Stock vendible" Binding="{Binding StockVendible}" Width="Auto"/>
-                        <DataGridTextColumn Header="Stock mínimo" Binding="{Binding StockMinimo}" Width="Auto"/>
-                        <DataGridTextColumn Header="Sugerido" Binding="{Binding CantidadSugerida}" Width="Auto"/>
+                        <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="*" MinWidth="88"/>
+                        <DataGridTextColumn Header="Stock vendible" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding StockVendible}" Width="64"/>
+                        <DataGridTextColumn Header="Stock mínimo" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding StockMinimo}" Width="58"/>
+                        <DataGridTextColumn Header="Sugerido" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding CantidadSugerida}" Width="68"/>
                         <DataGridTextColumn Header="Prioridad"
-                                            Binding="{Binding Prioridad, Converter={StaticResource EtiquetaDominio}}" Width="75"/>
+                                            Binding="{Binding Prioridad, Converter={StaticResource EtiquetaDominio}}" Width="70"/>
                         <DataGridTextColumn Header="Origen"
-                                            Binding="{Binding Origen, Converter={StaticResource EtiquetaDominio}}" Width="80"/>
+                                            Binding="{Binding Origen, Converter={StaticResource EtiquetaDominio}}" Width="90"/>
                         <DataGridTextColumn Header="Inclusión"
                                             Binding="{Binding FechaInclusion, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                            Width="85"/>
+                                            Width="88"/>
                     </DataGrid.Columns>
                 </DataGrid>
-                <WrapPanel Margin="0,10,0,0">
+                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
                     <Button AutomationProperties.AutomationId="REA-BTN-CREAR-ITEM"
+                            Style="{StaticResource EstiloBotonPrincipal}"
                             Content="Registrar en lista" Command="{Binding CrearCommand}"
-                            Margin="0,0,8,8" Padding="12,5"/>
+                            Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="REA-BTN-ACTUALIZAR-ITEM"
                             Content="Actualizar ítem" Command="{Binding ActualizarCommand}"
-                            Margin="0,0,8,8" Padding="12,5"/>
+                            Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="REA-BTN-CONFIRMAR-ACTUALIZACION"
                             Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                             Command="{Binding ConfirmarActualizacionCommand}"
                             Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="REA-BTN-ELIMINAR-ITEM"
+                            Style="{StaticResource EstiloBotonBaja}"
                             Content="Eliminar de la lista" Command="{Binding EliminarCommand}"
-                            Margin="0,0,8,8" Padding="12,5"/>
+                            Margin="0,0,8,8"/>
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                     <Button AutomationProperties.AutomationId="REA-BTN-LIMPIAR-ITEM"
                             Style="{StaticResource EstiloBotonLimpiar}"
                             Command="{Binding LimpiarCommand}"
-                            Margin="0,0,8,8" Padding="12,5"/>
+                            Margin="0,0,8,8"/>
                 </WrapPanel>
             </StackPanel>
 

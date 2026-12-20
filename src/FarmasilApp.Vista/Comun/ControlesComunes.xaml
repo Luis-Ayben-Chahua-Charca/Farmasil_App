@@ -2,7 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun">
     <!-- App.xaml carga este diccionario después de Estilos.xaml. Los colores compartidos se toman de allí con
-         DynamicResource, porque un StaticResource no ve las claves de otro diccionario hermano. -->
+         DynamicResource, porque un StaticResource no ve las claves de otro diccionario hermano. Las plantillas de los
+         controles sí se ven, porque este diccionario las incluye. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Piezas.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
     <!-- Rótulo de un valor de dominio, como «Técnico» (DEC-049). Solo delega en EtiquetasDominio (DEC-100). -->
     <comun:EtiquetaDominioConverter x:Key="EtiquetaDominio"/>
     <!-- Código visible del medicamento, como «PROD-00842» (DEC-048). Solo delega en CodigoVisible (DEC-100). -->
@@ -10,10 +15,15 @@
     <!-- Fecha o monto con el formato común: ConverterParameter Fecha, FechaHora, Monto o Moneda (DEC-101).
          Solo delega en FormatoVisible. -->
     <comun:FormatoVisibleConverter x:Key="FormatoVisible"/>
+
+    <!-- BusquedaComun, FiltroComun y ListaComun son clases derivadas: no toman el estilo implícito de su base, así que
+         parten de él con BasedOn (DEC-127). -->
     <Style x:Key="EstiloListaComun" TargetType="{x:Type comun:ListaComun}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource PincelTextoPrincipal}"/>
         <Setter Property="SelectionMode" Value="Single"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource EstiloTarjetaElegible}"/>
         <Setter Property="ItemsPanel">
             <Setter.Value>
                 <ItemsPanelTemplate>
@@ -23,42 +33,51 @@
         </Setter>
     </Style>
 
-    <Style x:Key="EstiloBusquedaComun" TargetType="{x:Type comun:BusquedaComun}">
-        <Setter Property="Height" Value="32"/>
+    <Style x:Key="EstiloBusquedaComun" TargetType="{x:Type comun:BusquedaComun}" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="Margin" Value="0,5,0,0"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
-    <Style x:Key="EstiloFiltroComun" TargetType="{x:Type comun:FiltroComun}">
-        <Setter Property="Height" Value="32"/>
+    <Style x:Key="EstiloFiltroComun" TargetType="{x:Type comun:FiltroComun}" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Margin" Value="0,5,0,0"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
-    <Style x:Key="EstiloBotonConfirmarNo" TargetType="{x:Type Button}">
-        <Setter Property="Padding" Value="18,9"/>
+    <!-- Botones del modal de confirmación. El rojo lleno se usa solo aquí: confirma una baja (DEC-127). -->
+    <Style x:Key="EstiloBotonConfirmarNo" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource PincelSecundario}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PincelSecundario}"/>
         <Setter Property="Foreground" Value="{DynamicResource PincelSuperficie}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelTextoCabecera}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelTextoPrincipal}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
-    <Style x:Key="EstiloBotonConfirmarSi" TargetType="{x:Type Button}">
-        <Setter Property="Padding" Value="18,9"/>
+    <Style x:Key="EstiloBotonConfirmarSi" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource PincelPeligro}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PincelPeligro}"/>
         <Setter Property="Foreground" Value="{DynamicResource PincelSuperficie}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelPeligroSobre}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelRojoTexto}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
-    <Style x:Key="EstiloBotonConfirmarActualizacion" TargetType="{x:Type Button}">
+    <!-- Segundo paso de toda actualización, con el mismo rótulo en todas las pantallas (DEC-046). -->
+    <Style x:Key="EstiloBotonConfirmarActualizacion" TargetType="{x:Type Button}"
+           BasedOn="{StaticResource EstiloBotonPrincipal}">
         <Setter Property="Content" Value="Guardar cambios"/>
-        <Setter Property="Padding" Value="12,6"/>
     </Style>
 
-    <!-- «Limpiar» de las pantallas de mantenimiento (DEC-097): el mismo rótulo en todas. Cada vista le da el
-         tamaño y el margen de los botones vecinos. -->
-    <Style x:Key="EstiloBotonLimpiar" TargetType="{x:Type Button}">
+    <!-- «Limpiar» de las pantallas de mantenimiento (DEC-097): el mismo rótulo en todas. -->
+    <Style x:Key="EstiloBotonLimpiar" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Content" Value="Limpiar"/>
     </Style>
 </ResourceDictionary>

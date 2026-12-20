@@ -12,7 +12,7 @@ namespace FarmasilApp.VistaModelo.REP;
 /// <remarks>
 /// <para><b>Resumen de ventas.</b> Se consulta solo al cambiar un filtro, sin guardar nada. Si una consulta anterior
 /// termina después de otra más nueva, su resultado se descarta.</para>
-/// <para><b>Reportes guardados.</b> Elegir una fila no cambia la primera pestaña; «Modificar» la abre con el intervalo
+/// <para><b>Reportes guardados.</b> Elegir una fila no cambia la primera pestaña; «Actualizar» la abre con el intervalo
 /// del reporte y su medicamento fijo. El reporte en edición se guarda aparte de la fila elegida (DEC-122).</para>
 /// </remarks>
 public sealed class ReportesViewModel : ViewModelBase
@@ -100,7 +100,7 @@ public sealed class ReportesViewModel : ViewModelBase
     /// <summary><c>REP-BTN-ABRIR-REPORTE</c>.</summary>
     public AsyncRelayCommand AbrirCommand { get; }
 
-    /// <summary><c>REP-BTN-ACTUALIZAR-REPORTE</c>, «Modificar».</summary>
+    /// <summary><c>REP-BTN-ACTUALIZAR-REPORTE</c>, «Actualizar».</summary>
     public AsyncRelayCommand ModificarCommand { get; }
 
     /// <summary><c>REP-BTN-ELIMINAR-REPORTE</c>.</summary>
@@ -267,7 +267,7 @@ public sealed class ReportesViewModel : ViewModelBase
         ? $"Modificando el reporte {reporte.IdReporte}: cambie las fechas y pulse «Guardar cambios»."
         : string.Empty;
 
-    /// <summary>Por qué «Modificar» y «Eliminar» están deshabilitados; <c>null</c> si no se está editando.</summary>
+    /// <summary>Por qué «Actualizar» y «Eliminar» están deshabilitados; <c>null</c> si no se está editando.</summary>
     public string? MotivoCambiarReporte =>
         Editando ? "Termine la edición en «Resumen de ventas»: guarde los cambios o pulse «Limpiar»." : null;
 

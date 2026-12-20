@@ -57,7 +57,7 @@ public sealed class AlertasViewModelPruebas
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
-    /// <summary>HAL-042: al pulsar «Modificar» solo queda «Guardar cambios», y la remesa sigue fija.</summary>
+    /// <summary>HAL-042: al pulsar «Actualizar» solo queda «Guardar cambios», y la remesa sigue fija.</summary>
     [Fact]
     [Trait("Especificacion", "ESP-0015")]
     [Trait("Tecnica", "T-016")]

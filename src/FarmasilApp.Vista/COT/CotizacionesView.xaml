@@ -5,7 +5,7 @@
              MinWidth="760"
              MinHeight="600"
              comun:ComandoAlCargar.Command="{Binding LeerCommand}">
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -13,13 +13,14 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="0,0,0,14">
-            <TextBlock Text="Comparador de cotizaciones" FontSize="28" FontWeight="Bold"/>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Cotizaciones" Style="{StaticResource EstiloTituloPantalla}"/>
             <TextBlock Text="Precios ofrecidos por cada proveedor, para decidir a quién pedir"
-                       Margin="0,4,0,0" FontSize="15" Foreground="Gray"/>
+                       Style="{StaticResource EstiloTextoTenue}"
+                       Margin="0,4,0,0"/>
         </StackPanel>
 
-        <Grid Grid.Row="1" Margin="0,0,0,14">
+        <Grid Grid.Row="1" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="2*"/>
@@ -33,7 +34,7 @@
                           DisplayMemberPath="Nombre"
                           SelectedValuePath="Id"
                           SelectedValue="{Binding IdFiltroProducto}"
-                          Height="32" VerticalContentAlignment="Center"/>
+                          Margin="0,5,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Margin="0,0,10,0">
@@ -47,21 +48,20 @@
             <Button Grid.Column="2"
                     AutomationProperties.AutomationId="COT-BTN-LEER-COTIZACION"
                     Content="Buscar"
-                    Command="{Binding LeerCommand}"
-                    Height="32" MinWidth="90" Margin="0,18,0,0" Padding="12,0"/>
+                    Command="{Binding LeerCommand}" VerticalAlignment="Bottom"/>
         </Grid>
 
-        <TextBlock Grid.Row="2" Text="{Binding Mensaje}" Margin="0,0,0,10" Foreground="Gray"/>
+        <TextBlock Grid.Row="2" Style="{StaticResource EstiloTextoTenue}" Text="{Binding Mensaje}" Margin="0,0,0,10"/>
 
         <TabControl Grid.Row="3" SelectedIndex="{Binding PestanaSeleccionada, Mode=TwoWay}">
             <TabItem Header="Comparativa" AutomationProperties.AutomationId="COT-PNL-COMPARATIVA">
-                <Grid Margin="10">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2.6*"/>
                         <ColumnDefinition Width="*" MinWidth="240"/>
                     </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Column="0" Margin="0,0,8,0">
+                    <Grid Grid.Column="0" Margin="0,0,16,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
@@ -69,28 +69,29 @@
 
                         <TextBlock Text="Matriz comparativa" Style="{StaticResource EstiloTituloFicha}" VerticalAlignment="Center"/>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,8">
-                                                                <TextBlock Text="Archivo para" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-EXPORTAR"
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,10">
+                                <TextBlock Text="Archivo para" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox AutomationProperties.AutomationId="COT-CMB-PROVEEDOR-EXPORTAR"
                                           ItemsSource="{Binding ProveedoresExportar}"
                                           DisplayMemberPath="Nombre"
                                           SelectedValuePath="Id"
                                           SelectedValue="{Binding IdProveedorExportar}"
                                           ToolTip="Proveedor del archivo CSV"
-                                          MinWidth="140" Height="32" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
+                                          MinWidth="140" Margin="0,0,8,0"/>
                                 <Button AutomationProperties.AutomationId="COT-BTN-EXPORTAR-PROVEEDOR"
-                                        Content="Exportar CSV" Command="{Binding ExportarCommand}"
-                                        Height="32" Padding="12,0"/>
+                                        Content="Exportar CSV" Command="{Binding ExportarCommand}"/>
                             </StackPanel>
 
                         <!-- Una columna por proveedor activo; el precio más bajo de cada fila, en verde (DEC-121). -->
                         <comun:PanelIdentificado Grid.Row="1"
                                                  AutomationProperties.AutomationId="COT-TBL-COMPARATIVA-PRECIOS"
-                                                 Background="White" BorderBrush="{StaticResource PincelBorde}"
-                                                 BorderThickness="1" MinHeight="120">
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                                 Background="{DynamicResource PincelSuperficie}"
+                                                 BorderBrush="{DynamicResource PincelBorde}" BorderThickness="1"
+                                                 CornerRadius="{DynamicResource RadioFicha}" MinHeight="120">
+                            <ScrollViewer comun:Recorte.Radio="{DynamicResource RadioFicha}"
+                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Background="#F8F9FA">
+                                    <StackPanel Orientation="Horizontal" Background="{DynamicResource PincelSuperficieSuave}">
                                         <TextBlock Text="Medicamento" Width="105" Padding="8,6" FontWeight="SemiBold"/>
                                         <ItemsControl ItemsSource="{Binding Columnas}">
                                             <ItemsControl.ItemsPanel>
@@ -113,7 +114,7 @@
                                     <ItemsControl ItemsSource="{Binding Filas}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border BorderBrush="{StaticResource PincelBorde}" BorderThickness="0,1,0,0">
+                                                <Border BorderBrush="{DynamicResource PincelBorde}" BorderThickness="0,1,0,0">
                                                     <StackPanel Orientation="Horizontal">
                                                         <TextBlock Text="{Binding Medicamento}" ToolTip="{Binding Medicamento}"
                                                                    Width="105" Padding="8,6" VerticalAlignment="Center"
@@ -126,20 +127,21 @@
                                                             </ItemsControl.ItemsPanel>
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate>
-                                                                    <TextBlock Text="{Binding Texto}" Width="92"
-                                                                               Padding="4,6" TextAlignment="Center">
-                                                                        <TextBlock.Style>
-                                                                            <Style TargetType="{x:Type TextBlock}">
+                                                                    <Border Width="92" MinHeight="40">
+                                                                        <Border.Style>
+                                                                            <Style TargetType="{x:Type Border}">
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding EsMejor}" Value="True">
-                                                                                        <Setter Property="Background" Value="#D4EDDA"/>
-                                                                                        <Setter Property="Foreground" Value="#155724"/>
-                                                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource PincelVerdeFondo}"/>
+                                                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource PincelVerdeTexto}"/>
+                                                                                        <Setter Property="TextElement.FontWeight" Value="Bold"/>
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
-                                                                        </TextBlock.Style>
-                                                                    </TextBlock>
+                                                                        </Border.Style>
+                                                                        <TextBlock Text="{Binding Texto}"
+                                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    </Border>
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
@@ -202,10 +204,11 @@
                                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="100"
                                          VerticalScrollBarVisibility="Auto" Margin="0,5,0,12"/>
 
-                                <WrapPanel>
+                                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
                                     <Button AutomationProperties.AutomationId="COT-BTN-CREAR-COTIZACION"
+                                            Style="{StaticResource EstiloBotonPrincipal}"
                                             Content="Registrar" Command="{Binding CrearCommand}"
-                                            Margin="0,0,8,8" Padding="12,5"/>
+                                            Margin="0,0,8,8"/>
                                     <Button AutomationProperties.AutomationId="COT-BTN-CONFIRMAR-ACTUALIZACION"
                                             Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                                             Command="{Binding ConfirmarActualizacionCommand}"
@@ -213,7 +216,7 @@
                                     <Button AutomationProperties.AutomationId="COT-BTN-LIMPIAR-COTIZACION"
                                             Style="{StaticResource EstiloBotonLimpiar}"
                                             Command="{Binding LimpiarCommand}"
-                                            Margin="0,0,8,8" Padding="12,5"/>
+                                            Margin="0,0,8,8"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -223,7 +226,7 @@
 
             <TabItem Header="Cotizaciones registradas"
                      AutomationProperties.AutomationId="COT-PNL-COTIZACIONES-REGISTRADAS">
-                <Grid Margin="10">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -237,31 +240,32 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
                               MinHeight="120">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Medicamento" Binding="{Binding NombreMedicamento}" Width="2*"/>
+                            <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="2*"/>
                             <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="1.5*"/>
                             <DataGridTextColumn Header="Precio"
+                                                HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                ElementStyle="{StaticResource EstiloTextoNumero}"
                                                 Binding="{Binding Precio, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
                                                 Width="80"/>
                             <DataGridTextColumn Header="Fecha"
                                                 Binding="{Binding Fecha, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                                Width="85"/>
+                                                Width="88"/>
                             <DataGridTextColumn Header="Promoción" Binding="{Binding Promocion}" Width="2*"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <WrapPanel Grid.Row="1">
+                    <WrapPanel Grid.Row="1" Style="{StaticResource EstiloFilaBotones}">
                             <Button AutomationProperties.AutomationId="COT-BTN-ACTUALIZAR-COTIZACION"
                                     Content="Actualizar" Command="{Binding ActualizarCommand}"
-                                    Margin="0,8,8,0" Padding="12,5"
+                                    Margin="0,0,8,8"
                                     ToolTip="{Binding MotivoCambiarCotizacion}"
                                     ToolTipService.ShowOnDisabled="True"/>
                             <Button AutomationProperties.AutomationId="COT-BTN-ELIMINAR-COTIZACION"
+                                    Style="{StaticResource EstiloBotonBaja}"
                                     Content="Eliminar" Command="{Binding EliminarCommand}"
-                                    Margin="0,8,8,0" Padding="12,5"
+                                    Margin="0,0,8,8"
                                     ToolTip="{Binding MotivoCambiarCotizacion}"
                                     ToolTipService.ShowOnDisabled="True"/>
                     </WrapPanel>

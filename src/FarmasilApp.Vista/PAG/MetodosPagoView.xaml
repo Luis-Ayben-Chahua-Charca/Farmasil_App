@@ -6,23 +6,19 @@
              MinHeight="500"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
-    <Grid Margin="24">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0"
-                    Margin="0,0,0,20">
-            <TextBlock Text="Métodos de pago"
-                       FontSize="28"
-                       FontWeight="Bold"/>
-            <TextBlock Text="Gestión de métodos de pago"
-                       Margin="0,4,0,0"
-                       FontSize="15"
-                       Foreground="Gray"/>
+                    Margin="0,0,0,16">
+            <TextBlock Text="Métodos de pago" Style="{StaticResource EstiloTituloPantalla}"/>
+            <TextBlock Text="{Binding Mensaje}"
+                       Style="{StaticResource EstiloTextoTenue}"
+                       Margin="0,4,0,0"/>
         </StackPanel>
 
         <Grid Grid.Row="1"
@@ -55,33 +51,26 @@
                     AutomationProperties.AutomationId="PAG-BTN-LEER-METODO"
                     Content="Buscar"
                     Command="{Binding BuscarCommand}"
-                    Height="32"
-                    MinWidth="90"
-                    Margin="0,22,0,0"
-                    Padding="12,0"/>
+                    VerticalAlignment="Bottom"/>
         </Grid>
 
-        <TextBlock Grid.Row="2"
-                   Text="{Binding Mensaje}"
-                   Margin="0,0,0,10"
-                   Foreground="Gray"/>
 
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.9*"/>
-                <ColumnDefinition Width="1.2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0"
                     Style="{StaticResource EstiloFicha}"
-                    Margin="0,0,10,0">
+                    Margin="0,0,16,12">
                 <StackPanel>
-                    <TextBlock Text="Ficha del Método de Pago" TextWrapping="Wrap"
+                    <TextBlock Text="Ficha del método de pago" TextWrapping="Wrap"
                                Style="{StaticResource EstiloTituloFicha}"/>
 
-                    <!-- Campos de solo lectura con un método seleccionado hasta «Modificar», y siempre para la
+                    <!-- Campos de solo lectura con un método seleccionado hasta «Actualizar», y siempre para la
                          Técnica (DEC-098). -->
-                    <TextBlock Text="Nombre del Método"/>
+                    <TextBlock Text="Nombre del método"/>
                     <TextBox AutomationProperties.AutomationId="PAG-TXT-METODO-PAGO"
                              Text="{Binding NombreMetodo, UpdateSourceTrigger=PropertyChanged}"
                              IsEnabled="{Binding Ficha.Editable}"
@@ -96,70 +85,60 @@
                 </StackPanel>
             </Border>
 
-            <Grid Grid.Column="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <DataGrid Grid.Row="0"
+            <StackPanel Grid.Column="1">
+                <DataGrid
                           AutomationProperties.AutomationId="PAG-TBL-METODOS-PAGO"
                           ItemsSource="{Binding Metodos}"
                           SelectedItem="{Binding MetodoSeleccionado, Mode=TwoWay}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserAddRows="False"
-                          SelectionMode="Single"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal" MaxHeight="420">
+                          SelectionMode="Single" MinHeight="150" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Método"
                                             Binding="{Binding NombreMetodo}"
                                             Width="*"/>
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding Estado}"
-                                            ElementStyle="{StaticResource EstiloTextoEstado}"
+                                            CellStyle="{StaticResource EstiloTextoEstado}"
                                             Width="110"/>
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <StackPanel Grid.Row="1"
-                            Margin="0,12,0,0">
+                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
                     <Button AutomationProperties.AutomationId="PAG-BTN-CREAR-METODO"
+                            Style="{StaticResource EstiloBotonPrincipal}"
                             Content="Crear"
                             Command="{Binding CrearCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            Height="36"
-                            Margin="0,0,0,8"/>
+                            Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="PAG-BTN-ACTUALIZAR-METODO"
-                            Content="Modificar"
+                            Content="Actualizar"
                             Command="{Binding ActualizarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            Height="36"
-                            Margin="0,0,0,8"/>
+                            Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="PAG-BTN-CONFIRMAR-ACTUALIZACION"
-                            Content="Guardar cambios"
+                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
                             Command="{Binding ConfirmarActualizacionCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            Height="36"
-                            Margin="0,0,0,8"/>
+                            Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="PAG-BTN-ELIMINAR-METODO"
+                            Style="{StaticResource EstiloBotonBaja}"
                             Content="Eliminar"
                             Command="{Binding EliminarCommand}"
                             ToolTip="{Binding MotivoAccionesAdministrador}"
                             ToolTipService.ShowOnDisabled="True"
-                            Height="36"
-                            Margin="0,0,0,8"/>
+                            Margin="0,0,8,8"/>
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
                     <Button AutomationProperties.AutomationId="PAG-BTN-LIMPIAR-METODO"
                             Style="{StaticResource EstiloBotonLimpiar}"
                             Command="{Binding LimpiarCommand}"
-                            Height="36"/>
-                </StackPanel>
-            </Grid>
+                            Margin="0,0,8,8"/>
+                </WrapPanel>
+            </StackPanel>
         </Grid>
     </Grid>
 </UserControl>

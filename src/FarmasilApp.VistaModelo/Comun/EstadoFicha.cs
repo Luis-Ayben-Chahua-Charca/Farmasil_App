@@ -61,7 +61,7 @@ public sealed class EstadoFicha : ViewModelBase
     /// <summary>«Crear»: el rol puede crear, no hay selección y no se está editando.</summary>
     public bool PuedeCrear => _rolPuedeCrear() && !_haySeleccion && !_enEdicion;
 
-    /// <summary>«Actualizar» (o «Modificar»): el rol puede modificar, hay selección y no se está editando.</summary>
+    /// <summary>«Actualizar»: el rol puede modificar, hay selección y no se está editando.</summary>
     public bool PuedeIniciarEdicion => _rolPuedeModificar() && _haySeleccion && !_enEdicion;
 
     /// <summary>«Guardar cambios»: el rol puede modificar y se está editando.</summary>

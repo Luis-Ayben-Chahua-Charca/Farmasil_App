@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 20.00 |
+| Versión | 21.00 |
 | Fecha | 19/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -30,6 +30,7 @@
 | 18.00 | 18/12/2026 | Issue #272: se cierra como Corregido HAL-064; el filtro «Acción terapéutica» de Ventas muestra «Todas» al abrir. |
 | 19.00 | 19/12/2026 | Issue #112: se registra HAL-065; HAL-064 sigue ocurriendo en la aplicación después del #272. |
 | 20.00 | 19/12/2026 | Issue #279: se cierra como Corregido HAL-065; el filtro «Acción terapéutica» de Ventas muestra «Todas», comprobado en la aplicación. |
+| 21.00 | 19/12/2026 | Issue #114: se registra HAL-066 y se cierra como Corregido; al tamaño mínimo, el menú dejaba «Cerrar sesión» fuera de la ventana. |
 
 ## 1. Para qué existe
 
@@ -143,6 +144,7 @@ No sustituye a otros documentos:
 | HAL-063 | En la tarjeta de Ventas `VEN-CRD-PRODUCTO` el precio se lee «S/  2.50», con dos espacios: el texto «S/ » y el monto van en dos `Run` separados por un salto de línea, que añade otro espacio. DEC-101 fija «S/ 0.00», como ya muestra el total de la venta. | Corregido | 17/12/2026 | PR del #253; un solo `Run` con el formato `Moneda` (DEC-101) |
 | HAL-064 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) se ve vacío en lugar de mostrar «Todas». El filtro funciona: solo falta el texto. `VentaViewModel.InicializarAsync` vacía la lista de opciones, el combo pierde su selección y, como el valor no cambió, nadie le avisa. | Corregido | 18/12/2026 | PR del #272; la VistaModelo avisa la selección después de cargar las opciones y conserva la acción elegida, o «Todas» si ya no figura |
 | HAL-065 | Al abrir Ventas, el filtro «Acción terapéutica» (`VEN-CMB-FILTRO-ACCION-TERAPEUTICA`) sigue vacío en lugar de mostrar «Todas»: la corrección de HAL-064 (#272) pasa sus pruebas, pero no funciona en la aplicación. El catálogo se muestra completo: solo falta el texto. Si `VentaViewModel.CargarAccionesTerapeuticas` conserva «Todas» en la lista y quita solo las demás opciones, en lugar de vaciarla, el combo la muestra; se comprobó con un cambio temporal. Las pruebas imitan al combo y no reproducen lo que hace el de WPF. | Corregido | 19/12/2026 | PR del #279, junto con el #112; la recarga conserva las opciones de la lista en lugar de vaciarla, y se comprobó en la aplicación |
+| HAL-066 | Con la ventana al tamaño mínimo (1080x600), el menú no cabe y no se desplaza: «Cotizaciones» se ve cortado y «Cerrar sesión» (`USR-BTN-CERRAR-SESION`) queda fuera de la ventana. | Corregido | 19/12/2026 | PR del #114: «FARMASIL» y «Cerrar sesión» quedan fijos y los módulos se desplazan (DEC-127) |
 
 ## 6. Origen de los hallazgos de esta versión
 
@@ -163,3 +165,5 @@ HAL-063 lo registró el agente el 17/12/2026 al comprobar con UI Automation las 
 HAL-064 lo registró el agente el 18/12/2026 al comprobar la actualización de una venta en el #111, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #111: necesita su propio issue.
 
 HAL-065 lo registró el agente el 19/12/2026 al recorrer una venta completa en el #112, con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Ya ocurre en `main`. No se corrige en el #112: necesita su propio issue. La corrección se comprueba en la aplicación, no solo con las pruebas.
+
+HAL-066 lo registró el agente el 19/12/2026 al medir el menú con UI Automation en el #114, con la pantalla real sobre `DB_FARMASIL_INTEGRACION` a 1080x600. Se corrige en el mismo #114 por indicación del Arquitecto, porque ese issue rehace el menú.

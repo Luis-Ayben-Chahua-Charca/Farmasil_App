@@ -17,7 +17,7 @@ public static class MensajesReportes
     public const string SeleccioneReporte = "Seleccione un reporte de la lista.";
     public const string ReporteInexistente = "El reporte ya no está registrado.";
     public const string ArchivoNoEncontrado =
-        "El archivo del reporte no está en esta computadora. Puede generarlo otra vez con «Modificar».";
+        "El archivo del reporte no está en esta computadora. Puede generarlo otra vez con «Actualizar».";
     public const string ArchivoEnUso =
         "No se pudo borrar el archivo del reporte. Si lo tiene abierto, ciérrelo e inténtelo nuevamente.";
     public const string RutaDemasiadoLarga =
