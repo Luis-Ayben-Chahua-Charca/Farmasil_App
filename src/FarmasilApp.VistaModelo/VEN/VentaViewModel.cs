@@ -21,6 +21,8 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <para><b>Errores (DEC-072).</b> Una línea rechazada muestra el mensaje de <see cref="ReglaDeNegocioException"/> en
 /// <c>VEN-LBL-ADVERTENCIAS</c>. <see cref="AccesoDenegadoException"/> y cualquier otra excepción se registran con
 /// <see cref="Trace"/> y muestran un mensaje de <see cref="MensajesVentas"/>, nunca el texto técnico.</para>
+/// <para><b>Restricciones 'Bloqueante' (DEC-131).</b> Si la línea es válida y el medicamento tiene alguna, se confirman en
+/// <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> antes de agregarla; con «Cancelar» la línea no se agrega.</para>
 /// <para><b>Registrar la venta.</b> <c>VEN-BTN-CREAR-VENTA</c> llama a <see cref="VentaServicio.RegistrarVenta"/>, que
 /// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle, se recarga el catálogo, cuyo
 /// stock cambió, y se informa con <see cref="IMensajeServicio.MostrarExito"/>, como en los demás módulos; si no, el
@@ -425,7 +427,11 @@ public sealed class VentaViewModel : ViewModelBase
 
         try
         {
-            var ventas = await Task.Run(() => _servicio.ConsultarVentas(fecha, idProducto));
+            var (ventas, vendedores) = await Task.Run(() =>
+            {
+                var consultadas = _servicio.ConsultarVentas(fecha, idProducto);
+                return (consultadas, _servicio.Vendedores(consultadas));
+            });
 
             if (turno != _turnoConsulta)
             {
@@ -434,7 +440,8 @@ public sealed class VentaViewModel : ViewModelBase
 
             foreach (var venta in ventas)
             {
-                VentasRegistradas.Add(new VentaRegistradaFila(venta));
+                VentasRegistradas.Add(new VentaRegistradaFila(
+                    venta, vendedores.GetValueOrDefault(venta.IdUsuario, $"Usuario {venta.IdUsuario}")));
             }
 
             _consultaRealizada = true;
@@ -511,7 +518,22 @@ public sealed class VentaViewModel : ViewModelBase
             // «Agregar producto» es el único camino que valida; un texto que no es entero positivo es cantidad inválida.
             var cantidad = int.TryParse(texto?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var valor) ? valor : 0;
 
-            var avisos = await Task.Run(() => _servicio.AgregarLinea(_carrito, remesa, cantidad, edicion));
+            var porConfirmar = await Task.Run(
+                () => _servicio.RestriccionesPorConfirmar(_carrito, remesa, cantidad, edicion));
+            if (porConfirmar.Count > 0
+                && !_mensajes.Confirmar(
+                    "VEN",
+                    MensajesVentas.TituloRestriccion,
+                    MensajesVentas.ConfirmarRestricciones(remesa!.NombreMedicamento, porConfirmar),
+                    ConfirmacionDialogViewModel.AccionRestriccion))
+            {
+                Advertencias = string.Empty;
+                return;
+            }
+
+            var confirmadas = porConfirmar.Select(r => r.IdRestriccion).ToArray();
+            var avisos = await Task.Run(
+                () => _servicio.AgregarLinea(_carrito, remesa, cantidad, edicion, confirmadas));
 
             Advertencias = string.Join(Environment.NewLine, avisos);
             ActualizarDetalle();

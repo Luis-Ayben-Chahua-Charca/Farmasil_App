@@ -88,4 +88,45 @@ public sealed class VentaDePuntaAPuntaBaseDatosPruebas
         sesion.CerrarSesion();
         Assert.Throws<AccesoDenegadoException>(() => puesto.Comprobantes.ConsultarVentasPendientes());
     }
+
+    /// <summary>La restricción se activa con la línea ya en el carrito: hay que retirarla y confirmarla para registrar.</summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0001")]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Decision", "DEC-131")]
+    [Trait("Tecnica", "T-006")]
+    public void UnaBloqueanteActivadaDespuesSeConfirmaAntesDeRegistrar()
+    {
+        var surtido = CrearSurtido();
+        var lote = CrearRemesa(surtido, 5, Hoy.AddMonths(8));
+        using var puesto = new PuestoDeTrabajo();
+        var remesa = Assert.Single(puesto.Ventas.RemesasSugeridas(surtido.IdProducto));
+        var efectivo = Assert.Single(puesto.Ventas.MetodosPagoActivos(), metodo => metodo.Nombre == "Efectivo");
+        var carrito = new CarritoVenta();
+        puesto.Ventas.AgregarLinea(carrito, remesa, 2);
+
+        var idRestriccion = (int)BaseDatosIntegracion.Escalar(
+            """
+            INSERT INTO dbo.TBL_RESTRICCIONES_VENTA
+                (id_producto, condicion_cliente, tipo_restriccion, motivo_advertencia, estado_alerta)
+            OUTPUT INSERTED.id_restriccion
+            VALUES (@producto, N'Alérgico', N'Bloqueante', N'No vender si presenta alergia.', N'Activo');
+            """,
+            ("@producto", surtido.IdProducto))!;
+
+        Assert.Equal(
+            MensajesVentas.RestriccionSinConfirmar(remesa.NombreMedicamento),
+            Assert.Throws<ReglaDeNegocioException>(() => puesto.Ventas.RegistrarVenta(carrito, efectivo)).Message);
+        Assert.Equal((5, Disponible), Remesa(lote));
+
+        carrito.Quitar(lote);
+        var porConfirmar = Assert.Single(puesto.Ventas.RestriccionesPorConfirmar(carrito, remesa, 2));
+        Assert.Equal((idRestriccion, "Alérgico"), (porConfirmar.IdRestriccion, porConfirmar.CondicionCliente));
+        puesto.Ventas.AgregarLinea(carrito, remesa, 2, null, new[] { idRestriccion });
+        var idVenta = puesto.Ventas.RegistrarVenta(carrito, efectivo);
+
+        Assert.Equal((3, Disponible), Remesa(lote));
+        var venta = Assert.Single(puesto.Ventas.ConsultarVentas(Hoy, surtido.IdProducto), v => v.IdVenta == idVenta);
+        Assert.Equal("admin_prueba", puesto.Ventas.Vendedores(new[] { venta })[venta.IdUsuario]);
+    }
 }

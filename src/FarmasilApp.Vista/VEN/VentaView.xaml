@@ -296,6 +296,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="N.º de venta" Binding="{Binding Codigo}" Width="150"/>
                             <DataGridTextColumn Header="Fecha y hora" Binding="{Binding FechaHora}" Width="*" MinWidth="150"/>
+                            <DataGridTextColumn Header="Vendido por" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding VendidoPor}" Width="*" MinWidth="120"/>
                             <DataGridTextColumn Header="Monto total" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding MontoTotal}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>

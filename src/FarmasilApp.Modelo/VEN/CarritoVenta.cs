@@ -11,12 +11,15 @@ namespace FarmasilApp.Modelo.VEN;
 /// <para>Solo guarda las líneas y calcula el total. Las validaciones que dependen de otros módulos (vendibilidad,
 /// stock vigente, restricciones) las hace <see cref="VentaServicio.AgregarLinea"/> antes de llamar a
 /// <see cref="Agregar"/>.</para>
+/// <para>Recuerda las restricciones 'Bloqueante' que se confirmaron para esta venta (DEC-131). Se olvidan al vaciar el
+/// detalle o al cargar otra venta.</para>
 /// <para>Una remesa aparece una sola vez: si se agrega de nuevo, se acumula la cantidad (DEC-036). Para corregir una
 /// cantidad se quita la línea y se vuelve a agregar (DEC-067).</para>
 /// </remarks>
 public sealed class CarritoVenta
 {
     private readonly List<LineaVenta> _lineas = new();
+    private readonly HashSet<int> _restriccionesConfirmadas = new();
 
     public IReadOnlyList<LineaVenta> Lineas => _lineas;
 
@@ -25,6 +28,16 @@ public sealed class CarritoVenta
 
     /// <summary>Cantidad que el detalle ya tiene de la remesa; 0 si no figura.</summary>
     public int CantidadDe(int idLote) => _lineas.FirstOrDefault(linea => linea.IdLote == idLote)?.Cantidad ?? 0;
+
+    /// <summary>Si esa restricción 'Bloqueante' ya se confirmó para esta venta (DEC-131).</summary>
+    public bool EstaConfirmada(int idRestriccion) => _restriccionesConfirmadas.Contains(idRestriccion);
+
+    /// <summary>Recuerda las restricciones 'Bloqueante' confirmadas al agregar una línea (DEC-131).</summary>
+    public void Confirmar(IEnumerable<int> idsRestriccion)
+    {
+        ArgumentNullException.ThrowIfNull(idsRestriccion);
+        _restriccionesConfirmadas.UnionWith(idsRestriccion);
+    }
 
     /// <summary>
     /// Agrega la remesa con esa cantidad, o suma la cantidad si la remesa ya figura. La línea existente conserva su
@@ -77,13 +90,17 @@ public sealed class CarritoVenta
         return true;
     }
 
-    public void Vaciar() => _lineas.Clear();
+    public void Vaciar()
+    {
+        _lineas.Clear();
+        _restriccionesConfirmadas.Clear();
+    }
 
     /// <summary>Reemplaza el detalle por las líneas de una venta registrada, con su precio (ESP-0003).</summary>
     public void Cargar(IEnumerable<LineaVenta> lineas)
     {
         ArgumentNullException.ThrowIfNull(lineas);
-        _lineas.Clear();
+        Vaciar();
         _lineas.AddRange(lineas);
     }
 }

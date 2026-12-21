@@ -8,7 +8,7 @@ public interface IRestricciones
 {
     /// <summary>
     /// Todas las restricciones con estado 'Activo' del medicamento, con su tipo y su motivo.
-    /// Ventas decide: si alguna es bloqueante rechaza la línea, y las informativas solo se muestran (DEC-033).
+    /// Ventas decide: pide confirmar las bloqueantes y solo muestra las informativas (DEC-131).
     /// La lista está vacía si el medicamento no tiene restricciones activas.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">El identificador no es positivo.</exception>

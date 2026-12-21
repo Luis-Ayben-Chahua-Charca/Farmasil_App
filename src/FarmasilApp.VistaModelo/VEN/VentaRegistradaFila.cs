@@ -5,15 +5,17 @@ namespace FarmasilApp.VistaModelo.VEN;
 
 /// <summary>
 /// Fila de <c>VEN-TBL-REGISTRO-VENTAS</c> (ESP-0002, DEC-110): el N.º de venta con su código visible (DEC-048), la fecha
-/// y hora, y el monto total, con los formatos de <see cref="FormatoVisible"/> (DEC-101).
+/// y hora, quién la vendió (DEC-131) y el monto total, con los formatos de <see cref="FormatoVisible"/> (DEC-101).
 /// </summary>
 public sealed class VentaRegistradaFila
 {
-    public VentaRegistradaFila(VentaDto venta)
+    /// <param name="vendidoPor">Nombre del usuario que registró la venta, de Usuarios.</param>
+    public VentaRegistradaFila(VentaDto venta, string vendidoPor)
     {
         Venta = venta ?? throw new ArgumentNullException(nameof(venta));
         Codigo = CodigoVisible.Venta(venta.IdVenta, venta.FechaHora);
         FechaHora = FormatoVisible.FechaHora(venta.FechaHora);
+        VendidoPor = vendidoPor;
         MontoTotal = FormatoVisible.Moneda(venta.MontoTotal);
         Detalle = venta.Detalle.Select(linea => new LineaVentaRegistradaFila(linea)).ToArray();
     }
@@ -23,6 +25,8 @@ public sealed class VentaRegistradaFila
     public string Codigo { get; }
 
     public string FechaHora { get; }
+
+    public string VendidoPor { get; }
 
     public string MontoTotal { get; }
 

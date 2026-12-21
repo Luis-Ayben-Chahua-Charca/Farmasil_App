@@ -1,15 +1,23 @@
 namespace FarmasilApp.VistaModelo.Comun;
 
-/// <summary>Datos y comandos del modal común de confirmación de baja.</summary>
+/// <summary>Datos y comandos del modal común de confirmación: el de baja de cada módulo y el de las restricciones de venta.</summary>
 public sealed class ConfirmacionDialogViewModel
 {
     /// <summary>Título del mockup ART-MKP-CONFIRM-0001, que se usa cuando la especificación no fija otro.</summary>
     public const string TituloPredeterminado = "Confirmación de Acción Crítica";
 
-    public ConfirmacionDialogViewModel(string modulo, string? titulo, string mensaje)
+    /// <summary>Acción del modal de baja, <c>[MODULO]-MDL-CONFIRMAR-ELIMINACION</c>.</summary>
+    public const string AccionEliminacion = "ELIMINACION";
+
+    /// <summary>Acción de <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> (DEC-131).</summary>
+    public const string AccionRestriccion = "RESTRICCION";
+
+    public ConfirmacionDialogViewModel(
+        string modulo, string? titulo, string mensaje, string accion = AccionEliminacion)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modulo);
         ArgumentException.ThrowIfNullOrWhiteSpace(mensaje);
+        ArgumentException.ThrowIfNullOrWhiteSpace(accion);
 
         if (modulo.Length != 3 || modulo.Any(caracter => caracter is < 'A' or > 'Z'))
         {
@@ -18,7 +26,7 @@ public sealed class ConfirmacionDialogViewModel
 
         Titulo = string.IsNullOrWhiteSpace(titulo) ? TituloPredeterminado : titulo;
         Mensaje = mensaje;
-        AutomationIdModal = $"{modulo}-MDL-CONFIRMAR-ELIMINACION";
+        AutomationIdModal = $"{modulo}-MDL-CONFIRMAR-{accion}";
         AutomationIdMensaje = $"{modulo}-TXT-MSJ";
         AutomationIdConfirmar = $"{modulo}-BTN-CONFIRMAR-SI";
         AutomationIdCancelar = $"{modulo}-BTN-CONFIRMAR-NO";

@@ -19,6 +19,17 @@ public class ConfirmacionDialogViewModelPruebas
     }
 
     [Fact]
+    [Trait("Decision", "DEC-131")]
+    public void OtraAccionCambiaSoloElIdentificadorDelModal()
+    {
+        var vistaModelo = new ConfirmacionDialogViewModel(
+            "VEN", "Restricción de venta", "Mensaje", ConfirmacionDialogViewModel.AccionRestriccion);
+
+        Assert.Equal("VEN-MDL-CONFIRMAR-RESTRICCION", vistaModelo.AutomationIdModal);
+        Assert.Equal("VEN-BTN-CONFIRMAR-SI", vistaModelo.AutomationIdConfirmar);
+    }
+
+    [Fact]
     public void ConfirmaCuandoSeEjecutaElComandoAfirmativo()
     {
         var vistaModelo = CrearVistaModelo();

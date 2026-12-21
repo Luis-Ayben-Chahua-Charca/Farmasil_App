@@ -17,8 +17,13 @@ internal sealed class MensajeServicioFalso : IMensajeServicio
 
     public List<(string Titulo, string Mensaje)> Errores { get; } = new();
 
-    public bool Confirmar(string modulo, string? titulo, string mensaje)
+    /// <summary>La acción de cada confirmación: el final del identificador del modal.</summary>
+    public List<string> Acciones { get; } = new();
+
+    public bool Confirmar(
+        string modulo, string? titulo, string mensaje, string accion = ConfirmacionDialogViewModel.AccionEliminacion)
     {
+        Acciones.Add(accion);
         Confirmaciones.Add((modulo, titulo, mensaje));
         return RespuestaConfirmacion;
     }
