@@ -39,6 +39,7 @@
 | 19/12/2026 | 33.00 | Issue #118 (DEC-124): se incorpora el tipo **GRF**, «Gráfico». En REP se retiran REP-CMB-TIPO-REPORTE, REP-CMB-FORMATO-REPORTE y REP-PNL-VISTA-PREVIA, y se incorporan las dos pestañas, los filtros, los totales, los gráficos, **REP-CHK-INCLUIR-PERSONAL**, **REP-BTN-ABRIR-REPORTE**, **REP-BTN-LIMPIAR-REPORTE** y **REP-MNU-MODULO**. El mockup no cambia. | AUT-0001 |
 | 19/12/2026 | 34.00 | Issue #114 (DEC-127): se incorpora la sección 4.3, «Identidad visual», con los colores, las medidas y el uso de cada pieza. Los botones de actualizar de PAG y REP pasan del rótulo «Modificar» a «Actualizar». Los mockups no cambian. | AUT-0001 |
 | 20/12/2026 | 35.00 | Issue #255 (OBS-016): se registran en DOC **DOC-BTN-LIMPIAR-FILTROS-VENTA**, **DOC-CMB-CODIGO-VENTA** (que la vista ya usaba) y **DOC-TBL-DETALLE-PREVISUALIZACION**. Los mockups no cambian (DEC-054). | AUT-0001 |
+| 20/12/2026 | 36.00 | Issue #293 (DEC-128): la descripción de **VEN-PNL-VENTAS-REGISTRADAS** dice que la consulta corre sola la primera vez que se abre. Los mockups no cambian (DEC-054). | AUT-0001 |
 
 ---
 
@@ -396,7 +397,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | VEN-PNL-DETALLE-VENTA | Panel | Detalle de la venta: tabla de líneas, monto total, método de pago y registro. Su rótulo es «Detalle de la venta» y sustituye a «Carrito de compras» (DEC-066). | ART-MKP-VEN-0001 |
 | VEN-LBL-ADVERTENCIAS | Etiqueta | Área de los mensajes de vendibilidad y de restricción al agregar una línea (PEN-030). | ART-MKP-VEN-0001 |
 | VEN-PNL-NUEVA-VENTA | Panel | Pestaña «Nueva venta»: el catálogo, el detalle del medicamento y el detalle de la venta en curso (DEC-066, DEC-067). No cambia con DEC-110. También carga la venta registrada que se actualiza, en lugar de la venta en curso (ESP-0003, DEC-118). Ningún tipo de la guía es una pestaña: el `TabItem` lleva un identificador de panel (DEC-110). | ART-MKP-VEN-0001 |
-| VEN-PNL-VENTAS-REGISTRADAS | Panel | Pestaña «Ventas registradas»: la consulta de ESP-0002, con sus filtros, **VEN-TBL-REGISTRO-VENTAS** y **VEN-TBL-DETALLE-VENTA-REGISTRADA**. Consultar no toca la venta en curso (DEC-110). Desde aquí se actualiza o se elimina la venta elegida (ESP-0003, ESP-0004). | ART-MKP-VEN-0001 |
+| VEN-PNL-VENTAS-REGISTRADAS | Panel | Pestaña «Ventas registradas»: la consulta de ESP-0002, con sus filtros, **VEN-TBL-REGISTRO-VENTAS** y **VEN-TBL-DETALLE-VENTA-REGISTRADA**. La primera vez que se abre, consulta sola con la fecha de hoy y «Todos» (DEC-128). Consultar no toca la venta en curso (DEC-110). Desde aquí se actualiza o se elimina la venta elegida (ESP-0003, ESP-0004). | ART-MKP-VEN-0001 |
 | VEN-FEC-FECHA-VENTA | Selector de fecha | Filtro obligatorio de la consulta: el día de las ventas, como intervalo semiabierto (DEC-037). Al abrir la pantalla muestra el día de hoy. | ART-MKP-VEN-0001 |
 | VEN-CMB-PRODUCTO-VENTA | ComboBox | Filtro opcional de la consulta: «Todos» y los medicamentos que tienen alguna venta, obtenidos con `ILotes.datosRemesas` (DEC-110). | ART-MKP-VEN-0001 |
 | VEN-BTN-LEER-VENTA | Botón | «Consultar»: ejecuta la consulta de ventas registradas con la fecha y el medicamento elegidos (ESP-0002). | ART-MKP-VEN-0001 |
