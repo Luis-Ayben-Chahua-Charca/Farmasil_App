@@ -40,6 +40,7 @@
 | 19/12/2026 | 34.00 | Issue #114 (DEC-127): se incorpora la sección 4.3, «Identidad visual», con los colores, las medidas y el uso de cada pieza. Los botones de actualizar de PAG y REP pasan del rótulo «Modificar» a «Actualizar». Los mockups no cambian. | AUT-0001 |
 | 20/12/2026 | 35.00 | Issue #255 (OBS-016): se registran en DOC **DOC-BTN-LIMPIAR-FILTROS-VENTA**, **DOC-CMB-CODIGO-VENTA** (que la vista ya usaba) y **DOC-TBL-DETALLE-PREVISUALIZACION**. Los mockups no cambian (DEC-054). | AUT-0001 |
 | 20/12/2026 | 36.00 | Issue #293 (DEC-128): la descripción de **VEN-PNL-VENTAS-REGISTRADAS** dice que la consulta corre sola la primera vez que se abre. Los mockups no cambian (DEC-054). | AUT-0001 |
+| 20/12/2026 | 37.00 | Issue #296 (DEC-130): se registra **DOC-BTN-CONFIRMAR-EMISION** con el rótulo «Confirmar registro», porque DOC registra comprobantes emitidos fuera de FARMASIL y no los emite. El identificador, el nombre del módulo y los demás rótulos no cambian. El mockup no se rehace (DEC-054). | AUT-0001 |
 
 ---
 
@@ -462,6 +463,7 @@ Modificar, confirmar y eliminar se habilitan solo para el Administrador y para a
 | DOC-BTN-LIMPIAR-FILTROS-VENTA | Botón | «Limpiar filtros»: vacía solo **DOC-SRH-VENTA** y **DOC-FEC-FILTRO-VENTA**. No toca la ficha ni la venta seleccionada, y no es el «Limpiar» de la ficha de DEC-097. | Sin mockup |
 | DOC-CMB-CODIGO-VENTA | ComboBox | Código de la venta pendiente que se documenta («VEN-AAAA-NNN», DEC-048); elegirlo equivale a seleccionar la tarjeta **DOC-CRD-VENTA**. Se rotula «Venta seleccionada». | ART-MKP-DOC-0001 |
 | DOC-TBL-DETALLE-PREVISUALIZACION | Tabla | Líneas de la venta (producto, lote, cantidad, precio unitario y subtotal) dentro de **DOC-MDL-PREVISUALIZAR-COMPROBANTE**. Solo lectura. | Sin mockup |
+| DOC-BTN-CONFIRMAR-EMISION | Botón | Rotulado «Confirmar registro» (DEC-130): guarda el comprobante emitido fuera de FARMASIL. El identificador conserva «EMISION» (DEC-060); el mockup aprobado conserva el rótulo anterior (DEC-054). | ART-MKP-DOC-0001 |
 
 #### RES
 

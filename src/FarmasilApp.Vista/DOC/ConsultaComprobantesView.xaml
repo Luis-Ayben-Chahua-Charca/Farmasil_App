@@ -590,7 +590,7 @@
                                 Margin="0,0,8,0"
                                 AutomationProperties.AutomationId="DOC-BTN-CANCELAR-EMISION" />
 
-                            <Button Content="Confirmar emisión"
+                            <Button Content="Confirmar registro"
                                 Style="{StaticResource EstiloBotonPrincipal}"
                                 Command="{Binding ConfirmarEmisionCommand}"
                                 AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-EMISION" />
