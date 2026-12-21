@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 26.00 |
+| Versión | 27.00 |
 | Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -36,6 +36,7 @@
 | 24.00 | 20/12/2026 | Issue #293: se cierra como Corregido HAL-068. «Ventas registradas» consulta sola al abrirse por primera vez (DEC-128). |
 | 25.00 | 20/12/2026 | Issue #296: se cierra como Corregido HAL-072. La acción del sistema de Comprobantes dice «Confirmar registro» (DEC-130). |
 | 26.00 | 21/12/2026 | Issue #294: se cierra como Corregido HAL-067. Una restricción 'Bloqueante' se confirma en la venta (DEC-131). Su especificación era ESP-0029, no ESP-0025. |
+| 27.00 | 21/12/2026 | Issue #294: al comprobarlo en la aplicación se registra HAL-073, el primer clic que se pierde en «Nueva venta» después de escribir en un campo. |
 
 ## 1. Para qué existe
 
@@ -81,6 +82,7 @@ No sustituye a otros documentos:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | Nuevo | 20/12/2026 | RNF-0010, ESP-0045 | — |
 | HAL-071 | Un aviso de regla de negocio se muestra con el ícono rojo de error. Por ejemplo, «No hay medicamentos de la lista de reabastecimiento…» al exportar el CSV de Cotizaciones. `IMensajeServicio` solo ofrece `MostrarExito` y `MostrarError`, y nueve VistaModelo muestran así el mensaje de una `ReglaDeNegocioException`. | COT y transversal | Usabilidad | Baja | En issue | 20/12/2026 | `CotizacionesViewModel.cs:427`, `IMensajeServicio`, DEC-072 | #295 (DEC-129) |
+| HAL-073 | En «Nueva venta», el primer clic en un botón puede no hacer nada después de escribir en un campo; el segundo sí funciona. Se repite siempre así: agregar un medicamento, quitarlo con «Quitar producto», escribir otra cantidad y pulsar «Agregar producto». El foco se queda en «Cantidad» y no sale ningún aviso. Sin tocar la cantidad, el primer clic funciona. También pasó una vez con «Añadir» tras escribir en el buscador del catálogo, y la página se había desplazado unos píxeles. No depende del medicamento ni de sus restricciones. La causa no se investigó. | VEN | Usabilidad | Media | Nuevo | 21/12/2026 | ESP-0001, `VentaView.xaml` | — |
 
 ## 5. Hallazgos cerrados
 
@@ -180,3 +182,5 @@ HAL-065 lo registró el agente el 19/12/2026 al recorrer una venta completa en e
 HAL-066 lo registró el agente el 19/12/2026 al medir el menú con UI Automation en el #114, con la pantalla real sobre `DB_FARMASIL_INTEGRACION` a 1080x600. Se corrige en el mismo #114 por indicación del Arquitecto, porque ese issue rehace el menú.
 
 HAL-067 a HAL-072 salen de las pruebas exploratorias del #115, el 20/12/2026. Leyni vio HAL-067, HAL-068 y HAL-072 al probar Ventas y Comprobantes. El agente (Auditor) los confirmó en el código y en la aplicación, y encontró HAL-069 a HAL-071 al recorrer Ventas, Reportes, Reabastecimiento y Cotizaciones. Usó la pantalla real sobre su propia base `DB_FARMASIL_AUDITOR_INTEGRACION`, recién creada con `recrear.ps1`, y la cuenta `admin_prueba`. Reportes cuadró con la base: tres ventas en el mes, seis unidades y S/ 15.00. No se registra como hallazgo. HAL-072 depende además del régimen tributario de la farmacia, que se pregunta a la dueña en PEN-003.
+
+HAL-073 lo encontró el agente el 21/12/2026 al comprobar el #294 con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Lo repitió tres veces, con Amoxicilina y con Paracetamol, y con pausas de un segundo entre los pasos. No se comparó con la versión anterior al #294.
