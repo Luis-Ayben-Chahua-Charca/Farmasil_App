@@ -179,4 +179,66 @@ public class VentasRegistradasViewModelPruebas
         Assert.Empty(repositorio.Consultas);
         Assert.Empty(vm.VentasRegistradas);
     }
+
+    [Fact]
+    public async Task AlAbrirLaPestanaConsultaSolaConLosFiltrosIniciales()
+    {
+        var repositorio = RepositorioConVentas();
+        var vm = await CrearAsync(repositorio);
+
+        vm.PestanaSeleccionada = VentaViewModel.PestanaVentasRegistradas;
+        await vm.ConsultaEnCurso;
+
+        // DEC-128: hoy y «Todos», sin pulsar VEN-BTN-LEER-VENTA; la venta de ayer no entra.
+        Assert.Equal("VEN-2026-007", Assert.Single(vm.VentasRegistradas).Codigo);
+        Assert.Equal(string.Format(MensajesVentas.VentasEncontradas, 1), vm.MensajeConsulta);
+        Assert.Single(repositorio.Consultas);
+    }
+
+    [Fact]
+    public async Task LaVentaRecienRegistradaSeVeAlAbrirLaPestanaSinConsultar()
+    {
+        var repositorio = new RepositorioVentasFalso();
+        var vm = await CrearAsync(repositorio);
+        vm.SeleccionarProductoCommand.Execute(vm.Medicamentos.First(m => m.IdProducto == 1));
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        await vm.CrearVentaCommand.ExecuteAsync();
+        Assert.Empty(vm.VentasRegistradas);
+
+        vm.PestanaSeleccionada = VentaViewModel.PestanaVentasRegistradas;
+        await vm.ConsultaEnCurso;
+
+        // HAL-068: antes quedaba vacía hasta la primera consulta a mano.
+        Assert.Equal("VEN-2026-1001", Assert.Single(vm.VentasRegistradas).Codigo);
+    }
+
+    [Fact]
+    public async Task SoloLaPrimeraVezConsultaSolaYLaPestanaConservaLosFiltros()
+    {
+        var repositorio = RepositorioConVentas();
+        var vm = await CrearAsync(repositorio);
+        vm.PestanaSeleccionada = VentaViewModel.PestanaVentasRegistradas;
+        await vm.ConsultaEnCurso;
+        vm.FechaConsulta = Mediodia.AddDays(-1);
+
+        vm.PestanaSeleccionada = 0;
+        vm.PestanaSeleccionada = VentaViewModel.PestanaVentasRegistradas;
+        await vm.ConsultaEnCurso;
+
+        // Volver a la pestaña no repite la consulta ni pisa lo que la usuaria filtró.
+        Assert.Single(repositorio.Consultas);
+        Assert.Equal("VEN-2026-007", Assert.Single(vm.VentasRegistradas).Codigo);
+    }
+
+    [Fact]
+    public async Task LaConsultaAutomaticaYElBotonNoDuplicanFilas()
+    {
+        var vm = await CrearAsync(RepositorioConVentas());
+
+        vm.PestanaSeleccionada = VentaViewModel.PestanaVentasRegistradas;
+        await vm.LeerVentasCommand.ExecuteAsync();
+        await vm.ConsultaEnCurso;
+
+        Assert.Single(vm.VentasRegistradas);
+    }
 }
