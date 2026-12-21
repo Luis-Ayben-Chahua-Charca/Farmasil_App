@@ -63,6 +63,7 @@ public sealed class VentaViewModel : ViewModelBase
     private VentaRegistradaFila? _ventaRegistradaSeleccionada;
     private string _mensajeConsulta = string.Empty;
     private bool _consultaRealizada;
+    private int _turnoConsulta;
     private int _pestanaSeleccionada;
     private VentaEnEdicion? _edicion;
     private bool _detalleOcupado;
@@ -129,11 +130,32 @@ public sealed class VentaViewModel : ViewModelBase
     /// <summary><c>VEN-BTN-ELIMINAR-VENTA</c>: elimina la venta elegida, tras confirmar (ESP-0004).</summary>
     public AsyncRelayCommand EliminarVentaCommand { get; }
 
-    /// <summary>Pestaña abierta: 0 es <c>VEN-PNL-NUEVA-VENTA</c> y 1, <c>VEN-PNL-VENTAS-REGISTRADAS</c>.</summary>
+    /// <summary>Pestaña <c>VEN-PNL-VENTAS-REGISTRADAS</c>; la 0 es <c>VEN-PNL-NUEVA-VENTA</c>.</summary>
+    public const int PestanaVentasRegistradas = 1;
+
+    /// <summary>Última consulta que la pantalla inició sola al abrir la pestaña (DEC-128); las pruebas la esperan.</summary>
+    public Task ConsultaEnCurso { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Pestaña abierta: 0 es <c>VEN-PNL-NUEVA-VENTA</c> y 1, <c>VEN-PNL-VENTAS-REGISTRADAS</c>. La primera vez que se
+    /// abre la segunda consulta sola, con la fecha de hoy y «Todos» (DEC-128, HAL-068); después solo se refresca al
+    /// registrar, actualizar o eliminar, o al pulsar <c>VEN-BTN-LEER-VENTA</c>.
+    /// </summary>
     public int PestanaSeleccionada
     {
         get => _pestanaSeleccionada;
-        set => Establecer(ref _pestanaSeleccionada, value);
+        set
+        {
+            if (!Establecer(ref _pestanaSeleccionada, value))
+            {
+                return;
+            }
+
+            if (value == PestanaVentasRegistradas && !_consultaRealizada && FechaConsulta is not null)
+            {
+                ConsultaEnCurso = LeerVentasAsync();
+            }
+        }
     }
 
     /// <summary>Si la primera pestaña muestra una venta registrada que se actualiza, en vez de la venta en curso.</summary>
@@ -396,12 +418,19 @@ public sealed class VentaViewModel : ViewModelBase
         var fecha = FechaConsulta is { } dia ? DateOnly.FromDateTime(dia) : (DateOnly?)null;
         var idProducto = IdProductoConsulta == TodosLosMedicamentos.IdProducto ? (int?)null : IdProductoConsulta;
 
+        // Si otra consulta empieza mientras esta espera (la automática y el botón), solo vale la última.
+        var turno = ++_turnoConsulta;
         VentaRegistradaSeleccionada = null;
         VentasRegistradas.Clear();
 
         try
         {
             var ventas = await Task.Run(() => _servicio.ConsultarVentas(fecha, idProducto));
+
+            if (turno != _turnoConsulta)
+            {
+                return;
+            }
 
             foreach (var venta in ventas)
             {
