@@ -8,6 +8,10 @@
    re-ejecutable sobre una base con datos.
    El stock de las remesas es el stock actual de prueba; no se
    descuenta de las ventas historicas.
+
+   Issue #292 (HAL-069): la seccion 17 agrega filas al final,
+   sin cambiar ni renumerar las anteriores, para probar a mano
+   Ventas, Reabastecimiento y la exportacion de Cotizaciones.
    ========================================================= */
 
 -- El INSERT de TBL_ALERTAS_VENCIMIENTO (seccion 6) escribe en una tabla con un indice
@@ -561,6 +565,131 @@ VALUES
     4.80,
     DATEADD(DAY, -3, CAST(GETDATE() AS DATE)),
     N'Promocion de prueba',
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+);
+
+------------------------------------------------------------
+-- 17. AMPLIACION PARA PROBAR VENTAS Y COTIZACIONES (#292)
+--
+-- Ibuprofeno y Loratadina pasan a tener una remesa vendible.
+-- Su stock queda bajo el minimo (5 de 8 y 3 de 5): se pueden
+-- vender y siguen en la lista de reabastecimiento. Sus remesas
+-- vencida y agotada no cambian. Ibuprofeno tiene ademas una
+-- restriccion 'Informativa' activa.
+-- Los medicamentos de la lista de reabastecimiento (tambien
+-- Diclofenaco, que agrega la generacion automatica) tienen
+-- cotizaciones, para que «Exportar CSV» genere el archivo.
+-- Omeprazol sigue sin remesas y Diclofenaco sin stock vendible.
+------------------------------------------------------------
+
+INSERT INTO dbo.TBL_LOTES
+    (id_producto, numero_lote, fecha_vencimiento,
+     stock_actual, estado_lote, fecha_ingreso, id_proveedor)
+VALUES
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    N'IBU-002',
+    DATEADD(MONTH, 9, CAST(GETDATE() AS DATE)),
+    5,
+    N'Disponible',
+    DATEADD(DAY, -15, CAST(GETDATE() AS DATE)),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20481234567')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Loratadina 10 mg'),
+    N'LOR-002',
+    DATEADD(MONTH, 8, CAST(GETDATE() AS DATE)),
+    3,
+    N'Disponible',
+    DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20100070970')
+);
+
+INSERT INTO dbo.TBL_RESTRICCIONES_VENTA
+    (id_producto, condicion_cliente, tipo_restriccion,
+     motivo_advertencia, estado_alerta)
+VALUES
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    N'Adulto mayor',
+    N'Informativa',
+    N'Recomendar tomarlo con alimentos y no exceder la dosis indicada.',
+    N'Activo'
+);
+
+INSERT INTO dbo.TBL_COTIZACIONES_PROVEEDOR
+    (id_producto, id_proveedor, precio_cotizado,
+     fecha_cotizacion, promocion, id_usuario)
+VALUES
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20481234567'),
+    2.60,
+    DATEADD(DAY, -2, CAST(GETDATE() AS DATE)),
+    NULL,
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20100070970'),
+    2.75,
+    DATEADD(DAY, -1, CAST(GETDATE() AS DATE)),
+    N'Envio gratis desde 50 unidades',
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Loratadina 10 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20100070970'),
+    1.80,
+    DATEADD(DAY, -2, CAST(GETDATE() AS DATE)),
+    NULL,
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Omeprazol 20 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20481234567'),
+    2.90,
+    DATEADD(DAY, -1, CAST(GETDATE() AS DATE)),
+    NULL,
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Omeprazol 20 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20609876543'),
+    2.70,
+    CAST(GETDATE() AS DATE),
+    N'Descuento por volumen',
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
+),
+(
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Diclofenaco 50 mg'),
+    (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
+     WHERE ruc = N'20609876543'),
+    3.10,
+    DATEADD(DAY, -4, CAST(GETDATE() AS DATE)),
+    NULL,
     (SELECT id_usuario FROM dbo.TBL_USUARIOS
      WHERE nombre_usuario = N'admin_prueba')
 );
