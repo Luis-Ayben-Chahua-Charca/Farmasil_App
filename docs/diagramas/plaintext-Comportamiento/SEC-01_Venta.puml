@@ -1,4 +1,5 @@
 @startuml SEC-01_Venta
+' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -40,16 +41,22 @@ loop mientras agregue productos
     R -> D : SELECT restriccion Activo
     D --> R : restriccion
     R --> V : tipo_restriccion
-    alt Bloqueante
-      V --> U : motivo_advertencia,\nlinea rechazada
-    else Informativa o sin restriccion
-      V --> U : linea agregada con precio_venta,\nmonto total actualizado
+    opt alguna Bloqueante
+      V --> U : condicion_cliente y motivo_advertencia,\npedir confirmacion
+      U -> V : confirmar o cancelar
+    end
+    alt Bloqueante sin confirmar
+      V --> U : linea no agregada
+    else confirmada, Informativa o sin restriccion
+      V --> U : linea agregada con precio_venta,\naviso informativo y monto total actualizado
     end
   end
 end
 
 U -> V : crearVenta(metodoPago)
-alt detalle vacio o metodo no valido
+V -> R : consultarRestriccion(cada producto)
+R --> V : restricciones activas
+alt detalle vacio, metodo no valido o Bloqueante sin confirmar
   V --> U : error de validacion
 else datos validos
   V -> D : BEGIN TRANSACTION

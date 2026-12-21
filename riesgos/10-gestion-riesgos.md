@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 13.00 · **Fecha:** 20/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 14.00 · **Fecha:** 21/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -23,6 +23,7 @@ generales (RG)**, según la observación del profesor.
 | 11.00 | 13/11/2026 | ILA-0002-R03 cita el mockup ART-MKP-VEN-0001, porque DEC-042 retiró el mockup numerado 0002 (issue #66). ILA-0003-R03 aclara que la cantidad de una línea ya no se edita: se quita la línea y se vuelve a agregar con la validación del alta (DEC-067). No cambia ningún estado ni el conteo de riesgos. |
 | 12.00 | 14/11/2026 | ILA-0020-R03 cita ART-MKP-PAG-0001: DEC-042 consolidó en esa pantalla las operaciones de Métodos de Pago (issue #76). No cambia ningún estado ni el conteo de riesgos. |
 | 13.00 | 20/12/2026 | ILA-0010-R02 cita ART-MKP-DOC-0001: DEC-077 dejó Documentación tributaria en esa pantalla (issue #256, OBS-048). No cambia ningún estado ni el conteo de riesgos. |
+| 14.00 | 21/12/2026 | ILA-0029-R03: una restricción 'Bloqueante' activa se confirma en la venta en lugar de rechazarla (issue #294, DEC-131). No cambia ningún estado ni el conteo de riesgos. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"** o **"v09 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -185,7 +186,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 |---|---|---|---|---|---|---|---|
 | ILA-0029-R01 | Catálogo de restricciones: el tipo ya está cerrado, pero `condicion_cliente` es texto libre. | Media | 50% | 2 | En proceso | ESP-0029 valida `tipoRestriccion EN ('Informativa', 'Bloqueante')`; falta catálogo cerrado de condiciones con apoyo de un experto en farmacia. | ESP-0029 |
 | ILA-0029-R02 | No se valida si ya existe una restricción activa para el mismo medicamento y condición antes de registrar otra. | Media-alta | 75% | 2 | Pendiente | Validar unicidad de restricción activa por medicamento y condición. | ESP-0029 |
-| ILA-0029-R03 | Riesgo de que la restricción registrada no bloquee de inmediato la venta. | Baja | 10% | 5 | Resuelto | v02 — ESP-0001 consulta `TBL_RESTRICCIONES_VENTA` en cada línea y rechaza las 'Bloqueante' activas. | ESP-0029, ESP-0001 |
+| ILA-0029-R03 | Riesgo de que la restricción registrada no se aplique de inmediato en la venta. | Baja | 10% | 5 | Resuelto | v02 — ESP-0001 consulta `TBL_RESTRICCIONES_VENTA` en cada línea y pide confirmar las 'Bloqueante' activas; al registrar las vuelve a leer y rechaza una sin confirmar (DEC-131). | ESP-0029, ESP-0001 |
 | ILA-0030-R01 | Ambigüedad sobre si la búsqueda por medicamento es parcial o exacta. | Baja | 10% | 2 | Resuelto | v02 — ESP-0030 selecciona el medicamento desde RES-CMB-MEDICAMENTO y filtra por `id_producto`. | ESP-0030 |
 | ILA-0030-R02 | La consulta no distingue restricciones activas de inactivas. | Baja | 10% | 2 | Resuelto | v02 — ESP-0030 muestra `estado_alerta` en RES-TBL-RESTRICCIONES-VENTA. | ESP-0030 |
 | ILA-0031-R01 | Desactivar una restricción deja sin protección una venta próxima. | Media | 50% | 4 | Pendiente | Exigir confirmación adicional y registro de auditoría al desactivar. | ESP-0031 |

@@ -215,7 +215,7 @@ Reglas de seguridad clínica para protección en el punto de venta.
 | id_restriccion | INT | PK, IDENTITY(1,1) | Identificador único de la regla restrictiva. |
 | id_producto | INT | NOT NULL, FK (TBL_PRODUCTOS) | Medicamento afectado por la condición sanitaria. Un producto puede tener varias restricciones activas y la venta las evalúa todas (DEC-036). |
 | condicion_cliente | NVARCHAR(50) | NOT NULL | Grupo de riesgo, por ejemplo 'Gestante', 'Neonato', 'Oncologico'. Texto libre mientras la dueña no confirme si es una lista cerrada (PEN-025). |
-| tipo_restriccion | NVARCHAR(25) | NOT NULL, CHECK (tipo_restriccion IN ('Informativa', 'Bloqueante')) | Modos operacionales: 'Informativa' o 'Bloqueante'. |
+| tipo_restriccion | NVARCHAR(25) | NOT NULL, CHECK (tipo_restriccion IN ('Informativa', 'Bloqueante')) | 'Informativa': la venta muestra el aviso. 'Bloqueante': la venta exige que quien vende la confirme antes de agregar el medicamento (DEC-131). |
 | motivo_advertencia | NVARCHAR(MAX) | NOT NULL | Texto explícito que se muestra en la pantalla del cajero. |
 | estado_alerta | NVARCHAR(10) | NOT NULL, DEFAULT 'Activo', CHECK (estado_alerta IN ('Activo', 'Inactivo')) | Vigencia de la restricción: 'Activo' o 'Inactivo'. |
 
@@ -443,6 +443,8 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 **Fecha:** 20/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v17.00 (21/12/2026, issue #294):** `tipo_restriccion` describe el efecto de cada valor en la venta: una 'Bloqueante' se confirma y ya no la impide (DEC-131). Sin cambios en las tablas.
 
 > **Aplicado en v16.00 (20/12/2026, issue #256):** la convención de nombres de restricciones incluye el valor por defecto, `DF_<tabla>_<columna>`, que ya usa el esquema (OBS-045). Sin cambios en las tablas.
 
