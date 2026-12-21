@@ -25,6 +25,8 @@ internal sealed record LoteDePrueba(
 /// <summary>
 /// Datos fijos del catálogo y de las remesas que usa <see cref="LotesSimulado"/>. Reproduce database/002_datos_prueba.sql con los mismos ids, que son los de una base recién creada (IDENTITY).
 /// Los vencimientos son relativos a la fecha de hoy, como en el script (DATEADD(MONTH, n, hoy)).
+/// Solo las filas del issue #71, no las de la sección 17 del script (issue #292: IBU-002 y LOR-002, para las
+/// pruebas a mano). Así las pruebas unitarias no dependen de lo que se agregue a la semilla.
 /// </summary>
 internal static class DatosDePrueba
 {
