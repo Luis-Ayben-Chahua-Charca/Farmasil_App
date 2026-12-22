@@ -214,7 +214,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File despliegue/armar_paquete.ps1
 
 El script publica la aplicación autocontenida para win-x64, sin recorte de ensamblados, y la junta con los scripts de `database/`, la plantilla de datos y `sqlcmd`. Deja `FARMASIL-1.0.0.zip` en `despliegue/bin/`, que no se versiona. Se detiene si en el paquete entró una configuración local. Necesita el `sqlcmd` de `winget` en la versión que fija el script, la misma de la CI. Con `-ConCambios` arma un ensayo con cambios sin confirmar.
 
-Cómo instalar, actualizar y desinstalar está en el `LEEME.txt` del paquete ([`despliegue/paquete/LEEME.txt`](despliegue/paquete/LEEME.txt)). Hace falta aparte el instalador sin conexión de SQL Server 2025 Express.
+Cómo instalar, actualizar y desinstalar está en el `LEEME.txt` del paquete ([`despliegue/paquete/LEEME.txt`](despliegue/paquete/LEEME.txt)). Hace falta aparte el instalador completo, sin conexión, de SQL Server 2025 Express en inglés (`SQLEXPR_x64_ENU.exe`): el instalador en español se niega si Windows usa el formato regional de Perú o México.
 
 ### Pruebas Automatizadas
 
