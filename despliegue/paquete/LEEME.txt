@@ -5,7 +5,10 @@ Nada de esto necesita internet. Sirve para Windows 11, o Windows 10
 actualizado, de 64 bits con procesador Intel o AMD.
 
 Además de esta carpeta hace falta el instalador completo (sin conexión) de
-SQL Server 2025 Express, que se descarga antes de Microsoft.
+SQL Server 2025 Express EN INGLÉS (SQLEXPR_x64_ENU.exe), que se descarga antes
+de Microsoft. El instalador en español solo funciona si Windows está en
+español de España: con el de Perú o el de México se niega. FARMASIL se ve en
+español igual, y el idioma de SQL Server no se nota al usarlo.
 
 
 ORDEN
@@ -17,8 +20,12 @@ ORDEN
    del equipo y avisa de lo que falta.
 
 3. Instala SQL Server 2025 Express:
+   - Elige una instalación nueva, con solo el motor de base de datos
+     (Database Engine Services).
    - Instancia con nombre: SQLEXPRESS (es la que propone).
    - Autenticación de Windows, con tu cuenta como administradora.
+   - Suele tardar unos minutos. Sin internet y con el control de aplicaciones
+     en evaluación puede pasar de una hora: no la canceles si avanza.
 
 4. Doble clic en "2-Crear-base-de-prueba.cmd". Crea la base con datos de
    prueba y pregunta qué cuentas de Windows usarán FARMASIL.
@@ -34,6 +41,9 @@ CUENTAS DE WINDOWS
 ------------------
 - Solo entran a la base las cuentas a las que se dio acceso. Para agregar una
   más tarde: "Dar-acceso.cmd", desde la cuenta que instaló SQL Server.
+- Si FARMASIL dice "No se pudo iniciar sesión. Inténtelo nuevamente.", lo más
+  probable es que esa cuenta de Windows no tenga acceso o que SQL Server esté
+  detenido. Una contraseña equivocada muestra otro mensaje.
 - Si se vuelve a crear la base, hay que dar acceso otra vez.
 - Los PDF y CSV se guardan en Documentos\FarmasilApp de la cuenta de Windows
   que los exporta. La dueña debe exportar siempre desde la misma cuenta.
@@ -50,6 +60,21 @@ DESINSTALAR
 -----------
 "Desinstalar.cmd" quita la aplicación y sus accesos directos. No borra la
 base, SQL Server ni los documentos.
+
+
+CONTROL INTELIGENTE DE APLICACIONES
+-----------------------------------
+Es una protección de Windows 11 que bloquea los programas sin firma digital,
+y FARMASIL todavía no la tiene. Los pasos 1 y 3 la comprueban:
+
+- Desactivada: no hay nada que hacer.
+- En evaluación: FARMASIL funciona, pero dejaría de abrir si Windows la activa
+  más adelante. Anótalo y avisa a la dueña.
+- Activada: el paquete se detiene, porque FARMASIL no abriría.
+
+Se ve en Seguridad de Windows > Control de aplicaciones y navegador. Apagarla
+quita una protección del equipo, así que lo decide su dueña, no quien instala.
+En algunos equipos no se puede volver a activar sin reinstalar Windows.
 
 
 CUIDADO

@@ -84,7 +84,8 @@ function Assert-Paquete {
 Assert-Sqlcmd
 
 $confirmacion = (git -C $Raiz rev-parse --short=8 HEAD).Trim()
-if (git -C $Raiz status --porcelain) {
+# Solo cuenta lo que entra en el paquete: un documento a medio escribir no cambia lo que se instala.
+if (git -C $Raiz status --porcelain -- src database despliegue global.json Directory.Build.props) {
     if (-not $ConCambios) {
         throw "Hay cambios sin confirmar. Confírmalos, para saber con qué código se armó el paquete, o usa -ConCambios si es un ensayo."
     }
