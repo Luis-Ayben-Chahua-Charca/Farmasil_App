@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 26.00 |
+| Versión | 27.00 |
 | Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 27.00.** Issue #139 (PEN-009): el pendiente de los datos de prueba queda resuelto. No cambian los casos.
 
 > **Versión 26.00.** Issue #294 (DEC-131, HAL-067): los casos de una restricción 'Bloqueante' en ESP-0001, ESP-0029 y ESP-0031 verifican su confirmación en lugar del rechazo. Se agregan los casos de la restricción activada después de agregar la línea, de la columna «Vendido por» y de la confirmación al actualizar. El número de casos pasa a 295.
 
@@ -496,6 +498,6 @@ Las pruebas de los requisitos no funcionales se ejecutan al final, cuando el sis
 
 ## Pendientes
 
-1. **Datos de prueba.** Este documento define qué se prueba, no con qué juego de datos. Falta preparar la carga inicial: medicamentos, remesas con vencimientos escalonados, proveedores, cuentas de ambos roles y ventas históricas.
+1. ~~**Datos de prueba.**~~ **Resuelto el 21/12/2026** (PEN-009): la carga inicial está en `database/002_datos_prueba.sql`, con medicamentos, remesas con vencimientos escalonados, proveedores, cuentas de ambos roles y ventas históricas.
 2. ~~**Pruebas de la generación automática de alertas.**~~ **Resuelto el 13/10/2026:** RNF-0010 documenta los procesos programados y tiene tres pruebas propias.
 3. **Criterio de aceptación de RNF-0002.** Se prueba por observación; conviene fijar con el cliente qué se considera aprobado, por ejemplo el tiempo máximo que una técnica sin entrenamiento debe tardar en completar una venta.
