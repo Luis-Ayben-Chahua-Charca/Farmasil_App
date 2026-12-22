@@ -85,7 +85,9 @@
                 <ScrollViewer x:Name="_visorContenido"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
+                    <!-- HAL-074: recibe el foco cuando se deshabilita el botón pulsado; sin recuadro, porque no se puede accionar. -->
                     <ContentControl Content="{Binding Navegacion.Actual}"
+                                    FocusVisualStyle="{x:Null}"
                                     MinHeight="{Binding ViewportHeight, ElementName=_visorContenido}" />
                 </ScrollViewer>
             </Border>

@@ -597,8 +597,11 @@
     </Style>
 
     <!-- ===== Pestañas ===== -->
+    <!-- HAL-074: el panel no recibe el foco, solo sus pestañas. Si lo recibiera, al deshabilitarse el botón pulsado WPF
+         desplazaría la página para mostrar el panel entero. -->
     <Style TargetType="{x:Type TabControl}">
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Template">
