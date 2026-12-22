@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 27.00 |
+| Versión | 28.00 |
 | Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -37,6 +37,7 @@
 | 25.00 | 20/12/2026 | Issue #296: se cierra como Corregido HAL-072. La acción del sistema de Comprobantes dice «Confirmar registro» (DEC-130). |
 | 26.00 | 21/12/2026 | Issue #294: se cierra como Corregido HAL-067. Una restricción 'Bloqueante' se confirma en la venta (DEC-131). Su especificación era ESP-0029, no ESP-0025. |
 | 27.00 | 21/12/2026 | Issue #294: al comprobarlo en la aplicación se registra HAL-073, el primer clic que se pierde en «Nueva venta» después de escribir en un campo. |
+| 28.00 | 21/12/2026 | Issue #295: se cierra como Corregido HAL-071. Los avisos de regla de negocio salen con el ícono de advertencia (DEC-129). Eran trece VistaModelo, no nueve. |
 
 ## 1. Para qué existe
 
@@ -81,7 +82,6 @@ No sustituye a otros documentos:
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | Nuevo | 20/12/2026 | RNF-0010, ESP-0045 | — |
-| HAL-071 | Un aviso de regla de negocio se muestra con el ícono rojo de error. Por ejemplo, «No hay medicamentos de la lista de reabastecimiento…» al exportar el CSV de Cotizaciones. `IMensajeServicio` solo ofrece `MostrarExito` y `MostrarError`, y nueve VistaModelo muestran así el mensaje de una `ReglaDeNegocioException`. | COT y transversal | Usabilidad | Baja | En issue | 20/12/2026 | `CotizacionesViewModel.cs:427`, `IMensajeServicio`, DEC-072 | #295 (DEC-129) |
 | HAL-073 | En «Nueva venta», el primer clic en un botón puede no hacer nada después de escribir en un campo; el segundo sí funciona. Se repite siempre así: agregar un medicamento, quitarlo con «Quitar producto», escribir otra cantidad y pulsar «Agregar producto». El foco se queda en «Cantidad» y no sale ningún aviso. Sin tocar la cantidad, el primer clic funciona. También pasó una vez con «Añadir» tras escribir en el buscador del catálogo, y la página se había desplazado unos píxeles. No depende del medicamento ni de sus restricciones. La causa no se investigó. | VEN | Usabilidad | Media | Nuevo | 21/12/2026 | ESP-0001, `VentaView.xaml` | — |
 
 ## 5. Hallazgos cerrados
@@ -157,6 +157,7 @@ No sustituye a otros documentos:
 | HAL-067 | Una restricción 'Bloqueante' impide vender el medicamento a cualquier cliente, aunque describa una condición del cliente. Con la de Amoxicilina («Alergia a penicilinas»), «Agregar producto» siempre rechaza la línea con «No completar la venta si el cliente presenta alergia.». El mensaje es condicional, pero la pantalla no permite indicar que el cliente no tiene esa condición. La única salida es desactivar la restricción, y eso la quita para todos. Cumple ESP-0001 y DEC-036; corregirlo cambia esa regla. | Corregido | 21/12/2026 | PR del #294: «Agregar producto» pide confirmar la restricción en un diálogo y, al registrar o actualizar, solo se rechaza una sin confirmar (ESP-0001, ESP-0003, ESP-0029, DEC-131) |
 | HAL-068 | «Ventas registradas» (`VEN-PNL-VENTAS-REGISTRADAS`) abre vacía y no muestra la venta recién registrada hasta pulsar «Consultar» (`VEN-BTN-LEER-VENTA`) por primera vez. Después de esa primera consulta sí se actualiza sola. Reportes, Reabastecimiento y Cotizaciones cargan sus datos al abrirse. Cumple ESP-0002, que pide pulsar el botón. | Corregido | 20/12/2026 | PR del #293 (DEC-128): al abrir la pestaña por primera vez la consulta corre sola con la fecha de hoy y «Todos»; ESP-0002 v07.00 e ILA-0002 v10.00 lo recogen |
 | HAL-069 | Los datos de prueba (`database/002_datos_prueba.sql`) no permitían probar los flujos principales. En Ventas solo se podía vender Paracetamol: Amoxicilina está bloqueada (HAL-067) y el resto no tenía una remesa vendible. Los medicamentos de la lista de reabastecimiento no tenían cotizaciones, así que «Exportar CSV» de Cotizaciones respondía siempre «No hay medicamentos de la lista de reabastecimiento asignados a ese proveedor en la comparativa.». | Corregido | 20/12/2026 | PR del #292: Ibuprofeno (con un aviso 'Informativa') y Loratadina se pueden vender, y cada proveedor activo tiene cotizaciones de la lista para exportar; se comprobó con los servicios reales sobre `DB_FARMASIL_INTEGRACION` |
+| HAL-071 | Un aviso de regla de negocio se muestra con el ícono rojo de error. Por ejemplo, «No hay medicamentos de la lista de reabastecimiento…» al exportar el CSV de Cotizaciones. `IMensajeServicio` solo ofrece `MostrarExito` y `MostrarError`, y trece VistaModelo muestran así el mensaje de una `ReglaDeNegocioException`. | Corregido | 21/12/2026 | PR del #295 (DEC-129): `IMensajeServicio` suma `MostrarAdvertencia`, que usan las trece VistaModelo para las reglas de negocio y para dos avisos que no son un fallo; el ícono de error queda para lo no previsto y el acceso denegado |
 | HAL-072 | Comprobantes tributarios dice «emitir»: «Confirmar emisión», el estado 'Emitido' y «Fecha de emisión». En realidad DOC solo registra el número de un comprobante emitido fuera de FARMASIL, y su PDF es un borrador sin validez tributaria (DEC-090). Ese vocabulario puede hacer creer que la aplicación emite boletas. Emitirlas obligaría a cumplir el estándar electrónico de SUNAT, según el régimen tributario de la farmacia. No se sabe cómo emite hoy la dueña sus boletas (sistema POS, SUNAT en línea o boletas físicas). | Corregido | 20/12/2026 | PR del #296 (DEC-130): «Confirmar emisión» pasa a «Confirmar registro» en la pantalla, ESP-0009 v07.00 y la guía v37.00; se conservan el literal 'Emitido', «Fecha de emisión» y los identificadores. La respuesta de la dueña a PEN-003 consta en DEC-132 |
 
 ## 6. Origen de los hallazgos de esta versión

@@ -34,6 +34,11 @@ public sealed class MensajeServicio : IMensajeServicio
         MostrarMensaje(titulo, mensaje, MessageBoxImage.Information);
     }
 
+    public void MostrarAdvertencia(string titulo, string mensaje)
+    {
+        MostrarMensaje(titulo, mensaje, MessageBoxImage.Warning);
+    }
+
     public void MostrarError(string titulo, string mensaje)
     {
         MostrarMensaje(titulo, mensaje, MessageBoxImage.Error);

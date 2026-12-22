@@ -35,6 +35,7 @@ public class UsuariosViewModelPruebas
         Assert.Equal(filas, vistaModelo.Cuentas);
         Assert.Same(seleccionada, vistaModelo.CuentaSeleccionada);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -53,7 +54,7 @@ public class UsuariosViewModelPruebas
         await vistaModelo.EliminarCommand.ExecuteAsync();
 
         Assert.Empty(mensajes.Confirmaciones);
-        Assert.Equal(MensajesUsuarios.CuentaPropiaBaja, Assert.Single(mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesUsuarios.CuentaPropiaBaja, Assert.Single(mensajes.Advertencias).Mensaje);
         Assert.Empty(mensajes.Exitos);
         Assert.Null(repositorio.UltimaBaja);
         Assert.NotNull(repositorio.Buscar(id));
@@ -79,6 +80,7 @@ public class UsuariosViewModelPruebas
 
         Assert.Single(mensajes.Confirmaciones);
         Assert.Equal(MensajesUsuarios.CuentaDadaDeBaja, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         Assert.Equal(id, repositorio.UltimaBaja);
         Assert.Null(vistaModelo.CuentaSeleccionada);
@@ -230,6 +232,7 @@ public class UsuariosViewModelPruebas
         Assert.Contains(repositorio.Cuentas, cuenta => cuenta.NombreUsuario == "tecnico");
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 

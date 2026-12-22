@@ -739,7 +739,7 @@ public sealed class LotesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(
+            _mensajes.MostrarAdvertencia(
                 "Lotes",
                 ex.Message);
         }

@@ -309,7 +309,7 @@ public sealed class AlertasViewModel : ViewModelBase
     private async Task EjecutarAsync(string operacion, Func<Task> accion)
     {
         try { await accion(); }
-        catch (ReglaDeNegocioException ex) { _mensajes.MostrarError(MensajesAlertas.Titulo, ex.Message); }
+        catch (ReglaDeNegocioException ex) { _mensajes.MostrarAdvertencia(MensajesAlertas.Titulo, ex.Message); }
         catch (AccesoDenegadoException ex)
         {
             Trace.TraceError("[ALV] {0}: {1}", operacion, ex);

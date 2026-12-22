@@ -354,7 +354,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesRES.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesRES.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

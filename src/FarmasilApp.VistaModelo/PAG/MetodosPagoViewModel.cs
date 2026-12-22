@@ -263,7 +263,7 @@ public sealed class MetodosPagoViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesMetodosPago.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesMetodosPago.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

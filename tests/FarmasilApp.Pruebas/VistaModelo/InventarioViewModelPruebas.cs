@@ -301,7 +301,7 @@ public class InventarioViewModelPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0005")]
     [Trait("Tecnica", "T-001")]
-    public async Task PrecioNoNumericoMuestraErrorYNoRegistraProducto()
+    public async Task PrecioNoNumericoMuestraUnAvisoYNoRegistraProducto()
     {
         var repositorio = new RepositorioDeInventarioFalso();
         var (vistaModelo, mensajes) =
@@ -330,7 +330,7 @@ public class InventarioViewModelPruebas
             repositorio.UltimoProductoCreado);
 
         var error =
-            Assert.Single(mensajes.Errores);
+            Assert.Single(mensajes.Advertencias);
 
         Assert.Equal(
             "Inventario",
@@ -572,6 +572,7 @@ public class InventarioViewModelPruebas
 
         await vistaModelo.CrearCommand.ExecuteAsync();
 
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         Assert.Equal(5.5m, repositorio.UltimoProductoCreado?.PrecioVenta);
     }
@@ -659,6 +660,7 @@ public class InventarioViewModelPruebas
         Assert.Null(repositorio.UltimaActualizacion);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 

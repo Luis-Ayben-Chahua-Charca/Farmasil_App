@@ -90,7 +90,7 @@ public class ComprobantesViewModelPruebas
         await vistaModelo.ConsultarCommand.ExecuteAsync();
 
         Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.TipoInvalido), Assert.Single(_mensajes.Errores));
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.TipoInvalido), Assert.Single(_mensajes.Advertencias));
         Assert.Equal(MensajesComprobantes.IndicacionInicial, vistaModelo.Mensaje);
     }
 
@@ -144,7 +144,7 @@ public class ComprobantesViewModelPruebas
         Assert.Equal(llamadasPrevias, repositorio.Consultas);
         Assert.Empty(vistaModelo.Comprobantes);
         Assert.Equal("31/02/2026", vistaModelo.FechaEmisionTexto);
-        Assert.Equal(MensajesComprobantes.FechaInvalida, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesComprobantes.FechaInvalida, Assert.Single(_mensajes.Advertencias).Mensaje);
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
     }
 
@@ -184,6 +184,22 @@ public class ComprobantesViewModelPruebas
     }
 
 
+    /// <summary>DEC-129: el aviso no viene de una excepción, pero la usuaria lo resuelve eligiendo la venta.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-001")]
+    public async Task SinVentaElegidaSeMuestraUnaAdvertencia()
+    {
+        var vistaModelo = await Crear(new ComprobanteRepositorioFalso(), new VentasFalsas());
+
+        vistaModelo.CrearComprobanteCommand.Execute(null);
+
+        Assert.Equal(
+            (MensajesComprobantes.Titulo, "Seleccione una venta pendiente."), Assert.Single(_mensajes.Advertencias));
+        Assert.Empty(_mensajes.Errores);
+        Assert.False(vistaModelo.PrevisualizacionVisible);
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-001")]
@@ -202,7 +218,7 @@ public class ComprobantesViewModelPruebas
         vistaModelo.CrearComprobanteCommand.Execute(null);
 
         Assert.False(vistaModelo.PrevisualizacionVisible);
-        Assert.Equal(MensajesComprobantes.NumeroObligatorio, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesComprobantes.NumeroObligatorio, Assert.Single(_mensajes.Advertencias).Mensaje);
     }
 
     [Fact]

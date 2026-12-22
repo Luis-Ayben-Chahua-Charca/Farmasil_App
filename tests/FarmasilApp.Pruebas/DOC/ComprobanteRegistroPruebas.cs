@@ -96,6 +96,7 @@ public class ComprobanteRegistroPruebas
         Assert.DoesNotContain(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
         Assert.False(vistaModelo.PrevisualizacionVisible);
         Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.RegistroCorrecto), Assert.Single(_mensajes.Exitos));
+        Assert.Empty(_mensajes.Advertencias);
         Assert.Empty(_mensajes.Errores);
         Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
     }
@@ -139,7 +140,7 @@ public class ComprobanteRegistroPruebas
 
         await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
-        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDuplicado), Assert.Single(_mensajes.Errores));
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDuplicado), Assert.Single(_mensajes.Advertencias));
         Assert.Empty(_mensajes.Exitos);
         Assert.True(vistaModelo.PrevisualizacionVisible);
         Assert.Null(repositorio.UltimaVentaRegistrada);

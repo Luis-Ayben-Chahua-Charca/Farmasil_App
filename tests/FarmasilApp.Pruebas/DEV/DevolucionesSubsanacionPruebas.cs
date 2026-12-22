@@ -65,6 +65,7 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Null(repositorio.ObtenerPorId(1)!.Comentario);
         Assert.Null(repositorio.ObtenerPorId(2)!.Comentario);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -107,6 +108,7 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
         await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -148,6 +150,7 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Equal(2, linea.CantidadDevolver);
         Assert.False(vistaModelo.EnEdicion);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -237,6 +240,7 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.False(vistaModelo.EnEdicion);
         Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
         Assert.Equal(MensajesDevolucion.OrdenActualizada, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -304,7 +308,25 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Null(repositorio.ObtenerPorId(1)!.Comentario);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
+    }
+
+    /// <summary>HAL-071 (DEC-129): una regla de negocio se avisa como advertencia, no como error.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0025")]
+    [Trait("Tecnica", "T-001")]
+    public async Task CrearUnaOrdenSinProveedorSeMuestraComoAdvertencia()
+    {
+        var (vistaModelo, _, _, mensajes) = await CrearAsync();
+        vistaModelo.ProveedorFicha = null;
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal(
+            (MensajesDevolucion.Titulo, MensajesDevolucion.ProveedorObligatorio), Assert.Single(mensajes.Advertencias));
+        Assert.Empty(mensajes.Errores);
+        Assert.Empty(mensajes.Exitos);
     }
 
     private static async Task<(
@@ -325,6 +347,7 @@ public sealed class DevolucionesSubsanacionPruebas
             repositorio, lotes, new ProveedoresFalso(), sesion, new RelojFijo(hoy));
         var vistaModelo = new DevolucionesViewModel(servicio, mensajes, sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         return (vistaModelo, repositorio, lotes, mensajes);
     }

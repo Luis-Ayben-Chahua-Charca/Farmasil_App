@@ -231,6 +231,7 @@ public class LotesViewModelPruebas
         Assert.Equal(MensajesLotes.ConfirmarBaja, Assert.Single(mensajes.Confirmaciones).Mensaje);
         Assert.Null(repositorio.UltimaBaja);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         Assert.NotNull(vistaModelo.RemesaSeleccionada);
     }
@@ -269,7 +270,7 @@ public class LotesViewModelPruebas
         await vistaModelo.EliminarCommand.ExecuteAsync();
 
         Assert.Empty(mensajes.Confirmaciones);
-        Assert.Equal(MensajesLotes.DevolucionPendiente, Assert.Single(mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesLotes.DevolucionPendiente, Assert.Single(mensajes.Advertencias).Mensaje);
         Assert.Null(repositorio.UltimaBaja);
         Assert.Empty(mensajes.Exitos);
     }
@@ -322,6 +323,7 @@ public class LotesViewModelPruebas
         Assert.Null(repositorio.UltimaActualizacion);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 

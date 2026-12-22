@@ -670,7 +670,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesDevolucion.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesDevolucion.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

@@ -275,7 +275,7 @@ public sealed class ReabastecimientoViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesReabastecimiento.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesReabastecimiento.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

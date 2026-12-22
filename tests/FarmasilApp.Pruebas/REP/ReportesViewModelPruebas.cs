@@ -137,6 +137,7 @@ public class ReportesViewModelPruebas
         Assert.False(_datos.Escritos.Single().IncluirPersonal);
         Assert.Equal("Reporte 1 exportado. Se guardó en Documentos/FarmasilApp/Reportes.", vm.Mensaje);
         Assert.Single(vm.Reportes);
+        Assert.Empty(_mensajes.Advertencias);
         Assert.Empty(_mensajes.Errores);
     }
 
@@ -163,7 +164,7 @@ public class ReportesViewModelPruebas
         await vm.ExportarCommand.ExecuteAsync();
 
         Assert.Single(_datos.Reportes);
-        Assert.Equal(MensajesReportes.SinProgramaParaAbrir, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesReportes.SinProgramaParaAbrir, Assert.Single(_mensajes.Advertencias).Mensaje);
     }
 
     [Fact]
@@ -196,7 +197,7 @@ public class ReportesViewModelPruebas
 
         _datos.Archivos.Clear();
         await vm.AbrirCommand.ExecuteAsync();
-        Assert.Equal(MensajesReportes.ArchivoNoEncontrado, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesReportes.ArchivoNoEncontrado, Assert.Single(_mensajes.Advertencias).Mensaje);
     }
 
     [Fact]
@@ -258,7 +259,7 @@ public class ReportesViewModelPruebas
         vm.FechaFin = new DateTime(2026, 12, 1);
         await vm.GuardarCambiosCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesReportes.IntervaloInvalido, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesReportes.IntervaloInvalido, Assert.Single(_mensajes.Advertencias).Mensaje);
         Assert.True(vm.Editando);
         Assert.Equal(Hoy, _datos.Reportes.Single().FechaFin);
     }

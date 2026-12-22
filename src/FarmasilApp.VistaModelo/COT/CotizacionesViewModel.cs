@@ -424,7 +424,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesCotizaciones.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesCotizaciones.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

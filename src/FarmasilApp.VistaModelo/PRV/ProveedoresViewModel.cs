@@ -412,7 +412,7 @@ public sealed class ProveedoresViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(
+            _mensajes.MostrarAdvertencia(
                 MensajesProveedores.Titulo,
                 ex.Message);
         }

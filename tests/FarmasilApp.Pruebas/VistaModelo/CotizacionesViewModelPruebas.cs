@@ -36,7 +36,7 @@ public class CotizacionesViewModelPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0049")]
-    public async Task UnPrecioQueNoEsNumeroMuestraElError()
+    public async Task UnPrecioQueNoEsNumeroMuestraElAviso()
     {
         var vm = await AbrirAsync();
         vm.IdMedicamentoFicha = 1;
@@ -45,7 +45,7 @@ public class CotizacionesViewModelPruebas
 
         await vm.CrearCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesCotizaciones.PrecioInvalido, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesCotizaciones.PrecioInvalido, Assert.Single(_mensajes.Advertencias).Mensaje);
         Assert.Empty(_datos.Cotizaciones);
     }
 

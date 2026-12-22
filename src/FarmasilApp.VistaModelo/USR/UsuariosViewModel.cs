@@ -305,7 +305,7 @@ public sealed class UsuariosViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesUsuarios.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesUsuarios.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

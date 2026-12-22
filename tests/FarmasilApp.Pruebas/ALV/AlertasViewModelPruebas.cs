@@ -223,6 +223,22 @@ public sealed class AlertasViewModelPruebas
         Assert.Equal(string.Empty, vistaModelo.CodigoDigemid);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
+        Assert.Empty(mensajes.Errores);
+    }
+
+    /// <summary>HAL-071 (DEC-129): una regla de negocio se avisa como advertencia, no como error.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0014")]
+    [Trait("Tecnica", "T-001")]
+    public async Task RegistrarSinElegirRemesaSeMuestraComoAdvertencia()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearConUnRetiroAsync(mensajes: mensajes);
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal((MensajesAlertas.Titulo, MensajesAlertas.RemesaObligatoria), Assert.Single(mensajes.Advertencias));
         Assert.Empty(mensajes.Errores);
     }
 
