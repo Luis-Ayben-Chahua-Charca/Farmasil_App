@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 28.00 |
+| Versión | 29.00 |
 | Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -38,6 +38,7 @@
 | 26.00 | 21/12/2026 | Issue #294: se cierra como Corregido HAL-067. Una restricción 'Bloqueante' se confirma en la venta (DEC-131). Su especificación era ESP-0029, no ESP-0025. |
 | 27.00 | 21/12/2026 | Issue #294: al comprobarlo en la aplicación se registra HAL-073, el primer clic que se pierde en «Nueva venta» después de escribir en un campo. |
 | 28.00 | 21/12/2026 | Issue #295: se cierra como Corregido HAL-071. Los avisos de regla de negocio salen con el ícono de advertencia (DEC-129). Eran trece VistaModelo, no nueve. |
+| 29.00 | 21/12/2026 | Issue #301: HAL-073 se cierra como Descartado; el clic perdido venía del entorno de prueba, no de la aplicación. Al investigarlo se registra HAL-074, el salto de la página al pulsar un botón, y se cierra como Corregido. |
 
 ## 1. Para qué existe
 
@@ -82,7 +83,6 @@ No sustituye a otros documentos:
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | Nuevo | 20/12/2026 | RNF-0010, ESP-0045 | — |
-| HAL-073 | En «Nueva venta», el primer clic en un botón puede no hacer nada después de escribir en un campo; el segundo sí funciona. Se repite siempre así: agregar un medicamento, quitarlo con «Quitar producto», escribir otra cantidad y pulsar «Agregar producto». El foco se queda en «Cantidad» y no sale ningún aviso. Sin tocar la cantidad, el primer clic funciona. También pasó una vez con «Añadir» tras escribir en el buscador del catálogo, y la página se había desplazado unos píxeles. No depende del medicamento ni de sus restricciones. La causa no se investigó. | VEN | Usabilidad | Media | Nuevo | 21/12/2026 | ESP-0001, `VentaView.xaml` | — |
 
 ## 5. Hallazgos cerrados
 
@@ -159,6 +159,8 @@ No sustituye a otros documentos:
 | HAL-069 | Los datos de prueba (`database/002_datos_prueba.sql`) no permitían probar los flujos principales. En Ventas solo se podía vender Paracetamol: Amoxicilina está bloqueada (HAL-067) y el resto no tenía una remesa vendible. Los medicamentos de la lista de reabastecimiento no tenían cotizaciones, así que «Exportar CSV» de Cotizaciones respondía siempre «No hay medicamentos de la lista de reabastecimiento asignados a ese proveedor en la comparativa.». | Corregido | 20/12/2026 | PR del #292: Ibuprofeno (con un aviso 'Informativa') y Loratadina se pueden vender, y cada proveedor activo tiene cotizaciones de la lista para exportar; se comprobó con los servicios reales sobre `DB_FARMASIL_INTEGRACION` |
 | HAL-071 | Un aviso de regla de negocio se muestra con el ícono rojo de error. Por ejemplo, «No hay medicamentos de la lista de reabastecimiento…» al exportar el CSV de Cotizaciones. `IMensajeServicio` solo ofrece `MostrarExito` y `MostrarError`, y trece VistaModelo muestran así el mensaje de una `ReglaDeNegocioException`. | Corregido | 21/12/2026 | PR del #295 (DEC-129): `IMensajeServicio` suma `MostrarAdvertencia`, que usan las trece VistaModelo para las reglas de negocio y para dos avisos que no son un fallo; el ícono de error queda para lo no previsto y el acceso denegado |
 | HAL-072 | Comprobantes tributarios dice «emitir»: «Confirmar emisión», el estado 'Emitido' y «Fecha de emisión». En realidad DOC solo registra el número de un comprobante emitido fuera de FARMASIL, y su PDF es un borrador sin validez tributaria (DEC-090). Ese vocabulario puede hacer creer que la aplicación emite boletas. Emitirlas obligaría a cumplir el estándar electrónico de SUNAT, según el régimen tributario de la farmacia. No se sabe cómo emite hoy la dueña sus boletas (sistema POS, SUNAT en línea o boletas físicas). | Corregido | 20/12/2026 | PR del #296 (DEC-130): «Confirmar emisión» pasa a «Confirmar registro» en la pantalla, ESP-0009 v07.00 y la guía v37.00; se conservan el literal 'Emitido', «Fecha de emisión» y los identificadores. La respuesta de la dueña a PEN-003 consta en DEC-132 |
+| HAL-073 | En «Nueva venta», el primer clic en un botón puede no hacer nada después de escribir en un campo; el segundo sí funciona. Se repite siempre así: agregar un medicamento, quitarlo con «Quitar producto», escribir otra cantidad y pulsar «Agregar producto». El foco se queda en «Cantidad» y no sale ningún aviso. Sin tocar la cantidad, el primer clic funciona. También pasó una vez con «Añadir» tras escribir en el buscador del catálogo, y la página se había desplazado unos píxeles. No depende del medicamento ni de sus restricciones. | Descartado | 21/12/2026 | #301: no es un defecto de la aplicación. La ventana flotante de Claude tapaba esa zona durante la prueba: el final del triple clic en «Cantidad» caía en ella, el campo se quedaba con el ratón capturado y gastaba el clic siguiente en soltarlo. Con esa ventana encima se perdió 2 de 2 veces. Sin nada encima y con la versión anterior al #301, a 1180x720, el primer clic funcionó siempre: 9 de 9 con «Agregar producto» (8 en un programa de medición con la pantalla real y 1 en la aplicación) y 5 de 5 con «Añadir» tras buscar. Leyni repitió las dos secuencias a mano en la aplicación, ya con el cambio del #301, y el primer clic funcionó. |
+| HAL-074 | En «Nueva venta», con un catálogo largo, la página baja sola 64 puntos tras el primer «Agregar producto» (el botón mide 34), y un segundo clic en el mismo sitio ya no lo toca. Ocurre a 1180x720 y a 1080x600. Causa: el botón se deshabilita mientras trabaja, WPF pasa el foco al `TabControl` y desplaza la página para mostrarlo. Cotizaciones y Reportes compartían la causa. Módulo VEN, tipo Usabilidad. | Corregido | 21/12/2026 | PR del #301: el `TabControl` común ya no recibe el foco. Lo recibe el contenedor de `MainWindow`, sin recuadro de foco en ninguna pantalla; tras deshabilitarse el botón no queda un foco visible hasta pulsar Tab. Al forzar que se deshabilite «Registrar» de Cotizaciones, la página se mueve 11 puntos, antes y después del cambio; con uso real no ocurrió y no se corrige |
 
 ## 6. Origen de los hallazgos de esta versión
 
@@ -184,4 +186,6 @@ HAL-066 lo registró el agente el 19/12/2026 al medir el menú con UI Automation
 
 HAL-067 a HAL-072 salen de las pruebas exploratorias del #115, el 20/12/2026. Leyni vio HAL-067, HAL-068 y HAL-072 al probar Ventas y Comprobantes. El agente (Auditor) los confirmó en el código y en la aplicación, y encontró HAL-069 a HAL-071 al recorrer Ventas, Reportes, Reabastecimiento y Cotizaciones. Usó la pantalla real sobre su propia base `DB_FARMASIL_AUDITOR_INTEGRACION`, recién creada con `recrear.ps1`, y la cuenta `admin_prueba`. Reportes cuadró con la base: tres ventas en el mes, seis unidades y S/ 15.00. No se registra como hallazgo. HAL-072 depende además del régimen tributario de la farmacia, que se pregunta a la dueña en PEN-003.
 
-HAL-073 lo encontró el agente el 21/12/2026 al comprobar el #294 con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Lo repitió tres veces, con Amoxicilina y con Paracetamol, y con pausas de un segundo entre los pasos. No se comparó con la versión anterior al #294.
+HAL-073 lo encontró el agente el 21/12/2026 al comprobar el #294 con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Lo repitió tres veces, con Amoxicilina y con Paracetamol, y con pausas de un segundo entre los pasos. No se comparó con la versión anterior al #294. El #301 encontró la causa en el entorno de la prueba y el hallazgo se descartó.
+
+HAL-074 lo registró el agente el 21/12/2026 al investigar HAL-073 en el #301. Lo midió en la aplicación sobre `DB_FARMASIL_INTEGRACION` y en un programa aparte que abre las pantallas reales con datos simulados. Leyni aprobó corregirlo en el mismo issue.
