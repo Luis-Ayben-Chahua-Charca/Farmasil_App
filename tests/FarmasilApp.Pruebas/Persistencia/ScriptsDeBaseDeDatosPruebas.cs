@@ -70,7 +70,7 @@ public partial class ScriptsDeBaseDeDatosPruebas
     }
 
     /// <summary>
-    /// Cada llamada a <c>sqlcmd</c> de un script de PowerShell: la línea que empieza con <c>sqlcmd</c>, con sangría o sin ella, y las siguientes
+    /// Cada llamada a <c>sqlcmd</c> de un script de PowerShell: la línea que empieza con <c>&amp; $Sqlcmd</c>, con sangría o sin ella, y las siguientes
     /// mientras la anterior termine con el carácter de continuación (el acento grave). Devuelve sus argumentos.
     /// </summary>
     private static List<string[]> LlamadasASqlcmd(string script)
@@ -80,7 +80,7 @@ public partial class ScriptsDeBaseDeDatosPruebas
 
         for (var i = 0; i < lineas.Length; i++)
         {
-            if (!lineas[i].StartsWith("sqlcmd", StringComparison.Ordinal))
+            if (!lineas[i].StartsWith("& $Sqlcmd", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -99,7 +99,7 @@ public partial class ScriptsDeBaseDeDatosPruebas
                 actual++;
             }
 
-            llamadas.Add(string.Join(' ', texto).Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).ToArray());
+            llamadas.Add(string.Join(' ', texto).Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(2).ToArray());
             i = actual;
         }
 
