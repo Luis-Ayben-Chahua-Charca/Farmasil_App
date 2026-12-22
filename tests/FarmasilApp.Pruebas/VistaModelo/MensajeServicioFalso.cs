@@ -15,6 +15,9 @@ internal sealed class MensajeServicioFalso : IMensajeServicio
 
     public List<(string Titulo, string Mensaje)> Exitos { get; } = new();
 
+    /// <summary>Los avisos con ícono de advertencia (DEC-129).</summary>
+    public List<(string Titulo, string Mensaje)> Advertencias { get; } = new();
+
     public List<(string Titulo, string Mensaje)> Errores { get; } = new();
 
     /// <summary>La acción de cada confirmación: el final del identificador del modal.</summary>
@@ -29,6 +32,8 @@ internal sealed class MensajeServicioFalso : IMensajeServicio
     }
 
     public void MostrarExito(string titulo, string mensaje) => Exitos.Add((titulo, mensaje));
+
+    public void MostrarAdvertencia(string titulo, string mensaje) => Advertencias.Add((titulo, mensaje));
 
     public void MostrarError(string titulo, string mensaje) => Errores.Add((titulo, mensaje));
 }

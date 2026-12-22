@@ -104,6 +104,7 @@ public class MetodosPagoViewModelPruebas
 
         Assert.Equal(("Tarjeta", "Inactivo"), repositorio.UltimoCrear);
         Assert.Equal(MensajesMetodosPago.MetodoRegistrado, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         Assert.Equal("Tarjeta", Assert.Single(vistaModelo.Metodos).NombreMetodo);
         Assert.Equal("Inactivo", vistaModelo.Metodos[0].Estado);
@@ -121,7 +122,7 @@ public class MetodosPagoViewModelPruebas
         await vistaModelo.CrearCommand.ExecuteAsync();
 
         Assert.Null(repositorio.UltimoCrear);
-        Assert.Equal(MensajesMetodosPago.NombreVacio, Assert.Single(mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesMetodosPago.NombreVacio, Assert.Single(mensajes.Advertencias).Mensaje);
         Assert.Empty(mensajes.Exitos);
     }
 
@@ -172,6 +173,7 @@ public class MetodosPagoViewModelPruebas
         Assert.Same(seleccionado, vistaModelo.MetodoSeleccionado);
         Assert.Single(vistaModelo.Metodos);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -201,6 +203,7 @@ public class MetodosPagoViewModelPruebas
         Assert.Equal(resultadoEsperado, repositorio.UltimoResultadoBaja);
         Assert.Equal(MensajesMetodosPago.ConfirmarBaja, Assert.Single(mensajes.Confirmaciones).Mensaje);
         Assert.Equal(MensajesMetodosPago.MetodoDadoDeBaja, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
         Assert.Equal(cantidadEsperada, vistaModelo.Metodos.Count);
         if (conReferencias)
@@ -316,6 +319,7 @@ public class MetodosPagoViewModelPruebas
         Assert.Null(repositorio.UltimoActualizar);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 

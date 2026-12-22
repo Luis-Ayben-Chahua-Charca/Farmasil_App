@@ -14,5 +14,15 @@ public interface IMensajeServicio
 
     void MostrarExito(string titulo, string mensaje);
 
+    /// <summary>
+    /// Muestra un aviso con ícono de advertencia (DEC-129): el mensaje de una <c>ReglaDeNegocioException</c> o cualquier
+    /// otro que la usuaria puede resolver o que no es un fallo del sistema.
+    /// </summary>
+    void MostrarAdvertencia(string titulo, string mensaje);
+
+    /// <summary>
+    /// Muestra un error con ícono de error: el mensaje genérico de una excepción no prevista o el de una
+    /// <c>AccesoDenegadoException</c> (DEC-072, DEC-129).
+    /// </summary>
     void MostrarError(string titulo, string mensaje);
 }

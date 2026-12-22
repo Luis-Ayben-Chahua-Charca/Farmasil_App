@@ -478,7 +478,7 @@ public sealed class ReportesViewModel : ViewModelBase
     {
         if (!_apertura.Abrir(ruta))
         {
-            _mensajes.MostrarError(MensajesReportes.Titulo, MensajesReportes.SinProgramaParaAbrir);
+            _mensajes.MostrarAdvertencia(MensajesReportes.Titulo, MensajesReportes.SinProgramaParaAbrir);
         }
     }
 
@@ -565,7 +565,7 @@ public sealed class ReportesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesReportes.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesReportes.Titulo, ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {

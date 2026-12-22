@@ -34,8 +34,8 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <para><b>Actualizar y eliminar (ESP-0003, ESP-0004, DEC-118).</b> Parten de la venta elegida en la segunda pestaña y son
 /// del Administrador. Actualizar la carga en la primera, en lugar de la venta en curso, que debe estar vacía: los mismos
 /// controles trabajan entonces sobre esa venta hasta guardar los cambios o descartarlos con <c>VEN-BTN-LIMPIAR-VENTA</c>.
-/// Lo que impide empezar o eliminar se informa con <see cref="IMensajeServicio.MostrarError"/>; lo que impide guardar, en
-/// <c>VEN-LBL-ADVERTENCIAS</c>, y los cambios se conservan.</para>
+/// Lo que impide empezar o eliminar se informa con <see cref="IMensajeServicio.MostrarAdvertencia"/> (DEC-129); lo que
+/// impide guardar, en <c>VEN-LBL-ADVERTENCIAS</c>, y los cambios se conservan.</para>
 /// </remarks>
 public sealed class VentaViewModel : ViewModelBase
 {
@@ -764,13 +764,24 @@ public sealed class VentaViewModel : ViewModelBase
     }
 
     private Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion) =>
-        EjecutarAsync(operacion, mensajeError, accion, mensaje => Advertencias = mensaje);
+        EjecutarAsync(
+            operacion, mensajeError, accion, mensaje => Advertencias = mensaje, mensaje => Advertencias = mensaje);
 
     // VEN-LBL-ADVERTENCIAS está en la otra pestaña: lo que falla sobre una venta registrada se muestra en un mensaje.
     private Task EjecutarSobreRegistradaAsync(string operacion, string mensajeError, Func<Task> accion) =>
-        EjecutarAsync(operacion, mensajeError, accion, mensaje => _mensajes.MostrarError(MensajesVentas.Titulo, mensaje));
+        EjecutarAsync(
+            operacion,
+            mensajeError,
+            accion,
+            mensaje => _mensajes.MostrarAdvertencia(MensajesVentas.Titulo, mensaje),
+            mensaje => _mensajes.MostrarError(MensajesVentas.Titulo, mensaje));
 
-    private static async Task EjecutarAsync(string operacion, string mensajeError, Func<Task> accion, Action<string> mostrar)
+    private static async Task EjecutarAsync(
+        string operacion,
+        string mensajeError,
+        Func<Task> accion,
+        Action<string> mostrarAdvertencia,
+        Action<string> mostrarError)
     {
         try
         {
@@ -778,17 +789,17 @@ public sealed class VentaViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            mostrar(ex.Message);
+            mostrarAdvertencia(ex.Message);
         }
         catch (AccesoDenegadoException ex)
         {
             Registrar(operacion, ex);
-            mostrar(MensajesVentas.AccesoDenegado);
+            mostrarError(MensajesVentas.AccesoDenegado);
         }
         catch (Exception ex)
         {
             Registrar(operacion, ex);
-            mostrar(mensajeError);
+            mostrarError(mensajeError);
         }
     }
 

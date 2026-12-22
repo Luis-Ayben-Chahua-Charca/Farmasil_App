@@ -237,6 +237,7 @@ public class RestriccionesViewModelPruebas
         Assert.Null(repositorio.UltimaActualizacion);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 
@@ -253,6 +254,24 @@ public class RestriccionesViewModelPruebas
 
         Assert.Equal(MensajesRES.AccesoDenegado, vistaModelo.Mensaje);
         Assert.Empty(vistaModelo.Restricciones);
+    }
+
+    /// <summary>HAL-071 (DEC-129): una regla de negocio se avisa como advertencia, no como error.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0029")]
+    [Trait("Tecnica", "T-001")]
+    public async Task CrearSinCondicionDelClienteSeMuestraComoAdvertencia()
+    {
+        var (vistaModelo, _, mensajes) = Crear();
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos[0];
+        vistaModelo.MotivoAdvertencia = "Consultar dosis";
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal((MensajesRES.Titulo, MensajesRES.CondicionVacia), Assert.Single(mensajes.Advertencias));
+        Assert.Empty(mensajes.Errores);
+        Assert.Empty(mensajes.Exitos);
     }
 
     private sealed class SesionSinRolConocido : ISesion

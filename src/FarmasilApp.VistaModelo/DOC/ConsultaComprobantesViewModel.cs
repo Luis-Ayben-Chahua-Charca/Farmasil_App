@@ -465,7 +465,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
     {
         if (excepcion is ReglaDeNegocioException)
         {
-            _mensajes.MostrarError(MensajesComprobantes.Titulo, excepcion.Message);
+            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, excepcion.Message);
             return;
         }
 
@@ -598,7 +598,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
         if (VentaSeleccionada is null)
         {
-            _mensajes.MostrarError(MensajesComprobantes.Titulo, "Seleccione una venta pendiente.");
+            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, "Seleccione una venta pendiente.");
             return;
         }
 
@@ -613,7 +613,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(MensajesComprobantes.Titulo, ex.Message);
+            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, ex.Message);
         }
     }
 

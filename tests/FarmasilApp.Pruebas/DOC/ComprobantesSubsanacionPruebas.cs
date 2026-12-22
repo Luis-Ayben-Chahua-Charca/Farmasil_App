@@ -96,6 +96,7 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.Equal(anular ? "B001-0005" : "B001-0099", comprobante.NumeroComprobante);
         Assert.Equal(anular ? MensajesComprobantes.AnulacionCorrecta : MensajesComprobantes.ActualizacionCorrecta,
             Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Empty(_mensajes.Advertencias);
         Assert.Empty(_mensajes.Errores);
         Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
     }

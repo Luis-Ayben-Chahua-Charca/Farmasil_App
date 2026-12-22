@@ -595,7 +595,7 @@ public sealed class InventarioViewModel : ViewModelBase
         }
         catch (ReglaDeNegocioException ex)
         {
-            _mensajes.MostrarError(
+            _mensajes.MostrarAdvertencia(
                 "Inventario",
                 ex.Message);
         }

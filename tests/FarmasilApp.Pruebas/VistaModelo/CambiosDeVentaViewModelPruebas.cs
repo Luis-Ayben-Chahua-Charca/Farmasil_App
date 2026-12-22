@@ -107,7 +107,7 @@ public class CambiosDeVentaViewModelPruebas
 
         Assert.False(vm.EditandoVenta);
         Assert.Equal(1, Assert.Single(vm.Lineas).Cantidad);
-        Assert.Equal(MensajesVentas.VentaEnCursoConLineas, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesVentas.VentaEnCursoConLineas, Assert.Single(_mensajes.Advertencias).Mensaje);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class CambiosDeVentaViewModelPruebas
 
         EnAlta(vm);
         Assert.Equal(1, vm.PestanaSeleccionada);
-        Assert.Equal(MensajesVentas.ComprobanteEmitido, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesVentas.ComprobanteEmitido, Assert.Single(_mensajes.Advertencias).Mensaje);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class CambiosDeVentaViewModelPruebas
         await vm.EliminarVentaCommand.ExecuteAsync();
 
         Assert.Empty(_mensajes.Confirmaciones);
-        Assert.Equal(MensajesVentas.ComprobanteAsociado, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesVentas.ComprobanteAsociado, Assert.Single(_mensajes.Advertencias).Mensaje);
         Assert.Single(_repositorio.Guardadas);
     }
 

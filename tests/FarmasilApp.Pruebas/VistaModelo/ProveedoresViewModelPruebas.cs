@@ -188,7 +188,7 @@ public class ProveedoresViewModelPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0037")]
     [Trait("Tecnica", "T-002")]
-    public async Task CrearConRucInvalidoMuestraError()
+    public async Task CrearConRucInvalidoMuestraUnAviso()
     {
         var repositorio = new RepositorioDeProveedoresFalso();
         var mensajes = new MensajeServicioFalso();
@@ -199,8 +199,8 @@ public class ProveedoresViewModelPruebas
 
         await vistaModelo.CrearCommand.ExecuteAsync();
 
-        Assert.Single(mensajes.Errores);
-        Assert.Equal(MensajesProveedores.RucInvalido, mensajes.Errores[0].Mensaje);
+        Assert.Single(mensajes.Advertencias);
+        Assert.Equal(MensajesProveedores.RucInvalido, mensajes.Advertencias[0].Mensaje);
         Assert.Null(repositorio.UltimoCreado);
     }
 
@@ -334,7 +334,7 @@ public class ProveedoresViewModelPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0040")]
     [Trait("Tecnica", "T-002")]
-    public async Task DarDeBajaConOrdenesPendientesMuestraError()
+    public async Task DarDeBajaConOrdenesPendientesMuestraUnAviso()
     {
         var repositorio = new RepositorioDeProveedoresFalso { OrdenesDevPendientes = true };
         repositorio.Resultados.Add(new ProveedorConsulta
@@ -352,8 +352,8 @@ public class ProveedoresViewModelPruebas
         vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores[0];
         await vistaModelo.EliminarCommand.ExecuteAsync();
 
-        Assert.Single(mensajes.Errores);
-        Assert.Equal(MensajesProveedores.OrdenesPendientes, mensajes.Errores[0].Mensaje);
+        Assert.Single(mensajes.Advertencias);
+        Assert.Equal(MensajesProveedores.OrdenesPendientes, mensajes.Advertencias[0].Mensaje);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Null(repositorio.UltimaBaja);
     }
@@ -551,6 +551,7 @@ public class ProveedoresViewModelPruebas
         Assert.Null(repositorio.UltimaActualizacion);
         Assert.Empty(mensajes.Confirmaciones);
         Assert.Empty(mensajes.Exitos);
+        Assert.Empty(mensajes.Advertencias);
         Assert.Empty(mensajes.Errores);
     }
 

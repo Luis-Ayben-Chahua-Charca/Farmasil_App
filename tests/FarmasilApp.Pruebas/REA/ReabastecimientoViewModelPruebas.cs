@@ -85,7 +85,7 @@ public sealed class ReabastecimientoViewModelPruebas
 
         await vistaModelo.CrearCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesReabastecimiento.YaFigura, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.Equal(MensajesReabastecimiento.YaFigura, Assert.Single(_mensajes.Advertencias).Mensaje);
         Assert.Empty(_mensajes.Exitos);
     }
 
