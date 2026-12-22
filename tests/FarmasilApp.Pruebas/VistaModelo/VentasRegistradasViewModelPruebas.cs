@@ -23,7 +23,7 @@ public class VentasRegistradasViewModelPruebas
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
-            repositorio, new LotesVentaFalso(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+            repositorio, new LotesVentaFalso(reloj), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj);
         var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso(), new SesionSimulada());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
@@ -59,7 +59,22 @@ public class VentasRegistradasViewModelPruebas
         Assert.Equal("VEN-2026-007", fila.Codigo);
         Assert.Equal("14/11/2026 09:00", fila.FechaHora);
         Assert.Equal("S/ 11.50", fila.MontoTotal);
+        Assert.Equal("tecnico_prueba", fila.VendidoPor);
         Assert.Equal(string.Format(MensajesVentas.VentasEncontradas, 1), vm.MensajeConsulta);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-131")]
+    public async Task SinElNombreDelUsuarioSeMuestraSuIdentificador()
+    {
+        var repositorio = new RepositorioVentasFalso();
+        repositorio.Guardar(7, Mediodia, (1, 2, 2.50m));
+        repositorio.Guardadas[0] = repositorio.Guardadas[0] with { IdUsuario = 9 };
+        var vm = await CrearAsync(repositorio);
+
+        await vm.LeerVentasCommand.ExecuteAsync();
+
+        Assert.Equal("Usuario 9", Assert.Single(vm.VentasRegistradas).VendidoPor);
     }
 
     [Fact]

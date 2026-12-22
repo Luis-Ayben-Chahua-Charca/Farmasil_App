@@ -1,6 +1,7 @@
 @startuml VL-04_MVC_Ventas
 ' Vista lógica FARMASIL_APP — Ejemplo Modelo-Vista-Controlador aplicado al módulo
-' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.00).
+' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.01).
+' v02.01 (21/12/2026, issue #294, DEC-131): confirmación de las restricciones bloqueantes y uso de IUsuarios.
 ' La VistaModelo cumple el rol de Controlador del patrón MVC.
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -68,8 +69,10 @@ package "Modelo" <<layer>> #FAFAFA {
       + remesasSugeridas(idProducto : int) : IList<RemesaVendibleDto>
       + metodosPagoActivos() : IList<MetodoPagoDto>
       + validarLinea(idLote : int, cantidad : int) : ResultadoLinea
+      + restriccionesPorConfirmar(idLote : int, cantidad : int) : IList<RestriccionDto>
       + crearVenta(lineas, idMetodoPago : int) : int
       + consultarVentas(filtro) : IList<Venta>
+      + vendedores(ventas : IList<Venta>) : IDictionary<int, string>
     }
     interface IVentaRepositorio {
       + agregar(v : Venta) : void
@@ -95,6 +98,11 @@ package "Modelo" <<layer>> #FAFAFA {
   package "MetodosPago (PAG)" {
     interface IPagos <<provista>> {
       + metodosActivos() : IList<MetodoPagoDto>
+    }
+  }
+  package "Usuarios (USR, transversal)" {
+    interface IUsuarios <<provista>> {
+      + nombresDeUsuario(ids : IList<int>) : IDictionary<int, string>
     }
   }
   package "Seguridad (transversal)" {
@@ -127,9 +135,10 @@ VentaViewModel ..> VentaServicio : invoca operaciones\ndel modelo
 
 IVentas <|.. VentaServicio
 VentaServicio ..> ILotes : FEFO y descuento
-VentaServicio ..> IRestricciones : Bloqueante / Informativa
+VentaServicio ..> IRestricciones : Bloqueante (se confirma)\n/ Informativa
 VentaServicio ..> IPagos : métodos activos
 VentaServicio ..> ISesion : autoría
+VentaServicio ..> IUsuarios : «Vendido por»
 VentaServicio ..> IVentaRepositorio
 VentaServicio ..> UnidadDeTrabajo : transacción única
 VentaServicio ..> Venta : crea
@@ -152,7 +161,7 @@ end note
 
 note bottom of VentaServicio
   Ventas solo usa las interfaces de los paquetes de los que depende
-  (PAG, RES, LOT). El precio y el nombre del medicamento llegan en
+  (PAG, RES, LOT) y las transversales ISesion e IUsuarios. El precio y el nombre del medicamento llegan en
   RemesaVendibleDto a través de ILotes (LOT → INV), sin dependencia
   directa Ventas → Inventario.
   ISesion entrega un SesionUsuario (IdUsuario, NombreUsuario, Rol), sin

@@ -1,5 +1,6 @@
 @startuml VP-08_RegistroRestriccion
-' Vista de procesos FARMASIL_APP — VP-08_RegistroRestriccion (v01.00).
+' Vista de procesos FARMASIL_APP — VP-08_RegistroRestriccion (v01.01).
+' v01.01 (21/12/2026, issue #294, DEC-131): efecto de una restricción 'Bloqueante' en la venta.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -70,7 +71,7 @@ endif
 stop
 
 legend right
-  Efecto en VP-01: una restricción 'Activo' de tipo 'Bloqueante' rechaza la línea de venta;
+  Efecto en VP-01: una restricción 'Activo' de tipo 'Bloqueante' exige confirmarla para agregar la línea;
   una 'Informativa' muestra la advertencia y permite agregarla.
   Trazabilidad: ESP-0029 · RNF-0006 (cond. 3) · VL-02: RestriccionVenta
   Tablas: TBL_RESTRICCIONES_VENTA, TBL_PRODUCTOS

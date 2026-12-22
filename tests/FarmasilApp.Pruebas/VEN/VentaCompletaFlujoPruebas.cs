@@ -34,7 +34,7 @@ public class VentaCompletaFlujoPruebas
         var repositorioVentas = new RepositorioVentasFalso();
         var repositorioComprobantes = new ComprobanteRepositorioFalso();
 
-        var servicioVentas = new VentaServicio(repositorioVentas, lotes, restricciones, pagos, sesion, reloj);
+        var servicioVentas = new VentaServicio(repositorioVentas, lotes, restricciones, pagos, new UsuariosSimulado(), sesion, reloj);
         var servicioDoc = new ComprobanteServicio(repositorioComprobantes, ventas, sesion);
 
         // 2. Act - Fase 1: Seleccionar remesa FEFO, método de pago y armar carrito

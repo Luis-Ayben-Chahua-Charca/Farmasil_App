@@ -1,5 +1,6 @@
 @startuml VP-01_Venta
-' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.00).
+' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.01).
+' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 ' Vista y Controlador (VistaModelo) comparten partición porque se ejecutan en el mismo hilo de UI de WPF.
 skinparam shadowing false
@@ -64,13 +65,19 @@ repeat
   |Modelo|
   :Validar la línea y consultar
   la restricción de venta;
-  if (¿La línea puede venderse?) then (no: cantidad inválida,\nremesa no disponible o\nrestricción bloqueante)
+  if (¿La línea puede venderse?) then (no: cantidad inválida o\nremesa no disponible)
     |Vista y Controlador (hilo de UI)|
     :Rechazar la línea con su motivo;
   else (sí)
     |Vista y Controlador (hilo de UI)|
-    :Agregar la línea, mostrar la advertencia
-    informativa si existe y recalcular el total;
+    :Si hay una restricción bloqueante, pedir
+    confirmarla (VEN-MDL-CONFIRMAR-RESTRICCION);
+    if (¿El usuario cancela?) then (sí)
+      :No agregar la línea;
+    else (no)
+      :Agregar la línea, mostrar la advertencia
+      informativa si existe y recalcular el total;
+    endif
   endif
 
   |Actor|
@@ -96,7 +103,9 @@ fork
   end note
 fork again
   |Modelo|
-  :Verificar el rol del usuario;
+  :Verificar el rol del usuario, que cada remesa
+  siga vendible y que no haya una restricción
+  bloqueante sin confirmar;
 
   |Persistencia|
   :Iniciar la transacción;

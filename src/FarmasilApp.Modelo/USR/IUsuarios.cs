@@ -1,7 +1,7 @@
 namespace FarmasilApp.Modelo.USR;
 
 /// <summary>
-/// Consulta transversal de Usuarios (DEC-059, DEC-123). La usa Reportes de Ventas para mostrar quién hizo cada venta.
+/// Consulta transversal de Usuarios (DEC-059, DEC-123). La usan Reportes de Ventas y Ventas para mostrar quién hizo cada venta (DEC-131).
 /// Firma formal: matriz de interfaces, sección 5 bis. Es de solo lectura.
 /// </summary>
 public interface IUsuarios

@@ -3,6 +3,7 @@ using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.Seguridad;
+using FarmasilApp.Modelo.USR;
 
 namespace FarmasilApp.Modelo.VEN;
 
@@ -20,6 +21,9 @@ namespace FarmasilApp.Modelo.VEN;
 /// <para><b>Cómo se informa un rechazo (DEC-072).</b> Toda línea rechazada lanza <see cref="ReglaDeNegocioException"/> con
 /// el texto de <see cref="MensajesVentas"/>; la pantalla lo muestra en <c>VEN-LBL-ADVERTENCIAS</c>. Una sesión sin rol de
 /// venta recibe <see cref="AccesoDenegadoException"/>.</para>
+/// <para><b>Restricciones 'Bloqueante' (DEC-131).</b> No impiden la venta: se confirman. La pantalla pide las que faltan
+/// con <see cref="RestriccionesPorConfirmar"/> y <see cref="AgregarLinea"/> recibe las confirmadas, que guarda el
+/// <see cref="CarritoVenta"/>. Al registrar y al actualizar se vuelven a leer y solo se rechaza una sin confirmar.</para>
 /// <para><b>Registro (VP-01).</b> <see cref="RegistrarVenta"/> vuelve a verificar la vendibilidad antes de abrir la
 /// transacción (DEC-108) y graba la cabecera, el detalle y el descuento de stock como una unidad (DEC-094).</para>
 /// <para><b>Consulta (ESP-0002).</b> <see cref="ConsultarVentas"/> lee con el repositorio propio de VEN, no con
@@ -36,6 +40,7 @@ public sealed class VentaServicio
     private readonly ILotes _lotes;
     private readonly IRestricciones _restricciones;
     private readonly IPagos _pagos;
+    private readonly IUsuarios _usuarios;
     private readonly ISesion _sesion;
     private readonly TimeProvider _reloj;
     private readonly LecturaVentas _lectura;
@@ -45,6 +50,7 @@ public sealed class VentaServicio
         ILotes lotes,
         IRestricciones restricciones,
         IPagos pagos,
+        IUsuarios usuarios,
         ISesion sesion,
         TimeProvider reloj)
     {
@@ -52,6 +58,7 @@ public sealed class VentaServicio
         _lotes = lotes ?? throw new ArgumentNullException(nameof(lotes));
         _restricciones = restricciones ?? throw new ArgumentNullException(nameof(restricciones));
         _pagos = pagos ?? throw new ArgumentNullException(nameof(pagos));
+        _usuarios = usuarios ?? throw new ArgumentNullException(nameof(usuarios));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
         _reloj = reloj ?? throw new ArgumentNullException(nameof(reloj));
         _lectura = new LecturaVentas(repositorio, lotes);
@@ -196,21 +203,66 @@ public sealed class VentaServicio
     }
 
     /// <summary>
+    /// ESP-0001, antes de agregar producto: valida la línea como <see cref="AgregarLinea"/> y devuelve las restricciones
+    /// 'Bloqueante' activas que hay que confirmar, o ninguna (DEC-131). No modifica el carrito.
+    /// </summary>
+    /// <param name="edicion">La venta que se actualiza, o <c>null</c> en el alta; ver <see cref="AgregarLinea"/>.</param>
+    /// <exception cref="ReglaDeNegocioException">La línea se rechaza, así que no hay nada que confirmar.</exception>
+    public IReadOnlyList<RestriccionDto> RestriccionesPorConfirmar(
+        CarritoVenta carrito,
+        RemesaVendibleDto? remesa,
+        int cantidad,
+        VentaEnEdicion? edicion = null) =>
+        ValidarLinea(carrito, remesa, cantidad, edicion).PorConfirmar;
+
+    /// <summary>
     /// ESP-0001, agregar producto. Valida en el orden de la especificación y agrega la línea al carrito, acumulando la
     /// cantidad si la remesa ya figura (DEC-036). Devuelve los avisos informativos de las restricciones, que no impiden la
     /// venta.
     /// </summary>
+    /// <param name="confirmadas">
+    /// Los <c>id_restriccion</c> 'Bloqueante' que el usuario confirmó para esta línea (DEC-131). El carrito los recuerda
+    /// hasta que la venta se guarde.
+    /// </param>
     /// <param name="edicion">
     /// La venta que se actualiza, o <c>null</c> en el alta. Lo que la venta ya tenía se puede volver a agregar sin exigir
-    /// que la remesa siga vendible; solo se valida lo que lo supera. Las restricciones bloqueantes se exigen si la
-    /// cantidad total del medicamento supera la que ya tenía (DEC-118).
+    /// que la remesa siga vendible; solo se valida lo que lo supera. Las restricciones 'Bloqueante' se confirman si la
+    /// cantidad total del medicamento supera la que ya tenía (DEC-118, DEC-131).
     /// </param>
-    /// <exception cref="ReglaDeNegocioException">La línea se rechaza; el mensaje es el de <see cref="MensajesVentas"/> o el de la restricción.</exception>
+    /// <exception cref="ReglaDeNegocioException">La línea se rechaza, también si falta confirmar una restricción
+    /// 'Bloqueante'; el mensaje es el de <see cref="MensajesVentas"/>.</exception>
     public IReadOnlyList<string> AgregarLinea(
         CarritoVenta carrito,
         RemesaVendibleDto? remesa,
         int cantidad,
-        VentaEnEdicion? edicion = null)
+        VentaEnEdicion? edicion = null,
+        IReadOnlyCollection<int>? confirmadas = null)
+    {
+        var (valida, activas, porConfirmar) = ValidarLinea(carrito, remesa, cantidad, edicion);
+
+        if (porConfirmar.Any(r => confirmadas?.Contains(r.IdRestriccion) != true))
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.RestriccionNueva(valida.NombreMedicamento));
+        }
+
+        carrito.Agregar(
+            edicion is null
+                ? valida
+                : Copiar(valida, edicion.PrecioDe(valida.IdProducto, valida.IdLote, valida.PrecioVenta), valida.StockActual),
+            cantidad);
+        carrito.Confirmar(porConfirmar.Select(r => r.IdRestriccion));
+
+        return activas
+            .Where(r => r.Tipo == TipoRestriccion.Informativa)
+            .Select(r => r.MotivoAdvertencia)
+            .ToArray();
+    }
+
+    private (RemesaVendibleDto Remesa, IReadOnlyList<RestriccionDto> Activas, IReadOnlyList<RestriccionDto> PorConfirmar) ValidarLinea(
+        CarritoVenta carrito,
+        RemesaVendibleDto? remesa,
+        int cantidad,
+        VentaEnEdicion? edicion)
     {
         ArgumentNullException.ThrowIfNull(carrito);
         ExigirAcceso();
@@ -245,34 +297,23 @@ public sealed class VentaServicio
         var activas = _restricciones.RestriccionesActivas(remesa.IdProducto);
         var totalProducto = cantidad
             + carrito.Lineas.Where(linea => linea.IdProducto == remesa.IdProducto).Sum(linea => linea.Cantidad);
-        if (edicion is null || totalProducto > edicion.CantidadDeProducto(remesa.IdProducto))
-        {
-            ExigirSinBloqueantes(activas);
-        }
+        var seConfirma = edicion is null || totalProducto > edicion.CantidadDeProducto(remesa.IdProducto);
 
-        carrito.Agregar(
-            edicion is null
-                ? remesa
-                : Copiar(remesa, edicion.PrecioDe(remesa.IdProducto, remesa.IdLote, remesa.PrecioVenta), remesa.StockActual),
-            cantidad);
-
-        return activas
-            .Where(r => r.Tipo == TipoRestriccion.Informativa)
-            .Select(r => r.MotivoAdvertencia)
-            .ToArray();
+        return (remesa, activas, seConfirma ? Bloqueantes(activas) : Array.Empty<RestriccionDto>());
     }
 
     /// <summary>
     /// ESP-0001, registrar la venta (VP-01). Valida el detalle y el método de pago, vuelve a verificar que cada remesa siga
-    /// vendible (DEC-108) y, en una sola transacción, graba la cabecera con el usuario de la sesión, las líneas y el
-    /// descuento de stock de cada remesa, en orden de <c>id_lote</c>. Devuelve el <c>id_venta</c> generado.
+    /// vendible (DEC-108) y que no haya una restricción 'Bloqueante' sin confirmar (DEC-131). En una sola transacción
+    /// graba la cabecera con el usuario de la sesión, las líneas y el descuento de stock de cada remesa, en orden de
+    /// <c>id_lote</c>. Devuelve el <c>id_venta</c> generado.
     /// </summary>
     /// <remarks>
     /// La fecha y hora es la del sistema al confirmar. Si algo falla, no se guarda nada y el carrito queda igual: vaciarlo
     /// después del registro es de la pantalla.
     /// </remarks>
-    /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o ya no está activo, o una
-    /// remesa ya no se puede vender en esa cantidad.</exception>
+    /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o ya no está activo, una
+    /// remesa ya no se puede vender en esa cantidad o falta confirmar una restricción 'Bloqueante'.</exception>
     public int RegistrarVenta(CarritoVenta carrito, MetodoPagoDto? metodoPago)
     {
         ArgumentNullException.ThrowIfNull(carrito);
@@ -296,6 +337,7 @@ public sealed class VentaServicio
 
         // DEC-108: fuera de la transacción, porque SugerirFefo abre su propia conexión y podría quedar bloqueada por ella.
         VerificarVendibilidad(lineas);
+        ExigirConfirmadas(carrito, lineas);
 
         var venta = new NuevaVenta
         {
@@ -339,8 +381,8 @@ public sealed class VentaServicio
     /// conserva su fecha y su usuario.
     /// </summary>
     /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o el nuevo no está activo,
-    /// una remesa ya no se puede vender en esa cantidad, una restricción lo impide, la venta tiene un comprobante emitido
-    /// o cambió desde que se cargó. No se guarda nada.</exception>
+    /// una remesa ya no se puede vender en esa cantidad, falta confirmar una restricción 'Bloqueante', la venta tiene un
+    /// comprobante emitido o cambió desde que se cargó. No se guarda nada.</exception>
     public void ActualizarVenta(VentaEnEdicion edicion, CarritoVenta carrito, MetodoPagoDto? metodoPago)
     {
         ArgumentNullException.ThrowIfNull(edicion);
@@ -365,13 +407,7 @@ public sealed class VentaServicio
         }
 
         VerificarVendibilidad(lineas, edicion);
-        foreach (var producto in lineas.GroupBy(linea => linea.IdProducto))
-        {
-            if (producto.Sum(linea => linea.Cantidad) > edicion.CantidadDeProducto(producto.Key))
-            {
-                ExigirSinBloqueantes(_restricciones.RestriccionesActivas(producto.Key));
-            }
-        }
+        ExigirConfirmadas(carrito, lineas, edicion);
 
         _repositorio.EjecutarTransaccion(unidad =>
         {
@@ -487,14 +523,22 @@ public sealed class VentaServicio
         }
     }
 
-    private static void ExigirSinBloqueantes(IEnumerable<RestriccionDto> activas)
+    // DEC-131: una 'Bloqueante' pudo activarse después de agregar la línea. Al actualizar solo cuenta el medicamento cuya
+    // cantidad total supera la de la venta original (DEC-118).
+    private void ExigirConfirmadas(CarritoVenta carrito, IEnumerable<LineaVenta> lineas, VentaEnEdicion? edicion = null)
     {
-        var bloqueantes = activas.Where(r => r.Tipo == TipoRestriccion.Bloqueante).ToArray();
-        if (bloqueantes.Length > 0)
+        foreach (var producto in lineas.GroupBy(linea => linea.IdProducto))
         {
-            throw new ReglaDeNegocioException(string.Join(Environment.NewLine, bloqueantes.Select(r => r.MotivoAdvertencia)));
+            if (producto.Sum(linea => linea.Cantidad) > (edicion?.CantidadDeProducto(producto.Key) ?? 0)
+                && Bloqueantes(_restricciones.RestriccionesActivas(producto.Key)).Any(r => !carrito.EstaConfirmada(r.IdRestriccion)))
+            {
+                throw new ReglaDeNegocioException(MensajesVentas.RestriccionSinConfirmar(producto.First().NombreMedicamento));
+            }
         }
     }
+
+    private static RestriccionDto[] Bloqueantes(IEnumerable<RestriccionDto> activas) =>
+        activas.Where(r => r.Tipo == TipoRestriccion.Bloqueante).ToArray();
 
     private void Descontar(LineaVenta linea, int cantidad)
     {
@@ -572,6 +616,17 @@ public sealed class VentaServicio
         }
 
         return _lectura.Consultar(new FiltroVentas { Desde = dia, Hasta = dia, IdProducto = idProducto });
+    }
+
+    /// <summary>
+    /// Nombre del usuario que registró cada venta, por <c>id_usuario</c>, para la columna «Vendido por» de
+    /// <c>VEN-TBL-REGISTRO-VENTAS</c> (DEC-131). Los da <see cref="IUsuarios"/>, la consulta transversal de DEC-123.
+    /// </summary>
+    public IReadOnlyDictionary<int, string> Vendedores(IReadOnlyCollection<VentaDto> ventas)
+    {
+        ArgumentNullException.ThrowIfNull(ventas);
+        ExigirAcceso();
+        return _usuarios.NombresDeUsuario(ventas.Select(venta => venta.IdUsuario).Distinct().ToArray());
     }
 
     // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.

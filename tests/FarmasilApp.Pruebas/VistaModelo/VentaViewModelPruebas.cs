@@ -29,6 +29,7 @@ public class VentaViewModelPruebas
             lotes ?? new LotesSimulado(reloj),
             new RestriccionesSimulado(),
             new PagosSimulado(),
+            new UsuariosSimulado(),
             new SesionSimulada(),
             reloj);
         var vistaModelo = new VentaViewModel(servicio, mensajes ?? new MensajeServicioFalso(), new SesionSimulada());
@@ -167,15 +168,44 @@ public class VentaViewModelPruebas
     }
 
     [Fact]
-    public async Task UnaRestriccionBloqueanteRechazaLaLineaYMuestraSuMotivo()
+    [Trait("Decision", "DEC-131")]
+    public async Task UnaBloqueanteSeConfirmaEnElDialogoAntesDeAgregarLaLinea()
     {
-        var vm = await CrearAsync();
+        var mensajes = new MensajeServicioFalso { RespuestaConfirmacion = false };
+        var vm = await CrearAsync(mensajes: mensajes);
         vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Amoxicilina"));
 
         await vm.AgregarProductoCommand.ExecuteAsync();
 
         Assert.Empty(vm.Lineas);
-        Assert.Equal("No completar la venta si el cliente presenta alergia.", vm.Advertencias);
+        var (modulo, titulo, mensaje) = Assert.Single(mensajes.Confirmaciones);
+        Assert.Equal(("VEN", "Restricción de venta", "RESTRICCION"), (modulo, titulo, mensajes.Acciones[0]));
+        Assert.Contains("Alergia a penicilinas: No completar la venta si el cliente presenta alergia.", mensaje);
+        Assert.EndsWith("Agregue el producto solo si el cliente no presenta esta condición.", mensaje);
+
+        mensajes.RespuestaConfirmacion = true;
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        Assert.Single(vm.Lineas);
+
+        // Se pide en cada «Agregar producto», aunque ya se haya confirmado en la misma venta.
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        Assert.Equal(3, mensajes.Confirmaciones.Count);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-131")]
+    public async Task UnaLineaInvalidaSeRechazaSinPreguntarPorLaRestriccion()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vm = await CrearAsync(mensajes: mensajes);
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Amoxicilina"));
+        vm.Cantidad = "100000";
+
+        await vm.AgregarProductoCommand.ExecuteAsync();
+
+        Assert.Empty(vm.Lineas);
+        Assert.Empty(mensajes.Confirmaciones);
+        Assert.NotEmpty(vm.Advertencias);
     }
 
     [Theory]
@@ -327,7 +357,7 @@ public class VentaViewModelPruebas
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
-            new RepositorioVentasFalso(), new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+            new RepositorioVentasFalso(), new LotesFalla(), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj);
         var vm = new VentaViewModel(servicio, new MensajeServicioFalso(), new SesionSimulada());
 
         await vm.InicializarCommand.ExecuteAsync();
@@ -341,7 +371,7 @@ public class VentaViewModelPruebas
     {
         var reloj = new RelojFijo(Hoy);
         var servicio = new VentaServicio(
-            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj);
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj);
 
         Assert.Throws<ArgumentNullException>(() => new VentaViewModel(null!, new MensajeServicioFalso(), new SesionSimulada()));
         Assert.Throws<ArgumentNullException>(() => new VentaViewModel(servicio, null!, new SesionSimulada()));

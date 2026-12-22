@@ -1,11 +1,12 @@
 @startuml AFD-04_VendibilidadRemesa
-' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-04 Vendibilidad de una remesa — v01.02 — 18/12/2026
+' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-04 Vendibilidad de una remesa — v01.03 — 21/12/2026
 ' Variante: cadena de filtros. Los filtros V1 a V4 forman el predicado de vendibilidad de DEC-033, que Lotes aplica
 ' en una sola consulta; V5 lo aplica Ventas con IRestricciones; V6 es la validación de la cantidad al agregar.
-' Fuentes: ESP-0001, ESP-0003, DEC-033, DEC-036, DEC-044, DEC-055, DEC-086, DEC-087, DEC-118.
+' Fuentes: ESP-0001, ESP-0003, DEC-033, DEC-036, DEC-044, DEC-055, DEC-086, DEC-087, DEC-118, DEC-131.
 ' Proceso de control equivalente: VP-01.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-033, DEC-036, DEC-044, DEC-086, DEC-087 (lectura H5).
 ' v01.02 (issue #111, DEC-118): al actualizar una venta, la cadena se aplica solo a lo que aumenta.
+' v01.03 (issue #294, DEC-131): V5 pide confirmar una restricción 'Bloqueante' en lugar de rechazar la remesa.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
@@ -45,7 +46,7 @@ package "Lotes: predicado de vendibilidad, una sola consulta" as LOT {
   component "V4 No vencida\nfecha_vencimiento > fecha de la venta" as V4
 }
 package "Ventas (ESP-0001)" as VEN {
-  component "V5 Restricciones activas\nrechaza si alguna es 'Bloqueante';\nreúne las 'Informativa'" as V5
+  component "V5 Restricciones activas\npide confirmar las 'Bloqueante';\nreúne las 'Informativa'" as V5
   component "V6 Cantidad\nentero > 0 y cantidad acumulada\n<= stock_actual de la remesa" as V6
 }
 rectangle "Sumidero: línea del detalle\nVEN-TBL-DETALLE-VENTA" as LINEA
@@ -58,16 +59,18 @@ V2 --> V3 : remesas disponibles
 V3 --> V4 : remesas con stock
 V4 --> V5 : remesas vendibles\n(ILotes: catálogo, FEFO y combo)
 RES --> V5 : restricciones del medicamento\n(IRestricciones)
-V5 --> V6 : remesa permitida
+V5 --> V6 : remesa sin bloqueantes\no confirmadas
 V5 --> ADV : restricciones informativas
 V6 --> LINEA : línea aceptada
 
 legend bottom
   El mismo predicado V1–V4 se aplica en cuatro puntos: proponer la remesa FEFO, llenar el combo, agregar la línea y confirmar la venta.
   Por eso Ventas no lee TBL_PRODUCTOS ni repite la regla: recibe de ILotes solo remesas vendibles.
-  Cada filtro que descarta la remesa da su propio mensaje (remesa vencida, medicamento descontinuado, restricción bloqueante, cantidad).
+  Cada filtro que descarta la remesa da su propio mensaje (remesa vencida, medicamento descontinuado, cantidad).
+  V5 no descarta por sí solo: quien vende confirma la restricción bloqueante o cancela la línea.
   Una remesa aparece una sola vez por venta; si se agrega de nuevo, se acumula la cantidad.
-  Al confirmar, se vuelve a pasar cada línea por V1–V4, porque entre armar el carrito y registrar pudo cambiar el estado.
+  Al confirmar, se vuelve a pasar cada línea por V1–V4, porque entre armar el carrito y registrar pudo cambiar el estado,
+  y se rechaza una restricción bloqueante activa que no se haya confirmado.
   Al actualizar una venta registrada (ESP-0003), la cadena se aplica solo a lo que supera sus cantidades originales:
   las remesas que ya estaban en la venta se ofrecen aunque hoy no sean vendibles.
 endlegend

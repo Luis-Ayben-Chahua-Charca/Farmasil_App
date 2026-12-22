@@ -21,7 +21,7 @@ public class ConsultaVentasPruebas
     private static VentaServicio CrearServicio(RepositorioVentasFalso repositorio, LotesVentaFalso lotes, ISesion? sesion = null)
     {
         return new VentaServicio(
-            repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), sesion ?? new SesionSimulada(), new RelojFijo(Hoy));
+            repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), sesion ?? new SesionSimulada(), new RelojFijo(Hoy));
     }
 
     /// <summary>Ventas del día anterior, del día (a la medianoche y un segundo antes de terminar) y del día siguiente.</summary>

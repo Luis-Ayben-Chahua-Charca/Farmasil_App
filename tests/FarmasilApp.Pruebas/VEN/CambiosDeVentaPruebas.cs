@@ -36,7 +36,8 @@ public class CambiosDeVentaPruebas
     }
 
     private VentaServicio Servicio(Rol rol = Rol.Administrador) => new(
-        _repositorio, _lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), new RelojFijo(Hoy));
+        _repositorio, _lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(),
+        new SesionSimulada(rol), new RelojFijo(Hoy));
 
     private (VentaServicio Servicio, VentaEnEdicion Edicion, CarritoVenta Carrito) Editar(int idVenta = IdVenta)
     {
@@ -263,18 +264,25 @@ public class CambiosDeVentaPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0003")]
-    public void LaRestriccionBloqueanteSoloImpideAumentarElMedicamento()
+    [Trait("Decision", "DEC-131")]
+    public void LaRestriccionBloqueanteSoloSeConfirmaAlAumentarElMedicamento()
     {
         var (servicio, edicion, carrito) = Editar();
         var remesa = Remesa(servicio, edicion, 3, 4);
         carrito.Quitar(4);
 
+        Assert.Empty(servicio.RestriccionesPorConfirmar(carrito, remesa, 1, edicion));
         servicio.AgregarLinea(carrito, remesa, 1, edicion);
 
+        Assert.Equal(2, Assert.Single(servicio.RestriccionesPorConfirmar(carrito, remesa, 1, edicion)).IdRestriccion);
         Assert.Equal(
-            "No completar la venta si el cliente presenta alergia.",
+            MensajesVentas.RestriccionNueva("Amoxicilina 500 mg"),
             Rechazo(() => servicio.AgregarLinea(carrito, remesa, 1, edicion)));
         Assert.Equal(1, carrito.CantidadDe(4));
+
+        servicio.AgregarLinea(carrito, remesa, 1, edicion, new[] { 2 });
+        servicio.ActualizarVenta(edicion, carrito, Efectivo);
+        Assert.Equal(2, Guardada().Lineas.Single(linea => linea.IdLote == 4).Cantidad);
     }
 
     // =============================
@@ -364,7 +372,8 @@ public class CambiosDeVentaPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0003")]
-    public void AlGuardarSeVuelveAExigirLaRestriccionBloqueante()
+    [Trait("Decision", "DEC-131")]
+    public void AlGuardarSeRechazaUnaBloqueanteSinConfirmar()
     {
         var (servicio, edicion, carrito) = Editar();
 
@@ -372,7 +381,7 @@ public class CambiosDeVentaPruebas
         carrito.Agregar(Remesa(servicio, edicion, 3, 4), 1);
 
         Assert.Equal(
-            "No completar la venta si el cliente presenta alergia.",
+            MensajesVentas.RestriccionSinConfirmar("Amoxicilina 500 mg"),
             Rechazo(() => servicio.ActualizarVenta(edicion, carrito, Efectivo)));
         Assert.Equal(0, _repositorio.Transacciones);
     }

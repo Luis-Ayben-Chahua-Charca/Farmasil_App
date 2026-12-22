@@ -55,14 +55,16 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel Grid.Row="1"
-                            Margin="24,20">
+                <!-- El motivo de una restricción no tiene límite de largo: si no cabe, se desplaza y los botones siguen a la vista. -->
+                <ScrollViewer Grid.Row="1"
+                              Padding="24,20"
+                              VerticalScrollBarVisibility="Auto">
                     <TextBlock AutomationProperties.AutomationId="{Binding AutomationIdMensaje}"
                                Text="{Binding Mensaje}"
                                FontSize="14"
                                LineHeight="21"
                                TextWrapping="Wrap"/>
-                </StackPanel>
+                </ScrollViewer>
 
                 <Border Grid.Row="2"
                         Style="{StaticResource EstiloModalPie}">

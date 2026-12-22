@@ -32,7 +32,7 @@ public class CambiosDeVentaViewModelPruebas
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new VentaServicio(
-            _repositorio, _lotes, new RestriccionesSimulado(), new PagosSimulado(), sesion, new RelojFijo(Hoy));
+            _repositorio, _lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), sesion, new RelojFijo(Hoy));
         var vm = new VentaViewModel(servicio, _mensajes, sesion);
         await vm.InicializarCommand.ExecuteAsync();
         vm.PestanaSeleccionada = 1;

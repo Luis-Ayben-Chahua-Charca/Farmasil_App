@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 25.00 |
-| Fecha | 20/12/2026 |
+| Versión | 26.00 |
+| Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 26.00.** Issue #294 (DEC-131, HAL-067): los casos de una restricción 'Bloqueante' en ESP-0001, ESP-0029 y ESP-0031 verifican su confirmación en lugar del rechazo. Se agregan los casos de la restricción activada después de agregar la línea, de la columna «Vendido por» y de la confirmación al actualizar. El número de casos pasa a 295.
 
 > **Versión 25.00.** Issue #255 (OBS-007, OBS-033): los casos de camino básico de ESP-0030 y ESP-0026 describen la búsqueda y los filtros que ya tiene la pantalla. No se añaden filas: siguen siendo 292 casos.
 
@@ -105,20 +107,22 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con tres remesas disponibles de vencimientos distintos, verificar que el sistema proponga la más próxima a vencer. | T-004 |
 |  |  | Registrar una venta con cuatro medicamentos y verificar que se creen cuatro filas de detalle con su id_lote y una sola cabecera. | T-006 |
 |  |  | Verificar que el stock de cada remesa quede descontado y que la que llegue a cero pase a 'Agotado'. | T-006 |
-|  |  | Intentar agregar un medicamento con restricción 'Bloqueante' activa y verificar que la línea se rechace con su motivo. | T-006 |
+|  |  | Agregar un medicamento con restricción 'Bloqueante' activa y verificar que el modal muestre la condición y el motivo; con «Cancelar» la línea no se agrega y al confirmar sí, y se pregunta de nuevo en cada «Agregar producto». Con una cantidad inválida, verificar que se rechace sin preguntar. | T-006 |
+|  |  | Activar una restricción 'Bloqueante' con el medicamento ya en la venta y verificar que el registro se rechace sin descontar stock; retirar la línea, agregarla confirmando y verificar que la venta se registre. | T-006 |
 |  |  | Intentar agregar una remesa bloqueada y verificar que se rechace, comprobando que las demás del mismo medicamento sigan ofreciéndose. | T-006 |
 |  |  | Interrumpir la transacción entre la cabecera y el detalle y verificar que no quede una venta sin líneas ni stock descontado. | T-012 |
 |  |  | Verificar que la venta registre el id_usuario de la sesión activa. | T-012 |
 |  |  | Presentar al cliente la pantalla de venta con varios productos y el monto total calculado. | T-005 |
 |  |  | Intentar vender una remesa vencida con estado 'Disponible' y verificar el rechazo con el mensaje de remesa vencida; comprobar que no se ofrezca en el combo ni se proponga por FEFO. | T-001 |
 |  |  | Intentar vender un medicamento 'Descontinuado' y verificar el rechazo con el mensaje de medicamento descontinuado. | T-001 |
-|  |  | Con un medicamento que tiene dos restricciones activas, una 'Informativa' y otra 'Bloqueante', verificar que se rechace la línea y se muestren los motivos; con dos 'Informativa', verificar que se muestren ambas y se acepte la línea. | T-006 |
+|  |  | Con un medicamento que tiene dos restricciones activas, una 'Informativa' y otra 'Bloqueante', verificar que se confirme solo la 'Bloqueante' y que después se muestre la 'Informativa'; con dos 'Informativa', verificar que se muestren ambas y se acepte la línea. | T-006 |
 |  |  | Agregar dos veces la misma remesa en una venta y verificar que se acumule en una sola línea y que la validación de stock use la cantidad acumulada. | T-006 |
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
 |  |  | Verificar que el filtro por medicamento se resuelva uniendo detalle y lotes, y devuelva las ventas correctas. | T-006 |
 |  |  | Seleccionar una venta y verificar que el detalle muestre el número de lote de cada línea; leerla mientras otra operación la edita o la elimina, y verificar que el total corresponda a las líneas y que ninguna de las dos operaciones se cancele. | T-006 |
 |  |  | Registrar una venta a las 23:50 y consultarla por su fecha, y verificar que aparezca (filtro por intervalo semiabierto). | T-001 |
+|  |  | Verificar que «Vendido por» muestre el usuario que registró cada venta, también si su cuenta está inactiva. | T-006 |
 | ESP-0003 | Actualización del registro de venta (Actualizar) | Camino básico: seleccionar venta sin comprobante, modificar líneas y método de pago, recalcular y confirmar. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante emitido, agregar línea y quitar línea. | T-003 |
 |  |  | Intentar actualizar una venta con comprobante 'Emitido', y otra cuyo comprobante se emite mientras se edita, y verificar que la operación se cancele sin cambiar la venta ni el stock. | T-006 |
@@ -127,6 +131,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Verificar que el monto_total resultante coincida con la suma del nuevo detalle. | T-004 |
 |  |  | Corregir una venta hasta dejar una remesa en cero y verificar que pase a 'Agotado'; quitar la línea de una remesa 'Agotado' no vencida y verificar que vuelva a 'Disponible' con su stock restituido. | T-006 |
 |  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; quitar y volver a agregar la línea de una remesa que ya no es vendible y verificar que se acepte hasta su cantidad original, no más, y que conserve su precio unitario aunque el precio de venta haya cambiado. | T-006 |
+|  |  | Aumentar un medicamento con restricción 'Bloqueante' activa y verificar que se pida confirmarla, y que no se pida si su cantidad total no supera la original; guardar con una sin confirmar y verificar que se rechace. | T-006 |
 | ESP-0004 | Eliminación del registro de venta (Eliminar) | Camino básico: seleccionar venta sin comprobante, confirmar y verificar la eliminación del detalle y de la cabecera. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante asociado, confirmación afirmativa y negativa. | T-003 |
 |  |  | Verificar que se restituya el stock de cada remesa antes de eliminar líneas y cabecera. | T-006 |
@@ -294,7 +299,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | --- | --- | --- | --- |
 | ESP-0029 | Registro de restricción de venta (Crear) | Camino básico: seleccionar medicamento, tipo, condición del cliente y motivo, y confirmar. | T-002 |
 |  |  | Partición sobre el tipo de restricción: 'Informativa', 'Bloqueante' y valor fuera de dominio. | T-001 |
-|  |  | Registrar una restricción 'Bloqueante' y verificar que la venta de ese medicamento quede impedida. | T-006 |
+|  |  | Registrar una restricción 'Bloqueante' y verificar que la venta de ese medicamento pida confirmarla. | T-006 |
 |  |  | Registrar una 'Informativa' y verificar que la venta muestre la advertencia pero permita continuar. | T-006 |
 |  |  | Verificar que la restricción aplique al medicamento completo y no a una remesa concreta. | T-006 |
 |  |  | Presentar al cliente la advertencia mostrada al intentar vender un medicamento restringido a una gestante. | T-005 |
@@ -302,7 +307,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Consultar un medicamento sin restricciones y verificar que el resultado vacío se maneje correctamente. | T-001 |
 |  |  | Verificar la legibilidad del motivo de advertencia en pantalla sin necesidad de desplazamiento. | T-016 |
 | ESP-0031 | Modificación de restricción de venta (Actualizar) | Camino básico: seleccionar restricción, modificar sus campos y confirmar. | T-002 |
-|  |  | Cambiar una restricción de 'Informativa' a 'Bloqueante' y verificar que la venta pase a impedirse en la siguiente operación. | T-006 |
+|  |  | Cambiar una restricción de 'Informativa' a 'Bloqueante' y verificar que la venta pase a pedir su confirmación en la siguiente operación. | T-006 |
 |  |  | Partición sobre el motivo de advertencia: vacío, breve y extenso cercano al límite del campo. | T-001 |
 | ESP-0032 | Desactivación de restricción de venta (Eliminar) | Camino básico: seleccionar restricción, confirmar y verificar el cambio a 'Inactivo'. | T-002 |
 |  |  | Verificar que la restricción desactivada deje de participar en la validación de la venta. | T-006 |

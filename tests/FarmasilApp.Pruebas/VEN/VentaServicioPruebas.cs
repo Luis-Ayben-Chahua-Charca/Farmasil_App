@@ -22,7 +22,7 @@ public class VentaServicioPruebas
     {
         var reloj = new RelojFijo(Hoy);
         return new VentaServicio(
-            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), reloj);
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(rol), reloj);
     }
 
     private static RemesaVendibleDto RemesaDe(int idLote, int idProducto, decimal precio = 2.50m) => new()
@@ -185,7 +185,59 @@ public class VentaServicioPruebas
     }
 
     [Fact]
-    public void UnaRestriccionBloqueanteRechazaLaLineaConSuMotivo()
+    [Trait("Decision", "DEC-131")]
+    public void UnaBloqueanteConfirmadaAgregaLaLineaYPermiteRegistrar()
+    {
+        var servicio = CrearServicio();
+        var carrito = new CarritoVenta();
+        var remesa = servicio.RemesasSugeridas(3).First();
+
+        var porConfirmar = servicio.RestriccionesPorConfirmar(carrito, remesa, 1);
+        Assert.Equal(2, Assert.Single(porConfirmar).IdRestriccion);
+        Assert.Empty(carrito.Lineas);
+
+        servicio.AgregarLinea(carrito, remesa, 1, null, new[] { 2 });
+
+        Assert.Single(carrito.Lineas);
+        Assert.True(servicio.RegistrarVenta(carrito, servicio.MetodosPagoActivos()[0]) > 0);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-131")]
+    public void AlRegistrarSeRechazaUnaBloqueanteSinConfirmarYElCarritoSeConserva()
+    {
+        var servicio = CrearServicio();
+        var carrito = new CarritoVenta();
+        // La línea está en el carrito sin confirmación, como si la restricción se hubiera activado después.
+        carrito.Agregar(servicio.RemesasSugeridas(3).First(), 1);
+
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(
+            () => servicio.RegistrarVenta(carrito, servicio.MetodosPagoActivos()[0]));
+
+        Assert.Equal(MensajesVentas.RestriccionSinConfirmar("Amoxicilina 500 mg"), excepcion.Message);
+        Assert.Single(carrito.Lineas);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-131")]
+    public void VaciarElCarritoOlvidaLasConfirmaciones()
+    {
+        var carrito = new CarritoVenta();
+        carrito.Confirmar(new[] { 2 });
+        Assert.True(carrito.EstaConfirmada(2));
+
+        carrito.Vaciar();
+        Assert.False(carrito.EstaConfirmada(2));
+
+        // Cargar otra venta para corregirla tampoco hereda lo confirmado.
+        carrito.Confirmar(new[] { 2 });
+        carrito.Cargar(Array.Empty<LineaVenta>());
+        Assert.False(carrito.EstaConfirmada(2));
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-131")]
+    public void UnaBloqueanteSinConfirmarNoAgregaLaLinea()
     {
         var servicio = CrearServicio();
         var carrito = new CarritoVenta();
@@ -193,7 +245,7 @@ public class VentaServicioPruebas
 
         var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.AgregarLinea(carrito, remesa, 1));
 
-        Assert.Equal("No completar la venta si el cliente presenta alergia.", excepcion.Message);
+        Assert.Equal(MensajesVentas.RestriccionNueva("Amoxicilina 500 mg"), excepcion.Message);
         Assert.Empty(carrito.Lineas);
     }
 
@@ -234,7 +286,7 @@ public class VentaServicioPruebas
 
         var reloj = new RelojFijo(Hoy);
         var sinSesion = new VentaServicio(
-            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SinSesionFalsa(), reloj);
+            new RepositorioVentasFalso(), new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SinSesionFalsa(), reloj);
         Assert.Throws<AccesoDenegadoException>(() => sinSesion.MedicamentosVendibles());
         Assert.Throws<AccesoDenegadoException>(() => sinSesion.MetodosPagoActivos());
     }
@@ -252,12 +304,13 @@ public class VentaServicioPruebas
         var lotes = new LotesSimulado(reloj);
         var repositorio = new RepositorioVentasFalso();
 
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(null!, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, null!, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, null!, new PagosSimulado(), new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), null!, new SesionSimulada(), reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), null!, reloj));
-        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(), null!));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(null!, lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, null!, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, null!, new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), null!, new UsuariosSimulado(), new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), null!, new SesionSimulada(), reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), null!, reloj));
+        Assert.Throws<ArgumentNullException>(() => new VentaServicio(repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(), null!));
     }
 
     // ---- Registro de la venta (ESP-0001, VP-01, DEC-108) ----
@@ -271,16 +324,18 @@ public class VentaServicioPruebas
         var repositorio = new RepositorioVentasFalso();
         var lotes = new LotesVentaFalso(reloj);
         var servicio = new VentaServicio(
-            repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new SesionSimulada(rol), reloj);
+            repositorio, lotes, new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SesionSimulada(rol), reloj);
         return (servicio, repositorio, lotes);
     }
 
-    // Remesa 1 (Paracetamol, PAR-001) y la remesa vendible de Amoxicilina, tal como las devuelve Lotes.
+    // Remesa 1 (Paracetamol, PAR-001) y la remesa vendible de Amoxicilina, tal como las devuelve Lotes, con la restricción
+    // 'Bloqueante' de la Amoxicilina ya confirmada.
     private static CarritoVenta CarritoConDosRemesas(LotesVentaFalso lotes)
     {
         var carrito = new CarritoVenta();
         carrito.Agregar(lotes.SugerirFefo(3).First(), 2);
         carrito.Agregar(lotes.SugerirFefo(1).First(), 3);
+        carrito.Confirmar(new[] { 2 });
         lotes.ProductosConsultados.Clear();
         return carrito;
     }
@@ -443,7 +498,7 @@ public class VentaServicioPruebas
         var reloj = new RelojFijo(Hoy);
         var repositorio = new RepositorioVentasFalso();
         var servicio = new VentaServicio(
-            repositorio, new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new SinSesionFalsa(), reloj);
+            repositorio, new LotesSimulado(reloj), new RestriccionesSimulado(), new PagosSimulado(), new UsuariosSimulado(), new SinSesionFalsa(), reloj);
 
         Assert.Throws<AccesoDenegadoException>(() => servicio.RegistrarVenta(new CarritoVenta(), Efectivo));
         Assert.Equal(0, repositorio.Transacciones);

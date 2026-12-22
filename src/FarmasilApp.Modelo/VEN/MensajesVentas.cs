@@ -1,3 +1,5 @@
+using FarmasilApp.Modelo.RES;
+
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
@@ -54,6 +56,31 @@ public static class MensajesVentas
     /// <summary>ESP-0001, remesa que dejó de ser vendible o sin stock suficiente al confirmar (DEC-108).</summary>
     public static string RemesaYaNoDisponible(string numeroLote) =>
         $"La remesa {numeroLote} ya no está disponible para la venta. Retire la línea";
+
+    /// <summary>ESP-0001, título de <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> (DEC-131).</summary>
+    public const string TituloRestriccion = "Restricción de venta";
+
+    /// <summary>ESP-0001, <c>VEN-TXT-MSJ</c> de <c>VEN-MDL-CONFIRMAR-RESTRICCION</c>: la condición y el motivo de cada
+    /// restricción 'Bloqueante' activa del medicamento (DEC-131).</summary>
+    public static string ConfirmarRestricciones(string medicamento, IEnumerable<RestriccionDto> restricciones)
+    {
+        ArgumentNullException.ThrowIfNull(restricciones);
+
+        return string.Join(
+            Environment.NewLine + Environment.NewLine,
+            restricciones
+                .Select(r => $"{r.CondicionCliente}: {r.MotivoAdvertencia}")
+                .Prepend(medicamento)
+                .Append("Agregue el producto solo si el cliente no presenta esta condición."));
+    }
+
+    /// <summary>ESP-0001, se activó otra restricción 'Bloqueante' mientras se confirmaba la línea (DEC-131).</summary>
+    public static string RestriccionNueva(string medicamento) =>
+        $"{medicamento} tiene una restricción de venta sin confirmar. Presione de nuevo «Agregar producto»";
+
+    /// <summary>ESP-0001 y ESP-0003, restricción 'Bloqueante' no confirmada al guardar la venta (DEC-131).</summary>
+    public static string RestriccionSinConfirmar(string medicamento) =>
+        $"{medicamento} tiene una restricción de venta sin confirmar. Retire la línea y agréguela de nuevo para confirmarla";
 
     /// <summary>Error técnico al cargar el catálogo o las remesas. Texto no fijado por la ESP.</summary>
     public const string ErrorCarga = "No se pudo cargar la información de venta. Inténtelo nuevamente.";
