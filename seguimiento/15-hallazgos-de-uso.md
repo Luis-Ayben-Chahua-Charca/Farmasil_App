@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 29.00 |
+| Versión | 30.00 |
 | Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -39,6 +39,7 @@
 | 27.00 | 21/12/2026 | Issue #294: al comprobarlo en la aplicación se registra HAL-073, el primer clic que se pierde en «Nueva venta» después de escribir en un campo. |
 | 28.00 | 21/12/2026 | Issue #295: se cierra como Corregido HAL-071. Los avisos de regla de negocio salen con el ícono de advertencia (DEC-129). Eran trece VistaModelo, no nueve. |
 | 29.00 | 21/12/2026 | Issue #301: HAL-073 se cierra como Descartado; el clic perdido venía del entorno de prueba, no de la aplicación. Al investigarlo se registra HAL-074, el salto de la página al pulsar un botón, y se cierra como Corregido. |
+| 30.00 | 21/12/2026 | Issue #139, cierre de S4: HAL-070 pasa a *En análisis*; espera la respuesta de la dueña (pregunta C5.2 de la entrevista). Es el único hallazgo abierto. |
 
 ## 1. Para qué existe
 
@@ -82,7 +83,7 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | Nuevo | 20/12/2026 | RNF-0010, ESP-0045 | — |
+| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | En análisis | 20/12/2026 | RNF-0010, ESP-0045, `docs/pruebas/entrevista-duena.md` (C5.2) | — |
 
 ## 5. Hallazgos cerrados
 

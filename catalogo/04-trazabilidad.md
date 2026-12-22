@@ -184,7 +184,7 @@
 > Desde el 13/10/2026, los huecos abiertos se siguen como cuestiones `PEN-NNN` en `seguimiento/11-registro-pendientes.md`.
 
 1. ~~**Faltan pruebas y las existentes están desactualizadas.**~~ **Resuelto el 05/09/2026.** `09-pruebas-software.md` v03.00 cubre las 44 especificaciones con 223 pruebas, más las seis condiciones de RNF-0006 y los nueve requisitos no funcionales.
-2. **Faltan los datos de prueba.** El documento define qué se prueba, no con qué juego de datos de carga inicial.
+2. ~~**Faltan los datos de prueba.**~~ **Resuelto el 21/12/2026** (PEN-009). La carga inicial está en `database/002_datos_prueba.sql`.
 3. **Mockups pendientes de aprobación.** Los mockups de los 13 módulos y la plantilla `ART-MKP-CONFIRM-0001` están publicados en `diseno/Mockups/`, con una pantalla por módulo (DEC-042). La aprobación de la dueña sigue abierta en PEN-006.
 4. **`TBL_ALERTAS_VENCIMIENTO` sin CRUD**, según la sección 4.
 5. **Catálogo de fuentes inexistente.** FUE-0001 a FUE-0005 se citan en 26 artefactos sin que ningún documento los defina. Siete ilaciones citan la Entrevista 1 y cuatro la consulta posterior al cliente, ambas sin código.
@@ -194,9 +194,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 06.00
-**Fecha:** 20/12/2026
+**Versión:** 07.00
+**Fecha:** 21/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 07.00** (issue #139; PEN-009): el hueco 2, los datos de prueba, queda resuelto. La matriz no cambia.
 
 **Cambios de la versión 06.00** (issue #255; OBS-050, DEC-054): cada fila de la matriz extendida toma el estado de su especificación. Pasan a Concluido 24 filas, ESP-0001 entre ellas; siguen Pendientes ESP-0009, ESP-0021 y ESP-0050. La verificación «Estado coincidente entre ilación y especificación» se comprobó con `02-ilaciones.md` y `03-especificaciones.md`: coinciden las 52.
 

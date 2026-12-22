@@ -2,8 +2,8 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 36.00 |
-| Fecha | 20/12/2026 |
+| Versión | 37.00 |
+| Fecha | 21/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -46,6 +46,7 @@
 | 34.00 | 19/12/2026 | Issue #257: OBS-002, OBS-017, OBS-020, OBS-026, OBS-031 y OBS-042 se cierran como Corregido. |
 | 35.00 | 20/12/2026 | Issue #255: OBS-007, OBS-016, OBS-033 y OBS-050 se cierran como Corregido; OBS-006, OBS-008 y OBS-032 como Descartado. |
 | 36.00 | 20/12/2026 | Issue #256: OBS-028, OBS-029, OBS-043, OBS-044, OBS-045 y OBS-048 se cierran como Corregido. |
+| 37.00 | 21/12/2026 | Issue #139, cierre de S4: OBS-039 y OBS-061 pasan a *En issue* con el #120. El #117 cerró sin corregir OBS-039. OBS-057 y OBS-062 siguen abiertas sin issue, porque no dañan datos y casi no ocurren; se revisan al cerrar S5. |
 
 ## 1. Para qué existe
 
@@ -89,9 +90,9 @@ No sustituye a otros documentos:
 
 | Código | Observación | Módulo | Tipo | Gravedad | Estado | PR de origen | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBS-039 | Las filas de ESP-0050 del plan 09 no mencionan la búsqueda `COT-SRH-PRODUCTO`, el selector por fila `COT-CMB-PROVEEDOR-SELECCIONADO` ni la cantidad sugerida que entrega REA. Igual que OBS-033 en DEV. | COT | Documento | Baja | En issue | #208 | ESP-0050, DEC-091 | #117 |
+| OBS-039 | Las filas de ESP-0050 del plan 09 no mencionan la búsqueda `COT-SRH-PRODUCTO`, el selector por fila `COT-CMB-PROVEEDOR-SELECCIONADO` ni la cantidad sugerida que entrega REA. Igual que OBS-033 en DEV. | COT | Documento | Baja | En issue | #208 | ESP-0050, DEC-091 | #120 |
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
-| OBS-061 | Si dos puestos registran a la vez el mismo número de lote del mismo medicamento, la base rechaza el segundo, pero se muestra un error genérico en lugar de `MensajesLotes.NumeroLoteDuplicado`. `LotesServicio` lo comprueba antes de guardar y `LotesRepositorio` no traduce los errores 2601 y 2627, como sí hacen USR, PRV, PAG y DOC. Visto en el código, no reproducido. No daña datos. | LOT | Defecto latente | Baja | Nuevo | #264 | ESP-0041, ESP-0043 |  |
+| OBS-061 | Si dos puestos registran a la vez el mismo número de lote del mismo medicamento, la base rechaza el segundo, pero se muestra un error genérico en lugar de `MensajesLotes.NumeroLoteDuplicado`. `LotesServicio` lo comprueba antes de guardar y `LotesRepositorio` no traduce los errores 2601 y 2627, como sí hacen USR, PRV, PAG y DOC. Visto en el código, no reproducido. No daña datos. | LOT | Defecto latente | Baja | En issue | #264 | ESP-0041, ESP-0043 | #120 |
 | OBS-062 | Dos bajas a la vez de remesas distintas, las dos con alertas y sin ninguna otra en medio, pueden interbloquearse (1205). Al dejar sus retiros sin remesa (`ON DELETE SET NULL`), cada baja reserva en `IX_TBL_PRODUCTOS_RETIRADOS_Lote` sus filas y la clave siguiente, e inserta el valor nulo al principio del índice. Solo ocurrió forzándolo, con una baja detenida en la fila de su retiro, y no siempre; en 600 cruces sin forzar no apareció. La operación cancelada se revierte: la remesa quedó con su stock y su estado. No necesita issue mientras no se vea sin forzar. | LOT, ALV | Defecto latente | Baja | Nuevo | #285 | ESP-0044, DEC-125, OBS-060 |  |
 
 ## 5. Observaciones cerradas
