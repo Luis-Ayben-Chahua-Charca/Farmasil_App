@@ -247,5 +247,7 @@ public class RegistroDependenciasPruebas
     private sealed class PagosDeOtroModulo : IPagos
     {
         public IReadOnlyList<MetodoPagoDto> MetodosActivos() => Array.Empty<MetodoPagoDto>();
+
+        public IReadOnlyDictionary<int, string> NombresDeMetodos(IReadOnlyCollection<int> ids) => new Dictionary<int, string>();
     }
 }

@@ -128,5 +128,6 @@ public sealed class VentaDePuntaAPuntaBaseDatosPruebas
         Assert.Equal((3, Disponible), Remesa(lote));
         var venta = Assert.Single(puesto.Ventas.ConsultarVentas(Hoy, surtido.IdProducto), v => v.IdVenta == idVenta);
         Assert.Equal("admin_prueba", puesto.Ventas.Vendedores(new[] { venta })[venta.IdUsuario]);
+        Assert.Equal("Efectivo", puesto.Ventas.NombresDeMetodosPago(new[] { venta })[venta.IdMetodoPago]);
     }
 }

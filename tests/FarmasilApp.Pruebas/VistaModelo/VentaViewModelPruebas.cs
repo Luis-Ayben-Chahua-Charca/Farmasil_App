@@ -187,9 +187,39 @@ public class VentaViewModelPruebas
         await vm.AgregarProductoCommand.ExecuteAsync();
         Assert.Single(vm.Lineas);
 
-        // Se pide en cada «Agregar producto», aunque ya se haya confirmado en la misma venta.
+        // Lo cancelado se vuelve a pedir; lo confirmado, no (DEC-140).
         await vm.AgregarProductoCommand.ExecuteAsync();
-        Assert.Equal(3, mensajes.Confirmaciones.Count);
+        Assert.Equal(2, Assert.Single(vm.Lineas).Cantidad);
+        Assert.Equal(2, mensajes.Confirmaciones.Count);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-140")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EnLaVentaSiguienteLaBloqueanteSeVuelveAConfirmar(bool registrar)
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vm = await CrearAsync(mensajes: mensajes);
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Amoxicilina"));
+        await vm.AgregarProductoCommand.ExecuteAsync();
+
+        // La venta termina al registrarla o al quitar su última línea.
+        if (registrar)
+        {
+            await vm.CrearVentaCommand.ExecuteAsync();
+        }
+        else
+        {
+            vm.LineaSeleccionada = vm.Lineas.Single();
+            vm.QuitarProductoCommand.Execute(null);
+        }
+
+        Assert.Empty(vm.Lineas);
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Amoxicilina"));
+        await vm.AgregarProductoCommand.ExecuteAsync();
+
+        Assert.Equal(2, mensajes.Confirmaciones.Count);
     }
 
     [Fact]
@@ -271,6 +301,31 @@ public class VentaViewModelPruebas
         Assert.Empty(vm.Lineas);
         Assert.Equal(0m, vm.MontoTotal);
         Assert.Null(vm.LineaSeleccionada);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-140")]
+    public async Task QuitarUnaUnidadRestaUnoYSeDeshabilitaCuandoQuedaUna()
+    {
+        var vm = await CrearAsync();
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        vm.Cantidad = "3";
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        Assert.False(vm.ReducirCantidadCommand.CanExecute(null));
+
+        vm.LineaSeleccionada = vm.Lineas.Single();
+        vm.ReducirCantidadCommand.Execute(null);
+        Assert.Equal(2, Assert.Single(vm.Lineas).Cantidad);
+        Assert.Equal(5.00m, vm.MontoTotal);
+
+        // La línea sigue elegida: se puede volver a pulsar.
+        Assert.Same(vm.Lineas.Single(), vm.LineaSeleccionada);
+        Assert.True(vm.ReducirCantidadCommand.CanExecute(null));
+        vm.ReducirCantidadCommand.Execute(null);
+
+        Assert.Equal(1, Assert.Single(vm.Lineas).Cantidad);
+        Assert.False(vm.ReducirCantidadCommand.CanExecute(null));
+        Assert.True(vm.QuitarProductoCommand.CanExecute(null));
     }
 
     [Fact]

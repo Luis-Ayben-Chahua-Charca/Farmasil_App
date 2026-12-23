@@ -60,6 +60,7 @@ public class VentasRegistradasViewModelPruebas
         Assert.Equal("14/11/2026 09:00", fila.FechaHora);
         Assert.Equal("S/ 11.50", fila.MontoTotal);
         Assert.Equal("tecnico_prueba", fila.VendidoPor);
+        Assert.Equal("Efectivo", fila.MetodoPago);
         Assert.Equal(string.Format(MensajesVentas.VentasEncontradas, 1), vm.MensajeConsulta);
     }
 
@@ -75,6 +76,22 @@ public class VentasRegistradasViewModelPruebas
         await vm.LeerVentasCommand.ExecuteAsync();
 
         Assert.Equal("Usuario 9", Assert.Single(vm.VentasRegistradas).VendidoPor);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-140")]
+    [InlineData(3, "Plin")]
+    [InlineData(9, "Método 9")]
+    public async Task ElMetodoDePagoSeMuestraAunqueEsteInactivo(int idMetodoPago, string esperado)
+    {
+        var repositorio = new RepositorioVentasFalso();
+        repositorio.Guardar(7, Mediodia, (1, 2, 2.50m));
+        repositorio.Guardadas[0] = repositorio.Guardadas[0] with { IdMetodoPago = idMetodoPago };
+        var vm = await CrearAsync(repositorio);
+
+        await vm.LeerVentasCommand.ExecuteAsync();
+
+        Assert.Equal(esperado, Assert.Single(vm.VentasRegistradas).MetodoPago);
     }
 
     [Fact]

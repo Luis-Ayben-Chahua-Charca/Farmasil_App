@@ -106,15 +106,47 @@ public class CarritoVentaPruebas
     }
 
     [Fact]
-    public void CorregirUnaCantidadSeHaceQuitandoYVolviendoAAgregar()
+    [Trait("Decision", "DEC-140")]
+    public void QuitarUnidadRestaUnoYConservaElPrecioYElLugarDeLaLinea()
     {
         var carrito = new CarritoVenta();
-        carrito.Agregar(Remesa(1, 2.50m), 5);
+        carrito.Agregar(Remesa(1, 2.50m), 3);
+        carrito.Agregar(Remesa(2, 4.00m, idProducto: 2), 1);
+
+        Assert.True(carrito.QuitarUnidad(1));
+
+        Assert.Equal(new[] { (1, 2, 2.50m), (2, 1, 4.00m) }, carrito.Lineas.Select(l => (l.IdLote, l.Cantidad, l.PrecioUnitario)));
+        Assert.Equal(9.00m, carrito.MontoTotal);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-140")]
+    [InlineData(1)]
+    [InlineData(99)]
+    public void QuitarUnidadNoRetiraLaUltimaNiCambiaNadaSiLaRemesaNoFigura(int idLote)
+    {
+        var carrito = new CarritoVenta();
+        carrito.Agregar(Remesa(1, 2.50m), 1);
+
+        Assert.False(carrito.QuitarUnidad(idLote));
+
+        Assert.Equal(1, Assert.Single(carrito.Lineas).Cantidad);
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-140")]
+    public void LasConfirmacionesSeOlvidanAlQuitarLaUltimaLineaYNoAntes()
+    {
+        var carrito = new CarritoVenta();
+        carrito.Agregar(Remesa(1, 2.50m), 1);
+        carrito.Agregar(Remesa(2, 4.00m, idProducto: 2), 1);
+        carrito.Confirmar(new[] { 2 });
 
         carrito.Quitar(1);
-        carrito.Agregar(Remesa(1, 2.50m), 2);
+        Assert.True(carrito.EstaConfirmada(2));
 
-        Assert.Equal(2, Assert.Single(carrito.Lineas).Cantidad);
+        carrito.Quitar(2);
+        Assert.False(carrito.EstaConfirmada(2));
     }
 
     [Fact]
