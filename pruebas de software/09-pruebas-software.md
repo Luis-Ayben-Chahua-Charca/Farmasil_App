@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 30.00 |
+| Versión | 31.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 31.00.** Issue #311 (DEC-142): en ESP-0050 se agregan los casos del PDF, de «Todos» y del ancho de la matriz. El número de casos pasa a 308.
 
 > **Versión 30.00.** Issue #312 (DEC-143): se agregan los casos de las líneas por usuario del gráfico y del PDF (ESP-0021) y el de la regeneración solo con el total (ESP-0023). El número de casos pasa a 304.
 
@@ -441,6 +443,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con la ficha a medio escribir, o en edición, buscar y verificar que se conserve lo escrito. | T-002 |
 |  |  | Con un proveedor dado de baja, verificar que sus cotizaciones no se comparen, no cuenten como mejor precio ni se puedan elegir o exportar, que un medicamento cotizado solo por él no salga en la comparativa y que, al reactivarlo, vuelvan. | T-004 |
 |  |  | Con un proveedor dado de baja, verificar que el historial conserve sus cotizaciones con su nombre. | T-006 |
+|  |  | Exportar en PDF y en CSV y verificar que los dos lleven los mismos medicamentos, cantidades, precios y proveedor elegido. | T-006 |
+|  |  | Con «Todos», verificar que el PDF agrupe por proveedor y avise que es de uso interno, y que el CSV lleve Proveedor como primera columna. | T-006 |
+|  |  | Al abrir no hay proveedor elegido en «Archivo para» y exportar se rechaza. | T-001 |
+|  |  | Con dos proveedores y con muchos, verificar que la matriz llene el ancho y que se desplace cuando no quepa. | T-002 |
 | ESP-0051 | Actualización de cotización (Actualizar) | Camino básico: seleccionar cotización, corregir precio, fecha o promoción, y confirmar. | T-002 |
 |  |  | Verificar que el medicamento y el proveedor se muestren en solo lectura. | T-004 |
 | ESP-0052 | Eliminación de cotización (Eliminar) | Camino básico: seleccionar cotización, confirmar y verificar la eliminación; cancelar y verificar que no haya cambios. | T-002 |
