@@ -7,6 +7,13 @@ using FarmasilApp.Modelo.Seguridad;
 
 namespace FarmasilApp.Modelo.COT;
 
+/// <summary>Formato del pedido a proveedores (DEC-142).</summary>
+public enum FormatoPedido
+{
+    Csv,
+    Pdf,
+}
+
 /// <summary>
 /// Cotizaciones y comparación de precios de proveedores (ESP-0049 a ESP-0052). Solo las usa el Administrador (matriz
 /// de permisos, módulo 13).
@@ -17,6 +24,9 @@ namespace FarmasilApp.Modelo.COT;
 /// </remarks>
 public sealed class CotizacionesServicio
 {
+    /// <summary>«Todos» en <c>COT-CMB-PROVEEDOR-EXPORTAR</c>; sin elegir es otro caso y se rechaza (DEC-142).</summary>
+    public const int TodosLosProveedores = -1;
+
     private const decimal PrecioMaximo = 99_999_999.99m;
 
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-ES");
@@ -27,6 +37,7 @@ public sealed class CotizacionesServicio
     private readonly IProveedores _proveedores;
     private readonly IReabastecimiento _reabastecimiento;
     private readonly IArchivoCotizaciones _archivo;
+    private readonly IEscritorPedido _escritor;
     private readonly ISesion _sesion;
     private readonly TimeProvider _reloj;
 
@@ -36,6 +47,7 @@ public sealed class CotizacionesServicio
         IProveedores proveedores,
         IReabastecimiento reabastecimiento,
         IArchivoCotizaciones archivo,
+        IEscritorPedido escritor,
         ISesion sesion,
         TimeProvider reloj)
     {
@@ -44,6 +56,7 @@ public sealed class CotizacionesServicio
         _proveedores = proveedores ?? throw new ArgumentNullException(nameof(proveedores));
         _reabastecimiento = reabastecimiento ?? throw new ArgumentNullException(nameof(reabastecimiento));
         _archivo = archivo ?? throw new ArgumentNullException(nameof(archivo));
+        _escritor = escritor ?? throw new ArgumentNullException(nameof(escritor));
         _sesion = sesion ?? throw new ArgumentNullException(nameof(sesion));
         _reloj = reloj ?? throw new ArgumentNullException(nameof(reloj));
     }
@@ -164,16 +177,67 @@ public sealed class CotizacionesServicio
     }
 
     /// <summary>
-    /// ESP-0050: el CSV de un proveedor, con los medicamentos de la lista de reabastecimiento para los que se le eligió,
-    /// al precio vigente. No registra nada en la base.
+    /// ESP-0050: el pedido en CSV o PDF, con los medicamentos de la lista de reabastecimiento para los que se eligió
+    /// proveedor, al precio vigente (DEC-142). No registra nada en la base.
     /// </summary>
-    /// <param name="idProveedor">El de <c>COT-CMB-PROVEEDOR-EXPORTAR</c>.</param>
+    /// <param name="idProveedor">El de <c>COT-CMB-PROVEEDOR-EXPORTAR</c>, o <see cref="TodosLosProveedores"/>.</param>
     /// <param name="elegidos">Proveedor elegido en la comparativa para cada medicamento.</param>
     /// <returns>La ruta del archivo.</returns>
-    public string Exportar(int? idProveedor, IReadOnlyDictionary<int, int> elegidos)
+    public string Exportar(
+        int? idProveedor, IReadOnlyDictionary<int, int> elegidos, FormatoPedido formato = FormatoPedido.Csv)
     {
         _sesion.ExigirRol(Rol.Administrador);
         ArgumentNullException.ThrowIfNull(elegidos);
+
+        var todos = idProveedor == TodosLosProveedores;
+        var proveedores = ProveedoresDelPedido(idProveedor);
+        var precios = Vigentes(_repositorio.Consultar())
+            .ToDictionary(c => (c.IdProducto, c.IdProveedor), c => c.Precio);
+        var nombres = _inventario.Medicamentos().ToDictionary(m => m.IdProducto, m => m.Nombre);
+
+        var items = new List<ItemExportado>();
+        foreach (var item in _reabastecimiento.ListaReabastecimiento())
+        {
+            var elegido = elegidos.GetValueOrDefault(item.IdProducto);
+            if (proveedores.TryGetValue(elegido, out var proveedor)
+                && precios.TryGetValue((item.IdProducto, elegido), out var precio)
+                && nombres.TryGetValue(item.IdProducto, out var medicamento))
+            {
+                items.Add(new ItemExportado(proveedor, medicamento, item.CantidadSugerida, precio));
+            }
+        }
+
+        if (items.Count == 0)
+        {
+            throw new ReglaDeNegocioException(todos
+                ? MensajesCotizaciones.SinItemsDeNingunProveedor
+                : MensajesCotizaciones.SinItemsParaExportar);
+        }
+
+        var ordenados = items
+            .OrderBy(item => item.Proveedor, PorNombre)
+            .ThenBy(item => item.Medicamento, PorNombre)
+            .ToArray();
+        var destinatario = todos ? "todos-los-proveedores" : proveedores.Values.Single();
+
+        if (formato == FormatoPedido.Csv)
+        {
+            return _archivo.Guardar(
+                NombreArchivo(destinatario, "csv"), CsvCotizaciones.Generar(ordenados, conProveedor: todos));
+        }
+
+        var contenido = new ContenidoPedido(ordenados, todos, _reloj.GetLocalNow().DateTime);
+        return _archivo.GuardarPdf(
+            NombreArchivo(destinatario, "pdf"), destino => _escritor.Escribir(contenido, destino));
+    }
+
+    // Solo entran proveedores activos (DEC-121), tanto con «Todos» como con uno elegido.
+    private IReadOnlyDictionary<int, string> ProveedoresDelPedido(int? idProveedor)
+    {
+        if (idProveedor == TodosLosProveedores)
+        {
+            return _proveedores.ProveedoresActivos().ToDictionary(p => p.IdProveedor, p => p.RazonSocial);
+        }
 
         if (idProveedor is not > 0)
         {
@@ -185,24 +249,7 @@ public sealed class CotizacionesServicio
             throw new ReglaDeNegocioException(MensajesCotizaciones.ProveedorNoActivo);
         }
 
-        var precios = Vigentes(_repositorio.Consultar())
-            .Where(c => c.IdProveedor == proveedor.IdProveedor)
-            .ToDictionary(c => c.IdProducto, c => c.Precio);
-        var nombres = _inventario.Medicamentos().ToDictionary(m => m.IdProducto, m => m.Nombre);
-
-        var items = _reabastecimiento.ListaReabastecimiento()
-            .Where(item => elegidos.GetValueOrDefault(item.IdProducto) == proveedor.IdProveedor)
-            .Where(item => precios.ContainsKey(item.IdProducto) && nombres.ContainsKey(item.IdProducto))
-            .Select(item => new ItemExportado(nombres[item.IdProducto], item.CantidadSugerida, precios[item.IdProducto]))
-            .OrderBy(item => item.Medicamento, PorNombre)
-            .ToArray();
-
-        if (items.Length == 0)
-        {
-            throw new ReglaDeNegocioException(MensajesCotizaciones.SinItemsParaExportar);
-        }
-
-        return _archivo.Guardar(NombreArchivo(proveedor), CsvCotizaciones.Generar(items));
+        return new Dictionary<int, string> { [proveedor.IdProveedor] = proveedor.RazonSocial };
     }
 
     /// <summary>La cotización vigente de cada medicamento y proveedor: la de fecha más reciente y, si hay empate, la
@@ -284,12 +331,12 @@ public sealed class CotizacionesServicio
     private static string? Limpiar(string? promocion) =>
         string.IsNullOrWhiteSpace(promocion) ? null : promocion.Trim();
 
-    private string NombreArchivo(ProveedorDto proveedor)
+    private string NombreArchivo(string destinatario, string extension)
     {
         var invalidos = Path.GetInvalidFileNameChars();
-        var nombre = new string(proveedor.RazonSocial.Where(c => !invalidos.Contains(c)).ToArray()).Trim();
+        var nombre = new string(destinatario.Where(c => !invalidos.Contains(c)).ToArray()).Trim();
         var marca = _reloj.GetLocalNow().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
 
-        return $"cotizacion-{nombre}-{marca}.csv";
+        return $"cotizacion-{nombre}-{marca}.{extension}";
     }
 }

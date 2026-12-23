@@ -12,7 +12,7 @@ namespace FarmasilApp.Pruebas.COT;
 /// uno de baja (3).
 /// </summary>
 internal sealed class EscenarioCotizaciones : ICotizacionesRepositorio, IInventario, IProveedores, IReabastecimiento,
-    IArchivoCotizaciones
+    IArchivoCotizaciones, IEscritorPedido
 {
     public static readonly DateOnly Hoy = new(2026, 12, 18);
 
@@ -24,10 +24,13 @@ internal sealed class EscenarioCotizaciones : ICotizacionesRepositorio, IInventa
 
     public List<(string Nombre, string Contenido)> Archivos { get; } = new();
 
+    /// <summary>Lo que se mandó escribir en cada PDF.</summary>
+    public List<ContenidoPedido> Pedidos { get; } = new();
+
     public HashSet<int> ProveedoresDeBaja { get; } = new() { 3 };
 
     public CotizacionesServicio Servicio(Rol rol = Rol.Administrador) =>
-        new(this, this, this, this, this, new SesionSimulada(rol), new RelojFijo(Hoy));
+        new(this, this, this, this, this, this, new SesionSimulada(rol), new RelojFijo(Hoy));
 
     public int Cotizar(int idProducto, int idProveedor, decimal precio, DateOnly? fecha = null)
     {
@@ -87,6 +90,16 @@ internal sealed class EscenarioCotizaciones : ICotizacionesRepositorio, IInventa
         Archivos.Add((nombreArchivo, contenido));
         return nombreArchivo;
     }
+
+    public string GuardarPdf(string nombreArchivo, Action<Stream> escribir)
+    {
+        using var destino = new MemoryStream();
+        escribir(destino);
+        Archivos.Add((nombreArchivo, "PDF"));
+        return nombreArchivo;
+    }
+
+    public void Escribir(ContenidoPedido contenido, Stream destino) => Pedidos.Add(contenido);
 
     private static MedicamentoDto Medicamento(int id, string nombre, EstadoProducto estado) =>
         new() { IdProducto = id, Nombre = nombre, Estado = estado };

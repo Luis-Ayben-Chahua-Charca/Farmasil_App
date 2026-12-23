@@ -20,6 +20,7 @@ public sealed class CotizacionesViewModel : ViewModelBase
 
     private static readonly OpcionCotizacion TodosLosMedicamentos = new(0, "Todos");
     private static readonly OpcionCotizacion SinElegir = new(0, "Sin elegir");
+    private static readonly OpcionCotizacion TodosLosProveedores = new(CotizacionesServicio.TodosLosProveedores, "Todos");
 
     private readonly CotizacionesServicio _servicio;
     private readonly IMensajeServicio _mensajes;
@@ -63,7 +64,8 @@ public sealed class CotizacionesViewModel : ViewModelBase
         ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
         EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeElegirCotizacion);
         LimpiarCommand = new RelayCommand(Limpiar);
-        ExportarCommand = new AsyncRelayCommand(ExportarAsync);
+        ExportarCommand = new AsyncRelayCommand(() => ExportarAsync(FormatoPedido.Csv));
+        ExportarPdfCommand = new AsyncRelayCommand(() => ExportarAsync(FormatoPedido.Pdf));
     }
 
     public EstadoFicha Ficha { get; }
@@ -86,7 +88,11 @@ public sealed class CotizacionesViewModel : ViewModelBase
     /// <summary><c>COT-BTN-LIMPIAR-COTIZACION</c> (DEC-097, DEC-120).</summary>
     public RelayCommand LimpiarCommand { get; }
 
+    /// <summary><c>COT-BTN-EXPORTAR-PROVEEDOR</c>: el pedido en CSV.</summary>
     public AsyncRelayCommand ExportarCommand { get; }
+
+    /// <summary><c>COT-BTN-EXPORTAR-PDF</c> (DEC-142).</summary>
+    public AsyncRelayCommand ExportarPdfCommand { get; }
 
     /// <summary>Columnas de la comparativa: un proveedor activo por columna (DEC-121).</summary>
     public IReadOnlyList<ProveedorComparado> Columnas
@@ -245,11 +251,11 @@ public sealed class CotizacionesViewModel : ViewModelBase
         _proveedoresActivos = proveedores.Select(p => new OpcionCotizacion(p.IdProveedor, p.RazonSocial)).ToArray();
 
         MedicamentosFiltro = new[] { TodosLosMedicamentos }.Concat(medicamentos).ToArray();
-        ProveedoresExportar = _proveedoresActivos;
+        ProveedoresExportar = new[] { TodosLosProveedores }.Concat(_proveedoresActivos).ToArray();
 
         _idFiltroProducto = medicamentos.Any(m => m.Id == filtro) ? filtro : 0;
         Notificar(nameof(IdFiltroProducto));
-        _idProveedorExportar = _proveedoresActivos.Any(p => p.Id == exportar) ? exportar : 0;
+        _idProveedorExportar = ProveedoresExportar.Any(p => p.Id == exportar) ? exportar : 0;
         Notificar(nameof(IdProveedorExportar));
         ActualizarListasDeLaFicha(productoFicha, proveedorFicha);
     }
@@ -347,15 +353,18 @@ public sealed class CotizacionesViewModel : ViewModelBase
         await ConsultarAsync();
     });
 
-    private Task ExportarAsync() => EjecutarAsync("Exportación", MensajesCotizaciones.ErrorExportacion, async () =>
+    private Task ExportarAsync(FormatoPedido formato) => EjecutarAsync("Exportación", MensajesCotizaciones.ErrorExportacion, async () =>
     {
         var proveedor = IdProveedorExportar;
         var elegidos = new Dictionary<int, int>(_elegidos);
 
-        var ruta = await Task.Run(() => _servicio.Exportar(proveedor, elegidos));
+        var ruta = await Task.Run(() => _servicio.Exportar(proveedor, elegidos, formato));
         _mensajes.MostrarExito(
             MensajesCotizaciones.Titulo,
-            string.Format(MensajesCotizaciones.ArchivoGenerado, Path.GetFileName(ruta)));
+            string.Format(
+                MensajesCotizaciones.ArchivoGenerado,
+                Path.GetFileName(ruta),
+                formato == FormatoPedido.Csv ? "CSV" : "PDF"));
     });
 
     // Un texto que no es un número llega al servicio como «sin precio», que lo rechaza con su mensaje.

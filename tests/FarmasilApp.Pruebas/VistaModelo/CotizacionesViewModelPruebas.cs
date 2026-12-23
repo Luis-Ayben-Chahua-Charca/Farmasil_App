@@ -117,6 +117,33 @@ public class CotizacionesViewModelPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "ESP-0050")]
+    [Trait("Tecnica", "T-002")]
+    public async Task TodosEsLaPrimeraOpcionPeroNoSaleElegidaYSeExportaEnPdf()
+    {
+        _datos.Cotizar(1, 1, 3m);
+        _datos.Reponer(1, 4);
+        var vm = await AbrirAsync();
+
+        Assert.Equal("Todos", vm.ProveedoresExportar[0].Nombre);
+        Assert.Equal(0, vm.IdProveedorExportar);
+
+        await vm.ExportarPdfCommand.ExecuteAsync();
+        Assert.Equal(MensajesCotizaciones.SeleccioneProveedorExportar, Assert.Single(_mensajes.Advertencias).Mensaje);
+        Assert.Empty(_datos.Archivos);
+
+        vm.Filas.Single().IdProveedorElegido = 1;
+        vm.IdProveedorExportar = vm.ProveedoresExportar[0].Id;
+        await vm.LeerCommand.ExecuteAsync();
+        Assert.Equal(vm.ProveedoresExportar[0].Id, vm.IdProveedorExportar);
+
+        await vm.ExportarPdfCommand.ExecuteAsync();
+
+        Assert.True(Assert.Single(_datos.Pedidos).TodosLosProveedores);
+        Assert.EndsWith("Documentos/FarmasilApp/PDF.", Assert.Single(_mensajes.Exitos).Mensaje);
+    }
+
+    [Fact]
     [Trait("Especificacion", "ESP-0051")]
     public async Task ElegirUnaFilaDelHistorialNoTocaLaFicha()
     {

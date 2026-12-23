@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 33.00 |
+| Versión | 34.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -43,6 +43,7 @@
 | 31.00 | 23/12/2026 | Issue #306, primera visita a la farmacia: se registran HAL-075 a HAL-077. La dueña respondió HAL-070, que se corrige con DEC-141. |
 | 32.00 | 23/12/2026 | Issue #309: se cierran como Corregidos HAL-075 y HAL-076 (DEC-140). HAL-070 y HAL-077 pasan a *En issue* (#310 y #311). |
 | 33.00 | 23/12/2026 | Issue #310: se cierra como Corregido HAL-070 (DEC-141). |
+| 34.00 | 23/12/2026 | Issue #311: se cierra como Corregido HAL-077 (DEC-142). No quedan hallazgos abiertos. |
 
 ## 1. Para qué existe
 
@@ -86,7 +87,6 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | COT | Usabilidad | Media | En issue | 23/12/2026 | ESP-0050, DEC-142 | #311 |
 
 ## 5. Hallazgos cerrados
 
@@ -168,6 +168,7 @@ No sustituye a otros documentos:
 | HAL-075 | «Ventas registradas» no muestra el método de pago de cada venta: la tabla solo tiene el número, la fecha, quién vendió y el monto. | Corregido | 23/12/2026 | PR del #309 (DEC-140): la tabla suma la columna «Método de pago», también para un método que después se desactivó |
 | HAL-076 | El aviso de una restricción 'Bloqueante' vuelve a salir cada vez que se agrega el mismo medicamento a la venta, aunque ya se haya confirmado. Cumple DEC-131, punto 1, que pide confirmar en cada línea. | Corregido | 23/12/2026 | PR del #309 (DEC-140): el aviso sale una sola vez por venta. Vuelve a salir en la venta siguiente, o si se quitan todas las líneas |
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | Corregido | 23/12/2026 | PR del #310 (DEC-141): la generación pone 'Urgente' al medicamento sin stock vendible y sube al que ya figura y se agota; nunca baja una prioridad |
+| HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | Corregido | 23/12/2026 | PR del #311 (DEC-142): la matriz reparte el ancho disponible y se desplaza si los proveedores no caben. |
 
 ## 6. Origen de los hallazgos de esta versión
 

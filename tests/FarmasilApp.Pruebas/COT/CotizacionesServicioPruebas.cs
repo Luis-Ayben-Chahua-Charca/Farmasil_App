@@ -187,12 +187,75 @@ public class CotizacionesServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0050")]
+    [Trait("Tecnica", "T-006")]
+    public void ConTodosVanLosProveedoresActivosOrdenadosYConSuColumna()
+    {
+        var datos = new EscenarioCotizaciones();
+        datos.Cotizar(1, 2, 3.50m);
+        datos.Cotizar(2, 1, 10.50m);
+        datos.Cotizar(3, 3, 4.00m);
+        datos.Reponer(1, 12);
+        datos.Reponer(2, 6);
+        datos.Reponer(3, 2);
+
+        // Loratadina se eligió a Portugal, que está de baja.
+        var elegidos = new Dictionary<int, int> { [1] = 2, [2] = 1, [3] = 3 };
+        datos.Servicio().Exportar(CotizacionesServicio.TodosLosProveedores, elegidos);
+
+        var (nombre, contenido) = Assert.Single(datos.Archivos);
+        Assert.Equal("cotizacion-todos-los-proveedores-20261218-120000.csv", nombre);
+        Assert.Equal(
+            "Proveedor;Medicamento;Cantidad sugerida;Precio cotizado\r\n"
+            + "Bayer;Amoxicilina;6;10.50\r\n"
+            + "Genfar;Paracetamol;12;3.50\r\n",
+            contenido);
+    }
+
+    [Theory]
+    [InlineData(1, false, "cotizacion-Bayer-20261218-120000.pdf", new[] { "Amoxicilina" })]
+    [InlineData(-1, true, "cotizacion-todos-los-proveedores-20261218-120000.pdf", new[] { "Amoxicilina", "Paracetamol" })]
+    [Trait("Especificacion", "ESP-0050")]
+    [Trait("Tecnica", "T-006")]
+    public void ElPdfLlevaLosMismosItemsQueElCsv(int proveedor, bool todos, string archivo, string[] medicamentos)
+    {
+        var datos = new EscenarioCotizaciones();
+        datos.Cotizar(1, 2, 3.50m);
+        datos.Cotizar(2, 1, 10.50m);
+        datos.Reponer(1, 12);
+        datos.Reponer(2, 6);
+
+        datos.Servicio().Exportar(proveedor, new Dictionary<int, int> { [1] = 2, [2] = 1 }, FormatoPedido.Pdf);
+
+        Assert.Equal(archivo, Assert.Single(datos.Archivos).Nombre);
+        var pedido = Assert.Single(datos.Pedidos);
+        Assert.Equal(todos, pedido.TodosLosProveedores);
+        Assert.Equal(medicamentos, pedido.Items.Select(item => item.Medicamento));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0050")]
+    [Trait("Tecnica", "T-001")]
+    public void ConTodosYNadaElegidoNoSeGeneraArchivo()
+    {
+        var datos = new EscenarioCotizaciones();
+        datos.Cotizar(1, 1, 3m);
+        datos.Reponer(1, 5);
+
+        Rechaza(
+            MensajesCotizaciones.SinItemsDeNingunProveedor,
+            () => datos.Servicio().Exportar(
+                CotizacionesServicio.TodosLosProveedores, new Dictionary<int, int>(), FormatoPedido.Pdf));
+        Assert.Empty(datos.Archivos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0050")]
     public void ElCsvProtegeSeparadoresComillasYFormulas()
     {
         var texto = CsvCotizaciones.Generar(new[]
         {
-            new ItemExportado("=2+3", 1, 1m),
-            new ItemExportado("Jarabe; \"niños\"", 2, 2.5m),
+            new ItemExportado("Bayer", "=2+3", 1, 1m),
+            new ItemExportado("Bayer", "Jarabe; \"niños\"", 2, 2.5m),
         });
 
         Assert.Contains("\r\n'=2+3;1;1.00\r\n", texto);
@@ -206,7 +269,7 @@ public class CotizacionesServicioPruebas
         var carpeta = Path.Combine(Path.GetTempPath(), $"farmasil-{Guid.NewGuid():N}");
         try
         {
-            var ruta = new ArchivoCotizaciones(carpeta).Guardar("prueba.csv", "niños");
+            var ruta = new ArchivoCotizaciones(carpeta, carpeta).Guardar("prueba.csv", "niños");
 
             Assert.Equal(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("niños")), File.ReadAllBytes(ruta));
         }

@@ -9,7 +9,7 @@ public static class MensajesCotizaciones
     public const string ConfirmarEliminacion =
         "¿Está seguro de eliminar esta cotización? Se perderá del historial de precios de este proveedor.";
     public const string CotizacionEliminada = "Cotización eliminada correctamente";
-    public const string ArchivoGenerado = "Archivo generado: {0}. Se guardó en Documentos/FarmasilApp/CSV.";
+    public const string ArchivoGenerado = "Archivo generado: {0}. Se guardó en Documentos/FarmasilApp/{1}.";
 
     public const string SeleccioneMedicamento = "Seleccione un medicamento.";
     public const string MedicamentoInexistente = "El medicamento seleccionado ya no está en el inventario.";
@@ -24,6 +24,8 @@ public static class MensajesCotizaciones
     public const string SeleccioneProveedorExportar = "Seleccione el proveedor del archivo.";
     public const string SinItemsParaExportar =
         "No hay medicamentos de la lista de reabastecimiento asignados a ese proveedor en la comparativa.";
+    public const string SinItemsDeNingunProveedor =
+        "No hay medicamentos de la lista de reabastecimiento con proveedor elegido en la comparativa.";
     public const string AccesoDenegado = "Su rol no permite gestionar las cotizaciones.";
 
     public const string ErrorConsulta = "No se pudieron consultar las cotizaciones. Inténtelo nuevamente.";

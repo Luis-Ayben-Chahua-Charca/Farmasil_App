@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using FarmasilApp.Vista.Comun;
+using FarmasilApp.Modelo.COT;
+using FarmasilApp.Vista.COT;
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.REA;
@@ -50,6 +52,7 @@ public partial class App : Application
         // Issue #84: la interfaz pertenece a VistaModelo; la implementación WPF usa MigraDoc.
         servicios.AddSingleton<IPdfServicio, PdfServicio>();
         servicios.AddSingleton<IEscritorReporte, EscritorReportePdf>();
+        servicios.AddSingleton<IEscritorPedido, EscritorPedidoPdf>();
         servicios.AddSingleton<IAperturaArchivos, AperturaArchivos>();
         servicios.AddSingleton<MainWindow>();
         _proveedor = servicios.BuildServiceProvider();
