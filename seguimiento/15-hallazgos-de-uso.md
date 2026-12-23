@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 30.00 |
-| Fecha | 21/12/2026 |
+| Versión | 31.00 |
+| Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -40,6 +40,7 @@
 | 28.00 | 21/12/2026 | Issue #295: se cierra como Corregido HAL-071. Los avisos de regla de negocio salen con el ícono de advertencia (DEC-129). Eran trece VistaModelo, no nueve. |
 | 29.00 | 21/12/2026 | Issue #301: HAL-073 se cierra como Descartado; el clic perdido venía del entorno de prueba, no de la aplicación. Al investigarlo se registra HAL-074, el salto de la página al pulsar un botón, y se cierra como Corregido. |
 | 30.00 | 21/12/2026 | Issue #139, cierre de S4: HAL-070 pasa a *En análisis*; espera la respuesta de la dueña (pregunta C5.2 de la entrevista). Es el único hallazgo abierto. |
+| 31.00 | 23/12/2026 | Issue #306, primera visita a la farmacia: se registran HAL-075 a HAL-077. La dueña respondió HAL-070, que se corrige con DEC-141. |
 
 ## 1. Para qué existe
 
@@ -83,7 +84,10 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. Mejora posterior a la entrega; cambiaría RNF-0010 proceso 2. | REA | Mejora | Baja | En análisis | 20/12/2026 | RNF-0010, ESP-0045, `docs/pruebas/entrevista-duena.md` (C5.2) | — |
+| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | REA | Mejora | Baja | En análisis | 20/12/2026 | RNF-0010, ESP-0045, `docs/pruebas/entrevista-duena.md` (C5.2), DEC-141 | — |
+| HAL-075 | «Ventas registradas» no muestra el método de pago de cada venta: la tabla solo tiene el número, la fecha, quién vendió y el monto. | VEN | Mejora | Media | En análisis | 23/12/2026 | ESP-0002, DEC-140 | — |
+| HAL-076 | El aviso de una restricción 'Bloqueante' vuelve a salir cada vez que se agrega el mismo medicamento a la venta, aunque ya se haya confirmado. Cumple DEC-131, punto 1, que pide confirmar en cada línea. | VEN | Usabilidad | Media | En análisis | 23/12/2026 | ESP-0001, DEC-131, DEC-140 | — |
+| HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | COT | Usabilidad | Media | En análisis | 23/12/2026 | ESP-0050, DEC-142 | — |
 
 ## 5. Hallazgos cerrados
 
@@ -190,3 +194,5 @@ HAL-067 a HAL-072 salen de las pruebas exploratorias del #115, el 20/12/2026. Le
 HAL-073 lo encontró el agente el 21/12/2026 al comprobar el #294 con la pantalla real sobre `DB_FARMASIL_INTEGRACION`. Lo repitió tres veces, con Amoxicilina y con Paracetamol, y con pausas de un segundo entre los pasos. No se comparó con la versión anterior al #294. El #301 encontró la causa en el entorno de la prueba y el hallazgo se descartó.
 
 HAL-074 lo registró el agente el 21/12/2026 al investigar HAL-073 en el #301. Lo midió en la aplicación sobre `DB_FARMASIL_INTEGRACION` y en un programa aparte que abre las pantallas reales con datos simulados. Leyni aprobó corregirlo en el mismo issue.
+
+HAL-075 a HAL-077 los vio la dueña o el personal en la primera visita a la farmacia (#306), con la versión 0.9.1 y datos de prueba, y los trajo Leyni. El agente los confirmó en el código: `VentaView.xaml`, `VentaViewModel.cs` y `CotizacionesView.xaml`.
