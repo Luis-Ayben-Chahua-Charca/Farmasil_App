@@ -2,8 +2,8 @@
 
 | Artefacto | Plantilla de entrevista con la dueña para cerrar los pendientes antes de la corrección de errores y las pruebas de usabilidad |
 | --- | --- |
-| Versión | 01.00 |
-| Fecha | 20/12/2026 |
+| Versión | 01.01 |
+| Fecha | 23/12/2026 |
 | Responsable | R1 (Leyni). Plantilla preparada por el Auditor a pedido del Arquitecto. |
 
 ## Historial de versiones
@@ -11,6 +11,7 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 20/12/2026 | Primera versión (issue #115). Reúne en un solo lugar las preguntas abiertas para la dueña, que hasta ahora estaban en la agenda de la sección 4 de `seguimiento/11-registro-pendientes.md`, junto con HAL-070, PEN-042 y la puesta en marcha (#121, #129, #130, #132). Incluye la hoja de observación de usabilidad (T-016, RNF-0002). |
+| 01.01 | 23/12/2026 | Issue #306: C2.7, C2.8, C5.5 y C7.2 dejan de depender de issues que ya están en `main` (HAL-067, HAL-068, HAL-069 y HAL-072). |
 
 ## Para qué sirve
 
@@ -68,8 +69,8 @@ Sirve para crear las cuentas y para preparar la prueba de usabilidad.
 | C2.4 | Al elegir un producto, ¿qué datos quiere ver de él? | El panel de selección muestra nombre, acción terapéutica, precio y stock vendible, que ya existen; no hay ficha extendida. | PEN-028 |  |  |
 | C2.5 | ¿Necesita un botón para cancelar la venta en curso, o botones − y + para cambiar la cantidad en la tabla? | Para corregir una cantidad se quita la línea y se vuelve a agregar. Salir de la pantalla descarta la venta en curso. El botón «Cancelar», los botones − y + y el contador «Total Items» quedaron fuera de alcance. | ESP-0001 v06.00 (C3), PEN-027, PEN-029, PEN-030 |  |  |
 | C2.6 | Las condiciones de las restricciones (embarazo, alergias, etc.), ¿son siempre las mismas, de una lista? ¿Los medicamentos con receta o solo para mayores de edad se registran como restricción? | Texto libre. Las recetas y la mayoría de edad se registran como restricción, con la condición en texto libre (P-13). | PEN-025 |  |  |
-| C2.7 | **Validar en pantalla:** al agregar Amoxicilina aparece un aviso con la condición y el motivo, y la venta sigue solo si confirma que el cliente no tiene esa condición. En «Ventas registradas» se ve «Vendido por». ¿Es lo que pidió? | Lo decidió DEC-131 a partir de su respuesta a PEN-040. Mostrar solo si el issue de HAL-067 ya está fusionado; si no, anotar «no se pudo mostrar». | DEC-131, HAL-067 |  |  |
-| C2.8 | **Validar en pantalla:** al entrar a «Ventas registradas» se ven las ventas del día sin pulsar «Consultar». ¿Le sirve así? | Lo decidió DEC-128. Mostrar solo si el issue de HAL-068 ya está fusionado. | DEC-128, HAL-068 |  |  |
+| C2.7 | **Validar en pantalla:** al agregar Amoxicilina aparece un aviso con la condición y el motivo, y la venta sigue solo si confirma que el cliente no tiene esa condición. En «Ventas registradas» se ve «Vendido por». ¿Es lo que pidió? | Lo decidió DEC-131 a partir de su respuesta a PEN-040. | DEC-131, HAL-067 |  |  |
+| C2.8 | **Validar en pantalla:** al entrar a «Ventas registradas» se ven las ventas del día sin pulsar «Consultar». ¿Le sirve así? | Lo decidió DEC-128. | DEC-128, HAL-068 |  |  |
 
 ### C3. Inventario y remesas
 
@@ -98,7 +99,7 @@ Sirve para crear las cuentas y para preparar la prueba de usabilidad.
 | C5.2 | Si un medicamento se quedó sin nada para vender, ¿debe entrar a la lista como Urgente? | La generación automática asigna siempre 'Normal' (RNF-0010, proceso 2). | HAL-070 |  |  |
 | C5.3 | ¿Un proveedor le puede dar dos precios distintos para el mismo medicamento el mismo día? | Gana la cotización de mayor `id_cotizacion` (ESP-0050 v02.00, DEC-039). | PEN-023 |  |  |
 | C5.4 | ¿Necesita anotar cuántos días tarda cada proveedor en entregar? | Fuera de alcance. | PEN-034 |  |  |
-| C5.5 | **Mostrar el CSV exportado.** ¿Qué medicamentos deben ir en el archivo de cada proveedor, y con qué columnas? | Los ítems de la lista de reabastecimiento para los que se eligió a ese proveedor, con medicamento, cantidad sugerida y precio cotizado, separados por punto y coma (decidió Leyni en el #117). Con los datos de prueba actuales el archivo sale vacío (HAL-069): mostrarlo con datos reales o después del issue de HAL-069. | PEN-002 |  |  |
+| C5.5 | **Mostrar el CSV exportado.** ¿Qué medicamentos deben ir en el archivo de cada proveedor, y con qué columnas? | Los ítems de la lista de reabastecimiento para los que se eligió a ese proveedor, con medicamento, cantidad sugerida y precio cotizado, separados por punto y coma (decidió Leyni en el #117). | PEN-002 |  |  |
 
 ### C6. Reportes
 
@@ -112,7 +113,7 @@ Sirve para crear las cuentas y para preparar la prueba de usabilidad.
 | N.º | Pregunta | Qué hace hoy la aplicación | Origen | Respuesta | Acción |
 | --- | --- | --- | --- | --- | --- |
 | C7.1 | ¿Quiere imprimir desde FARMASIL el comprobante para el cliente, con la impresora POS? | DOC solo registra comprobantes emitidos fuera de FARMASIL y no imprime nada para el cliente (DEC-090). Antes de especificarlo hay que confirmar con SUNAT si ese ticket vale en el Nuevo RUS (máquina registradora declarada). No prometer. | PEN-041 |  |  |
-| C7.2 | **Validar en pantalla:** el botón dice «Confirmar registro», porque FARMASIL anota la boleta que ya emitió, no la emite. ¿Se entiende así? | Lo decidió DEC-130. Mostrar solo si el issue de HAL-072 ya está fusionado. | DEC-130, HAL-072 |  |  |
+| C7.2 | **Validar en pantalla:** el botón dice «Confirmar registro», porque FARMASIL anota la boleta que ya emitió, no la emite. ¿Se entiende así? | Lo decidió DEC-130. | DEC-130, HAL-072 |  |  |
 
 ### C8. Métodos de pago
 
