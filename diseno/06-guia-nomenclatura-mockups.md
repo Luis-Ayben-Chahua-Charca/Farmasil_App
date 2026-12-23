@@ -45,6 +45,7 @@
 | 23/12/2026 | 39.00 | Issue #309 (DEC-140): se registra **VEN-BTN-REDUCIR-CANTIDAD**, «Quitar una unidad»; **VEN-TBL-REGISTRO-VENTAS** suma la columna «Método de pago», y **VEN-MDL-CONFIRMAR-RESTRICCION** sale una sola vez por venta. Los mockups no se rehacen (DEC-054). | AUT-0001 |
 | 23/12/2026 | 40.00 | Issue #312 (DEC-143): se registra **REP-CHK-LINEA-USUARIO**, una casilla por usuario con ventas en el período, que muestra su línea en **REP-GRF-VENTAS-PERIODO**. El mockup no se rehace (DEC-054). | AUT-0001 |
 | 23/12/2026 | 41.00 | Issue #311 (DEC-142): se registra **COT-BTN-EXPORTAR-PDF**; **COT-CMB-PROVEEDOR-EXPORTAR** suma «Todos» y la matriz reparte el ancho disponible. El mockup no se rehace (DEC-054). | AUT-0001 |
+| 23/12/2026 | 42.00 | Issue #317 (DEC-139): el módulo DOC se llama «Notas de venta». Se registra **DOC-BTN-ABRIR-CARPETA** y **DOC-BTN-DESCARGAR-PDF** pasa junto a la tabla. Se retiran **DOC-CMB-FILTRO-TIPO**, **DOC-CMB-TIPO-COMPROBANTE**, **DOC-TXT-NUMERO-COMPROBANTE**, **DOC-FEC-FECHA-EMISION**, **DOC-BTN-ACTUALIZAR-COMPROBANTE** y **DOC-BTN-CONFIRMAR-ACTUALIZACION**, que no se reutilizan. El mockup no se rehace (DEC-054). | AUT-0001 |
 
 ---
 
@@ -83,7 +84,7 @@ En la interfaz WPF, cada componente lleva el identificador exacto de esta guía 
 | --- | --- | --- | --- | --- |
 | 1 | Gestión de Ventas | ventas | **VEN** | EDU-0001 |
 | 2 | Gestión de Inventario | inventario | **INV** | EDU-0002 |
-| 3 | Gestión de Documentación Tributaria | documentacion | **DOC** | EDU-0003 |
+| 3 | Gestión de Notas de Venta (antes Documentación Tributaria) | documentacion | **DOC** | EDU-0003 |
 | 4 | Gestión de Alertas de Productos Vencidos | alertas_vencimiento | **ALV** | EDU-0004 |
 | 5 | Gestión de Métodos de Pago | pagos | **PAG** | EDU-0009 |
 | 6 | Gestión de Reportes de Ventas | reportes | **REP** | EDU-0010 |
@@ -148,7 +149,7 @@ El tipo del componente no se elige por criterio visual: lo determina el tipo del
 
 Dos consecuencias prácticas de esta regla:
 
-- Un campo con dominio cerrado (`rol`, `estado`, `tipo_comprobante`, `motivo_devolucion`, `tipo_restriccion`, y todos los campos de estado) se captura siempre con **CMB**, nunca escribiéndolo.
+- Un campo con dominio cerrado (`rol`, `estado`, `motivo_devolucion`, `tipo_restriccion`, y todos los campos de estado) se captura siempre con **CMB**, nunca escribiéndolo.
 - Un campo que es clave foránea se captura con **CMB**, nunca como texto libre: la ilación necesita el identificador de la entidad, no su nombre.
 
 ### 3.2 Rótulos mostrados frente a literales almacenados (DEC-049)
@@ -466,10 +467,13 @@ Modificar, confirmar y eliminar se habilitan solo para el Administrador y para a
 | Componente | Tipo | Función | Mockup afectado |
 | --- | --- | --- | --- |
 | DOC-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
-| DOC-BTN-LIMPIAR-FILTROS-VENTA | Botón | «Limpiar filtros»: vacía solo **DOC-SRH-VENTA** y **DOC-FEC-FILTRO-VENTA**. No toca la ficha ni la venta seleccionada, y no es el «Limpiar» de la ficha de DEC-097. | Sin mockup |
-| DOC-CMB-CODIGO-VENTA | ComboBox | Código de la venta pendiente que se documenta («VEN-AAAA-NNN», DEC-048); elegirlo equivale a seleccionar la tarjeta **DOC-CRD-VENTA**. Se rotula «Venta seleccionada». | ART-MKP-DOC-0001 |
+| DOC-BTN-LIMPIAR-FILTROS-VENTA | Botón | «Limpiar filtros»: vacía solo **DOC-SRH-VENTA** y **DOC-FEC-FILTRO-VENTA**. No toca la venta seleccionada. | Sin mockup |
+| DOC-CMB-CODIGO-VENTA | ComboBox | Código de la venta pendiente para la que se genera la nota («VEN-AAAA-NNN», DEC-048); elegirlo equivale a seleccionar la tarjeta **DOC-CRD-VENTA**. Se rotula «Venta seleccionada». | ART-MKP-DOC-0001 |
 | DOC-TBL-DETALLE-PREVISUALIZACION | Tabla | Líneas de la venta (producto, lote, cantidad, precio unitario y subtotal) dentro de **DOC-MDL-PREVISUALIZAR-COMPROBANTE**. Solo lectura. | Sin mockup |
-| DOC-BTN-CONFIRMAR-EMISION | Botón | Rotulado «Confirmar registro» (DEC-130): guarda el comprobante emitido fuera de FARMASIL. El identificador conserva «EMISION» (DEC-060); el mockup aprobado conserva el rótulo anterior (DEC-054). | ART-MKP-DOC-0001 |
+| DOC-BTN-CREAR-COMPROBANTE | Botón | Rotulado «Vista previa»: abre **DOC-MDL-PREVISUALIZAR-COMPROBANTE** con la venta elegida (DEC-139). | ART-MKP-DOC-0001 |
+| DOC-BTN-CONFIRMAR-EMISION | Botón | Rotulado «Generar nota» (DEC-139): genera la nota de venta. El identificador conserva «EMISION» (DEC-060); el mockup aprobado conserva el rótulo anterior (DEC-054). | ART-MKP-DOC-0001 |
+| DOC-BTN-DESCARGAR-PDF | Botón | «Descargar PDF»: guarda la nota elegida en Documentos/FarmasilApp/PDF. Está junto a **DOC-TBL-COMPROBANTES** y solo se habilita con una nota 'Emitido'; en otro caso muestra el motivo. Los dos roles (DEC-139). | Sin mockup |
+| DOC-BTN-ABRIR-CARPETA | Botón | «Abrir carpeta»: abre Documentos/FarmasilApp/PDF en el explorador de archivos y la crea si falta. Los dos roles (DEC-139). | Sin mockup |
 
 #### RES
 
@@ -547,7 +551,7 @@ Los componentes ya definidos en las especificaciones se mantienen. El inventario
 | --- | --- |
 | **VEN** | VEN-TBL-REGISTRO-VENTAS, VEN-PNL-CATALOGO, VEN-CRD-PRODUCTO, VEN-BTN-SELECCIONAR-PRODUCTO, VEN-SRH-PRODUCTO, VEN-CMB-FILTRO-ACCION-TERAPEUTICA, VEN-PNL-DETALLE-MEDICAMENTO, VEN-LBL-FECHA-VENCIMIENTO, VEN-PNL-DETALLE-VENTA, VEN-TBL-DETALLE-VENTA, VEN-LBL-ADVERTENCIAS, VEN-PNL-NUEVA-VENTA, VEN-PNL-VENTAS-REGISTRADAS, VEN-TBL-DETALLE-VENTA-REGISTRADA, VEN-CMB-PRODUCTO-VENTA (filtro de la consulta, ESP-0002), VEN-CMB-LOTE-VENTA, VEN-CMB-METODO-PAGO, VEN-NUM-CANTIDAD-VENTA, VEN-LBL-FECHA-VENTA, VEN-FEC-FECHA-VENTA, VEN-LBL-MONTO-TOTAL, VEN-BTN-AGREGAR-PRODUCTO, VEN-BTN-REDUCIR-CANTIDAD, VEN-BTN-QUITAR-PRODUCTO, VEN-BTN-CREAR-VENTA, VEN-BTN-LEER-VENTA, VEN-BTN-ACTUALIZAR-VENTA, VEN-LBL-VENTA-EN-EDICION, VEN-BTN-CONFIRMAR-ACTUALIZACION, VEN-BTN-LIMPIAR-VENTA, VEN-BTN-ELIMINAR-VENTA, VEN-MDL-CONFIRMAR-ELIMINACION, VEN-MDL-CONFIRMAR-RESTRICCION, VEN-TXT-MSJ, VEN-BTN-CONFIRMAR-SI, VEN-BTN-CONFIRMAR-NO, VEN-MNU-MODULO |
 | **INV** | INV-TBL-PRODUCTOS, INV-LBL-ID-PRODUCTO, INV-SRH-PRODUCTO, INV-TXT-NOMBRE-PRODUCTO, INV-TXT-ACCION-TERAPEUTICA, INV-NUM-PRECIO-PRODUCTO, INV-CMB-PROVEEDOR, INV-NUM-STOCK-MINIMO, INV-CMB-FILTRO-PROVEEDOR, INV-CMB-FILTRO-ACCION-TERAPEUTICA, INV-BTN-CREAR-PRODUCTO, INV-BTN-LEER-PRODUCTO, INV-BTN-ACTUALIZAR-PRODUCTO, INV-BTN-CONFIRMAR-ACTUALIZACION, INV-BTN-ELIMINAR-PRODUCTO, INV-MDL-CONFIRMAR-ELIMINACION, INV-TXT-MSJ, INV-BTN-CONFIRMAR-SI, INV-BTN-CONFIRMAR-NO, INV-MNU-MODULO |
-| **DOC** | DOC-TBL-COMPROBANTES, DOC-CMB-FILTRO-TIPO, DOC-SRH-NUMERO-COMPROBANTE, DOC-FEC-FILTRO-EMISION, DOC-SRH-VENTA, DOC-FEC-FILTRO-VENTA, DOC-BTN-LIMPIAR-FILTROS-VENTA, DOC-PNL-VENTAS, DOC-CRD-VENTA, DOC-BTN-SELECCIONAR-VENTA, DOC-TXT-NUMERO-COMPROBANTE, DOC-CMB-TIPO-COMPROBANTE, DOC-CMB-CODIGO-VENTA, DOC-LBL-MONTO-TOTAL, DOC-FEC-FECHA-EMISION, DOC-BTN-CREAR-COMPROBANTE, DOC-BTN-LEER-COMPROBANTE, DOC-BTN-ACTUALIZAR-COMPROBANTE, DOC-BTN-CONFIRMAR-ACTUALIZACION, DOC-BTN-ELIMINAR-COMPROBANTE, DOC-BTN-CONFIRMAR-EMISION, DOC-BTN-CANCELAR-EMISION, DOC-BTN-DESCARGAR-PDF, DOC-MDL-PREVISUALIZAR-COMPROBANTE, DOC-TBL-DETALLE-PREVISUALIZACION, DOC-MDL-CONFIRMAR-ELIMINACION, DOC-TXT-MSJ, DOC-BTN-CONFIRMAR-SI, DOC-BTN-CONFIRMAR-NO, DOC-MNU-MODULO |
+| **DOC** | DOC-TBL-COMPROBANTES, DOC-SRH-NUMERO-COMPROBANTE, DOC-FEC-FILTRO-EMISION, DOC-SRH-VENTA, DOC-FEC-FILTRO-VENTA, DOC-BTN-LIMPIAR-FILTROS-VENTA, DOC-PNL-VENTAS, DOC-CRD-VENTA, DOC-BTN-SELECCIONAR-VENTA, DOC-CMB-CODIGO-VENTA, DOC-LBL-MONTO-TOTAL, DOC-BTN-CREAR-COMPROBANTE, DOC-BTN-LEER-COMPROBANTE, DOC-BTN-ELIMINAR-COMPROBANTE, DOC-BTN-CONFIRMAR-EMISION, DOC-BTN-CANCELAR-EMISION, DOC-BTN-DESCARGAR-PDF, DOC-BTN-ABRIR-CARPETA, DOC-MDL-PREVISUALIZAR-COMPROBANTE, DOC-TBL-DETALLE-PREVISUALIZACION, DOC-MDL-CONFIRMAR-ELIMINACION, DOC-TXT-MSJ, DOC-BTN-CONFIRMAR-SI, DOC-BTN-CONFIRMAR-NO, DOC-MNU-MODULO |
 | **ALV** | ALV-CMB-FILTRO-LOTE, ALV-CMB-FILTRO-ESTADO-VENCIMIENTO, ALV-TBL-ALERTAS-VENCIMIENTO, ALV-CMB-LOTE-ALERTA, ALV-LBL-FECHA-VENCIMIENTO, ALV-CHK-LOTE-DEFECTUOSO, ALV-TXT-ALERTA-DIGEMID, ALV-BTN-CREAR-ALERTA, ALV-BTN-LEER-ALERTA, ALV-BTN-ACTUALIZAR-ALERTA, ALV-BTN-CONFIRMAR-ACTUALIZACION, ALV-BTN-ELIMINAR-ALERTA, ALV-MDL-CONFIRMAR-ELIMINACION, ALV-TXT-MSJ, ALV-BTN-CONFIRMAR-SI, ALV-BTN-CONFIRMAR-NO, ALV-BTN-VER-ALERTAS, ALV-MNU-MODULO |
 | **PAG** | PAG-SRH-METODO, PAG-CMB-FILTRO-ESTADO, PAG-TBL-METODOS-PAGO, PAG-TXT-METODO-PAGO, PAG-CMB-ESTADO-METODO, PAG-BTN-CREAR-METODO, PAG-BTN-LEER-METODO, PAG-BTN-ACTUALIZAR-METODO, PAG-BTN-CONFIRMAR-ACTUALIZACION, PAG-BTN-ELIMINAR-METODO, PAG-MDL-CONFIRMAR-ELIMINACION, PAG-TXT-MSJ, PAG-BTN-CONFIRMAR-SI, PAG-BTN-CONFIRMAR-NO, PAG-MNU-MODULO |
 | **REP** | REP-PNL-RESUMEN-VENTAS, REP-PNL-REPORTES-GUARDADOS, REP-CMB-PERIODO, REP-CMB-FILTRO-MEDICAMENTO, REP-CHK-LINEA-USUARIO, REP-FEC-FECHA-INICIO, REP-FEC-FECHA-FIN, REP-LBL-CANTIDAD-VENTAS, REP-LBL-UNIDADES-VENDIDAS, REP-LBL-TOTAL-VENDIDO, REP-GRF-VENTAS-PERIODO, REP-GRF-VENTAS-PERSONAL, REP-TBL-DETALLE-REPORTE, REP-CHK-INCLUIR-PERSONAL, REP-BTN-GENERAR-REPORTE, REP-SRH-REPORTE, REP-BTN-LEER-REPORTE, REP-TBL-REPORTES, REP-BTN-ABRIR-REPORTE, REP-BTN-ACTUALIZAR-REPORTE, REP-BTN-CONFIRMAR-ACTUALIZACION, REP-BTN-LIMPIAR-REPORTE, REP-BTN-ELIMINAR-REPORTE, REP-MDL-CONFIRMAR-ELIMINACION, REP-TXT-MSJ, REP-BTN-CONFIRMAR-SI, REP-BTN-CONFIRMAR-NO, REP-MNU-MODULO |

@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 31.00 |
+| Versión | 32.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 32.00.** Issue #317 (DEC-139): el módulo 3 prueba notas de venta. Se agregan los casos del número correlativo, de la descarga y de la carpeta, y salen los de ESP-0011, que está retirada. El número de casos pasa a 310, y la tabla de cobertura vuelve a coincidir con él.
 
 > **Versión 31.00.** Issue #311 (DEC-142): en ESP-0050 se agregan los casos del PDF, de «Todos» y del ancho de la matriz. El número de casos pasa a 308.
 
@@ -75,7 +77,7 @@ Cada prueba de este documento existe porque cubre una clase de defecto que ningu
 - **T-006 integración**, el efecto que una operación produce sobre otro módulo. Es el tipo más denso del plan porque aquí está el riesgo real: el stock, los bloqueos por lote y la relación entre venta y comprobante.
 - **T-012 seguridad**, reservada a las transacciones y a los tres casos de control de acceso con lógica propia.
 
-**Verificación de rol.** Se prueba una vez por módulo y de forma sistemática en la sección de requisitos no funcionales, recorriendo las 52 operaciones contra la Matriz de Permisos. Repetirla en cada especificación producía cuarenta veces el mismo caso.
+**Verificación de rol.** Se prueba una vez por módulo y de forma sistemática en la sección de requisitos no funcionales, recorriendo las 51 operaciones contra la Matriz de Permisos. Repetirla en cada especificación producía cuarenta veces el mismo caso.
 
 **Rendimiento y volumen.** Se concentran en la sección de requisitos no funcionales. No son opcionales: RNF-0005 fija un máximo de 4 segundos por venta, de modo que sin ellas ese requisito quedaría sin forma de darse por aprobado. No se prueba concurrencia entre usuarios, porque el sistema lo usa una sola persona a la vez (RNF-0003). Pero una vez consolidadas, no necesitan repetirse por módulo.
 
@@ -178,29 +180,33 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Dar de baja un producto que solo figura en la lista de reabastecimiento o en una cotización y verificar que el rechazo del motor derive en baja lógica 'Descontinuado'. | T-006 |
 | Módulo 2 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que solo ESP-0006 se ejecute y que las otras tres sean rechazadas, conforme a RNF-0006. | T-012 |
 
-## Módulo 3 — Gestión de Documentación Tributaria (EDU-0003)
+## Módulo 3 — Gestión de Notas de Venta (EDU-0003)
+
+ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
-| ESP-0009 | Registro de comprobante tributario (Crear) | Camino básico: seleccionar venta sin documentar, elegir tipo, registrar número y fecha, revisar la previsualización y descargar su borrador PDF con producto, lote, cantidad, precio, subtotal y total; descargar o cancelar no registra. Confirmar registra con estado 'Emitido'. | T-002 |
-|  |  | Verificar que el combo de ventas liste únicamente las que no tienen un comprobante 'Emitido'. | T-004 |
-|  |  | Intentar registrar un número de comprobante ya existente y verificar el rechazo. | T-001 |
-|  |  | Verificar que el monto se recupere de la venta y no sea editable, de modo que comprobante y venta no puedan declarar importes distintos. | T-006 |
-|  |  | Emitir un comprobante y verificar que la venta quede bloqueada para modificación y eliminación. | T-006 |
-|  |  | Ejecutar la operación sobre una base con la tabla de comprobantes vacía y verificar que el primer registro sea posible. | T-001 |
-|  |  | Presentar al cliente la emisión de una boleta y una factura. | T-005 |
-|  |  | Anular el comprobante 'Emitido' de una venta y registrar uno nuevo para la misma venta: verificar que se acepte, que la venta nunca tenga dos 'Emitido' y que el motor rechace el segundo 'Emitido'. | T-006 |
-| ESP-0010 | Consulta de comprobantes tributarios (Leer) | Camino básico: aplicar filtros de fecha, tipo y número y desplegar el resultado. | T-002 |
+| ESP-0009 | Generación de nota de venta (Crear) | Camino básico: elegir una venta pendiente, revisar en la vista previa su detalle y el aviso «No es comprobante de pago. Sin validez tributaria.», sin número, y generar la nota. Verificar que quede 'Emitido', con la fecha actual, y seleccionada en la tabla. Cancelar no registra. | T-002 |
+|  |  | Verificar que el combo de ventas liste únicamente las que no tienen una nota 'Emitido'. | T-004 |
+|  |  | Generar varias notas y verificar que cada número sea 'NV-' más su identificador, sin repetirse, y que la base rechace escribir `numero_comprobante`. | T-006 |
+|  |  | Valores límite del número: 1, 999 999 y 1 000 000. Verificar que se complete con ceros hasta seis dígitos y que después crezca sin cortarse. | T-001 |
+|  |  | Verificar que el monto se recupere de la venta y no sea editable, de modo que nota y venta no puedan declarar importes distintos. | T-006 |
+|  |  | Generar una nota y verificar que la venta quede bloqueada para modificación y eliminación. | T-006 |
+|  |  | Ejecutar la operación sobre una base con la tabla de notas vacía y verificar que el primer registro sea posible. | T-001 |
+|  |  | Presentar al cliente la generación de una nota y su PDF. | T-005 |
+|  |  | Anular la nota 'Emitido' de una venta y generar otra para la misma venta: verificar que se acepte, que la venta nunca tenga dos 'Emitido' y que el motor rechace la segunda 'Emitido'. | T-006 |
+| ESP-0010 | Consulta y descarga de notas de venta (Leer) | Camino básico: aplicar filtros de fecha y número y desplegar el resultado. | T-002 |
 |  |  | Partición sobre los filtros, incluyendo búsqueda sin resultados. | T-001 |
-|  |  | Verificar que los comprobantes anulados permanezcan visibles con su estado, requisito de auditoría tributaria. | T-006 |
-| ESP-0011 | Actualización de comprobante tributario (Actualizar) | Camino básico: seleccionar comprobante 'Emitido', corregir tipo, número y fecha, y confirmar. Si la recarga posterior falla, informar que la actualización terminó y conservar el error de consulta. | T-002 |
-|  |  | Intentar actualizar un comprobante 'Anulado' y verificar que la operación se cancele. | T-001 |
-|  |  | Verificar que la venta asociada esté en solo lectura y que la venta conserve a lo sumo un comprobante 'Emitido'. | T-004 |
-| ESP-0012 | Anulación de comprobante tributario (Eliminar) | Camino básico: seleccionar comprobante, confirmar y verificar el cambio a estado 'Anulado'. Si falla la recarga de comprobantes o ventas pendientes, conservar el resultado de la anulación y mostrar el error de recarga. | T-002 |
-|  |  | Verificar que el registro se conserve físicamente y siga siendo consultable para auditoría. | T-006 |
-|  |  | Anular un comprobante y verificar que la venta asociada quede nuevamente habilitada para modificación y eliminación. | T-007 |
-|  |  | Verificar que no exista ninguna ruta de código que elimine físicamente un comprobante emitido. | T-002 |
-| Módulo 3 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que ESP-0009 y ESP-0010 se ejecuten y que ESP-0011 y ESP-0012 sean rechazadas. | T-012 |
+|  |  | Verificar que las notas anuladas permanezcan visibles con su estado. | T-006 |
+|  |  | Descargar una nota y verificar el nombre del archivo, el número, las fechas, el detalle, el total y el aviso en todas las páginas; descargarla otra vez y verificar que reemplace el archivo. | T-002 |
+|  |  | Verificar que la descarga esté deshabilitada, con su motivo, sin nota elegida y con una anulada, y que el servicio también rechace la anulada. | T-001 |
+|  |  | Descargar una nota con su PDF abierto en otro programa y verificar que se informe el error. | T-001 |
+|  |  | Abrir la carpeta de los PDF, también cuando todavía no existe. | T-002 |
+| ESP-0012 | Anulación de nota de venta (Eliminar) | Camino básico: seleccionar una nota, confirmar y verificar el cambio a estado 'Anulado'. Si falla la recarga de notas o ventas pendientes, conservar el resultado de la anulación y mostrar el error de recarga. | T-002 |
+|  |  | Verificar que el registro se conserve físicamente y siga siendo consultable. | T-006 |
+|  |  | Anular una nota y verificar que la venta asociada quede nuevamente habilitada para modificación, y que siga sin poder eliminarse. | T-007 |
+|  |  | Verificar que no exista ninguna ruta de código que modifique o elimine físicamente una nota generada. | T-002 |
+| Módulo 3 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que ESP-0009 y ESP-0010 se ejecuten y que ESP-0012 sea rechazada. | T-012 |
 
 ## Módulo 4 — Gestión de Alertas de Productos Vencidos (EDU-0004)
 
@@ -470,7 +476,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | RNF-0005 | Velocidad bajo volumen real | Repetir la medición anterior con el volumen de un año de operación cargado, para verificar que el límite de 4 segundos se mantenga. | T-008 |
 | RNF-0006 | Condición 1 — Autenticación | Iniciar sesión con credenciales válidas, con contraseña incorrecta, con usuario inexistente y con cuenta 'Inactivo'. | T-012 |
 | RNF-0006 | Condición 2 — Identificación en la trazabilidad | Registrar una venta y una devolución desde dos cuentas distintas y verificar que cada operación quede atribuida a su usuario. | T-012 |
-| RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 52 operaciones con una sesión 'Tecnico' y verificar que las 42 restringidas sean rechazadas y las 10 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
+| RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 51 operaciones con una sesión 'Tecnico' y verificar que las 41 restringidas sean rechazadas y las 10 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
 | RNF-0006 | Condición 3 — Verificación en el sistema | Invocar directamente una operación restringida sin pasar por la interfaz y verificar que el sistema la rechace igualmente. | T-012 |
 | RNF-0006 | Condición 4 — Operación no autorizada | Con sesión 'Tecnico', verificar que las opciones restringidas se muestren visibles pero deshabilitadas, indicando el motivo al intentar activarlas. | T-016 |
 | RNF-0006 | Condición 5 — Protección de credenciales | Inspeccionar la tabla, los resultados de consulta, los reportes y los archivos de registro, y verificar que la contraseña no aparezca en texto plano en ninguno. | T-012 |
@@ -494,9 +500,9 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 292 |
-| Especificaciones con al menos una prueba | 52 de 52 |
-| Especificaciones con prueba de camino básico (T-002) | 52 de 52 |
+| Pruebas definidas | 310 |
+| Especificaciones con al menos una prueba | 51 de 51 vigentes |
+| Especificaciones con prueba de camino básico (T-002) | 51 de 51 vigentes |
 | Módulos con verificación de rol | 13 de 13 |
 | Especificaciones con prueba de complejidad ciclomática (T-003) | 10, las que tienen tres o más ramas |
 | Condiciones de RNF-0006 con prueba propia | 6 de 6 |
@@ -511,7 +517,7 @@ Si el tiempo obliga a escalonar la ejecución, este es el orden que concentra an
 | --- | --- | --- |
 | 1 | 1 Ventas, 11 Lotes | Concentran el descuento de stock, el criterio FEFO y el vínculo entre venta y remesa. Un defecto aquí corrompe el inventario y arrastra a los módulos 4 y 7. |
 | 2 | 4 Alertas de vencimiento, 7 Devoluciones | Operan sobre el estado de las remesas y sobre el stock. Dependen de que el módulo 11 sea correcto. |
-| 3 | 3 Documentación tributaria, 9 Usuarios | Un defecto tiene consecuencia legal en el primer caso y de seguridad en el segundo, pero no propaga corrupción al resto del modelo. |
+| 3 | 3 Notas de venta, 9 Usuarios | Un defecto entrega al cliente un detalle equivocado en el primer caso y afecta a la seguridad en el segundo, pero no propaga corrupción al resto del modelo. |
 | 4 | 2 Inventario, 8 Restricciones, 10 Proveedores | Catálogos maestros. Sus defectos se detectan pronto durante el uso normal. |
 | 5 | 5 Métodos de pago, 6 Reportes, 12 Reabastecimiento, 13 Comparación de precios | Menor acoplamiento y menor consecuencia. Los reportes son de solo lectura sobre datos ya validados, y reabastecimiento y comparación de precios apoyan decisiones de compra sin alterar stock ni ventas. |
 

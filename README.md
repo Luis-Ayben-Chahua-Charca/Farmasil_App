@@ -7,14 +7,14 @@ Sistema de gestión para farmacia. Universidad Nacional de San Agustín, Ingenie
 | Documento | Contenido |
 | --- | --- |
 | [`catalogo/01-educciones.md`](catalogo/01-educciones.md) | 13 educciones. Requisitos tal como los expresó el cliente. |
-| [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 52 ilaciones. Cuatro fases CRUD por educción. |
-| [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 52 especificaciones en pseudocódigo. |
+| [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 52 ilaciones, una retirada (ILA-0011, DEC-139). Cuatro fases CRUD por educción. |
+| [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 52 especificaciones en pseudocódigo, una retirada (ESP-0011, DEC-139). |
 | [`catalogo/04-trazabilidad.md`](catalogo/04-trazabilidad.md) | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
 | [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 16 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
 | [`diseno/06-guia-nomenclatura-mockups.md`](diseno/06-guia-nomenclatura-mockups.md) | Prefijos por módulo, tipos de componente, inventario completo e identidad visual. |
 | [`diseno/07-matriz-permisos.md`](diseno/07-matriz-permisos.md) | Actores, roles y permisos por operación. |
 | [`catalogo/08-requisitos-no-funcionales.md`](catalogo/08-requisitos-no-funcionales.md) | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |
-| [`pruebas de software/09-pruebas-software.md`](pruebas%20de%20software/09-pruebas-software.md) | Plan de pruebas sobre las 52 especificaciones y los 10 requisitos no funcionales. |
+| [`pruebas de software/09-pruebas-software.md`](pruebas%20de%20software/09-pruebas-software.md) | Plan de pruebas sobre las 51 especificaciones vigentes y los 10 requisitos no funcionales. |
 | [`riesgos/10-gestion-riesgos.md`](riesgos/10-gestion-riesgos.md) | Riesgos generales y de las 52 ilaciones, con su estado verificado contra el catálogo. Insumo de la plantilla GRI_0002. |
 | [`seguimiento/11-registro-pendientes.md`](seguimiento/11-registro-pendientes.md) | Cuestiones abiertas (PEN), agenda para la dueña y registro de decisiones (DEC). |
 
@@ -30,7 +30,7 @@ El plan de implementación (roles, calendario de sprints y definición de termin
 | --- | --- | --- | --- | --- | --- |
 | 1 | Ventas | EDU-0001 | ILA-0001 a 0004 | ESP-0001 a 0004 | VEN |
 | 2 | Inventario | EDU-0002 | ILA-0005 a 0008 | ESP-0005 a 0008 | INV |
-| 3 | Documentación tributaria | EDU-0003 | ILA-0009 a 0012 | ESP-0009 a 0012 | DOC |
+| 3 | Notas de venta | EDU-0003 | ILA-0009 a 0012 | ESP-0009 a 0012 | DOC |
 | 4 | Alertas de vencimiento | EDU-0004 | ILA-0013 a 0016 | ESP-0013 a 0016 | ALV |
 | 5 | Métodos de pago | EDU-0009 | ILA-0017 a 0020 | ESP-0017 a 0020 | PAG |
 | 6 | Reportes de ventas | EDU-0010 | ILA-0021 a 0024 | ESP-0021 a 0024 | REP |

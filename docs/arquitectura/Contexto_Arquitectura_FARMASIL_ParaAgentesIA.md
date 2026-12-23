@@ -18,7 +18,7 @@ Cada módulo de la lista de abajo es un límite de responsabilidad. **Un módulo
 | --- | --- | --- | --- | --- |
 | 1 | **Ventas** (VEN) | Registrar una venta y su detalle de líneas | `TBL_REGISTRO_VENTAS`, `TBL_DETALLE_VENTAS` | Dueña + Técnica |
 | 2 | **Inventario** (INV) | Catálogo de medicamentos (nombre, precio, estado, stock mínimo) | `TBL_PRODUCTOS` | Dueña (Técnica solo lectura) |
-| 3 | **Documentación Tributaria** (DOC) | Emitir comprobante fiscal de una venta | `TBL_COMPROBANTES_TRIBUTARIOS` | Dueña + Técnica |
+| 3 | **Documentación Tributaria** (DOC, «Notas de venta» desde DEC-139) | Generar la nota de una venta, sin validez tributaria | `TBL_COMPROBANTES_TRIBUTARIOS` | Dueña + Técnica |
 | 4 | **Alertas de Vencimiento** (ALV) | Avisar y bloquear remesas próximas a vencer | `TBL_ALERTAS_VENCIMIENTO`, `TBL_PRODUCTOS_RETIRADOS` | Dueña + Técnica |
 | 5 | **Métodos de Pago** (PAG) | Catálogo de formas de pago aceptadas | `TBL_METODOS_PAGO` | Dueña (Técnica solo lectura) |
 | 6 | **Reportes de Ventas** (REP) | Consolidar ventas por rango de fechas/producto | `TBL_REPORTES_VENTAS` | Dueña |

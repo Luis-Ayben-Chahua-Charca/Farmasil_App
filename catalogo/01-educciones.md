@@ -12,7 +12,7 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | --- | --- | --- | --- | --- |
 | 1 | EDU-0001 | Gestión de ventas | ILA-0001 a ILA-0004 | ESP-0001 a ESP-0004 |
 | 2 | EDU-0002 | Gestión de inventario | ILA-0005 a ILA-0008 | ESP-0005 a ESP-0008 |
-| 3 | EDU-0003 | Gestión de documentación tributaria | ILA-0009 a ILA-0012 | ESP-0009 a ESP-0012 |
+| 3 | EDU-0003 | Gestión de notas de venta | ILA-0009 a ILA-0012 | ESP-0009 a ESP-0012 |
 | 4 | EDU-0004 | Gestión de alertas de productos vencidos | ILA-0013 a ILA-0016 | ESP-0013 a ESP-0016 |
 | 5 | EDU-0009 | Gestión de métodos de pago | ILA-0017 a ILA-0020 | ESP-0017 a ESP-0020 |
 | 6 | EDU-0010 | Gestión de reportes de ventas | ILA-0021 a ILA-0024 | ESP-0021 a ESP-0024 |
@@ -64,22 +64,22 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 
 ---
 
-## Módulo 3 — Gestión de documentación tributaria
+## Módulo 3 — Gestión de notas de venta
 
 | Código educción | EDU-0003 |
 | --- | --- |
-| Nombre | Gestión de documentación tributaria |
-| Versión | 04.00 |
-| Fecha | 05/09/2026 |
+| Nombre | Gestión de notas de venta |
+| Versión | 05.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0006 |
 | Actor | ACT-0002 |
-| Fuente | FUE-0002, FUE-0003 |
+| Fuente | FUE-0002, FUE-0003, Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
 | Código ilación | ILA-0009, ILA-0010, ILA-0011, ILA-0012 |
-| Descripción | La dueña de la farmacia manifiesta la necesidad de registrar y conservar comprobantes relacionados a las ventas para facilitar el control tributario y el cumplimiento ante la SUNAT.<br>Por lo que el módulo deberá permitir la creación, lectura, actualización y eliminación de comprobantes de pago. |
+| Descripción | La dueña de la farmacia manifiesta la necesidad de entregar al cliente el detalle de su compra y de conservarlo asociado a la venta. Ese detalle no reemplaza a la boleta.<br>Por lo que el módulo deberá permitir generar, consultar, descargar y anular notas de venta sin validez tributaria. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | La información tributaria es importante para agilizar el proceso de declaración y pago de impuestos. |
+| Comentario | Hasta la versión 04.00: la información tributaria es importante para agilizar el proceso de declaración y pago de impuestos.<br>**Versión 05.00:** (issue #317, DEC-139) en la primera visita a la farmacia (22/12/2026) la dueña pidió que el módulo genere notas de venta, con el detalle de la compra y sin validez tributaria. No quiere registrar ni imprimir aquí sus boletas: las sigue emitiendo en su talonario cuando se las piden. Hasta la versión 04.00 el módulo registraba comprobantes de pago para facilitar el control tributario ante la SUNAT. |
 
 ---
 
@@ -291,6 +291,8 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 > **Ampliación del 02/10/2026 (reabastecimiento y comparación de precios).** Tras la Entrevista 3 con la dueña se agregaron **EDU-0016 (Gestión de reabastecimiento)** y **EDU-0017 (Gestión de comparación de precios de proveedores)**, ambas exclusivas del rol Administrador. Decisiones confirmadas con la dueña: el umbral de stock mínimo se configura por medicamento (`TBL_PRODUCTOS.stock_minimo`, capturado desde EDU-0002); cada cotización de proveedor es una fila nueva con fecha y nunca se sobrescribe; la exportación de pedidos por proveedor es efímera y no deja historial en la base de datos; y el proveedor real de cada remesa se registra en `TBL_LOTES.id_proveedor`, lo que corrige ILA-0025/ESP-0025 y amplía ILA-0041/ILA-0043 e ILA-0005/ILA-0007. El código FUE de la Entrevista 3 queda pendiente de asignar.
 >
 > **Ampliación del 13/11/2026 (ventas).** En la revisión de los mockups con la dueña (07/11/2026) se pidió organizar la pantalla de ventas en tres secciones: vista del inventario, detalle del medicamento y detalle de la venta. **EDU-0001** pasa a la versión 05.00 y agrega esa revisión a su fuente (DEC-066, issue #65).
+>
+> **Ampliación del 23/12/2026 (notas de venta).** En la primera visita a la farmacia (22/12/2026) la dueña pidió que el módulo 3 genere notas de venta sin validez tributaria, en lugar de registrar boletas y facturas. **EDU-0003** pasa a la versión 05.00, cambia de nombre y agrega la visita a su fuente (DEC-139, issue #317).
 >
 > El inicio y cierre de sesión **no** se incorporan como educción: son un requisito de seguridad ya cubierto por RNF-0006, y una sesión no es una entidad sobre la que aplique el ciclo CRUD que estructura este catálogo.
 

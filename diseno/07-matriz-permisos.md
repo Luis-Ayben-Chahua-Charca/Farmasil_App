@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 03.00
-**Fecha:** 02/10/2026
+**Versión:** 04.00
+**Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 04.00** (issue #317; DEC-139): el módulo 3 genera notas de venta. Sale la fila de ILA-0011, que está retirada.
 
 > **Por qué existe este documento.** Los códigos ACT-0001 y ACT-0002 se usaban en las tres etapas del catálogo sin que ningún artefacto los definiera, y ninguna ilación declaraba qué rol puede ejecutar qué operación. Cada una resolvía el control de acceso por su cuenta, de tres maneras distintas: unas exigían "sesión activa con rol de administrador", otras "permisos para modificar información" sin decir de quién, y veinte se conformaban con "sesión activa", lo que en la práctica autoriza a cualquier usuario del sistema a cualquier operación.
 >
@@ -15,7 +17,7 @@
 | Código | Actor | Descripción | Rol en `TBL_USUARIOS.rol` |
 | --- | --- | --- | --- |
 | ACT-0001 | Dueña de la farmacia | Propietaria del negocio. Autoriza el ingreso de productos, define precios, gestiona proveedores, devoluciones, restricciones sanitarias y las cuentas del personal, y consulta los reportes. | `'Administrador'` |
-| ACT-0002 | Técnica farmacéutica | Personal que atiende el mostrador en los horarios establecidos. Registra ventas, emite comprobantes y consulta inventario y restricciones. | `'Tecnico'` |
+| ACT-0002 | Técnica farmacéutica | Personal que atiende el mostrador en los horarios establecidos. Registra ventas, genera notas de venta y consulta inventario y restricciones. | `'Tecnico'` |
 
 **Correspondencia con RNF-0006.** El requisito no funcional describe los mismos dos perfiles: administrador, con capacidad para modificar precios, eliminar productos y ver reportes de ventas; y operador, que solo registra ventas y consulta stock.
 
@@ -55,10 +57,9 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 2 Inventario | ILA-0006 | Consultar inventario | Sí | Sí |
 | 2 Inventario | ILA-0007 | Actualizar producto | Sí | No |
 | 2 Inventario | ILA-0008 | Dar de baja producto | Sí | No |
-| 3 Documentación | ILA-0009 | Registrar comprobante | Sí | Sí |
-| 3 Documentación | ILA-0010 | Consultar comprobantes | Sí | Sí |
-| 3 Documentación | ILA-0011 | Actualizar comprobante | Sí | No |
-| 3 Documentación | ILA-0012 | Anular comprobante | Sí | No |
+| 3 Notas de venta | ILA-0009 | Generar nota | Sí | Sí |
+| 3 Notas de venta | ILA-0010 | Consultar y descargar notas | Sí | Sí |
+| 3 Notas de venta | ILA-0012 | Anular nota | Sí | No |
 | 4 Alertas vencimiento | ILA-0013 | Consultar alertas | Sí | Sí |
 | 4 Alertas vencimiento | ILA-0014 | Registrar alerta | Sí | Sí |
 | 4 Alertas vencimiento | ILA-0015 | Modificar alerta | Sí | No |
@@ -88,7 +89,7 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 12 Reabastecimiento | ILA-0045 a ILA-0048 | Todas | Sí | No |
 | 13 Comparación de precios | ILA-0049 a ILA-0052 | Todas | Sí | No |
 
-**Resumen del perfil Técnico.** Puede registrar y consultar ventas, emitir y consultar comprobantes, consultar inventario y remesas, consultar y levantar alertas de vencimiento, consultar métodos de pago y consultar restricciones sanitarias. No puede modificar ni eliminar nada, salvo dentro de la venta que está registrando.
+**Resumen del perfil Técnico.** Puede registrar y consultar ventas, generar, consultar y descargar notas de venta, consultar inventario y remesas, consultar y levantar alertas de vencimiento, consultar métodos de pago y consultar restricciones sanitarias. No puede modificar ni eliminar nada, salvo dentro de la venta que está registrando.
 
 ---
 
@@ -97,9 +98,9 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 1. **Lo que RNF-0006 reserva explícitamente al administrador.** Modificar precios (ILA-0007), eliminar productos (ILA-0008) y ver reportes de ventas (ILA-0021 a ILA-0024).
 2. **Lo que RNF-0006 concede explícitamente al operador.** Registrar ventas (ILA-0001) y consultar stock (ILA-0006).
 3. **Alta de productos.** En la Sección 1 del Registro de Entrevista 1, a la pregunta sobre quién autoriza el ingreso de nuevos productos al inventario, se responde que la dueña autoriza personalmente. Por eso ILA-0005 es exclusiva del administrador, y el actor principal de EDU-0002 pasó de ACT-0002 a ACT-0001.
-4. **Toda operación de actualización o eliminación es del administrador.** Es el criterio que unifica el resto de la matriz y el que resuelve las veinte ilaciones que solo pedían "sesión activa". Modificar o borrar una venta, anular un comprobante o levantar una alerta tienen consecuencias contables o sanitarias que no corresponden al mostrador.
+4. **Toda operación de actualización o eliminación es del administrador.** Es el criterio que unifica el resto de la matriz y el que resuelve las veinte ilaciones que solo pedían "sesión activa". Modificar o borrar una venta, anular una nota de venta o levantar una alerta tienen consecuencias contables o sanitarias que no corresponden al mostrador.
 5. **Excepción razonada: registrar una alerta de vencimiento (ILA-0014).** Se concede al técnico porque es quien detecta físicamente el lote defectuoso durante la atención, y porque levantar una alerta bloquea el producto, es decir, la operación es conservadora. Quitarla queda reservada al administrador.
-6. **Excepción razonada: emitir un comprobante (ILA-0009).** Se concede al técnico porque la boleta se entrega al cliente en el mostrador, en el mismo acto de la venta, según lo declarado en la Sección 6 de la Entrevista 1.
+6. **Excepción razonada: generar una nota de venta (ILA-0009).** Se concede al técnico porque la nota se entrega al cliente en el mostrador, en el mismo acto de la venta.
 7. **Consulta de remesas (ILA-0042).** Se concede al técnico porque necesita saber qué lote tiene disponible y cuándo vence antes de despachar. El registro y la modificación de remesas quedan con el administrador, por el mismo criterio que el alta de productos: la dueña recibe la mercancía del proveedor.
 8. **Farmacovigilancia.** Definir qué medicamento se bloquea para qué grupo de riesgo corresponde a la dueña, que es quien mantiene el contacto con la química farmacéutica y con DIGEMID. Por eso el actor principal de EDU-0012 pasó de ACT-0002 a ACT-0001, conservando la consulta para ambos roles.
 

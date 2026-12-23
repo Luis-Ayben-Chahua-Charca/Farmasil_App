@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.01 |
-| Fecha | 06/12/2026 |
+| Versión | 02.02 |
+| Fecha | 23/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -14,6 +14,7 @@
 | 01.01 | 02/12/2026 | Issue #93: el menú pasa a diez módulos y se describe el aviso de vencimientos. |
 | 02.00 | 05/12/2026 | Issue #103: capítulos del núcleo de Ventas (sin el registro de la venta, pendiente del #99), Inventario, Proveedores y Lotes. |
 | 02.01 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102) y, tras un intento rechazado, el cursor vuelve a la contraseña (HAL-003). |
+| 02.02 | 23/12/2026 | Issue #317: el módulo de comprobantes se llama Notas de venta (DEC-139). |
 
 ## Índice
 
@@ -22,7 +23,7 @@
 3. [Ventana principal y menú](#ventana-principal-y-menu)
 4. [Ventas (VEN)](#ventas-ven) — sin el registro de la venta, pendiente.
 5. [Inventario (INV)](#inventario-inv)
-6. Comprobantes tributarios (DOC) — pendiente.
+6. Notas de venta (DOC) — pendiente.
 7. Alertas de vencimiento (ALV) — pendiente.
 8. [Métodos de pago (PAG)](#metodos-de-pago-pag)
 9. Reportes de ventas (REP) — pendiente.
@@ -46,7 +47,7 @@ Hay dos roles:
 | Rol | Qué puede hacer |
 | --- | --- |
 | Administrador | Todo: consultar y también registrar, modificar y dar de baja. Es el único que gestiona usuarios y proveedores. |
-| Técnico | Atender: registrar y consultar ventas, emitir comprobantes y consultar el inventario, las alertas y los métodos de pago. |
+| Técnico | Atender: registrar y consultar ventas, generar notas de venta y consultar el inventario, las alertas y los métodos de pago. |
 
 Lo que tu rol no permite se ve deshabilitado. Si pasas el cursor por encima, dice por qué, por ejemplo: «Solo disponible para el Administrador.».
 
@@ -70,7 +71,7 @@ Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izq
 | Módulo | Administrador | Técnico |
 | --- | --- | --- |
 | Ventas | Sí | Sí |
-| Comprobantes tributarios | Sí | Sí |
+| Notas de venta | Sí | Sí |
 | Inventario | Sí | Solo consulta |
 | Lotes | Sí | Solo consulta |
 | Alertas de vencimiento | Sí | Sí |
