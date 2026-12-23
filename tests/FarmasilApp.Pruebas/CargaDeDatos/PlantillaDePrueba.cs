@@ -28,7 +28,7 @@ internal sealed class PlantillaDePrueba : IDisposable
 
     public string Ruta { get; }
 
-    /// <summary>Dos proveedores, dos medicamentos, tres remesas y dos métodos de pago, sin errores.</summary>
+    /// <summary>Dos proveedores, dos medicamentos, cinco remesas y dos métodos de pago, sin errores.</summary>
     public static PlantillaDePrueba Valida()
     {
         var plantilla = new PlantillaDePrueba();
@@ -44,12 +44,15 @@ internal sealed class PlantillaDePrueba : IDisposable
             ["Paracetamol 500 mg", "Analgésico", new Numero("2.5499999999999998"), 10, "Droguería Ñusta SAC"],
             ["  Jarabe 120 ml ", "Antitusígeno", 18, 0, "distribuidora sur sac"]);
 
-        // La segunda remesa la entregó otro proveedor y la tercera trae la fecha escrita como texto.
+        // La segunda remesa la entregó otro proveedor y la tercera trae la fecha escrita como texto. Las dos últimas tienen
+        // el mismo lote que otra, de otra marca, y repiten el código de barras de la suya (DEC-137).
         plantilla.Llenar(
             Remesas,
-            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 40, null],
-            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 15, "Distribuidora Sur SAC"],
-            ["Jarabe 120 ml", "0012", "05/03/2099", 7, null]);
+            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 40, null, "Genérico"],
+            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 15, "Distribuidora Sur SAC", "Comercial", "Marca Ñandú", "0750000000011"],
+            ["Jarabe 120 ml", "0012", "05/03/2099", 7, null, "generico", "Laboratorio Sur", "0750000000028"],
+            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 6, null, "COMERCIAL", "Marca Ñandú", "0750000000011"],
+            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 9, null, "Comercial", "Marca Andina", "0750000000035"]);
 
         plantilla.Llenar(MetodosDePago, ["Efectivo"], ["Yape"]);
 

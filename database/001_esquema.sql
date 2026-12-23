@@ -4,7 +4,7 @@
     Base de datos: DB_FARMASIL
 
     Este archivo crea:
-    - 16 tablas
+    - 17 tablas
     - claves primarias y foráneas
     - restricciones CHECK y UNIQUE
     - índices
@@ -155,6 +155,8 @@ CREATE TABLE dbo.TBL_LOTES
         CONSTRAINT DF_TBL_LOTES_estado_lote DEFAULT 'Disponible',
     fecha_ingreso DATE NOT NULL,
     id_proveedor INT NOT NULL,
+    tipo_medicamento NVARCHAR(25) NOT NULL,
+    marca NVARCHAR(60) NULL,
 
     CONSTRAINT PK_TBL_LOTES
         PRIMARY KEY (id_lote),
@@ -186,8 +188,16 @@ CREATE TABLE dbo.TBL_LOTES
             OR stock_actual > 0
         ),
 
-    CONSTRAINT UQ_TBL_LOTES_id_producto_numero_lote
-        UNIQUE (id_producto, numero_lote)
+    CONSTRAINT CK_TBL_LOTES_tipo_medicamento
+        CHECK (tipo_medicamento IN ('Generico', 'Comercial')),
+
+    -- La marca o el laboratorio es obligatorio si el medicamento es comercial (DEC-137).
+    CONSTRAINT CK_TBL_LOTES_marca
+        CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL),
+
+    -- NULL cuenta como un valor: dos remesas sin marca con el mismo lote se rechazan.
+    CONSTRAINT UQ_TBL_LOTES_id_producto_numero_lote_marca
+        UNIQUE (id_producto, numero_lote, marca)
 );
 GO
 
@@ -584,6 +594,37 @@ GO
 
 
 /* =========================================================
+   17. TBL_CODIGOS_BARRAS (DEC-137)
+   Un código identifica un solo medicamento y marca; una marca
+   puede tener varios. No depende de la remesa y se borra con
+   el medicamento.
+   ========================================================= */
+CREATE TABLE dbo.TBL_CODIGOS_BARRAS
+(
+    codigo NVARCHAR(50) NOT NULL,
+    id_producto INT NOT NULL,
+    tipo_medicamento NVARCHAR(25) NOT NULL,
+    marca NVARCHAR(60) NULL,
+
+    CONSTRAINT PK_TBL_CODIGOS_BARRAS
+        PRIMARY KEY (codigo),
+
+    CONSTRAINT CK_TBL_CODIGOS_BARRAS_tipo_medicamento
+        CHECK (tipo_medicamento IN ('Generico', 'Comercial')),
+
+    CONSTRAINT CK_TBL_CODIGOS_BARRAS_marca
+        CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL),
+
+    CONSTRAINT FK_TBL_CODIGOS_BARRAS_TBL_PRODUCTOS
+        FOREIGN KEY (id_producto)
+        REFERENCES dbo.TBL_PRODUCTOS(id_producto)
+        ON DELETE CASCADE
+        ON UPDATE NO ACTION
+);
+GO
+
+
+/* =========================================================
    ÍNDICES ÚNICOS FILTRADOS
    ========================================================= */
 
@@ -618,6 +659,10 @@ ON dbo.TBL_LOTES
     id_proveedor,
     fecha_vencimiento
 );
+GO
+
+CREATE INDEX IX_TBL_CODIGOS_BARRAS_Producto
+ON dbo.TBL_CODIGOS_BARRAS(id_producto);
 GO
 
 CREATE INDEX IX_TBL_REGISTRO_VENTAS_FechaHora

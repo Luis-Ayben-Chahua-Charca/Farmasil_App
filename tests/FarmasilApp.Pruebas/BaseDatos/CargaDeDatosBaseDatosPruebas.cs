@@ -50,16 +50,33 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
                 """));
         Assert.Equal(
             [
-                "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible",
-                "Paracetamol 500 mg|0012|2099-12-31|40|20100000001|Disponible",
-                "Paracetamol 500 mg|12E5|2098-06-30|15|20100000002|Disponible",
+                "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible|Generico|Laboratorio Sur",
+                "Paracetamol 500 mg|0012|2099-12-31|40|20100000001|Disponible|Generico|",
+                "Paracetamol 500 mg|0012|2099-12-31|6|20100000001|Disponible|Comercial|Marca Ñandú",
+                "Paracetamol 500 mg|12E5|2098-06-30|9|20100000001|Disponible|Comercial|Marca Andina",
+                "Paracetamol 500 mg|12E5|2098-06-30|15|20100000002|Disponible|Comercial|Marca Ñandú",
             ],
             Filas("""
-                SELECT CONCAT_WS('|', p.nombre, l.numero_lote, l.fecha_vencimiento, l.stock_actual, v.ruc, l.estado_lote)
+                SELECT CONCAT_WS('|', p.nombre, l.numero_lote, l.fecha_vencimiento, l.stock_actual, v.ruc, l.estado_lote,
+                    l.tipo_medicamento, ISNULL(l.marca, ''))
                 FROM dbo.TBL_LOTES AS l
                 INNER JOIN dbo.TBL_PRODUCTOS AS p ON p.id_producto = l.id_producto
                 INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = l.id_proveedor
-                ORDER BY p.nombre, l.numero_lote;
+                ORDER BY p.nombre, l.numero_lote, l.marca;
+                """));
+
+        // DEC-137: un código por medicamento, tipo y marca, aunque la hoja lo repita.
+        Assert.Equal(
+            [
+                "0750000000011|Paracetamol 500 mg|Comercial|Marca Ñandú",
+                "0750000000028|Jarabe 120 ml|Generico|Laboratorio Sur",
+                "0750000000035|Paracetamol 500 mg|Comercial|Marca Andina",
+            ],
+            Filas("""
+                SELECT CONCAT_WS('|', c.codigo, p.nombre, c.tipo_medicamento, ISNULL(c.marca, ''))
+                FROM dbo.TBL_CODIGOS_BARRAS AS c
+                INNER JOIN dbo.TBL_PRODUCTOS AS p ON p.id_producto = c.id_producto
+                ORDER BY c.codigo;
                 """));
         Assert.Equal(["0"], Filas("SELECT CAST(MAX(ABS(DATEDIFF(DAY, fecha_ingreso, GETDATE()))) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
         Assert.Equal(
@@ -88,7 +105,7 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
         (codigo, salida) = Recrear();
         Assert.NotEqual(0, codigo);
         Assert.Contains("FARMASIL_DATOS_REALES", salida, StringComparison.Ordinal);
-        Assert.Equal(["3"], Filas("SELECT CAST(COUNT(*) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
+        Assert.Equal(["5"], Filas("SELECT CAST(COUNT(*) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
     }
 
     [FactBaseDatos]
