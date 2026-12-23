@@ -1,10 +1,10 @@
-# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.06, 13 módulos)
+# Insumo — Matriz de Módulos e Interfaces para el Rediseño de la Arquitectura Genérica (v2.07, 13 módulos)
 
 > Documento de trabajo, no el entregable final. Es el insumo textual (matriz + explicación de interfaces) para que corrijas manualmente el diagrama de componentes de `ArquitecturaGenerica.md` / FigJam, sin arrastrar la deuda técnica de la versión anterior (11 módulos, previa a la integración de la Entrevista 3). No contiene diagramas: solo la matriz de dependencias y el detalle de cada interfaz, en el mismo formato ya usado en este chat para la primera versión del diagrama.
 >
 > **Fecha:** 02/10/2026. **Base:** `01-educciones.md`, `02-ilaciones.md`, `03-especificaciones.md`, `DiccionarioDatos.md` v05.00, `07-matriz-permisos.md` — ya actualizados con los módulos 12 (Reabastecimiento) y 13 (Comparación de Precios de Proveedores) derivados de la Entrevista 3.
 >
-> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124). v2.04 (19/12/2026, issue #112): la sección 5 bis deja de describir implementaciones simuladas; todas las interfaces usan la real. v2.05 (19/12/2026, issue #285): se agrega `ILotes.Reservar` (DEC-125). v2.06 (21/12/2026, issue #294): Ventas pide confirmar las restricciones 'Bloqueante' en lugar de rechazar la línea, y usa `IUsuarios` para «Vendido por» (DEC-131).
+> **Historial:** v2.01 (17/12/2026, issue #260): se agrega `ISesion.ExigirAlgunRol` a las secciones 5 y 5 bis (DEC-111). v2.02 (17/12/2026, issue #254): el `FiltroVentas` de `IVentas.ConsultarVentas` gana `Ids` e `IdsExcluidos`, y se actualizan los usos de `IVentas` en la sección 5 bis (DEC-116). v2.03 (19/12/2026, issue #118): se agrega `IUsuarios` (DEC-123), y en `IVentas`, `MedicamentosConVentas()` y `DetalleVentaDto.IdProducto` (DEC-124). v2.04 (19/12/2026, issue #112): la sección 5 bis deja de describir implementaciones simuladas; todas las interfaces usan la real. v2.05 (19/12/2026, issue #285): se agrega `ILotes.Reservar` (DEC-125). v2.06 (21/12/2026, issue #294): Ventas pide confirmar las restricciones 'Bloqueante' en lugar de rechazar la línea, y usa `IUsuarios` para «Vendido por» (DEC-131). v2.07 (23/12/2026, issue #309): se agrega `IPagos.NombresDeMetodos` para la columna «Método de pago» de «Ventas registradas» (DEC-140).
 
 ---
 
@@ -80,8 +80,8 @@ Lectura: la fila **depende de** la columna (necesita esa interfaz para completar
 Cada fila es una interfaz nombrada con el prefijo `I` seguido del nombre del módulo que la provee, siguiendo la convención ya usada (`IInventario`, `ILotes`, etc.). Para cada una: qué operaciones expone, quién la requiere y por qué (con el ESP que lo sustenta), y el nivel de certeza de la arista (todas estas son de **confianza alta**: están extraídas de FK declaradas en el diccionario de datos o de consultas explícitas en el pseudocódigo de las especificaciones, no son supuestas).
 
 ### IPagos (provista por Métodos de Pago)
-- **Expone:** consulta de métodos de pago activos.
-- **Requerida por:** Ventas (ESP-0001: `id_metodo_pago` como FK en `TBL_REGISTRO_VENTAS`, y el combo `VEN-CMB-METODO-PAGO` se alimenta de `TBL_METODOS_PAGO` con `estado='Activo'`).
+- **Expone:** consulta de métodos de pago activos y nombre de cada método, también de los inactivos (DEC-140).
+- **Requerida por:** Ventas (ESP-0001: `id_metodo_pago` como FK en `TBL_REGISTRO_VENTAS`, y el combo `VEN-CMB-METODO-PAGO` se alimenta de `TBL_METODOS_PAGO` con `estado='Activo'`; ESP-0002: el método de cada venta registrada).
 - **Confianza:** alta.
 
 ### IRestricciones (provista por Restricciones de Venta)
@@ -161,6 +161,7 @@ Cada interfaz vive en `src/FarmasilApp.Modelo/<MOD>/` y se registra una sola vez
 | `ISesion` | `ExigirRol(rol)` | Nada. Lanza `AccesoDenegadoException` si el rol de la sesión no es el pedido. | Defensa adicional: la interfaz sigue ocultando o inhabilitando lo que el rol no puede usar (DEC-050). |
 | `ISesion` | `ExigirAlgunRol(roles)` | Nada. Lanza `AccesoDenegadoException` si el rol de la sesión no está entre los indicados; `ArgumentException` si no se indica ninguno y `ArgumentOutOfRangeException` si alguno no existe. | La misma defensa para las operaciones que admiten varios roles. Es un método con implementación por defecto sobre `UsuarioActual` y `ExigirRol`; los módulos no comparan el rol por su cuenta (DEC-111). |
 | `IPagos` (PAG) | `MetodosActivos()` | Lista de `MetodoPagoDto`: `IdMetodoPago`, `Nombre`. | Combo de método de pago de Ventas. |
+| `IPagos` | `NombresDeMetodos(ids)` | Diccionario de `id_metodo_pago` a `nombre_metodo`, también de métodos inactivos; los que no existen se omiten. | Ventas: columna «Método de pago» (ESP-0002, DEC-140). |
 | `IRestricciones` (RES) | `RestriccionesActivas(idProducto)` | Lista de `RestriccionDto`: `IdRestriccion`, `IdProducto`, `CondicionCliente`, `Tipo` ('Informativa' o 'Bloqueante') y `MotivoAdvertencia`. | Ventas evalúa todas las restricciones activas: pide confirmar las 'Bloqueante', rechaza el registro si queda una sin confirmar y muestra las 'Informativa' (ESP-0001, ESP-0003, DEC-131). |
 | `IProveedores` (PRV) | `ProveedoresActivos()` | Lista de `ProveedorDto`: `IdProveedor`, `Ruc`, `RazonSocial`, `Telefono` (puede ser nulo) y `Estado`. | Combos de proveedor de INV, LOT, DEV y COT. |
 | `IProveedores` | `ObtenerProveedor(idProveedor)` | `ProveedorDto` o nulo, aunque el proveedor esté inactivo. | Mostrar el nombre del proveedor de un registro existente. |

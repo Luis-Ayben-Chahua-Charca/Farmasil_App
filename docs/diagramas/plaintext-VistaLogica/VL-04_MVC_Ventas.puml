@@ -1,7 +1,8 @@
 @startuml VL-04_MVC_Ventas
 ' Vista lógica FARMASIL_APP — Ejemplo Modelo-Vista-Controlador aplicado al módulo
-' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.01).
+' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.02).
 ' v02.01 (21/12/2026, issue #294, DEC-131): confirmación de las restricciones bloqueantes y uso de IUsuarios.
+' v02.02 (23/12/2026, issue #309, DEC-140): IPagos.nombresDeMetodos y VEN-BTN-REDUCIR-CANTIDAD.
 ' La VistaModelo cumple el rol de Controlador del patrón MVC.
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -29,6 +30,7 @@ package "Vista" <<layer>> #FAFAFA {
     VEN-LBL-FECHA-VENCIMIENTO
     VEN-NUM-CANTIDAD-VENTA
     VEN-BTN-AGREGAR-PRODUCTO
+    VEN-BTN-REDUCIR-CANTIDAD
     VEN-BTN-QUITAR-PRODUCTO
     VEN-TBL-DETALLE-VENTA
     VEN-CMB-METODO-PAGO
@@ -73,6 +75,7 @@ package "Modelo" <<layer>> #FAFAFA {
       + crearVenta(lineas, idMetodoPago : int) : int
       + consultarVentas(filtro) : IList<Venta>
       + vendedores(ventas : IList<Venta>) : IDictionary<int, string>
+      + nombresDeMetodosPago(ventas : IList<Venta>) : IDictionary<int, string>
     }
     interface IVentaRepositorio {
       + agregar(v : Venta) : void
@@ -98,6 +101,7 @@ package "Modelo" <<layer>> #FAFAFA {
   package "MetodosPago (PAG)" {
     interface IPagos <<provista>> {
       + metodosActivos() : IList<MetodoPagoDto>
+      + nombresDeMetodos(ids : IList<int>) : IDictionary<int, string>
     }
   }
   package "Usuarios (USR, transversal)" {
@@ -136,7 +140,7 @@ VentaViewModel ..> VentaServicio : invoca operaciones\ndel modelo
 IVentas <|.. VentaServicio
 VentaServicio ..> ILotes : FEFO y descuento
 VentaServicio ..> IRestricciones : Bloqueante (se confirma)\n/ Informativa
-VentaServicio ..> IPagos : métodos activos
+VentaServicio ..> IPagos : métodos activos\ny sus nombres
 VentaServicio ..> ISesion : autoría
 VentaServicio ..> IUsuarios : «Vendido por»
 VentaServicio ..> IVentaRepositorio

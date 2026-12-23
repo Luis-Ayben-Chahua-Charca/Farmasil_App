@@ -1,6 +1,7 @@
 @startuml VP-01_Venta
-' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.01).
+' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.02).
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
+' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 ' Vista y Controlador (VistaModelo) comparten partición porque se ejecutan en el mismo hilo de UI de WPF.
 skinparam shadowing false
@@ -70,8 +71,9 @@ repeat
     :Rechazar la línea con su motivo;
   else (sí)
     |Vista y Controlador (hilo de UI)|
-    :Si hay una restricción bloqueante, pedir
-    confirmarla (VEN-MDL-CONFIRMAR-RESTRICCION);
+    :Si hay una restricción bloqueante aún sin
+    confirmar en esta venta, pedir confirmarla
+    (VEN-MDL-CONFIRMAR-RESTRICCION);
     if (¿El usuario cancela?) then (sí)
       :No agregar la línea;
     else (no)

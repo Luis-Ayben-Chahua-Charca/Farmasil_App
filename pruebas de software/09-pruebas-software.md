@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 27.00 |
-| Fecha | 21/12/2026 |
+| Versión | 28.00 |
+| Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 28.00.** Issue #309 (DEC-140): el caso de la restricción 'Bloqueante' de ESP-0001 verifica que se confirme una sola vez por venta. Se agregan los casos de «Quitar una unidad», en ESP-0001 y ESP-0003, y de la columna «Método de pago», en ESP-0002. El número de casos pasa a 298.
 
 > **Versión 27.00.** Issue #139 (PEN-009): el pendiente de los datos de prueba queda resuelto. No cambian los casos.
 
@@ -109,7 +111,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con tres remesas disponibles de vencimientos distintos, verificar que el sistema proponga la más próxima a vencer. | T-004 |
 |  |  | Registrar una venta con cuatro medicamentos y verificar que se creen cuatro filas de detalle con su id_lote y una sola cabecera. | T-006 |
 |  |  | Verificar que el stock de cada remesa quede descontado y que la que llegue a cero pase a 'Agotado'. | T-006 |
-|  |  | Agregar un medicamento con restricción 'Bloqueante' activa y verificar que el modal muestre la condición y el motivo; con «Cancelar» la línea no se agrega y al confirmar sí, y se pregunta de nuevo en cada «Agregar producto». Con una cantidad inválida, verificar que se rechace sin preguntar. | T-006 |
+|  |  | Agregar un medicamento con restricción 'Bloqueante' activa y verificar que el modal muestre la condición y el motivo; con «Cancelar» la línea no se agrega y al confirmar sí. Al agregarlo otra vez en la misma venta, verificar que no se pregunte de nuevo; después de registrarla o de quitar su última línea, verificar que sí. Con una cantidad inválida, verificar que se rechace sin preguntar. | T-006 |
 |  |  | Activar una restricción 'Bloqueante' con el medicamento ya en la venta y verificar que el registro se rechace sin descontar stock; retirar la línea, agregarla confirmando y verificar que la venta se registre. | T-006 |
 |  |  | Intentar agregar una remesa bloqueada y verificar que se rechace, comprobando que las demás del mismo medicamento sigan ofreciéndose. | T-006 |
 |  |  | Interrumpir la transacción entre la cabecera y el detalle y verificar que no quede una venta sin líneas ni stock descontado. | T-012 |
@@ -119,12 +121,14 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Intentar vender un medicamento 'Descontinuado' y verificar el rechazo con el mensaje de medicamento descontinuado. | T-001 |
 |  |  | Con un medicamento que tiene dos restricciones activas, una 'Informativa' y otra 'Bloqueante', verificar que se confirme solo la 'Bloqueante' y que después se muestre la 'Informativa'; con dos 'Informativa', verificar que se muestren ambas y se acepte la línea. | T-006 |
 |  |  | Agregar dos veces la misma remesa en una venta y verificar que se acumule en una sola línea y que la validación de stock use la cantidad acumulada. | T-006 |
+|  |  | Quitar unidades de una línea de tres y verificar que la cantidad y el total bajen de una en una, y que con una sola unidad «Quitar una unidad» quede deshabilitado. | T-001 |
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
 |  |  | Verificar que el filtro por medicamento se resuelva uniendo detalle y lotes, y devuelva las ventas correctas. | T-006 |
 |  |  | Seleccionar una venta y verificar que el detalle muestre el número de lote de cada línea; leerla mientras otra operación la edita o la elimina, y verificar que el total corresponda a las líneas y que ninguna de las dos operaciones se cancele. | T-006 |
 |  |  | Registrar una venta a las 23:50 y consultarla por su fecha, y verificar que aparezca (filtro por intervalo semiabierto). | T-001 |
 |  |  | Verificar que «Vendido por» muestre el usuario que registró cada venta, también si su cuenta está inactiva. | T-006 |
+|  |  | Verificar que «Método de pago» muestre el de cada venta, también si después se desactivó. | T-006 |
 | ESP-0003 | Actualización del registro de venta (Actualizar) | Camino básico: seleccionar venta sin comprobante, modificar líneas y método de pago, recalcular y confirmar. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante emitido, agregar línea y quitar línea. | T-003 |
 |  |  | Intentar actualizar una venta con comprobante 'Emitido', y otra cuyo comprobante se emite mientras se edita, y verificar que la operación se cancele sin cambiar la venta ni el stock. | T-006 |
@@ -134,6 +138,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Corregir una venta hasta dejar una remesa en cero y verificar que pase a 'Agotado'; quitar la línea de una remesa 'Agotado' no vencida y verificar que vuelva a 'Disponible' con su stock restituido. | T-006 |
 |  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; quitar y volver a agregar la línea de una remesa que ya no es vendible y verificar que se acepte hasta su cantidad original, no más, y que conserve su precio unitario aunque el precio de venta haya cambiado. | T-006 |
 |  |  | Aumentar un medicamento con restricción 'Bloqueante' activa y verificar que se pida confirmarla, y que no se pida si su cantidad total no supera la original; guardar con una sin confirmar y verificar que se rechace. | T-006 |
+|  |  | Quitar una unidad de una línea de la venta registrada, guardar y verificar que la cantidad guardada baje en uno. | T-006 |
 | ESP-0004 | Eliminación del registro de venta (Eliminar) | Camino básico: seleccionar venta sin comprobante, confirmar y verificar la eliminación del detalle y de la cabecera. | T-002 |
 |  |  | Complejidad ciclomática: ramas de comprobante asociado, confirmación afirmativa y negativa. | T-003 |
 |  |  | Verificar que se restituya el stock de cada remesa antes de eliminar líneas y cabecera. | T-006 |
