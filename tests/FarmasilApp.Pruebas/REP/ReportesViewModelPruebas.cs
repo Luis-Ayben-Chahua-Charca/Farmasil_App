@@ -181,6 +181,105 @@ public class ReportesViewModelPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-002")]
+    public async Task HayUnaCasillaPorUsuarioYAlAbrirNingunaEstaMarcada()
+    {
+        var vm = await AbrirAsync();
+
+        Assert.Equal(new[] { "ana", "beto" }, vm.Lineas.Select(linea => linea.Nombre));
+        Assert.All(vm.Lineas, linea => Assert.False(linea.Marcada));
+        Assert.Equal(vm.Sectores.Select(sector => sector.Color), vm.Lineas.Select(linea => linea.Color));
+        Assert.Empty(vm.Series);
+        Assert.Equal(PaletaGraficos.Principal, vm.ColorTotal);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-002")]
+    public async Task MarcarMuestraSuLineaYDesmarcarLaQuita()
+    {
+        var vm = await AbrirAsync();
+        var beto = vm.Lineas.Single(linea => linea.Nombre == "beto");
+
+        beto.Marcada = true;
+
+        var serie = Assert.Single(vm.Series);
+        Assert.Equal((beto.Nombre, beto.Color), (serie.Nombre, serie.Color));
+        Assert.Equal(vm.Puntos.Count, serie.Valores.Count);
+        Assert.Equal(20d, serie.Valores[^1]);
+        Assert.Equal(0d, serie.Valores[0]);
+        Assert.Equal("beto: S/ 20.00", serie.Textos[^1]);
+        Assert.Equal(PaletaGraficos.Total, vm.ColorTotal);
+
+        beto.Marcada = false;
+
+        Assert.Empty(vm.Series);
+        Assert.Equal(PaletaGraficos.Principal, vm.ColorTotal);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-006")]
+    public async Task AlCambiarDeFiltroSeConservaLaMarcaDeQuienSigaApareciendo()
+    {
+        var vm = await AbrirAsync();
+        foreach (var linea in vm.Lineas)
+        {
+            linea.Marcada = true;
+        }
+
+        // Paracetamol solo lo vendió ana.
+        vm.IdMedicamento = Paracetamol;
+        await vm.ConsultaEnCurso;
+        Assert.True(Assert.Single(vm.Lineas).Marcada);
+        Assert.Equal("ana", Assert.Single(vm.Series).Nombre);
+
+        vm.IdMedicamento = 0;
+        await vm.ConsultaEnCurso;
+        Assert.Equal(new[] { ("ana", true), ("beto", false) }, vm.Lineas.Select(linea => (linea.Nombre, linea.Marcada)));
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElPdfLlevaLasLineasMarcadas()
+    {
+        var vm = await AbrirAsync();
+        await vm.ExportarCommand.ExecuteAsync();
+        Assert.Empty(_datos.Escritos[^1].UsuariosEnGrafico);
+
+        vm.Lineas.Single(linea => linea.Nombre == "beto").Marcada = true;
+        await vm.ExportarCommand.ExecuteAsync();
+
+        Assert.Equal(new[] { Beto }, _datos.Escritos[^1].UsuariosEnGrafico);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0023")]
+    [Trait("Tecnica", "T-002")]
+    public async Task AlModificarUnReporteLasCasillasQuedanDesmarcadasYDeshabilitadas()
+    {
+        _datos.Servicio().Exportar(Hoy, Hoy, null, true);
+        var vm = await AbrirAsync();
+        vm.Lineas.Single(linea => linea.Nombre == "beto").Marcada = true;
+        vm.Seleccionado = vm.Reportes.Single();
+
+        await vm.ModificarCommand.ExecuteAsync();
+
+        Assert.False(vm.LineasEditables);
+        Assert.NotNull(vm.MotivoLineas);
+        Assert.All(vm.Lineas, linea => Assert.False(linea.Marcada));
+        Assert.Empty(vm.Series);
+
+        await vm.GuardarCambiosCommand.ExecuteAsync();
+
+        Assert.Empty(_datos.Escritos[^1].UsuariosEnGrafico);
+        Assert.True(vm.LineasEditables);
+        Assert.Null(vm.MotivoLineas);
+    }
+
+    [Fact]
     [Trait("Especificacion", "ESP-0022")]
     public async Task AbrirUnReporteGuardadoNoTocaElResumen()
     {

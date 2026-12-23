@@ -26,6 +26,44 @@ public sealed record SectorPersonal(
     double Proporcion,
     IReadOnlyList<string> MasVendidos);
 
+/// <summary>Línea de un usuario en <c>REP-GRF-VENTAS-PERIODO</c>, con un valor por punto del total (DEC-143).</summary>
+/// <param name="Textos">Lo que dice la etiqueta emergente de cada punto.</param>
+public sealed record SerieGrafico(string Nombre, string Color, IReadOnlyList<double> Valores, IReadOnlyList<string> Textos);
+
+/// <summary><c>REP-CHK-LINEA-USUARIO</c>: muestra u oculta la línea de un usuario.</summary>
+public sealed class LineaUsuario : ViewModelBase
+{
+    private readonly Action<LineaUsuario> _alMarcar;
+    private bool _marcada;
+
+    public LineaUsuario(int idUsuario, string nombre, string color, bool marcada, Action<LineaUsuario> alMarcar)
+    {
+        IdUsuario = idUsuario;
+        Nombre = nombre;
+        Color = color;
+        _marcada = marcada;
+        _alMarcar = alMarcar;
+    }
+
+    public int IdUsuario { get; }
+
+    public string Nombre { get; }
+
+    public string Color { get; }
+
+    public bool Marcada
+    {
+        get => _marcada;
+        set
+        {
+            if (Establecer(ref _marcada, value))
+            {
+                _alMarcar(this);
+            }
+        }
+    }
+}
+
 /// <summary>Textos que comparten la pantalla y el PDF.</summary>
 public static class TextosReporte
 {
@@ -41,6 +79,12 @@ public static class PaletaGraficos
 {
     /// <summary>Color de la línea y de la primera persona.</summary>
     public const string Principal = "#257DE0";
+
+    /// <summary>
+    /// Color de la línea del total cuando hay líneas de usuario marcadas, para no confundirse con la primera persona.
+    /// Es más oscuro que el gris de quien pasa de la octava posición (DEC-143).
+    /// </summary>
+    public const string Total = "#1F2937";
 
     private const string SinColorPropio = "#8A8A8A";
 

@@ -36,7 +36,7 @@ public static class ConsolidadorVentas
             total,
             porMes,
             PorPeriodo(consideradas, desde, hasta, porMes),
-            PorPersonal(consideradas, nombres, total),
+            PorPersonal(consideradas, nombres, total, desde, hasta, porMes),
             PorMedicamento(consideradas));
     }
 
@@ -68,7 +68,12 @@ public static class ConsolidadorVentas
     }
 
     private static VentasPersonal[] PorPersonal(
-        IEnumerable<VentaConsiderada> ventas, IReadOnlyDictionary<int, string> nombres, decimal total)
+        IEnumerable<VentaConsiderada> ventas,
+        IReadOnlyDictionary<int, string> nombres,
+        decimal total,
+        DateOnly desde,
+        DateOnly hasta,
+        bool porMes)
     {
         return ventas
             .GroupBy(venta => venta.Venta.IdUsuario)
@@ -82,7 +87,8 @@ public static class ConsolidadorVentas
                     propias.Length,
                     vendido,
                     total == 0 ? 0 : vendido / total,
-                    PorMedicamento(propias).Take(MasVendidosPorPersona).ToArray());
+                    PorMedicamento(propias).Take(MasVendidosPorPersona).ToArray(),
+                    PorPeriodo(propias, desde, hasta, porMes));
             })
             .OrderByDescending(persona => persona.Total)
             .ThenBy(persona => persona.Nombre, StringComparer.CurrentCultureIgnoreCase)

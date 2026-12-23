@@ -5,7 +5,10 @@ using FarmasilApp.VistaModelo.REP;
 
 namespace FarmasilApp.Vista.REP;
 
-/// <summary><c>REP-GRF-VENTAS-PERIODO</c>: dinero vendido por día o por mes.</summary>
+/// <summary>
+/// <c>REP-GRF-VENTAS-PERIODO</c>: dinero vendido por día o por mes, el total y las líneas de los usuarios marcados
+/// (DEC-143). El eje se calcula con el total, que nunca es menor que un usuario.
+/// </summary>
 public sealed class GraficoLineas : GraficoBase
 {
     public static readonly DependencyProperty PuntosProperty = DependencyProperty.Register(
@@ -13,6 +16,18 @@ public sealed class GraficoLineas : GraficoBase
         typeof(IReadOnlyList<PuntoGrafico>),
         typeof(GraficoLineas),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, AlCambiarDatos));
+
+    public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
+        nameof(Series),
+        typeof(IReadOnlyList<SerieGrafico>),
+        typeof(GraficoLineas),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, AlCambiarDatos));
+
+    public static readonly DependencyProperty ColorTotalProperty = DependencyProperty.Register(
+        nameof(ColorTotal),
+        typeof(string),
+        typeof(GraficoLineas),
+        new FrameworkPropertyMetadata(PaletaGraficos.Principal, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private const double MargenDerecho = 14;
     private const double MargenSuperior = 10;
@@ -23,9 +38,7 @@ public sealed class GraficoLineas : GraficoBase
     // Con más puntos, un círculo en cada uno taparía la línea: se marcan solo con el mouse encima.
     private const int MaximoPuntosMarcados = 31;
 
-    private static readonly Pen LapizLinea = Lapiz(PaletaGraficos.Principal, 2);
     private static readonly Pen LapizSenal = Lapiz("#9AA1AB", 1);
-    private static readonly Brush PincelLinea = Pincel(PaletaGraficos.Principal);
 
     private Rect _area = Rect.Empty;
 
@@ -33,6 +46,18 @@ public sealed class GraficoLineas : GraficoBase
     {
         get => (IReadOnlyList<PuntoGrafico>?)GetValue(PuntosProperty);
         set => SetValue(PuntosProperty, value);
+    }
+
+    public IReadOnlyList<SerieGrafico>? Series
+    {
+        get => (IReadOnlyList<SerieGrafico>?)GetValue(SeriesProperty);
+        set => SetValue(SeriesProperty, value);
+    }
+
+    public string ColorTotal
+    {
+        get => (string)GetValue(ColorTotalProperty);
+        set => SetValue(ColorTotalProperty, value);
     }
 
     protected override void OnRender(DrawingContext dibujo)
@@ -78,10 +103,25 @@ public sealed class GraficoLineas : GraficoBase
             dibujo.DrawLine(LapizSenal, new Point(x, _area.Top), new Point(x, _area.Bottom));
         }
 
-        var posiciones = puntos
-            .Select((punto, i) => new Point(
-                Horizontal(i, puntos.Count), _area.Bottom - (alto * punto.Valor / escala.Maximo)))
+        // El total va al final, encima de las demás.
+        foreach (var serie in Series ?? Array.Empty<SerieGrafico>())
+        {
+            // Mientras cambian los datos, una serie puede llegar antes que sus puntos.
+            if (serie.Valores.Count == puntos.Count)
+            {
+                DibujarLinea(dibujo, serie.Valores, serie.Color, escala.Maximo);
+            }
+        }
+
+        DibujarLinea(dibujo, puntos.Select(punto => punto.Valor).ToArray(), ColorTotal, escala.Maximo);
+    }
+
+    private void DibujarLinea(DrawingContext dibujo, IReadOnlyList<double> valores, string color, double maximo)
+    {
+        var posiciones = valores
+            .Select((valor, i) => new Point(Horizontal(i, valores.Count), _area.Bottom - (_area.Height * valor / maximo)))
             .ToArray();
+        var pincel = Pincel(color);
 
         var linea = new StreamGeometry();
         using (var trazo = linea.Open())
@@ -91,17 +131,17 @@ public sealed class GraficoLineas : GraficoBase
         }
 
         linea.Freeze();
-        dibujo.DrawGeometry(null, LapizLinea, linea);
+        dibujo.DrawGeometry(null, Lapiz(color, 2), linea);
 
         for (var i = 0; i < posiciones.Length; i++)
         {
             if (i == ElementoSenalado)
             {
-                DibujarPunto(dibujo, posiciones[i], 5);
+                DibujarPunto(dibujo, pincel, posiciones[i], 5);
             }
             else if (posiciones.Length <= MaximoPuntosMarcados)
             {
-                DibujarPunto(dibujo, posiciones[i], 3.5);
+                DibujarPunto(dibujo, pincel, posiciones[i], 3.5);
             }
         }
     }
@@ -126,13 +166,18 @@ public sealed class GraficoLineas : GraficoBase
     protected override (string Titulo, IReadOnlyList<string> Lineas) Describir(int elemento)
     {
         var punto = Puntos![elemento];
-        return (punto.Titulo, new[] { punto.Detalle });
+        var lineas = (Series ?? Array.Empty<SerieGrafico>())
+            .Where(serie => elemento < serie.Textos.Count)
+            .Select(serie => serie.Textos[elemento])
+            .Prepend(punto.Detalle)
+            .ToArray();
+        return (punto.Titulo, lineas);
     }
 
-    private static void DibujarPunto(DrawingContext dibujo, Point centro, double radio)
+    private static void DibujarPunto(DrawingContext dibujo, Brush pincel, Point centro, double radio)
     {
         dibujo.DrawEllipse(Brushes.White, null, centro, radio + 2, radio + 2);
-        dibujo.DrawEllipse(PincelLinea, null, centro, radio, radio);
+        dibujo.DrawEllipse(pincel, null, centro, radio, radio);
     }
 
     private void DibujarRotulosHorizontales(DrawingContext dibujo, IReadOnlyList<PuntoGrafico> puntos)

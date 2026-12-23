@@ -29,6 +29,9 @@ public sealed class ReportesViewModel : ViewModelBase
     // Cada persona conserva su color al cambiar los filtros, aunque cambie de puesto o desaparezca alguna.
     private readonly Dictionary<int, string> _colores = new();
 
+    // Usuarios con línea en el gráfico; sobrevive al cambiar de período o medicamento (DEC-143).
+    private readonly HashSet<int> _marcados = new();
+
     private IReadOnlyList<OpcionMedicamento> _medicamentosConVentas = Array.Empty<OpcionMedicamento>();
     private IReadOnlyList<OpcionMedicamento> _medicamentosFiltro = new[] { TodosLosMedicamentos };
     private PeriodoReporte _periodo = PeriodoReporte.EsteMes;
@@ -41,6 +44,9 @@ public sealed class ReportesViewModel : ViewModelBase
     private string _totalVendido = string.Empty;
     private IReadOnlyList<PuntoGrafico> _puntos = Array.Empty<PuntoGrafico>();
     private IReadOnlyList<SectorPersonal> _sectores = Array.Empty<SectorPersonal>();
+    private IReadOnlyList<LineaUsuario> _lineas = Array.Empty<LineaUsuario>();
+    private IReadOnlyList<SerieGrafico> _series = Array.Empty<SerieGrafico>();
+    private ResumenVentas? _resumen;
     private IReadOnlyList<MedicamentoVendido> _detalle = Array.Empty<MedicamentoVendido>();
     private string _mensaje = string.Empty;
     private string? _busqueda;
@@ -219,6 +225,35 @@ public sealed class ReportesViewModel : ViewModelBase
         private set => Establecer(ref _sectores, value);
     }
 
+    /// <summary>Una casilla por usuario con ventas en el período.</summary>
+    public IReadOnlyList<LineaUsuario> Lineas
+    {
+        get => _lineas;
+        private set => Establecer(ref _lineas, value);
+    }
+
+    /// <summary>Líneas marcadas, además del total.</summary>
+    public IReadOnlyList<SerieGrafico> Series
+    {
+        get => _series;
+        private set
+        {
+            if (Establecer(ref _series, value))
+            {
+                Notificar(nameof(ColorTotal));
+            }
+        }
+    }
+
+    /// <summary>Color de la línea del total: cambia mientras haya alguna línea de usuario.</summary>
+    public string ColorTotal => Series.Count == 0 ? PaletaGraficos.Principal : PaletaGraficos.Total;
+
+    /// <summary>Al modificar un reporte guardado, el PDF lleva solo el total y las casillas no se usan.</summary>
+    public bool LineasEditables => !Editando;
+
+    public string? MotivoLineas =>
+        Editando ? "Al modificar un reporte guardado, el PDF lleva solo el total." : null;
+
     /// <summary>Filas de <c>REP-TBL-DETALLE-REPORTE</c>.</summary>
     public IReadOnlyList<MedicamentoVendido> Detalle
     {
@@ -377,6 +412,46 @@ public sealed class ReportesViewModel : ViewModelBase
         Puntos = resumen.Periodo.Select(punto => PuntoGrafico.De(punto, resumen.PorMes)).ToArray();
         Sectores = resumen.Personal.Select(Sector).ToArray();
         Detalle = resumen.Medicamentos;
+
+        _resumen = resumen;
+        _marcados.IntersectWith(resumen.Personal.Select(persona => persona.IdUsuario));
+        Lineas = resumen.Personal
+            .Select(persona => new LineaUsuario(
+                persona.IdUsuario,
+                persona.Nombre,
+                _colores[persona.IdUsuario],
+                _marcados.Contains(persona.IdUsuario),
+                AlMarcarLinea))
+            .ToArray();
+        ActualizarSeries();
+    }
+
+    private void AlMarcarLinea(LineaUsuario linea)
+    {
+        if (linea.Marcada)
+        {
+            _marcados.Add(linea.IdUsuario);
+        }
+        else
+        {
+            _marcados.Remove(linea.IdUsuario);
+        }
+
+        ActualizarSeries();
+    }
+
+    private void ActualizarSeries()
+    {
+        Series = _resumen is null
+            ? Array.Empty<SerieGrafico>()
+            : _resumen.Personal
+                .Where(persona => _marcados.Contains(persona.IdUsuario))
+                .Select(persona => new SerieGrafico(
+                    persona.Nombre,
+                    _colores[persona.IdUsuario],
+                    persona.Periodo.Select(punto => (double)punto.Total).ToArray(),
+                    persona.Periodo.Select(punto => $"{persona.Nombre}: {FormatoVisible.Moneda(punto.Total)}").ToArray()))
+                .ToArray();
     }
 
     private void MostrarVacio()
@@ -387,6 +462,9 @@ public sealed class ReportesViewModel : ViewModelBase
         Puntos = Array.Empty<PuntoGrafico>();
         Sectores = Array.Empty<SectorPersonal>();
         Detalle = Array.Empty<MedicamentoVendido>();
+        _resumen = null;
+        Lineas = Array.Empty<LineaUsuario>();
+        ActualizarSeries();
     }
 
     private SectorPersonal Sector(VentasPersonal persona)
@@ -411,8 +489,9 @@ public sealed class ReportesViewModel : ViewModelBase
     private Task ExportarAsync() => EjecutarAsync("Exportación", MensajesReportes.ErrorGeneracion, async () =>
     {
         var (desde, hasta, idProducto, personal) = (Dia(FechaInicio), Dia(FechaFin), IdProducto, IncluirPersonal);
+        var lineas = _marcados.ToArray();
 
-        var reporte = await Task.Run(() => _servicio.Exportar(desde, hasta, idProducto, personal));
+        var reporte = await Task.Run(() => _servicio.Exportar(desde, hasta, idProducto, personal, lineas));
         Mensaje = string.Format(FormatoVisible.Cultura, MensajesReportes.ReporteExportado, reporte.IdReporte);
         AbrirArchivo(reporte.RutaArchivo);
         await LeerReportesAsync();
@@ -525,7 +604,18 @@ public sealed class ReportesViewModel : ViewModelBase
     private void Editar(ReporteConsulta? reporte)
     {
         _editando = reporte;
+        if (reporte is not null)
+        {
+            _marcados.Clear();
+            foreach (var linea in Lineas)
+            {
+                linea.Marcada = false;
+            }
+        }
+
         Notificar(nameof(Editando));
+        Notificar(nameof(LineasEditables));
+        Notificar(nameof(MotivoLineas));
         Notificar(nameof(MedicamentoEditable));
         Notificar(nameof(ReporteEnEdicion));
         NotificarComandos();

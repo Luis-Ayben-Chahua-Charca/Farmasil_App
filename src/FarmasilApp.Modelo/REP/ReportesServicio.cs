@@ -73,12 +73,18 @@ public sealed class ReportesServicio
     }
 
     /// <summary>Exporta el resumen a PDF y lo registra (ESP-0021). Devuelve el reporte con la ruta de su archivo.</summary>
+    /// <param name="usuariosEnGrafico">Cuentas con línea propia en el gráfico (DEC-143); las que no vendieron se omiten.</param>
     /// <exception cref="ReglaDeNegocioException">El intervalo no es válido o la ruta del archivo no cabe.</exception>
-    public ReporteGenerado Exportar(DateOnly? desde, DateOnly? hasta, int? idProducto, bool incluirPersonal)
+    public ReporteGenerado Exportar(
+        DateOnly? desde,
+        DateOnly? hasta,
+        int? idProducto,
+        bool incluirPersonal,
+        IReadOnlyCollection<int>? usuariosEnGrafico = null)
     {
         _sesion.ExigirRol(Rol.Administrador);
 
-        var datos = CrearArchivo(desde, hasta, idProducto, incluirPersonal);
+        var datos = CrearArchivo(desde, hasta, idProducto, incluirPersonal, usuariosEnGrafico);
         try
         {
             var idReporte = _repositorio.Crear(
@@ -148,7 +154,8 @@ public sealed class ReportesServicio
         _sesion.ExigirRol(Rol.Administrador);
 
         var reporte = Obtener(idReporte);
-        var datos = CrearArchivo(desde, hasta, reporte.IdProducto, incluirPersonal);
+        // Las líneas por usuario no se guardan: al regenerar va solo el total (DEC-143).
+        var datos = CrearArchivo(desde, hasta, reporte.IdProducto, incluirPersonal, usuariosEnGrafico: null);
         string? rutaAnterior;
         try
         {
@@ -221,7 +228,12 @@ public sealed class ReportesServicio
     // El medicamento ya no tiene ninguna venta: se eliminaron las que hubo (ESP-0004).
     private static string NombreSinVentas(int idProducto) => $"Medicamento {idProducto} (sin ventas)";
 
-    private DatosReporte CrearArchivo(DateOnly? desde, DateOnly? hasta, int? idProducto, bool incluirPersonal)
+    private DatosReporte CrearArchivo(
+        DateOnly? desde,
+        DateOnly? hasta,
+        int? idProducto,
+        bool incluirPersonal,
+        IReadOnlyCollection<int>? usuariosEnGrafico)
     {
         var resumen = Consolidar(desde, hasta, idProducto);
         var ahora = Ahora;
@@ -233,7 +245,11 @@ public sealed class ReportesServicio
             throw new ReglaDeNegocioException(MensajesReportes.RutaDemasiadoLarga);
         }
 
-        var contenido = new ContenidoReporte(resumen, incluirPersonal, ahora);
+        var lineas = resumen.Personal
+            .Select(persona => persona.IdUsuario)
+            .Where(id => usuariosEnGrafico?.Contains(id) == true)
+            .ToArray();
+        var contenido = new ContenidoReporte(resumen, incluirPersonal, ahora, lineas);
         _archivos.Guardar(ruta, destino => _escritor.Escribir(contenido, destino));
         return new DatosReporte(resumen.Desde, resumen.Hasta, resumen.Total, ahora, ruta);
     }
