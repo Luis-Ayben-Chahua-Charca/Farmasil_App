@@ -86,6 +86,18 @@ public sealed class MetodosPagoServicio : IPagos
             .ToArray();
     }
 
+    public IReadOnlyDictionary<int, string> NombresDeMetodos(IReadOnlyCollection<int> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ExigirRolDeConsulta();
+
+        return ids.Count == 0
+            ? new Dictionary<int, string>()
+            : _repositorio.Consultar(null, null)
+                .Where(metodo => ids.Contains(metodo.IdMetodoPago))
+                .ToDictionary(metodo => metodo.IdMetodoPago, metodo => metodo.NombreMetodo);
+    }
+
     private string ValidarNombre(string? nombreMetodo, int? excluirIdMetodoPago)
     {
         if (string.IsNullOrWhiteSpace(nombreMetodo))

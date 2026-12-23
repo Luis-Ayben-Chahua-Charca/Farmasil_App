@@ -148,6 +148,21 @@ public class CambiosDeVentaViewModelPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0003")]
+    [Trait("Decision", "DEC-140")]
+    public async Task QuitarUnaUnidadTambienCorrigeUnaVentaRegistrada()
+    {
+        var vm = await EditandoAsync();
+        vm.LineaSeleccionada = vm.Lineas.Single(l => l.IdLote == 1);
+
+        vm.ReducirCantidadCommand.Execute(null);
+        await vm.ConfirmarActualizacionCommand.ExecuteAsync();
+
+        Assert.Equal(new[] { (1, 1), (3, 1) }, _repositorio.Guardadas[0].Lineas.Select(l => (l.IdLote, l.Cantidad)));
+        Assert.Single(_mensajes.Exitos);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0003")]
     public async Task SiNoSePuedeGuardarSeConservanLosCambios()
     {
         var vm = await EditandoAsync();

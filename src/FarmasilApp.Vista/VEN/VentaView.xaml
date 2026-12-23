@@ -213,12 +213,16 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <Button DockPanel.Dock="Bottom"
-                                AutomationProperties.AutomationId="VEN-BTN-QUITAR-PRODUCTO"
-                                Content="Quitar producto"
-                                Command="{Binding QuitarProductoCommand}"
-                                HorizontalAlignment="Left"
-                                Margin="0,8,0,0"/>
+                        <WrapPanel DockPanel.Dock="Bottom">
+                            <Button AutomationProperties.AutomationId="VEN-BTN-REDUCIR-CANTIDAD"
+                                    Content="Quitar una unidad"
+                                    Command="{Binding ReducirCantidadCommand}"
+                                    Margin="0,8,8,0"/>
+                            <Button AutomationProperties.AutomationId="VEN-BTN-QUITAR-PRODUCTO"
+                                    Content="Quitar producto"
+                                    Command="{Binding QuitarProductoCommand}"
+                                    Margin="0,8,0,0"/>
+                        </WrapPanel>
 
                         <DataGrid AutomationProperties.AutomationId="VEN-TBL-DETALLE-VENTA"
                                   ItemsSource="{Binding Lineas}"
@@ -297,6 +301,7 @@
                             <DataGridTextColumn Header="N.º de venta" Binding="{Binding Codigo}" Width="150"/>
                             <DataGridTextColumn Header="Fecha y hora" Binding="{Binding FechaHora}" Width="*" MinWidth="150"/>
                             <DataGridTextColumn Header="Vendido por" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding VendidoPor}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Método de pago" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding MetodoPago}" Width="*" MinWidth="120"/>
                             <DataGridTextColumn Header="Monto total" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding MontoTotal}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>

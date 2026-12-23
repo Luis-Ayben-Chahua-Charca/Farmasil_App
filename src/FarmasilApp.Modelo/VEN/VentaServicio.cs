@@ -184,7 +184,7 @@ public sealed class VentaServicio
 
     /// <summary>
     /// Métodos que se ofrecen al actualizar una venta: los activos y, si ya no lo está, el que la venta tiene, para poder
-    /// conservarlo (DEC-118). <see cref="IPagos"/> no da el nombre de un método inactivo.
+    /// conservarlo (DEC-118). Se ofrece con un nombre que avisa que está inactivo.
     /// </summary>
     public IReadOnlyList<MetodoPagoDto> MetodosPagoParaActualizar(VentaEnEdicion edicion)
     {
@@ -204,7 +204,8 @@ public sealed class VentaServicio
 
     /// <summary>
     /// ESP-0001, antes de agregar producto: valida la línea como <see cref="AgregarLinea"/> y devuelve las restricciones
-    /// 'Bloqueante' activas que hay que confirmar, o ninguna (DEC-131). No modifica el carrito.
+    /// 'Bloqueante' activas que hay que confirmar, sin las ya confirmadas en esta venta, o ninguna (DEC-131, DEC-140). No
+    /// modifica el carrito.
     /// </summary>
     /// <param name="edicion">La venta que se actualiza, o <c>null</c> en el alta; ver <see cref="AgregarLinea"/>.</param>
     /// <exception cref="ReglaDeNegocioException">La línea se rechaza, así que no hay nada que confirmar.</exception>
@@ -299,7 +300,13 @@ public sealed class VentaServicio
             + carrito.Lineas.Where(linea => linea.IdProducto == remesa.IdProducto).Sum(linea => linea.Cantidad);
         var seConfirma = edicion is null || totalProducto > edicion.CantidadDeProducto(remesa.IdProducto);
 
-        return (remesa, activas, seConfirma ? Bloqueantes(activas) : Array.Empty<RestriccionDto>());
+        // DEC-140: cada restricción se confirma una sola vez por venta.
+        return (
+            remesa,
+            activas,
+            seConfirma
+                ? Bloqueantes(activas).Where(r => !carrito.EstaConfirmada(r.IdRestriccion)).ToArray()
+                : Array.Empty<RestriccionDto>());
     }
 
     /// <summary>
@@ -627,6 +634,17 @@ public sealed class VentaServicio
         ArgumentNullException.ThrowIfNull(ventas);
         ExigirAcceso();
         return _usuarios.NombresDeUsuario(ventas.Select(venta => venta.IdUsuario).Distinct().ToArray());
+    }
+
+    /// <summary>
+    /// Nombre del método con que se pagó cada venta, por <c>id_metodo_pago</c>, para la columna «Método de pago» de
+    /// <c>VEN-TBL-REGISTRO-VENTAS</c>. Incluye los inactivos (DEC-140).
+    /// </summary>
+    public IReadOnlyDictionary<int, string> NombresDeMetodosPago(IReadOnlyCollection<VentaDto> ventas)
+    {
+        ArgumentNullException.ThrowIfNull(ventas);
+        ExigirAcceso();
+        return _pagos.NombresDeMetodos(ventas.Select(venta => venta.IdMetodoPago).Distinct().ToArray());
     }
 
     // RNF-0006, condición 3: la venta es de los dos roles; una sesión sin ninguno (o sin sesión) se rechaza.

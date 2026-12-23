@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 14.00 · **Fecha:** 21/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 15.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -24,6 +24,7 @@ generales (RG)**, según la observación del profesor.
 | 12.00 | 14/11/2026 | ILA-0020-R03 cita ART-MKP-PAG-0001: DEC-042 consolidó en esa pantalla las operaciones de Métodos de Pago (issue #76). No cambia ningún estado ni el conteo de riesgos. |
 | 13.00 | 20/12/2026 | ILA-0010-R02 cita ART-MKP-DOC-0001: DEC-077 dejó Documentación tributaria en esa pantalla (issue #256, OBS-048). No cambia ningún estado ni el conteo de riesgos. |
 | 14.00 | 21/12/2026 | ILA-0029-R03: una restricción 'Bloqueante' activa se confirma en la venta en lugar de rechazarla (issue #294, DEC-131). No cambia ningún estado ni el conteo de riesgos. |
+| 15.00 | 23/12/2026 | ILA-0003-R03: la cantidad de una línea se puede bajar de una en una; aumentarla sigue exigiendo la validación de stock (issue #309, DEC-140). No cambia ningún estado ni el conteo de riesgos. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"** o **"v09 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -79,7 +80,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0002-R03 | No se define límite de registros mostrados (rendimiento). | Media-alta | 75% | 2 | Pendiente | Implementar paginación. | ART-MKP-VEN-0001 |
 | ILA-0003-R01 | No se define si se puede editar una venta cuyo comprobante ya fue emitido. | Baja | 10% | 4 | Resuelto | v02 — ESP-0003 v03.00 bloquea la edición si existe comprobante con `estado_documento = 'Emitido'`. | ESP-0003, ESP-0009 |
 | ILA-0003-R02 | Conflicto si dos usuarios actualizan el mismo registro simultáneamente sin bloqueo optimista. | Baja | 10% | 2 | Resuelto | v07 — No aplica: una sola sesión activa (RNF-0003 v02.00). | ESP-0003 |
-| ILA-0003-R03 | El recálculo de cantidad no valida disponibilidad actual de stock. | Baja | 10% | 3 | Resuelto | v02 — ESP-0003 valida `diferencia <= linea.lote.stock_actual` y ajusta el stock por diferencia. Desde la versión 11.00 de este documento (DEC-067), la cantidad de una línea no se edita: se quita la línea y se vuelve a agregar con la validación de stock acumulado de ESP-0001. | ESP-0003 |
+| ILA-0003-R03 | El recálculo de cantidad no valida disponibilidad actual de stock. | Baja | 10% | 3 | Resuelto | v02 — ESP-0003 valida `diferencia <= linea.lote.stock_actual` y ajusta el stock por diferencia. Desde la versión 11.00 de este documento (DEC-067), la cantidad de una línea solo aumenta al agregar el producto, con la validación de stock acumulado de ESP-0001; «Quitar una unidad» solo la baja (DEC-140). | ESP-0003 |
 | ILA-0004-R01 | No se define si la eliminación de una venta es física o lógica. | Baja | 10% | 4 | Resuelto | v02 — ESP-0004 v03.00 define eliminación física en cascada (detalle y cabecera) con restitución del stock, permitida solo si no hay comprobante 'Emitido'. | ESP-0004 |
 | ILA-0004-R02 | Falta de validación sobre si una venta con comprobante emitido puede eliminarse. | Baja | 10% | 4 | Resuelto | v02 — ESP-0004 bloquea la eliminación si existe comprobante 'Emitido'. | ESP-0004 |
 | ILA-0004-R03 | Una venta con comprobante **'Anulado'** sí puede eliminarse físicamente, pero `TBL_COMPROBANTES_TRIBUTARIOS.id_venta` sigue apuntando a ella: violación de integridad referencial y pérdida del vínculo que la auditoría tributaria necesita. | Baja | 10% | 4 | Resuelto | v05 — ESP-0004 v04.00 e ILA-0004 v07.00 bloquean la eliminación ante cualquier comprobante asociado, 'Emitido' o 'Anulado'; la corrección se hace con ESP-0003. Prueba T-006 ampliada. | ESP-0004, ESP-0012 |

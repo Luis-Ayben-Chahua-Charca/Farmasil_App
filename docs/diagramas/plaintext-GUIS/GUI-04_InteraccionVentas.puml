@@ -1,10 +1,11 @@
 @startuml GUI-04_InteraccionVentas
-' FARMASIL_APP | GUIs | v01.03 | 21/12/2026 | paquete B aprobado.
-' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067/118/131, matriz de permisos.
+' FARMASIL_APP | GUIs | v01.04 | 23/12/2026 | paquete B aprobado.
+' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067/118/131/140, matriz de permisos.
 ' El camino principal detalla ESP-0001; el historial se especifica en la leyenda.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: sin referencias retiradas.
 ' v01.02 (issue #111, DEC-118): la actualización de una venta usa este mismo recorrido, con Guardar cambios y Limpiar.
 ' v01.03 (issue #294, DEC-131): una restricción bloqueante se confirma en VEN-MDL-CONFIRMAR-RESTRICCION.
+' v01.04 (issue #309, DEC-140): se confirma una vez por venta; se puede quitar una unidad y se ve el método de pago.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -29,7 +30,7 @@ state "Venta en preparación [A o T]" as VENTA {
   SEL --> DET : E2 agregar\n[cantidad y remesa válidas,\nrestricción bloqueante confirmada si la hay]
   SEL --> SEL : E2 [rechazo de validación o\nrestricción no confirmada]\n/ no agregar línea
   DET --> SEL : E1 otro producto
-  DET --> DET : E3 quitar / recalcular
+  DET --> DET : E3 quitar línea o\nuna unidad [cantidad > 1]\n/ recalcular
   DET : elegir método de pago en VEN-CMB-METODO-PAGO
   DET --> VAL : E4 registrar venta
   VAL --> DET : rechazo / informar\nsin registrar
@@ -39,13 +40,13 @@ state "Venta en preparación [A o T]" as VENTA {
 legend bottom
   Agregar: entero > 0, cantidad acumulada <= stock, producto y remesa disponibles,
   no vencida. Informativas: mostrar sin impedir agregar.
-  Bloqueantes: VEN-MDL-CONFIRMAR-RESTRICCION en cada E2; «Sí» agrega la línea y «Cancelar» no.
+  Bloqueantes: VEN-MDL-CONFIRMAR-RESTRICCION una vez por venta; «Sí» agrega la línea y «Cancelar» no.
   E4 y Guardar cambios rechazan una bloqueante activa sin confirmar.
   E1 = VEN-BTN-SELECCIONAR-PRODUCTO; E2 = VEN-BTN-AGREGAR-PRODUCTO.
-  E3 = VEN-BTN-QUITAR-PRODUCTO; E4 = VEN-BTN-CREAR-VENTA.
+  E3 = VEN-BTN-QUITAR-PRODUCTO o VEN-BTN-REDUCIR-CANTIDAD; E4 = VEN-BTN-CREAR-VENTA.
   CAT = VEN-PNL-CATALOGO / VEN-CRD-PRODUCTO; DET = VEN-TBL-DETALLE-VENTA.
   Advertencias: VEN-LBL-ADVERTENCIAS. Seleccionar no agrega una línea.
-  HISTORIAL (misma pantalla): VEN-BTN-LEER-VENTA carga VEN-TBL-REGISTRO-VENTAS, con «Vendido por»;
+  HISTORIAL (misma pantalla): VEN-BTN-LEER-VENTA carga VEN-TBL-REGISTRO-VENTAS, con «Vendido por» y «Método de pago»;
   seleccionar una venta carga su detalle (ESP-0002, A y T).
   Actualizar (VEN-BTN-ACTUALIZAR-VENTA): solo A y venta sin comprobante Emitido (ESP-0003).
   Carga la venta en este mismo recorrido, si la venta en curso no tiene líneas.

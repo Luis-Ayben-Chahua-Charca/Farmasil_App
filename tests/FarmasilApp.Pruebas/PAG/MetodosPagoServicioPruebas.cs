@@ -173,6 +173,36 @@ public class MetodosPagoServicioPruebas
         Assert.Equal((null, "Activo"), repositorio.UltimaConsulta);
     }
 
+    [Theory]
+    [Trait("Especificacion", "ESP-0002")]
+    [Trait("Decision", "DEC-140")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(Rol.Administrador)]
+    [InlineData(Rol.Tecnico)]
+    public void NombresDeMetodosIncluyeLosInactivosYOmiteLosQueNoExisten(Rol rol)
+    {
+        var repositorio = new RepositorioDeMetodosPagoFalso();
+        repositorio.Agregar(Metodo(1, "Efectivo", "Activo"));
+        repositorio.Agregar(Metodo(2, "Yape", "Inactivo"));
+        repositorio.Agregar(Metodo(3, "Tarjeta", "Activo"));
+
+        var nombres = Servicio(repositorio, rol).NombresDeMetodos(new[] { 1, 2, 99 });
+
+        Assert.Equal(new Dictionary<int, string> { [1] = "Efectivo", [2] = "Yape" }, nombres);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0002")]
+    [Trait("Decision", "DEC-140")]
+    [Trait("Tecnica", "T-002")]
+    public void NombresDeMetodosSinIdentificadoresNoConsultaElRepositorio()
+    {
+        var repositorio = new RepositorioDeMetodosPagoFalso();
+
+        Assert.Empty(Servicio(repositorio).NombresDeMetodos(Array.Empty<int>()));
+        Assert.Null(repositorio.UltimaConsulta);
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0017")]
     [Trait("Tecnica", "T-006")]

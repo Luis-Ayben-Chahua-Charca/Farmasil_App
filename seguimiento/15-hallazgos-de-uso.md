@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 31.00 |
+| Versión | 32.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -41,6 +41,7 @@
 | 29.00 | 21/12/2026 | Issue #301: HAL-073 se cierra como Descartado; el clic perdido venía del entorno de prueba, no de la aplicación. Al investigarlo se registra HAL-074, el salto de la página al pulsar un botón, y se cierra como Corregido. |
 | 30.00 | 21/12/2026 | Issue #139, cierre de S4: HAL-070 pasa a *En análisis*; espera la respuesta de la dueña (pregunta C5.2 de la entrevista). Es el único hallazgo abierto. |
 | 31.00 | 23/12/2026 | Issue #306, primera visita a la farmacia: se registran HAL-075 a HAL-077. La dueña respondió HAL-070, que se corrige con DEC-141. |
+| 32.00 | 23/12/2026 | Issue #309: se cierran como Corregidos HAL-075 y HAL-076 (DEC-140). HAL-070 y HAL-077 pasan a *En issue* (#310 y #311). |
 
 ## 1. Para qué existe
 
@@ -84,10 +85,8 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | REA | Mejora | Baja | En análisis | 20/12/2026 | RNF-0010, ESP-0045, `docs/pruebas/entrevista-duena.md` (C5.2), DEC-141 | — |
-| HAL-075 | «Ventas registradas» no muestra el método de pago de cada venta: la tabla solo tiene el número, la fecha, quién vendió y el monto. | VEN | Mejora | Media | En análisis | 23/12/2026 | ESP-0002, DEC-140 | — |
-| HAL-076 | El aviso de una restricción 'Bloqueante' vuelve a salir cada vez que se agrega el mismo medicamento a la venta, aunque ya se haya confirmado. Cumple DEC-131, punto 1, que pide confirmar en cada línea. | VEN | Usabilidad | Media | En análisis | 23/12/2026 | ESP-0001, DEC-131, DEC-140 | — |
-| HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | COT | Usabilidad | Media | En análisis | 23/12/2026 | ESP-0050, DEC-142 | — |
+| HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | REA | Mejora | Baja | En issue | 20/12/2026 | RNF-0010, ESP-0045, `docs/pruebas/entrevista-duena.md` (C5.2), DEC-141 | #310 |
+| HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | COT | Usabilidad | Media | En issue | 23/12/2026 | ESP-0050, DEC-142 | #311 |
 
 ## 5. Hallazgos cerrados
 
@@ -166,6 +165,8 @@ No sustituye a otros documentos:
 | HAL-072 | Comprobantes tributarios dice «emitir»: «Confirmar emisión», el estado 'Emitido' y «Fecha de emisión». En realidad DOC solo registra el número de un comprobante emitido fuera de FARMASIL, y su PDF es un borrador sin validez tributaria (DEC-090). Ese vocabulario puede hacer creer que la aplicación emite boletas. Emitirlas obligaría a cumplir el estándar electrónico de SUNAT, según el régimen tributario de la farmacia. No se sabe cómo emite hoy la dueña sus boletas (sistema POS, SUNAT en línea o boletas físicas). | Corregido | 20/12/2026 | PR del #296 (DEC-130): «Confirmar emisión» pasa a «Confirmar registro» en la pantalla, ESP-0009 v07.00 y la guía v37.00; se conservan el literal 'Emitido', «Fecha de emisión» y los identificadores. La respuesta de la dueña a PEN-003 consta en DEC-132 |
 | HAL-073 | En «Nueva venta», el primer clic en un botón puede no hacer nada después de escribir en un campo; el segundo sí funciona. Se repite siempre así: agregar un medicamento, quitarlo con «Quitar producto», escribir otra cantidad y pulsar «Agregar producto». El foco se queda en «Cantidad» y no sale ningún aviso. Sin tocar la cantidad, el primer clic funciona. También pasó una vez con «Añadir» tras escribir en el buscador del catálogo, y la página se había desplazado unos píxeles. No depende del medicamento ni de sus restricciones. | Descartado | 21/12/2026 | #301: no es un defecto de la aplicación. La ventana flotante de Claude tapaba esa zona durante la prueba: el final del triple clic en «Cantidad» caía en ella, el campo se quedaba con el ratón capturado y gastaba el clic siguiente en soltarlo. Con esa ventana encima se perdió 2 de 2 veces. Sin nada encima y con la versión anterior al #301, a 1180x720, el primer clic funcionó siempre: 9 de 9 con «Agregar producto» (8 en un programa de medición con la pantalla real y 1 en la aplicación) y 5 de 5 con «Añadir» tras buscar. Leyni repitió las dos secuencias a mano en la aplicación, ya con el cambio del #301, y el primer clic funcionó. |
 | HAL-074 | En «Nueva venta», con un catálogo largo, la página baja sola 64 puntos tras el primer «Agregar producto» (el botón mide 34), y un segundo clic en el mismo sitio ya no lo toca. Ocurre a 1180x720 y a 1080x600. Causa: el botón se deshabilita mientras trabaja, WPF pasa el foco al `TabControl` y desplaza la página para mostrarlo. Cotizaciones y Reportes compartían la causa. Módulo VEN, tipo Usabilidad. | Corregido | 21/12/2026 | PR del #301: el `TabControl` común ya no recibe el foco. Lo recibe el contenedor de `MainWindow`, sin recuadro de foco en ninguna pantalla; tras deshabilitarse el botón no queda un foco visible hasta pulsar Tab. Al forzar que se deshabilite «Registrar» de Cotizaciones, la página se mueve 11 puntos, antes y después del cambio; con uso real no ocurrió y no se corrige |
+| HAL-075 | «Ventas registradas» no muestra el método de pago de cada venta: la tabla solo tiene el número, la fecha, quién vendió y el monto. | Corregido | 23/12/2026 | PR del #309 (DEC-140): la tabla suma la columna «Método de pago», también para un método que después se desactivó |
+| HAL-076 | El aviso de una restricción 'Bloqueante' vuelve a salir cada vez que se agrega el mismo medicamento a la venta, aunque ya se haya confirmado. Cumple DEC-131, punto 1, que pide confirmar en cada línea. | Corregido | 23/12/2026 | PR del #309 (DEC-140): el aviso sale una sola vez por venta. Vuelve a salir en la venta siguiente, o si se quitan todas las líneas |
 
 ## 6. Origen de los hallazgos de esta versión
 

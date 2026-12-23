@@ -1,5 +1,6 @@
 @startuml SEC-01_Venta
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
+' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -41,7 +42,7 @@ loop mientras agregue productos
     R -> D : SELECT restriccion Activo
     D --> R : restriccion
     R --> V : tipo_restriccion
-    opt alguna Bloqueante
+    opt alguna Bloqueante sin confirmar en esta venta
       V --> U : condicion_cliente y motivo_advertencia,\npedir confirmacion
       U -> V : confirmar o cancelar
     end

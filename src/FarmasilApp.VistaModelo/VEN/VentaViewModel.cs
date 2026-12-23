@@ -22,7 +22,8 @@ namespace FarmasilApp.VistaModelo.VEN;
 /// <c>VEN-LBL-ADVERTENCIAS</c>. <see cref="AccesoDenegadoException"/> y cualquier otra excepción se registran con
 /// <see cref="Trace"/> y muestran un mensaje de <see cref="MensajesVentas"/>, nunca el texto técnico.</para>
 /// <para><b>Restricciones 'Bloqueante' (DEC-131).</b> Si la línea es válida y el medicamento tiene alguna, se confirman en
-/// <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> antes de agregarla; con «Cancelar» la línea no se agrega.</para>
+/// <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> antes de agregarla, una sola vez por venta (DEC-140); con «Cancelar» la línea no se
+/// agrega.</para>
 /// <para><b>Registrar la venta.</b> <c>VEN-BTN-CREAR-VENTA</c> llama a <see cref="VentaServicio.RegistrarVenta"/>, que
 /// valida el detalle y el método de pago (ESP-0001). Si se registra, se vacía el detalle, se recarga el catálogo, cuyo
 /// stock cambió, y se informa con <see cref="IMensajeServicio.MostrarExito"/>, como en los demás módulos; si no, el
@@ -80,6 +81,7 @@ public sealed class VentaViewModel : ViewModelBase
         SeleccionarProductoCommand = new RelayCommand<MedicamentoVendibleDto>(SeleccionarProducto);
         AgregarProductoCommand = new AsyncRelayCommand(AgregarProductoAsync, () => RemesaSeleccionada is not null);
         QuitarProductoCommand = new RelayCommand(QuitarProducto, () => LineaSeleccionada is not null);
+        ReducirCantidadCommand = new RelayCommand(ReducirCantidad, () => LineaSeleccionada is { Cantidad: > 1 });
         CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync, () => !EditandoVenta);
         LeerVentasCommand = new AsyncRelayCommand(LeerVentasAsync);
         ActualizarVentaCommand = new AsyncRelayCommand(ActualizarVentaAsync, PuedeCambiarVenta);
@@ -113,6 +115,9 @@ public sealed class VentaViewModel : ViewModelBase
 
     /// <summary><c>VEN-BTN-QUITAR-PRODUCTO</c>.</summary>
     public RelayCommand QuitarProductoCommand { get; }
+
+    /// <summary><c>VEN-BTN-REDUCIR-CANTIDAD</c>: resta 1 a la línea elegida, si tiene más de una unidad (DEC-140).</summary>
+    public RelayCommand ReducirCantidadCommand { get; }
 
     /// <summary><c>VEN-BTN-CREAR-VENTA</c>: registra la venta (ESP-0001).</summary>
     public AsyncRelayCommand CrearVentaCommand { get; }
@@ -308,6 +313,7 @@ public sealed class VentaViewModel : ViewModelBase
             if (Establecer(ref _lineaSeleccionada, value))
             {
                 QuitarProductoCommand.NotificarPuedeEjecutar();
+                ReducirCantidadCommand.NotificarPuedeEjecutar();
             }
         }
     }
@@ -427,10 +433,10 @@ public sealed class VentaViewModel : ViewModelBase
 
         try
         {
-            var (ventas, vendedores) = await Task.Run(() =>
+            var (ventas, vendedores, metodos) = await Task.Run(() =>
             {
                 var consultadas = _servicio.ConsultarVentas(fecha, idProducto);
-                return (consultadas, _servicio.Vendedores(consultadas));
+                return (consultadas, _servicio.Vendedores(consultadas), _servicio.NombresDeMetodosPago(consultadas));
             });
 
             if (turno != _turnoConsulta)
@@ -441,7 +447,9 @@ public sealed class VentaViewModel : ViewModelBase
             foreach (var venta in ventas)
             {
                 VentasRegistradas.Add(new VentaRegistradaFila(
-                    venta, vendedores.GetValueOrDefault(venta.IdUsuario, $"Usuario {venta.IdUsuario}")));
+                    venta,
+                    vendedores.GetValueOrDefault(venta.IdUsuario, $"Usuario {venta.IdUsuario}"),
+                    metodos.GetValueOrDefault(venta.IdMetodoPago, $"Método {venta.IdMetodoPago}")));
             }
 
             _consultaRealizada = true;
@@ -551,6 +559,19 @@ public sealed class VentaViewModel : ViewModelBase
         _carrito.Quitar(linea.IdLote);
         Advertencias = string.Empty;
         ActualizarDetalle();
+    }
+
+    // La línea sigue elegida, para poder restar varias unidades seguidas.
+    private void ReducirCantidad()
+    {
+        if (LineaSeleccionada is not { } linea || !_carrito.QuitarUnidad(linea.IdLote))
+        {
+            return;
+        }
+
+        Advertencias = string.Empty;
+        ActualizarDetalle();
+        LineaSeleccionada = Lineas.First(l => l.IdLote == linea.IdLote);
     }
 
     private async Task CrearVentaAsync()

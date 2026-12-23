@@ -203,6 +203,22 @@ public class VentaServicioPruebas
     }
 
     [Fact]
+    [Trait("Decision", "DEC-140")]
+    public void UnaBloqueanteYaConfirmadaNoSeVuelveAPedirEnLaMismaVenta()
+    {
+        var servicio = CrearServicio();
+        var carrito = new CarritoVenta();
+        var remesa = servicio.RemesasSugeridas(3).First();
+        servicio.AgregarLinea(carrito, remesa, 1, null, new[] { 2 });
+
+        Assert.Empty(servicio.RestriccionesPorConfirmar(carrito, remesa, 1));
+        servicio.AgregarLinea(carrito, remesa, 1);
+
+        Assert.Equal(2, Assert.Single(carrito.Lineas).Cantidad);
+        Assert.True(servicio.RegistrarVenta(carrito, servicio.MetodosPagoActivos()[0]) > 0);
+    }
+
+    [Fact]
     [Trait("Decision", "DEC-131")]
     public void AlRegistrarSeRechazaUnaBloqueanteSinConfirmarYElCarritoSeConserva()
     {

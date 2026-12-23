@@ -11,10 +11,10 @@ namespace FarmasilApp.Modelo.VEN;
 /// <para>Solo guarda las líneas y calcula el total. Las validaciones que dependen de otros módulos (vendibilidad,
 /// stock vigente, restricciones) las hace <see cref="VentaServicio.AgregarLinea"/> antes de llamar a
 /// <see cref="Agregar"/>.</para>
-/// <para>Recuerda las restricciones 'Bloqueante' que se confirmaron para esta venta (DEC-131). Se olvidan al vaciar el
-/// detalle o al cargar otra venta.</para>
-/// <para>Una remesa aparece una sola vez: si se agrega de nuevo, se acumula la cantidad (DEC-036). Para corregir una
-/// cantidad se quita la línea y se vuelve a agregar (DEC-067).</para>
+/// <para>Recuerda las restricciones 'Bloqueante' que se confirmaron para esta venta (DEC-131): no se vuelven a
+/// preguntar. Se olvidan al vaciar el detalle, también si se quita su última línea, o al cargar otra venta (DEC-140).</para>
+/// <para>Una remesa aparece una sola vez: si se agrega de nuevo, se acumula la cantidad (DEC-036). Para bajar una
+/// cantidad está <see cref="QuitarUnidad"/>; para subirla se vuelve a agregar, que es lo que valida (DEC-140).</para>
 /// </remarks>
 public sealed class CarritoVenta
 {
@@ -65,19 +65,29 @@ public sealed class CarritoVenta
             return;
         }
 
-        var actual = _lineas[indice];
-        _lineas[indice] = new LineaVenta
-        {
-            IdLote = actual.IdLote,
-            IdProducto = actual.IdProducto,
-            NombreMedicamento = actual.NombreMedicamento,
-            NumeroLote = actual.NumeroLote,
-            Cantidad = actual.Cantidad + cantidad,
-            PrecioUnitario = actual.PrecioUnitario,
-        };
+        CambiarCantidad(indice, cantidad);
     }
 
-    /// <summary>Retira la línea de esa remesa. Devuelve <c>false</c> si no figuraba.</summary>
+    /// <summary>
+    /// Resta 1 a la cantidad de esa remesa (DEC-140). Devuelve <c>false</c>, sin cambiar nada, si no figura o si solo le
+    /// queda una unidad: la línea se retira con <see cref="Quitar"/>.
+    /// </summary>
+    public bool QuitarUnidad(int idLote)
+    {
+        var indice = _lineas.FindIndex(linea => linea.IdLote == idLote);
+        if (indice < 0 || _lineas[indice].Cantidad <= 1)
+        {
+            return false;
+        }
+
+        CambiarCantidad(indice, -1);
+        return true;
+    }
+
+    /// <summary>
+    /// Retira la línea de esa remesa. Devuelve <c>false</c> si no figuraba. Sin líneas, la venta empieza de nuevo: olvida
+    /// las restricciones confirmadas (DEC-140).
+    /// </summary>
     public bool Quitar(int idLote)
     {
         var indice = _lineas.FindIndex(linea => linea.IdLote == idLote);
@@ -87,6 +97,11 @@ public sealed class CarritoVenta
         }
 
         _lineas.RemoveAt(indice);
+        if (_lineas.Count == 0)
+        {
+            Vaciar();
+        }
+
         return true;
     }
 
@@ -102,5 +117,19 @@ public sealed class CarritoVenta
         ArgumentNullException.ThrowIfNull(lineas);
         Vaciar();
         _lineas.AddRange(lineas);
+    }
+
+    private void CambiarCantidad(int indice, int diferencia)
+    {
+        var actual = _lineas[indice];
+        _lineas[indice] = new LineaVenta
+        {
+            IdLote = actual.IdLote,
+            IdProducto = actual.IdProducto,
+            NombreMedicamento = actual.NombreMedicamento,
+            NumeroLote = actual.NumeroLote,
+            Cantidad = actual.Cantidad + diferencia,
+            PrecioUnitario = actual.PrecioUnitario,
+        };
     }
 }
