@@ -30,7 +30,7 @@ public class MainViewModelPruebas
     private static readonly string[] ModulosDelMenu =
     {
         "Ventas",
-        "Comprobantes tributarios",
+        "Notas de venta",
         "Inventario",
         "Lotes",
         "Alertas de vencimiento",
@@ -153,7 +153,7 @@ public class MainViewModelPruebas
             new[]
             {
                 "Ventas",
-                "Comprobantes tributarios",
+                "Notas de venta",
                 "Inventario",
                 "Lotes",
                 "Alertas de vencimiento",
@@ -267,7 +267,7 @@ public class MainViewModelPruebas
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
     [InlineData("Ventas", typeof(VentaViewModel))]
-    [InlineData("Comprobantes tributarios", typeof(ComprobantesViewModel))]
+    [InlineData("Notas de venta", typeof(ComprobantesViewModel))]
     [InlineData("Alertas de vencimiento", typeof(AlertasViewModel))]
     [InlineData("Inventario", typeof(InventarioViewModel))]
     [InlineData("Lotes", typeof(LotesViewModel))]

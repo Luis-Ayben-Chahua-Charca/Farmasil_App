@@ -33,7 +33,7 @@
         <vistaAlv:AlertasView />
     </DataTemplate>
 
-    <!-- Consulta de comprobantes tributarios (ESP-0010). -->
+    <!-- Notas de venta (ESP-0009, ESP-0010, ESP-0012). -->
     <DataTemplate DataType="{x:Type vmDoc:ComprobantesViewModel}">
         <vistaDoc:ConsultaComprobantesView />
     </DataTemplate>

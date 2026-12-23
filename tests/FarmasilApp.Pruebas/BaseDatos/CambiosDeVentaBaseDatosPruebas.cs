@@ -209,10 +209,9 @@ public sealed class CambiosDeVentaBaseDatosPruebas
                 conexion,
                 emision,
                 """
-                INSERT INTO dbo.TBL_COMPROBANTES_TRIBUTARIOS (numero_comprobante, tipo_comprobante, fecha_emision, id_venta)
-                VALUES (@numero, N'Boleta', SYSDATETIME(), @venta);
+                INSERT INTO dbo.TBL_COMPROBANTES_TRIBUTARIOS (fecha_emision, id_venta)
+                VALUES (SYSDATETIME(), @venta);
                 """,
-                ("@numero", BaseDatosIntegracion.Unico("B")[..20]),
                 ("@venta", idVenta));
             enCurso = EnOtroHilo(cambio);
             Assert.False(enCurso.Wait(TimeSpan.FromMilliseconds(500)), "El cambio no esperó al comprobante sin confirmar.");
@@ -250,7 +249,7 @@ public sealed class CambiosDeVentaBaseDatosPruebas
             DespuesDeRestituir = _ =>
             {
                 emision = EnOtroHilo(() => caja.RepositorioComprobantes.Registrar(
-                    BaseDatosIntegracion.Unico("B")[..20], "Boleta", Hoy.ToDateTime(TimeOnly.MinValue), idVenta));
+                    Hoy.ToDateTime(TimeOnly.MinValue), idVenta));
                 espero = !emision.Wait(TimeSpan.FromMilliseconds(500));
             },
         });
@@ -309,7 +308,7 @@ public sealed class CambiosDeVentaBaseDatosPruebas
         puesto.Ventas.ConsultarVentas(Hoy, surtido.IdProducto).Single(venta => venta.IdVenta == idVenta);
 
     private static void Emitir(PuestoDeTrabajo puesto, int idVenta) =>
-        puesto.Comprobantes.Registrar("Boleta", BaseDatosIntegracion.Unico("B")[..20], Hoy.ToString("dd/MM/yyyy"), idVenta);
+        puesto.Comprobantes.Registrar(idVenta);
 
     private static string Rechazo(Action accion) => Assert.Throws<ReglaDeNegocioException>(accion).Message;
 

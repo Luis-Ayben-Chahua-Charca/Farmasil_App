@@ -69,10 +69,9 @@ public sealed class VentaDePuntaAPuntaBaseDatosPruebas
             new[] { (NumeroLote(proxima), medicamento.Nombre, 3), (NumeroLote(lejana), medicamento.Nombre, 2) },
             pendiente.Detalle.OrderBy(linea => linea.Cantidad == 2).Select(linea => (linea.NumeroLote, linea.NombreProducto, linea.Cantidad)));
 
-        var numero = BaseDatosIntegracion.Unico("B")[..20];
-        puesto.Comprobantes.Registrar("Boleta", numero, Hoy.ToString("dd/MM/yyyy"), idVenta);
+        var idNota = puesto.Comprobantes.Registrar(idVenta);
 
-        var comprobante = Assert.Single(puesto.Comprobantes.Consultar(null, numero, null));
+        var comprobante = Assert.Single(puesto.Comprobantes.Consultar($"NV-{idNota:000000}", null));
         Assert.Equal(
             (idVenta, surtido.Precio * 5, "Emitido"),
             (comprobante.IdVenta, comprobante.MontoTotal, comprobante.EstadoDocumento));

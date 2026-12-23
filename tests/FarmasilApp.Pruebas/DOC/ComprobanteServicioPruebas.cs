@@ -7,6 +7,8 @@ namespace FarmasilApp.Pruebas.DOC;
 
 public class ComprobanteServicioPruebas
 {
+    private static readonly DateOnly Hoy = new(2026, 11, 24);
+
     // =========================================================
     // PRUEBAS DE CONSULTA - ESP-0010
     // =========================================================
@@ -14,34 +16,16 @@ public class ComprobanteServicioPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0010")]
     [Trait("Tecnica", "T-001")]
-    public void TodosYLosFiltrosVaciosSeConviertenEnNulos()
+    public void LosFiltrosVaciosSeConviertenEnNulos()
     {
         var repositorio = new ComprobanteRepositorioFalso();
         var servicio = CrearServicio(repositorio, new VentasFalsas());
 
-        servicio.Consultar("Todos", "   ", null);
+        servicio.Consultar("   ", null);
 
         Assert.NotNull(repositorio.UltimoFiltro);
-        Assert.Null(repositorio.UltimoFiltro.TipoComprobante);
         Assert.Null(repositorio.UltimoFiltro.NumeroComprobante);
         Assert.Null(repositorio.UltimoFiltro.FechaEmision);
-    }
-
-    [Theory]
-    [Trait("Especificacion", "ESP-0010")]
-    [Trait("Tecnica", "T-001")]
-    [InlineData("Nota de crédito")]
-    [InlineData("boleta electrónica")]
-    public void TipoNoPermitidoLanzaReglaDeNegocioException(string tipo)
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var servicio = CrearServicio(repositorio, new VentasFalsas());
-
-        var excepcion = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Consultar(tipo, null, null));
-
-        Assert.Equal(MensajesComprobantes.TipoInvalido, excepcion.Message);
-        Assert.Null(repositorio.UltimoFiltro);
     }
 
     [Fact]
@@ -53,7 +37,7 @@ public class ComprobanteServicioPruebas
         var servicio = CrearServicio(repositorio, new VentasFalsas());
 
         var excepcion = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Consultar(null, "123456789012345678901", null));
+            () => servicio.Consultar("123456789012345678901", null));
 
         Assert.Equal(
             MensajesComprobantes.NumeroDemasiadoLargo,
@@ -71,8 +55,8 @@ public class ComprobanteServicioPruebas
         {
             Resultados = new[]
             {
-                Comprobante(10, 25, "B001-000010", "Anulado"),
-                Comprobante(11, 26, "F001-000011", "Emitido")
+                Comprobante(10, 25, "NV-000010", "Anulado"),
+                Comprobante(11, 26, "NV-000011", "Emitido")
             }
         };
 
@@ -91,7 +75,7 @@ public class ComprobanteServicioPruebas
         });
 
         var resultados = CrearServicio(repositorio, ventas)
-            .Consultar(null, null, null);
+            .Consultar(null, null);
 
         // DEC-116: una sola consulta a Ventas con todas las ventas, no una por comprobante.
         Assert.Equal(new[] { 25, 26 }, Assert.Single(ventas.Filtros).Ids);
@@ -114,14 +98,14 @@ public class ComprobanteServicioPruebas
         {
             Resultados = new[]
             {
-                Comprobante(11, 25, "B001-000011", "Emitido"),
-                Comprobante(10, 25, "B001-000010", "Anulado")
+                Comprobante(11, 25, "NV-000011", "Emitido"),
+                Comprobante(10, 25, "NV-000010", "Anulado")
             }
         };
         var ventas = new VentasFalsas();
         ventas.Agregar(new VentaDto { IdVenta = 25, MontoTotal = 18.50m });
 
-        var resultados = CrearServicio(repositorio, ventas).Consultar(null, null, null);
+        var resultados = CrearServicio(repositorio, ventas).Consultar(null, null);
 
         Assert.Equal(new[] { 25 }, Assert.Single(ventas.Filtros).Ids);
         Assert.Equal(new[] { 11, 10 }, resultados.Select(item => item.IdComprobante));
@@ -137,13 +121,13 @@ public class ComprobanteServicioPruebas
         {
             Resultados = new[]
             {
-                Comprobante(1, 999, "B001-000001", "Emitido")
+                Comprobante(1, 999, "NV-000001", "Emitido")
             }
         };
 
         var resultado = Assert.Single(
             CrearServicio(repositorio, new VentasFalsas())
-                .Consultar(null, null, null));
+                .Consultar(null, null));
 
         Assert.Equal(0m, resultado.MontoTotal);
     }
@@ -157,18 +141,28 @@ public class ComprobanteServicioPruebas
             () => new ComprobanteServicio(
                 null!,
                 new VentasFalsas(),
-                new SesionSimulada()));
+                new SesionSimulada(),
+                TimeProvider.System));
 
         Assert.Throws<ArgumentNullException>(
             () => new ComprobanteServicio(
                 new ComprobanteRepositorioFalso(),
                 null!,
-                new SesionSimulada()));
+                new SesionSimulada(),
+                TimeProvider.System));
 
         Assert.Throws<ArgumentNullException>(
             () => new ComprobanteServicio(
                 new ComprobanteRepositorioFalso(),
                 new VentasFalsas(),
+                null!,
+                TimeProvider.System));
+
+        Assert.Throws<ArgumentNullException>(
+            () => new ComprobanteServicio(
+                new ComprobanteRepositorioFalso(),
+                new VentasFalsas(),
+                new SesionSimulada(),
                 null!));
     }
 
@@ -183,7 +177,7 @@ public class ComprobanteServicioPruebas
         var repositorio = new ComprobanteRepositorioFalso();
 
         CrearServicio(repositorio, new VentasFalsas())
-            .Consultar("Todos", numero, null);
+            .Consultar(numero, null);
 
         Assert.Equal(numero, repositorio.UltimoFiltro!.NumeroComprobante);
     }
@@ -200,7 +194,7 @@ public class ComprobanteServicioPruebas
         var servicio = CrearServicio(repositorio, new VentasFalsas());
 
         var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.ConsultarConFechaTexto("Todos", null, fecha));
+            () => servicio.ConsultarConFechaTexto(null, fecha));
 
         Assert.Equal(MensajesComprobantes.FechaInvalida, error.Message);
         Assert.Equal(0, repositorio.Consultas);
@@ -217,7 +211,7 @@ public class ComprobanteServicioPruebas
         var repositorio = new ComprobanteRepositorioFalso();
 
         CrearServicio(repositorio, new VentasFalsas())
-            .ConsultarConFechaTexto("Todos", null, fecha);
+            .ConsultarConFechaTexto(null, fecha);
 
         Assert.Null(repositorio.UltimoFiltro!.FechaEmision);
     }
@@ -232,7 +226,7 @@ public class ComprobanteServicioPruebas
         var repositorio = new ComprobanteRepositorioFalso();
 
         CrearServicio(repositorio, new VentasFalsas())
-            .ConsultarConFechaTexto("Todos", null, fecha);
+            .ConsultarConFechaTexto(null, fecha);
 
         Assert.Equal(
             new DateTime(2026, 11, 17),
@@ -251,9 +245,10 @@ public class ComprobanteServicioPruebas
         var servicio = new ComprobanteServicio(
             repositorio,
             new VentasFalsas(),
-            sesion);
+            sesion,
+            TimeProvider.System);
 
-        servicio.ConsultarConFechaTexto("Todos", null, null);
+        servicio.ConsultarConFechaTexto(null, null);
 
         Assert.Equal(rol, sesion.RolExigido);
         Assert.Equal(0, sesion.ConsultasAlExigirRol);
@@ -276,14 +271,15 @@ public class ComprobanteServicioPruebas
         var servicio = new ComprobanteServicio(
             repositorio,
             new VentasFalsas(),
-            sesion);
+            sesion,
+            TimeProvider.System);
 
         Assert.Throws<AccesoDenegadoException>(() =>
         {
             if (fechaTexto)
-                servicio.ConsultarConFechaTexto("Todos", null, null);
+                servicio.ConsultarConFechaTexto(null, null);
             else
-                servicio.Consultar("Todos", null, null);
+                servicio.Consultar(null, null);
         });
 
         Assert.Equal(0, repositorio.Consultas);
@@ -299,10 +295,11 @@ public class ComprobanteServicioPruebas
         var servicio = new ComprobanteServicio(
             repositorio,
             new VentasFalsas(),
-            new SesionDeConsulta((Rol)99, repositorio));
+            new SesionDeConsulta((Rol)99, repositorio),
+            TimeProvider.System);
 
         Assert.Throws<AccesoDenegadoException>(
-            () => servicio.Consultar("Todos", null, null));
+            () => servicio.Consultar(null, null));
 
         Assert.Equal(0, repositorio.Consultas);
     }
@@ -313,67 +310,67 @@ public class ComprobanteServicioPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
+    [Trait("Decision", "DEC-139")]
     [Trait("Tecnica", "T-002")]
-    public void RegistrarConDatosValidosGuardaElComprobante()
+    public void RegistrarGeneraLaNotaConLaFechaDeHoyYDevuelveSuIdentificador()
     {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var ventas = CrearVentasConUnaVenta(2, 4.00m);
+        var repositorio = new ComprobanteRepositorioFalso { Resultados = new[] { Comprobante(11, 1, "NV-000011", "Anulado") } };
 
-        var servicio = CrearServicio(repositorio, ventas);
+        var id = CrearServicio(repositorio, CrearVentasConUnaVenta(2, 4.00m)).Registrar(2);
+
+        Assert.Equal(12, id);
+        var nota = repositorio.Resultados[1];
+        Assert.Equal(
+            ("NV-000012", new DateTime(2026, 11, 24), 2, "Emitido"),
+            (nota.NumeroComprobante, nota.FechaEmision, nota.IdVenta, nota.EstadoDocumento));
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-012")]
+    [InlineData(Rol.Administrador)]
+    [InlineData(Rol.Tecnico)]
+    public void LosDosRolesObtienenLosDatosDelPdfDeUnaNotaVigente(Rol rol)
+    {
+        var repositorio = new ComprobanteRepositorioFalso { Resultados = new[] { Comprobante(12, 42, "NV-000012", "Emitido") } };
+        var ventas = new VentasFalsas();
+        ventas.Agregar(new VentaDto
+        {
+            IdVenta = 42,
+            FechaHora = new DateTime(2026, 11, 16, 10, 30, 0),
+            MontoTotal = 24.00m,
+            Detalle = new[]
+            {
+                new DetalleVentaDto { NombreProducto = "Paracetamol", NumeroLote = "L-01", Cantidad = 2, PrecioUnitario = 12m }
+            }
+        });
+
+        var datos = new ComprobanteServicio(repositorio, ventas, new SesionSimulada(rol), new RelojFijo(Hoy)).ObtenerDatosPdf(12);
 
         Assert.Equal(
-            new DateTime(2026, 11, 24),
-            servicio.ValidarDatosParaPrevisualizacion("Boleta", "B001-000002", "24/11/2026"));
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-
-        servicio.Registrar(
-            " Boleta ",
-            " B001-000002 ",
-            "24/11/2026",
-            2);
-
-        Assert.Equal(
-            "B001-000002",
-            repositorio.UltimoNumeroComprobanteRegistrado);
-
-        Assert.Equal(
-            "Boleta",
-            repositorio.UltimoTipoComprobanteRegistrado);
-
-        Assert.Equal(
-            new DateTime(2026, 11, 24),
-            repositorio.UltimaFechaEmisionRegistrada);
-
-        Assert.Equal(2, repositorio.UltimaVentaRegistrada);
-        Assert.Equal("Emitido", Assert.Single(repositorio.Resultados).EstadoDocumento);
-        Assert.Contains(2, repositorio.IdsVentasConComprobanteEmitido);
+            ("NV-000012", new DateTime(2026, 11, 17), "VEN-2026-042", new DateTime(2026, 11, 16, 10, 30, 0), 24.00m),
+            (datos.NumeroComprobante, datos.FechaEmision, datos.CodigoVenta, datos.FechaVenta, datos.MontoTotal));
+        var linea = Assert.Single(datos.Detalle);
+        Assert.Equal(("Paracetamol", "L-01", 2, 12m, 24m),
+            (linea.NombreProducto, linea.NumeroLote, linea.Cantidad, linea.PrecioUnitario, linea.Subtotal));
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-002")]
-    public void RegistrarConNumeroDuplicadoLanzaReglaDeNegocioException()
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-001")]
+    public void UnaNotaAnuladaOInexistenteNoTieneDatosParaElPdf()
     {
-        var repositorio = new ComprobanteRepositorioFalso
-        {
-            Resultados = new[]
-            {
-                Comprobante(10, 1, "B001-000002", "Emitido")
-            }
-        };
+        var repositorio = new ComprobanteRepositorioFalso { Resultados = new[] { Comprobante(12, 2, "NV-000012", "Anulado") } };
+        var servicio = CrearServicio(repositorio, CrearVentasConUnaVenta(2, 4.00m));
 
-        var ventas = CrearVentasConUnaVenta(2, 4.00m);
-        var servicio = CrearServicio(repositorio, ventas);
-
-        var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "  b001-000002  ",
-                "24/11/2026",
-                2));
-
-        Assert.Equal(MensajesComprobantes.NumeroDuplicado, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
+        Assert.Equal(
+            MensajesComprobantes.AnuladaNoSeDescarga,
+            Assert.Throws<ReglaDeNegocioException>(() => servicio.ObtenerDatosPdf(12)).Message);
+        Assert.Equal(
+            MensajesComprobantes.ComprobanteNoEncontrado,
+            Assert.Throws<ReglaDeNegocioException>(() => servicio.ObtenerDatosPdf(99)).Message);
     }
 
     [Fact]
@@ -390,98 +387,10 @@ public class ComprobanteServicioPruebas
         var servicio = CrearServicio(repositorio, ventas);
 
         var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "B001-000003",
-                "24/11/2026",
-                2));
+            () => servicio.Registrar(2));
 
         Assert.Equal(MensajesComprobantes.VentaYaEmitida, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-    }
-
-    [Theory]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void RegistrarSinNumeroLanzaReglaDeNegocioException(string? numero)
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var servicio = CrearServicio(repositorio, new VentasFalsas());
-
-        var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                numero,
-                "24/11/2026",
-                2));
-
-        Assert.Equal(MensajesComprobantes.NumeroObligatorio, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-    }
-
-    [Theory]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    [InlineData("31/02/2026")]
-    [InlineData("29/02/2025")]
-    [InlineData("fecha")]
-    public void RegistrarConFechaInvalidaLanzaReglaDeNegocioException(string fecha)
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var servicio = CrearServicio(repositorio, new VentasFalsas());
-
-        var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "B001-000004",
-                fecha,
-                2));
-
-        Assert.Equal(MensajesComprobantes.FechaInvalida, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-    }
-
-    [Theory]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    [InlineData("Nota de crédito")]
-    [InlineData("Boleta electrónica")]
-    public void RegistrarConTipoInvalidoLanzaReglaDeNegocioException(string tipo)
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var servicio = CrearServicio(repositorio, new VentasFalsas());
-
-        var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                tipo,
-                "B001-000005",
-                "24/11/2026",
-                2));
-
-        Assert.Equal(MensajesComprobantes.TipoInvalido, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    public void RegistrarConNumeroMayorAVeinteCaracteresLanzaReglaDeNegocioException()
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var servicio = CrearServicio(repositorio, new VentasFalsas());
-
-        var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "123456789012345678901",
-                "24/11/2026",
-                2));
-
-        Assert.Equal(MensajesComprobantes.NumeroDemasiadoLargo, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
+        Assert.Null(repositorio.UltimaVentaRegistrada);
     }
 
     [Fact]
@@ -493,14 +402,10 @@ public class ComprobanteServicioPruebas
         var servicio = CrearServicio(repositorio, new VentasFalsas());
 
         var error = Assert.Throws<ReglaDeNegocioException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "B001-000006",
-                "24/11/2026",
-                999));
+            () => servicio.Registrar(999));
 
         Assert.Equal(MensajesComprobantes.VentaNoEncontrada, error.Message);
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
+        Assert.Null(repositorio.UltimaVentaRegistrada);
     }
 
     [Theory]
@@ -514,15 +419,11 @@ public class ComprobanteServicioPruebas
         var ventas = CrearVentasConUnaVenta(2, 4.00m);
         var sesion = new SesionDeRegistro(rol);
 
-        var servicio = new ComprobanteServicio(repositorio, ventas, sesion);
+        var servicio = new ComprobanteServicio(repositorio, ventas, sesion, new RelojFijo(Hoy));
 
         Assert.Contains(servicio.ConsultarVentasPendientes(), v => v.IdVenta == 2);
 
-        servicio.Registrar(
-            "Boleta",
-            "B001-000007",
-            "24/11/2026",
-            2);
+        servicio.Registrar(2);
 
         Assert.Equal(rol, sesion.RolExigido);
         Assert.Equal(2, repositorio.UltimaVentaRegistrada);
@@ -537,53 +438,12 @@ public class ComprobanteServicioPruebas
         var ventas = CrearVentasConUnaVenta(2, 4.00m);
         var sesion = new SesionDeRegistro((Rol)99);
 
-        var servicio = new ComprobanteServicio(repositorio, ventas, sesion);
+        var servicio = new ComprobanteServicio(repositorio, ventas, sesion, new RelojFijo(Hoy));
 
         Assert.Throws<AccesoDenegadoException>(
-            () => servicio.Registrar(
-                "Boleta",
-                "B001-000008",
-                "24/11/2026",
-                2));
+            () => servicio.Registrar(2));
 
-        Assert.Null(repositorio.UltimoNumeroComprobanteRegistrado);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    public void RegistrarComprobantePermiteEmitirBoletaYFacturaEnVentasDistintas()
-    {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var ventas = new VentasFalsas();
-        ventas.Agregar(new VentaDto { IdVenta = 301, MontoTotal = 45.00m });
-        ventas.Agregar(new VentaDto { IdVenta = 302, MontoTotal = 280.00m });
-
-        var servicio = CrearServicio(repositorio, ventas);
-
-        servicio.Registrar(
-            tipoComprobante: "Boleta",
-            numeroComprobante: "B001-000021",
-            fechaEmisionTexto: "30/11/2026",
-            idVenta: 301);
-
-        servicio.Registrar(
-            tipoComprobante: "Factura",
-            numeroComprobante: "F001-000015",
-            fechaEmisionTexto: "30/11/2026",
-            idVenta: 302);
-
-        Assert.Equal(2, repositorio.Resultados.Count);
-
-        var boleta = repositorio.Resultados.Single(c => c.IdVenta == 301);
-        Assert.Equal("Boleta", boleta.TipoComprobante);
-        Assert.Equal("B001-000021", boleta.NumeroComprobante);
-        Assert.Equal("Emitido", boleta.EstadoDocumento);
-
-        var factura = repositorio.Resultados.Single(c => c.IdVenta == 302);
-        Assert.Equal("Factura", factura.TipoComprobante);
-        Assert.Equal("F001-000015", factura.NumeroComprobante);
-        Assert.Equal("Emitido", factura.EstadoDocumento);
+        Assert.Null(repositorio.UltimaVentaRegistrada);
     }
 
     [Fact]
@@ -596,8 +456,7 @@ public class ComprobanteServicioPruebas
         {
             IdComprobante = 5,
             IdVenta = 410,
-            TipoComprobante = "Factura",
-            NumeroComprobante = "F001-000045",
+            NumeroComprobante = "NV-000045",
             FechaEmision = fechaEmision.Date,
             EstadoDocumento = "Emitido"
         };
@@ -618,19 +477,17 @@ public class ComprobanteServicioPruebas
         var servicio = CrearServicio(repositorio, ventas);
 
         var resultado = servicio.Consultar(
-            tipoComprobante: "  Factura  ",
-            numeroComprobante: "  F001-000045  ",
+            numeroComprobante: "  NV-000045  ",
             fechaEmision: fechaEmision);
 
         Assert.Equal(1, repositorio.Consultas);
         Assert.NotNull(repositorio.UltimoFiltro);
-        Assert.Equal("Factura", repositorio.UltimoFiltro!.TipoComprobante);
-        Assert.Equal("F001-000045", repositorio.UltimoFiltro.NumeroComprobante);
+        Assert.Equal("NV-000045", repositorio.UltimoFiltro!.NumeroComprobante);
         Assert.Equal(new DateTime(2026, 11, 30), repositorio.UltimoFiltro.FechaEmision);
 
         var item = Assert.Single(resultado);
         Assert.Equal(5, item.IdComprobante);
-        Assert.Equal("F001-000045", item.NumeroComprobante);
+        Assert.Equal("NV-000045", item.NumeroComprobante);
         Assert.Equal("VEN-2026-410", item.CodigoVenta);
         Assert.Equal(195.00m, item.MontoTotal);
     }
@@ -691,7 +548,8 @@ public class ComprobanteServicioPruebas
         return new ComprobanteServicio(
             repositorio,
             ventas,
-            new SesionSimulada());
+            new SesionSimulada(),
+            new RelojFijo(Hoy));
     }
 
     private static VentasFalsas CrearVentasConUnaVenta(
@@ -720,9 +578,6 @@ public class ComprobanteServicioPruebas
             IdComprobante = idComprobante,
             IdVenta = idVenta,
             NumeroComprobante = numero,
-            TipoComprobante = numero.StartsWith(
-                "F",
-                StringComparison.Ordinal) ? "Factura" : "Boleta",
             FechaEmision = new DateTime(2026, 11, 17),
             EstadoDocumento = estado
         };

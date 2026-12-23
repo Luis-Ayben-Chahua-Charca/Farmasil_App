@@ -35,7 +35,7 @@ public class VentaCompletaFlujoPruebas
         var repositorioComprobantes = new ComprobanteRepositorioFalso();
 
         var servicioVentas = new VentaServicio(repositorioVentas, lotes, restricciones, pagos, new UsuariosSimulado(), sesion, reloj);
-        var servicioDoc = new ComprobanteServicio(repositorioComprobantes, ventas, sesion);
+        var servicioDoc = new ComprobanteServicio(repositorioComprobantes, ventas, sesion, reloj);
 
         // 2. Act - Fase 1: Seleccionar remesa FEFO, método de pago y armar carrito
         var remesaFefo = servicioVentas.RemesasSugeridas(idProducto: 1).First();
@@ -78,20 +78,12 @@ public class VentaCompletaFlujoPruebas
         // 4. Act - Fase 3: Consultar venta pendiente y emitir comprobante en DOC
         Assert.Contains(servicioDoc.ConsultarVentasPendientes(), v => v.IdVenta == idVenta);
 
-        const string numeroBoleta = "B001-000501";
-        const string fechaEmisionTexto = "14/11/2026";
-
-        servicioDoc.Registrar(
-            tipoComprobante: "Boleta",
-            numeroComprobante: numeroBoleta,
-            fechaEmisionTexto: fechaEmisionTexto,
-            idVenta: idVenta);
+        servicioDoc.Registrar(idVenta);
 
         // 5. Assert - Fase 4: Verificar comprobante emitido, consistencia y salida de pendientes
         var comprobante = Assert.Single(repositorioComprobantes.Resultados);
         Assert.Equal(idVenta, comprobante.IdVenta);
-        Assert.Equal("Boleta", comprobante.TipoComprobante);
-        Assert.Equal(numeroBoleta, comprobante.NumeroComprobante);
+        Assert.Equal("NV-000001", comprobante.NumeroComprobante);
         Assert.Equal(new DateTime(2026, 11, 14), comprobante.FechaEmision);
         Assert.Equal("Emitido", comprobante.EstadoDocumento);
         Assert.Contains(idVenta, repositorioComprobantes.IdsVentasConComprobanteEmitido);

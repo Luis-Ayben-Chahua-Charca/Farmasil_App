@@ -486,7 +486,7 @@ public sealed class ConcurrenciaBaseDatosPruebas
         int Vender() => caja.Ventas.RegistrarVenta(Carrito(caja, surtido, (remesa, 2)), Efectivo);
 
         void Emitir(int idVenta) => caja.RepositorioComprobantes.Registrar(
-            BaseDatosIntegracion.Unico("B")[..20], "Boleta", Hoy.ToDateTime(TimeOnly.MinValue), idVenta);
+            Hoy.ToDateTime(TimeOnly.MinValue), idVenta);
     }
 
     /// <summary>

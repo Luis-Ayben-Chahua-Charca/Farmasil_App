@@ -140,6 +140,7 @@ public class CambioDeSesionPruebas
         servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
         servicios.AddSingleton<IMensajeServicio, MensajeServicioFalso>();
         servicios.AddSingleton<IPdfServicio, PdfServicioFalso>();
+        servicios.AddSingleton<IAperturaArchivos, FarmasilApp.Pruebas.REP.AperturaArchivosFalsa>();
         servicios.AgregarVistaModelo();
 
         // La sesión real, con una cuenta activa por rol: las VistaModelo leen el rol de aquí al crearse.

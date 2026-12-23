@@ -103,9 +103,9 @@ public static class MensajesVentas
     /// <summary>ESP-0001, medicamento descontinuado. En el alta no se llega a ofrecer; al actualizar, sí (DEC-118).</summary>
     public const string MedicamentoDescontinuado = "El medicamento está descontinuado";
 
-    /// <summary>ESP-0003, venta con comprobante 'Emitido'.</summary>
+    /// <summary>ESP-0003, venta con una nota de venta vigente ('Emitido').</summary>
     public const string ComprobanteEmitido =
-        "La venta tiene comprobante emitido. Anule el comprobante antes de modificarla";
+        "La venta tiene una nota de venta vigente. Anule la nota antes de modificar la venta";
 
     /// <summary>ESP-0003, venta actualizada.</summary>
     public const string VentaActualizada = "Venta actualizada correctamente";
@@ -133,9 +133,9 @@ public static class MensajesVentas
     /// <summary>Error técnico al cargar o guardar la actualización. Texto no fijado por la ESP.</summary>
     public const string ErrorActualizacion = "No se pudo actualizar la venta. Inténtelo nuevamente.";
 
-    /// <summary>ESP-0004, venta con algún comprobante, aunque esté 'Anulado' (DEC-013).</summary>
+    /// <summary>ESP-0004, venta con alguna nota de venta, aunque esté 'Anulado' (DEC-013).</summary>
     public const string ComprobanteAsociado =
-        "La venta tiene un comprobante tributario asociado y no puede eliminarse. Si requiere corrección, anule el comprobante y actualice la venta";
+        "La venta tiene una nota de venta asociada, vigente o anulada, y no puede eliminarse. Si requiere corrección, anule la nota y actualice la venta";
 
     /// <summary>ESP-0004, <c>VEN-TXT-MSJ</c>.</summary>
     public const string ConfirmarEliminacion =

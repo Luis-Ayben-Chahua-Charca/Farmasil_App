@@ -8,36 +8,55 @@ using MigraDoc.Rendering;
 
 namespace FarmasilApp.Vista.Comun;
 
-/// <summary>Implementación WPF de IPdfServicio con PDFsharp + MigraDoc 6.2.4 (DEC-078).</summary>
+/// <summary>Escribe la nota de venta con PDFsharp + MigraDoc 6.2.4 (DEC-078, DEC-139).</summary>
 public sealed class PdfServicio : IPdfServicio
 {
-    public string GenerarComprobanteBorrador(DatosComprobantePdf datos)
+    private readonly string _carpeta;
+
+    public PdfServicio()
+        : this(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FarmasilApp", "PDF"))
+    {
+    }
+
+    public PdfServicio(string carpeta)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(carpeta);
+        _carpeta = carpeta;
+    }
+
+    public string PrepararCarpeta()
+    {
+        Directory.CreateDirectory(_carpeta);
+        return _carpeta;
+    }
+
+    public string GenerarNotaVenta(DatosComprobantePdf datos)
     {
         ArgumentNullException.ThrowIfNull(datos);
-        ArgumentException.ThrowIfNullOrWhiteSpace(datos.TipoComprobante);
         ArgumentException.ThrowIfNullOrWhiteSpace(datos.NumeroComprobante);
         ArgumentException.ThrowIfNullOrWhiteSpace(datos.CodigoVenta);
         ArgumentNullException.ThrowIfNull(datos.Detalle);
 
         var documento = CrearDocumentoBase(
-            $"Borrador {datos.TipoComprobante} {datos.NumeroComprobante}",
-            "Previsualización interna de Documentación Tributaria de FarmasilApp");
+            $"Nota de venta {datos.NumeroComprobante}",
+            MensajesComprobantes.SinValidez);
         var seccion = documento.AddSection();
         seccion.PageSetup.TopMargin = Unit.FromCentimeter(1.6);
         seccion.PageSetup.BottomMargin = Unit.FromCentimeter(1.6);
 
-        AgregarTitulo(seccion, "FARMASILAPP");
-        var tipo = seccion.AddParagraph($"BORRADOR DE {datos.TipoComprobante.ToUpperInvariant()}");
-        tipo.Format.Font.Size = 15;
-        tipo.Format.Font.Bold = true;
-        tipo.Format.Alignment = ParagraphAlignment.Center;
-        tipo.Format.SpaceAfter = Unit.FromCentimeter(0.25);
+        AgregarTitulo(seccion, "Nota de venta");
 
-        var advertencia = seccion.AddParagraph("BORRADOR — SIN VALIDEZ TRIBUTARIA");
+        var advertencia = seccion.AddParagraph(MensajesComprobantes.SinValidez);
         advertencia.Format.Font.Bold = true;
         advertencia.Format.Font.Color = Colors.DarkRed;
         advertencia.Format.Alignment = ParagraphAlignment.Center;
         advertencia.Format.SpaceAfter = Unit.FromCentimeter(0.5);
+
+        // También en el pie, para que se lea en todas las páginas.
+        var pie = seccion.Footers.Primary.AddParagraph(MensajesComprobantes.SinValidez);
+        pie.Format.Font.Size = 8;
+        pie.Format.Alignment = ParagraphAlignment.Center;
 
         var cabecera = seccion.AddTable();
         cabecera.Borders.Width = 0.5;
@@ -55,11 +74,11 @@ public sealed class PdfServicio : IPdfServicio
 
         var tabla = seccion.AddTable();
         tabla.Borders.Width = 0.5;
-        tabla.AddColumn(Unit.FromCentimeter(5.4));
+        tabla.AddColumn(Unit.FromCentimeter(6.1));
         tabla.AddColumn(Unit.FromCentimeter(2.5));
-        tabla.AddColumn(Unit.FromCentimeter(1.8));
-        tabla.AddColumn(Unit.FromCentimeter(2.8));
-        tabla.AddColumn(Unit.FromCentimeter(3.0));
+        tabla.AddColumn(Unit.FromCentimeter(1.8)).Format.Alignment = ParagraphAlignment.Right;
+        tabla.AddColumn(Unit.FromCentimeter(2.8)).Format.Alignment = ParagraphAlignment.Right;
+        tabla.AddColumn(Unit.FromCentimeter(3.0)).Format.Alignment = ParagraphAlignment.Right;
 
         var encabezado = tabla.AddRow();
         encabezado.HeadingFormat = true;
@@ -90,17 +109,7 @@ public sealed class PdfServicio : IPdfServicio
         total.Format.Alignment = ParagraphAlignment.Right;
         total.Format.SpaceBefore = Unit.FromCentimeter(0.2);
 
-        var nota = seccion.AddParagraph(
-            "Este archivo es únicamente una vista previa generada con los datos disponibles en FarmasilApp. " +
-            "No contiene datos fiscales no proporcionados, firma digital, código QR ni autorización de SUNAT/OSE.");
-        nota.Format.Font.Size = 8;
-        nota.Format.Font.Italic = true;
-        nota.Format.SpaceBefore = Unit.FromCentimeter(0.8);
-
-        var nombreSeguro = string.Concat(datos.NumeroComprobante.Select(caracter =>
-            Path.GetInvalidFileNameChars().Contains(caracter) ? '_' : caracter));
-        var nombre = $"Borrador-{nombreSeguro}-{DateTime.Now:yyyyMMdd-HHmmss-fff}.pdf";
-        return Guardar(documento, nombre);
+        return Guardar(documento, $"Nota de venta {datos.NumeroComprobante}.pdf");
     }
 
     private static Document CrearDocumentoBase(string titulo, string asunto)
@@ -142,18 +151,16 @@ public sealed class PdfServicio : IPdfServicio
         fila.Cells[1].AddParagraph(valor);
     }
 
-    private static string Guardar(Document documento, string nombre)
+    private string Guardar(Document documento, string nombre)
     {
-        var carpeta = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "FarmasilApp",
-            "PDF");
-        Directory.CreateDirectory(carpeta);
-
-        var ruta = Path.Combine(carpeta, nombre);
+        // Se arma en memoria: si el documento falla, no queda un archivo a medias.
         var renderizador = new PdfDocumentRenderer { Document = documento };
         renderizador.RenderDocument();
-        renderizador.PdfDocument.Save(ruta);
+        using var contenido = new MemoryStream();
+        renderizador.PdfDocument.Save(contenido, closeStream: false);
+
+        var ruta = Path.Combine(PrepararCarpeta(), nombre);
+        File.WriteAllBytes(ruta, contenido.ToArray());
         return ruta;
     }
 }
