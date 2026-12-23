@@ -8,7 +8,12 @@ public interface IEscritorReporte
 
 /// <summary>Lo que lleva el archivo: el resumen completo; el escritor toma los medicamentos más vendidos.</summary>
 /// <param name="IncluirPersonal"><c>REP-CHK-INCLUIR-PERSONAL</c>: si lleva el gráfico de ventas por personal.</param>
-public sealed record ContenidoReporte(ResumenVentas Resumen, bool IncluirPersonal, DateTime FechaGeneracion);
+/// <param name="UsuariosEnGrafico">
+/// Cuentas con línea propia en el gráfico de líneas (<c>REP-CHK-LINEA-USUARIO</c>, DEC-143), todas presentes en
+/// <see cref="ResumenVentas.Personal"/>.
+/// </param>
+public sealed record ContenidoReporte(
+    ResumenVentas Resumen, bool IncluirPersonal, DateTime FechaGeneracion, IReadOnlyList<int> UsuariosEnGrafico);
 
 /// <summary>Guarda y elimina los archivos de los reportes.</summary>
 public interface IArchivoReportes

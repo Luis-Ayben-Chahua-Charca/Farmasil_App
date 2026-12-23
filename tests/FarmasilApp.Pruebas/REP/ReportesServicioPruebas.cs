@@ -48,6 +48,39 @@ public class ReportesServicioPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0021")]
     [Trait("Tecnica", "T-001")]
+    public void CadaPersonaTieneSuSerieEnLosMismosPuntosQueElTotal()
+    {
+        _datos.Vender(Beto, new DateTime(2026, 12, 5), (30, "Amoxicilina", 1, 5m));
+
+        var resumen = Servicio.Consultar(Inicio, Hoy);
+
+        Assert.All(
+            resumen.Personal,
+            persona => Assert.Equal(resumen.Periodo.Select(p => p.Fecha), persona.Periodo.Select(p => p.Fecha)));
+        for (var i = 0; i < resumen.Periodo.Count; i++)
+        {
+            Assert.Equal(resumen.Periodo[i].Total, resumen.Personal.Sum(persona => persona.Periodo[i].Total));
+        }
+
+        var beto = resumen.Personal.Single(persona => persona.Nombre == "beto");
+        Assert.Equal(5m, beto.Periodo[4].Total);
+        Assert.Equal(0m, resumen.Personal.Single(persona => persona.Nombre == "ana").Periodo[4].Total);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-002")]
+    public void ElPdfSoloLlevaLasLineasDeQuienVendioEnElPeriodo()
+    {
+        Servicio.Exportar(Inicio, Hoy, Paracetamol, incluirPersonal: true, new[] { Ana, Beto, 99 });
+
+        // Con Paracetamol solo vendió ana; beto y una cuenta que no existe se omiten.
+        Assert.Equal(new[] { Ana }, Assert.Single(_datos.Escritos).UsuariosEnGrafico);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-001")]
     public void ConUnMedicamentoSoloCuentanSusLineas()
     {
         var resumen = Servicio.Consultar(Inicio, Hoy, Paracetamol);

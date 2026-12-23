@@ -403,8 +403,8 @@
 | Código ilación | ILA-0021 |
 | --- | --- |
 | Nombre | Generación de reportes de ventas |
-| Versión | 12.00 |
-| Fecha | 19/12/2026 |
+| Versión | 13.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
@@ -412,12 +412,12 @@
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0021 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. Se valida la conexión con **DB_FARMASIL**.<br>4. Las tablas **TBL_REGISTRO_VENTAS**, **TBL_DETALLE_VENTAS** y **TBL_REPORTES_VENTAS** están disponibles.<br>5. Se carga el mockup **ART-MKP-REP-0001**. |
-| Procedimiento | 1. El usuario accede al módulo de reportes, que se abre en **REP-PNL-RESUMEN-VENTAS** con el período «Este mes» y todos los medicamentos.<br>2. Elige el período en **REP-CMB-PERIODO**; con «Personalizado» registra las fechas en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN**.<br>3. Elige, si lo desea, un medicamento en **REP-CMB-FILTRO-MEDICAMENTO**.<br>4. El sistema valida el intervalo y consolida **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS**, uniéndolas con **TBL_USUARIOS** mediante `id_usuario`; incluye todo el día de la fecha fin.<br>5. Muestra la cantidad de ventas, las unidades, el total vendido, **REP-GRF-VENTAS-PERIODO**, **REP-GRF-VENTAS-PERSONAL** y los medicamentos vendidos en **REP-TBL-DETALLE-REPORTE**.<br>6. Si el usuario presiona **REP-BTN-GENERAR-REPORTE** («Exportar PDF»), el sistema crea el archivo, con las ventas por personal si está marcado **REP-CHK-INCLUIR-PERSONAL**.<br>7. Registra en **TBL_REPORTES_VENTAS** el tipo, el formato, el intervalo, el total, la ruta y el medicamento, actualiza **REP-TBL-REPORTES** y abre el archivo. |
+| Procedimiento | 1. El usuario accede al módulo de reportes, que se abre en **REP-PNL-RESUMEN-VENTAS** con el período «Este mes» y todos los medicamentos.<br>2. Elige el período en **REP-CMB-PERIODO**; con «Personalizado» registra las fechas en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN**.<br>3. Elige, si lo desea, un medicamento en **REP-CMB-FILTRO-MEDICAMENTO**.<br>4. El sistema valida el intervalo y consolida **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS**, uniéndolas con **TBL_USUARIOS** mediante `id_usuario`; incluye todo el día de la fecha fin.<br>5. Muestra la cantidad de ventas, las unidades, el total vendido, **REP-GRF-VENTAS-PERIODO**, **REP-GRF-VENTAS-PERSONAL** y los medicamentos vendidos en **REP-TBL-DETALLE-REPORTE**. Puede marcar en **REP-CHK-LINEA-USUARIO** la línea de cada usuario con ventas en el período, además del total (DEC-143).<br>6. Si el usuario presiona **REP-BTN-GENERAR-REPORTE** («Exportar PDF»), el sistema crea el archivo, con las ventas por personal si está marcado **REP-CHK-INCLUIR-PERSONAL** y las líneas marcadas con su leyenda.<br>7. Registra en **TBL_REPORTES_VENTAS** el tipo, el formato, el intervalo, el total, la ruta y el medicamento, actualiza **REP-TBL-REPORTES** y abre el archivo. |
 | Postcondición | 1. El resumen muestra las ventas del intervalo y del medicamento elegidos.<br>2. Si se exportó, el reporte queda registrado en **DB_FARMASIL.TBL_REPORTES_VENTAS** y su archivo disponible para imprimirlo, compartirlo o consultarlo después.<br>3. Las ventas de origen permanecen sin modificación. |
 | Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
-| Estado | Pendiente |
-| Comentario | Corresponde a la fase Crear del CRUD. La consulta de un reporte existente se mantiene en ILA-0022.<br>Consultar el resumen no guarda nada (DEC-124).<br>La identificación del personal se obtiene mediante **TBL_REGISTRO_VENTAS.id_usuario** y **TBL_USUARIOS** (DEC-123); se ve en pantalla, en el PDF es opcional y no es una columna de **TBL_REPORTES_VENTAS** (DEC-001).<br>Sigue **Pendiente** hasta que la dueña vea la pantalla y confirme el contenido (**PEN-001**).<br>**Versión 12.00 (issue #118):** consulta en pantalla con exportación solo a PDF y dos tipos de reporte según el filtro (DEC-124). |
+| Estado | Concluido |
+| Comentario | Corresponde a la fase Crear del CRUD. La consulta de un reporte existente se mantiene en ILA-0022.<br>Consultar el resumen no guarda nada (DEC-124).<br>La identificación del personal se obtiene mediante **TBL_REGISTRO_VENTAS.id_usuario** y **TBL_USUARIOS** (DEC-123); se ve en pantalla, en el PDF es opcional y no es una columna de **TBL_REPORTES_VENTAS** (DEC-001).<br>La dueña aprobó el PDF como está (**PEN-001**, DEC-134).<br>**Versión 12.00 (issue #118):** consulta en pantalla con exportación solo a PDF y dos tipos de reporte según el filtro (DEC-124).<br>**Versión 13.00 (issue #312):** líneas por usuario en el gráfico y en el PDF (DEC-143); pasa a Concluido. |
 
 | Código ilación | ILA-0022 |
 | --- | --- |
@@ -441,8 +441,8 @@
 | Código ilación | ILA-0023 |
 | --- | --- |
 | Nombre | Actualización del intervalo de un reporte de ventas |
-| Versión | 07.00 |
-| Fecha | 19/12/2026 |
+| Versión | 08.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0002 |
@@ -450,12 +450,12 @@
 | Código educción | EDU-0010 |
 | Código especificación | ESP-0023 |
 | Precondición | 1. La base de datos **DB_FARMASIL** está creada.<br>2. El usuario tiene una sesión activa con rol 'Administrador'.<br>3. **TBL_REPORTES_VENTAS** contiene al menos un reporte.<br>4. Se carga el mockup único **ART-MKP-REP-0001**.<br>5. **REP-BTN-ACTUALIZAR-REPORTE** se encuentra activo. |
-| Procedimiento | 1. El usuario selecciona un reporte en **REP-TBL-REPORTES**.<br>2. Presiona **REP-BTN-ACTUALIZAR-REPORTE** («Actualizar»).<br>3. El sistema abre **REP-PNL-RESUMEN-VENTAS** en modo de edición, con las fechas del reporte en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN** y su medicamento fijo.<br>4. El usuario modifica el intervalo y presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**, o sale sin guardar con **REP-BTN-LIMPIAR-REPORTE**.<br>5. El sistema valida el intervalo y recalcula el reporte en modo de solo lectura, con el mismo criterio de ILA-0021.<br>6. Genera un archivo nuevo en el formato del reporte.<br>7. Actualiza en **TBL_REPORTES_VENTAS** el intervalo, el total recaudado, la fecha de generación y la ruta, y elimina el archivo anterior.<br>8. Actualiza **REP-TBL-REPORTES**. |
+| Procedimiento | 1. El usuario selecciona un reporte en **REP-TBL-REPORTES**.<br>2. Presiona **REP-BTN-ACTUALIZAR-REPORTE** («Actualizar»).<br>3. El sistema abre **REP-PNL-RESUMEN-VENTAS** en modo de edición, con las fechas del reporte en **REP-FEC-FECHA-INICIO** y **REP-FEC-FECHA-FIN**, su medicamento fijo y las casillas **REP-CHK-LINEA-USUARIO** desmarcadas y deshabilitadas: el archivo nuevo lleva solo el total (DEC-143).<br>4. El usuario modifica el intervalo y presiona **REP-BTN-CONFIRMAR-ACTUALIZACION**, o sale sin guardar con **REP-BTN-LIMPIAR-REPORTE**.<br>5. El sistema valida el intervalo y recalcula el reporte en modo de solo lectura, con el mismo criterio de ILA-0021.<br>6. Genera un archivo nuevo en el formato del reporte.<br>7. Actualiza en **TBL_REPORTES_VENTAS** el intervalo, el total recaudado, la fecha de generación y la ruta, y elimina el archivo anterior.<br>8. Actualiza **REP-TBL-REPORTES**. |
 | Postcondición | 1. El reporte queda actualizado con el nuevo intervalo en **TBL_REPORTES_VENTAS**.<br>2. Su tipo, formato y medicamento no cambian.<br>3. **TBL_REGISTRO_VENTAS** y **TBL_DETALLE_VENTAS** permanecen sin modificaciones.<br>4. Los cambios son visibles en **REP-TBL-REPORTES**. |
 | Código de artefactos asociados | ART-MKP-REP-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Corresponde a la fase Actualizar del CRUD. La edición se realiza dentro de **ART-MKP-REP-0001**; no se utiliza una pantalla adicional.<br>Si la actualización falla, se conservan el registro y el archivo anteriores.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124).<br>**Versión 07.00 (issue #114):** el botón pasa del rótulo «Modificar» a «Actualizar» (DEC-127). |
+| Comentario | Corresponde a la fase Actualizar del CRUD. La edición se realiza dentro de **ART-MKP-REP-0001**; no se utiliza una pantalla adicional.<br>Si la actualización falla, se conservan el registro y el archivo anteriores.<br>**Versión 06.00 (issue #118):** la edición se hace en la pestaña «Resumen de ventas», con el medicamento fijo (DEC-124).<br>**Versión 07.00 (issue #114):** el botón pasa del rótulo «Modificar» a «Actualizar» (DEC-127).<br>**Versión 08.00 (issue #312):** la regeneración lleva solo la línea del total (DEC-143). |
 
 | Código ilación | ILA-0024 |
 | --- | --- |

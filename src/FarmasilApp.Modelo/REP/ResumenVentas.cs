@@ -21,12 +21,14 @@ public sealed record PuntoPeriodo(DateOnly Fecha, int CantidadVentas, decimal To
 
 /// <summary>Ventas de una cuenta de usuario, con sus medicamentos más vendidos.</summary>
 /// <param name="Proporcion">Parte del total vendido, de 0 a 1.</param>
+/// <param name="Periodo">Lo que vendió en cada punto de <see cref="ResumenVentas.Periodo"/>, en el mismo orden.</param>
 public sealed record VentasPersonal(
     int IdUsuario,
     string Nombre,
     int CantidadVentas,
     decimal Total,
     decimal Proporcion,
-    IReadOnlyList<MedicamentoVendido> MasVendidos);
+    IReadOnlyList<MedicamentoVendido> MasVendidos,
+    IReadOnlyList<PuntoPeriodo> Periodo);
 
 public sealed record MedicamentoVendido(int IdProducto, string Nombre, int Unidades, decimal Total);

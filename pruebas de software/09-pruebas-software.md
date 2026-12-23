@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 29.00 |
+| Versión | 30.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 30.00.** Issue #312 (DEC-143): se agregan los casos de las líneas por usuario del gráfico y del PDF (ESP-0021) y el de la regeneración solo con el total (ESP-0023). El número de casos pasa a 304.
 
 > **Versión 29.00.** Issue #310 (DEC-141, HAL-070): los casos de la lista de reabastecimiento de RNF-0010 verifican la prioridad que pone la generación automática. Se agrega el caso del medicamento que se agota cuando ya figura. El número de casos pasa a 299.
 
@@ -258,6 +260,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Provocar una falla al registrar el reporte y verificar que el archivo generado no quede en la carpeta. | T-006 |
 |  |  | Verificar que la consolidación no modifique ninguna venta ni línea de detalle. | T-007 |
 |  |  | Presentar al cliente la pantalla y un PDF con las ventas por personal. | T-005 |
+|  |  | Al abrir ninguna línea de usuario está marcada; marcar y desmarcar una y verificar su línea, su color (el de su sector) y que el total pase a gris oscuro. | T-002 |
+|  |  | Verificar que la suma de las líneas de todos los usuarios sea igual al total en cada día o mes, y que valga 0 quien no vendió ese día. | T-001 |
+|  |  | Cambiar el período o el medicamento con líneas marcadas y verificar que se conserve la marca de quien siga apareciendo. | T-006 |
+|  |  | Exportar con líneas marcadas y verificar en el PDF sus líneas y su leyenda; sin marcas, solo el total. | T-002 |
 | ESP-0022 | Consulta de reportes de ventas (Leer) | Camino básico: listar los reportes y abrir el archivo seleccionado en solo lectura. | T-002 |
 |  |  | Buscar por número, por una parte del tipo, sin criterio y con un criterio sin resultados. | T-001 |
 |  |  | Verificar que el archivo se abra como se generó y no se regenere al consultarlo. | T-004 |
@@ -268,6 +274,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Cambiar la fila elegida durante la edición y verificar que se guarde el reporte que se estaba modificando. | T-001 |
 |  |  | Provocar una falla al actualizar y verificar que se conserven el registro y el archivo anteriores. | T-006 |
 |  |  | Valores límite sobre el nuevo intervalo, incluyendo inicio posterior al fin. | T-001 |
+|  |  | Modificar un reporte con líneas marcadas y verificar que las casillas queden desmarcadas y deshabilitadas y que el PDF regenerado lleve solo el total. | T-002 |
 | ESP-0024 | Eliminación de un reporte generado (Eliminar) | Camino básico: seleccionar reporte, confirmar y verificar la eliminación del índice y del archivo. | T-002 |
 |  |  | Verificar que las ventas y su detalle permanezcan íntegros tras la eliminación. | T-007 |
 |  |  | Eliminar un reporte cuyo archivo ya no existe en disco y verificar que el índice se elimine sin dejar el sistema inconsistente. | T-006 |

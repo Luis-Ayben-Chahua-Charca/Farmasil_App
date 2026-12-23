@@ -66,7 +66,7 @@ public sealed class EscritorReportePdf : IEscritorReporte
         seccion.AddParagraph($"Medicamento: {resumen.NombreMedicamento ?? "todos"}");
 
         AgregarResumen(seccion, resumen);
-        AgregarPeriodo(seccion, resumen);
+        AgregarPeriodo(seccion, contenido);
         if (contenido.IncluirPersonal)
         {
             AgregarPersonal(seccion, resumen);
@@ -105,8 +105,9 @@ public sealed class EscritorReportePdf : IEscritorReporte
         valores.Cells[2].AddParagraph(FormatoVisible.Moneda(resumen.Total));
     }
 
-    private static void AgregarPeriodo(Section seccion, ResumenVentas resumen)
+    private static void AgregarPeriodo(Section seccion, ContenidoReporte contenido)
     {
+        var resumen = contenido.Resumen;
         AgregarSubtitulo(seccion, resumen.PorMes ? "Dinero vendido por mes (S/)" : "Dinero vendido por día (S/)");
         if (resumen.Total == 0)
         {
@@ -131,21 +132,53 @@ public sealed class EscritorReportePdf : IEscritorReporte
         grafico.YAxis.TickLabels.Font.Size = 8;
         grafico.YAxis.TickLabels.Font.Color = GrisTexto;
 
-        var color = Color.Parse(PaletaGraficos.Principal);
-        var serie = grafico.SeriesCollection.AddSeries();
-        serie.Add(resumen.Periodo.Select(punto => (double)punto.Total).ToArray());
-        serie.LineFormat.Color = color;
-        serie.LineFormat.Width = Unit.FromPoint(1.5);
-        serie.MarkerStyle = MarkerStyle.Circle;
-        serie.MarkerSize = Unit.FromPoint(resumen.Periodo.Count > 31 ? 3 : 5);
-        serie.MarkerBackgroundColor = color;
-        serie.MarkerForegroundColor = color;
+        // Dentro del PDF, la línea de un usuario lleva el color de su sector: su puesto en el personal.
+        var marcados = resumen.Personal
+            .Select((persona, i) => (Persona: persona, Color: PaletaGraficos.Color(i)))
+            .Where(p => contenido.UsuariosEnGrafico.Contains(p.Persona.IdUsuario))
+            .ToArray();
+        var colorTotal = marcados.Length == 0 ? PaletaGraficos.Principal : PaletaGraficos.Total;
+        foreach (var (persona, color) in marcados)
+        {
+            AgregarLinea(grafico, resumen, persona.Periodo, color);
+        }
+
+        AgregarLinea(grafico, resumen, resumen.Periodo, colorTotal);
 
         // Los rótulos que no caben se dejan en blanco para que no se encimen.
         var salto = EscalaGrafico.SaltoDeRotulos(resumen.Periodo.Count, MaximoRotulosDelEje);
         grafico.XValues.AddXSeries().Add(resumen.Periodo
             .Select((punto, i) => i % salto == 0 ? PuntoGrafico.EtiquetaEje(punto.Fecha, resumen.PorMes) : " ")
             .ToArray());
+
+        // Sin líneas de usuario basta el título; con ellas se necesita saber de quién es cada una.
+        if (marcados.Length > 0)
+        {
+            var leyenda = seccion.AddParagraph();
+            leyenda.Format.SpaceBefore = Unit.FromPoint(4);
+            foreach (var (nombre, color) in marcados
+                .Select(p => (p.Persona.Nombre, p.Color))
+                .Prepend(("Total", colorTotal)))
+            {
+                leyenda.AddFormattedText("■ ").Color = Color.Parse(color);
+                leyenda.AddText(nombre);
+                leyenda.AddSpace(4);
+            }
+        }
+    }
+
+    private static void AgregarLinea(
+        Chart grafico, ResumenVentas resumen, IReadOnlyList<PuntoPeriodo> puntos, string color)
+    {
+        var pintura = Color.Parse(color);
+        var serie = grafico.SeriesCollection.AddSeries();
+        serie.Add(puntos.Select(punto => (double)punto.Total).ToArray());
+        serie.LineFormat.Color = pintura;
+        serie.LineFormat.Width = Unit.FromPoint(1.5);
+        serie.MarkerStyle = MarkerStyle.Circle;
+        serie.MarkerSize = Unit.FromPoint(resumen.Periodo.Count > 31 ? 3 : 5);
+        serie.MarkerBackgroundColor = pintura;
+        serie.MarkerForegroundColor = pintura;
     }
 
     private static void AgregarPersonal(Section seccion, ResumenVentas resumen)

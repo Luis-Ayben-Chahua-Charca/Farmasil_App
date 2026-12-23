@@ -85,7 +85,7 @@
 | 5 | EDU-0009 | ILA-0018 | Leer | ESP-0018 | A y T | Concluido | T-001, T-002, T-008 |
 | 5 | EDU-0009 | ILA-0019 | Actualizar | ESP-0019 | A | Concluido | T-001, T-002, T-005, T-007 |
 | 5 | EDU-0009 | ILA-0020 | Eliminar | ESP-0020 | A | Concluido | T-001, T-002, T-003, T-006, T-007 |
-| 6 | EDU-0010 | ILA-0021 | Crear | ESP-0021 | A | Pendiente | T-001, T-002, T-005, T-006, T-007, T-008, T-013 |
+| 6 | EDU-0010 | ILA-0021 | Crear | ESP-0021 | A | Concluido | T-001, T-002, T-005, T-006, T-007, T-008, T-013 |
 | 6 | EDU-0010 | ILA-0022 | Leer | ESP-0022 | A | Concluido | T-001, T-002, T-004, T-008, T-015 |
 | 6 | EDU-0010 | ILA-0023 | Actualizar | ESP-0023 | A | Concluido | T-001, T-002, T-006, T-007 |
 | 6 | EDU-0010 | ILA-0024 | Eliminar | ESP-0024 | A | Concluido | T-001, T-002, T-006, T-007 |
@@ -194,9 +194,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 07.00
-**Fecha:** 21/12/2026
+**Versión:** 08.00
+**Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 08.00** (issue #312; DEC-143): ESP-0021 e ILA-0021 pasan a Concluido.
 
 **Cambios de la versión 07.00** (issue #139; PEN-009): el hueco 2, los datos de prueba, queda resuelto. La matriz no cambia.
 
