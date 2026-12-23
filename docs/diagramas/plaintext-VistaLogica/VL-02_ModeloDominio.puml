@@ -1,5 +1,6 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.01)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.02)
+' v02.02 (23/12/2026, issue #317): ComprobanteTributario es la nota de venta, con número calculado y sin tipo (DEC-139).
 ' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
 ' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0052, RNF-0006, RNF-0010.
 ' Tipos según la tabla de correspondencia del diccionario (C# / .NET 10 LTS, DEC-028).
@@ -118,13 +119,11 @@ package "RestriccionesVenta (RES)" {
 package "DocumentacionTributaria (DOC)" {
   class ComprobanteTributario <<entity>> {
     - idComprobante : int
-    - numeroComprobante : string {unique}
-    - tipoComprobante : TipoComprobante
+    - /numeroComprobante : string {unique}
     - fechaEmision : DateOnly
     - estadoDocumento : EstadoDocumento = Emitido
     --
     + anular() : void
-    + esModificable() : bool
   }
 }
 
@@ -237,7 +236,7 @@ note as NLegend
   <b>Mecanismos comunes (detalle en VL-03)</b>
   «desactivable»: hereda de RegistroDesactivable (estado Activo/Inactivo)
   «auditable»: realiza IAuditable (registradoPor : Usuario, RNF-0006)
-  Tipos enumerados (EstadoLote, TipoComprobante, ...): ver VL-03
+  Tipos enumerados (EstadoLote, EstadoDocumento, ...): ver VL-03
 end note
 
 note top of Lote
@@ -266,9 +265,12 @@ note right of Venta
 end note
 
 note left of ComprobanteTributario
-  {por cada Venta, a lo sumo un
-   comprobante con estadoDocumento = Emitido}
-  {Anulado no es modificable (ESP-0011)}
+  Nota de venta, sin validez tributaria (DEC-139)
+  {numeroComprobante = 'NV-' + idComprobante
+   con ceros hasta seis dígitos}
+  {por cada Venta, a lo sumo una
+   nota con estadoDocumento = Emitido}
+  {no se modifica: se anula y se genera otra}
 end note
 
 note bottom of OrdenDevolucion

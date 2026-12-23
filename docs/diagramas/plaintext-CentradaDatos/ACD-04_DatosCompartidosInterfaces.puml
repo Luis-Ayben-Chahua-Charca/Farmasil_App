@@ -1,11 +1,12 @@
 @startuml ACD-04_DatosCompartidosInterfaces
-' Arquitectura centrada en datos FARMASIL_APP — ACD-04 Datos compartidos e interfaces en dos cadenas — v01.01
+' Arquitectura centrada en datos FARMASIL_APP — ACD-04 Datos compartidos e interfaces en dos cadenas — v01.02
 ' Los módulos se invocan por las dependencias de la arquitectura genérica (VL-04) y comparten el
 ' repositorio DB_FARMASIL. En cada paso se indica qué dato persiste en el repositorio y por qué
-' interfaz lo obtiene el módulo siguiente. Cadenas: venta → comprobante → reporte, y
+' interfaz lo obtiene el módulo siguiente. Cadenas: venta → nota de venta → reporte, y
 ' stock → lista de reabastecimiento → cotización.
 ' Fuentes: ESP-0001, ESP-0009, ESP-0021, ESP-0045, ESP-0049, ESP-0050, RNF-0010 v04.00,
 ' VL-04, DEC-020, DEC-034, DEC-040, DEC-044, DEC-055, DEC-056, DEC-116.
+' v01.02 (issue #317, DEC-139): DOC genera notas de venta.
 ' v01.01 (issue #254): DOC lee primero sus comprobantes 'Emitido' y pide a VEN las demás ventas.
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -29,7 +30,7 @@ actor "Dueña\n<<Administrador>>" as DUE
 box "Módulos (invocación explícita por interfaces)" #FAFAFA
   participant "Ventas\n(VEN)" as VEN
   participant "Lotes\n(LOT)" as LOT
-  participant "Documentación\nTributaria (DOC)" as DOC
+  participant "Notas de venta\n(DOC)" as DOC
   participant "Reportes\n(REP)" as REP
   participant "Reabastecimiento (REA)\nproceso GL" as REA
   participant "Comparación de\nPrecios (COT)" as COT
@@ -42,7 +43,7 @@ box "Repositorio DB_FARMASIL" #FFFDF5
   database "TBL_COTIZACIONES_\nPROVEEDOR" as TCOT
 end box
 
-== 1. Venta → comprobante → reporte ==
+== 1. Venta → nota de venta → reporte ==
 TEC -> VEN : registrar venta
 VEN -> LOT : ILotes.sugerirFEFO(idProducto)
 LOT -> TLOT : leer remesas vendibles (DEC-033)
@@ -57,13 +58,13 @@ note right of TRV
   y el nuevo stock de la remesa (dueño LOT).
 end note
 
-TEC -> DOC : emitir comprobante
-DOC -> TCMP : leer ventas con comprobante 'Emitido' (tabla propia)
+TEC -> DOC : generar nota de venta
+DOC -> TCMP : leer ventas con nota 'Emitido' (tabla propia)
 DOC -> VEN : IVentas.consultarVentas(idsExcluidos)
 VEN -> TRV : leer las demás ventas
 VEN --> DOC : ventas y monto_total
-DOC -> TCMP : INSERT comprobante (ESP-0009)
-note right of TCMP : Persiste: el comprobante (dueño DOC).
+DOC -> TCMP : INSERT nota (ESP-0009)
+note right of TCMP : Persiste: la nota de venta (dueño DOC).
 
 DUE -> REP : generar reporte del intervalo
 REP -> VEN : IVentas.consultarVentas(intervalo)

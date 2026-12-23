@@ -1,10 +1,11 @@
 @startuml ACD-03_MatrizAccesoRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.01
+' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.02
 ' Acceso de cada módulo a cada tabla o vista de DB_FARMASIL, extraído de la precondición y el procedimiento de las
 ' 52 especificaciones (catalogo/03-especificaciones.md) y de RNF-0010 v04.00, con las decisiones DEC-055 a DEC-057.
 ' C crear, R leer, U actualizar, D eliminar. No se incluye la lectura de TBL_USUARIOS por la sesión (transversal,
 ' RNF-0006) ni el respaldo, que lee la base completa.
 ' Tampoco se dibuja la resolución del nombre del autor en ESP-0021 y ESP-0023, que es transversal como la sesión (DEC-059).
+' v01.02 (issue #317, DEC-139): DOC se llama Notas de venta; ESP-0011 está retirada y el U de DOC es la anulación (ESP-0012).
 ' v01.01 (issue #256, OBS-029): Lotes lee TBL_PRODUCTOS con la lectura H5 de DEC-087, como en AFD-04; sus validaciones siguen por IInventario.
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -17,7 +18,7 @@ legend top left
 | <b>USR</b> Usuarios |<#D9D4F7> CRUD | | | | | | | | | | | | | | | | | |
 | <b>VEN</b> Ventas | | |<#DDEBF7> R IPagos |<#DDEBF7> R ILotes |<#DDEBF7> R IRestr. |<#DDEBF7> R U ILotes | | |<#D9D4F7> CRUD |<#D9D4F7> CRUD |<#FFD9A8> R H1 | | | | | | | |
 | <b>INV</b> Inventario | |<#DDEBF7> R IProv. | |<#D9D4F7> CRUD | | |<#FFD9A8> R H2 | | | | | | | | | | | |
-| <b>DOC</b> Documentación Tributaria | | | | | | | | |<#DDEBF7> R IVentas | |<#D9D4F7> CRU | | | | | | | |
+| <b>DOC</b> Notas de venta | | | | | | | | |<#DDEBF7> R IVentas | |<#D9D4F7> CRU | | | | | | | |
 | <b>ALV</b> Alertas de Vencimiento | | | |<#DDEBF7> R ILotes | |<#DDEBF7> R U ILotes | | | | | | |<#DDEBF7> R IDevol. |<#DDEBF7> R IDevol. |<#D9D4F7> R |<#D9D4F7> CRUD | | |
 | ALV·EV  proceso de evaluación de vencimientos | | | | | |<#DDEBF7> R ILotes | | | | | | | | |<#D9D4F7> R U | | | |
 | <b>PAG</b> Métodos de Pago | | |<#D9D4F7> CRUD | | | | | | | | | | | | | | | |

@@ -8,7 +8,7 @@ rectangle "Sistema FARMASIL" {
     rectangle "Gestión de ventas" {
         usecase "Registrar venta" as V1
         usecase "Consultar ventas" as V2
-        usecase "Generar comprobante\nde venta" as V4
+        usecase "Generar nota\nde venta" as V4
 
         usecase "Buscar producto" as V5
         usecase "Seleccionar\nmétodo de pago" as V6
