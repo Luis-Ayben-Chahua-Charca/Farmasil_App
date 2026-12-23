@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 04.00
+**Versión:** 05.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 05.00** (issue #313; DEC-137): ILA-0007 incluye corregir y quitar códigos de barras, y ILA-0041 e ILA-0043, registrarlos con la remesa. Los roles no cambian.
 
 **Cambios de la versión 04.00** (issue #317; DEC-139): el módulo 3 genera notas de venta. Sale la fila de ILA-0011, que está retirada.
 
@@ -54,8 +56,8 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 1 Ventas | ILA-0003 | Actualizar venta | Sí | No |
 | 1 Ventas | ILA-0004 | Eliminar venta | Sí | No |
 | 2 Inventario | ILA-0005 | Crear producto | Sí | No |
-| 2 Inventario | ILA-0006 | Consultar inventario | Sí | Sí |
-| 2 Inventario | ILA-0007 | Actualizar producto | Sí | No |
+| 2 Inventario | ILA-0006 | Consultar inventario y códigos de barras | Sí | Sí |
+| 2 Inventario | ILA-0007 | Actualizar producto; corregir y quitar sus códigos de barras | Sí | No |
 | 2 Inventario | ILA-0008 | Dar de baja producto | Sí | No |
 | 3 Notas de venta | ILA-0009 | Generar nota | Sí | Sí |
 | 3 Notas de venta | ILA-0010 | Consultar y descargar notas | Sí | Sí |
@@ -82,9 +84,9 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 8 Restricciones | ILA-0032 | Desactivar restricción | Sí | No |
 | 9 Usuarios | ILA-0033 a ILA-0036 | Todas | Sí | No |
 | 10 Proveedores | ILA-0037 a ILA-0040 | Todas | Sí | No |
-| 11 Lotes | ILA-0041 | Registrar remesa | Sí | No |
+| 11 Lotes | ILA-0041 | Registrar remesa y su código de barras | Sí | No |
 | 11 Lotes | ILA-0042 | Consultar remesas | Sí | Sí |
-| 11 Lotes | ILA-0043 | Actualizar remesa | Sí | No |
+| 11 Lotes | ILA-0043 | Actualizar remesa y agregar su código de barras | Sí | No |
 | 11 Lotes | ILA-0044 | Dar de baja remesa | Sí | No |
 | 12 Reabastecimiento | ILA-0045 a ILA-0048 | Todas | Sí | No |
 | 13 Comparación de precios | ILA-0049 a ILA-0052 | Todas | Sí | No |

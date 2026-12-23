@@ -1,5 +1,6 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.02)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.03)
+' v02.03 (23/12/2026, issue #313): tipo y marca en Lote, y CodigoBarras en Inventario (DEC-137).
 ' v02.02 (23/12/2026, issue #317): ComprobanteTributario es la nota de venta, con número calculado y sin tipo (DEC-139).
 ' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
 ' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0052, RNF-0006, RNF-0010.
@@ -58,11 +59,18 @@ package "Inventario (INV)" {
     Catálogo del medicamento; no
     conoce sus remesas ni su stock
   }
+  class CodigoBarras <<entity>> {
+    - codigo : string {unique}
+    - tipo : TipoMedicamento
+    - marca : string [0..1]
+  }
 }
 
 package "Lotes (LOT)" {
   class Lote <<entity>> {
     - idLote : int
+    - tipo : TipoMedicamento
+    - marca : string [0..1]
     - numeroLote : string
     - fechaVencimiento : DateOnly
     - stockActual : int
@@ -221,6 +229,7 @@ Venta "0..*" --> "1" MetodoPago : pagadaCon
 DetalleVenta "0..*" --> "1" Lote : remesaVendida
 ComprobanteTributario "0..*" --> "1" Venta : documenta
 Lote "0..*" --> "1" Producto : medicamento
+CodigoBarras "0..*" --> "1" Producto : identifica
 Lote "0..*" --> "1" Proveedor : entregadoPor
 Producto "0..*" --> "1" Proveedor : proveedorHabitual
 RestriccionVenta "0..*" --> "1" Producto : aplicaA
@@ -241,7 +250,9 @@ end note
 
 note top of Lote
   {stockActual >= 0}
-  {unique (medicamento, numeroLote)}
+  {unique (medicamento, numeroLote, marca)}
+  {tipo = Comercial implica marca, también
+   en CodigoBarras (DEC-137)}
   {al registrar: stockActual > 0}
   {desbloquear solo si no estaVencido(hoy)}
   {estadoLote = Disponible implica stockActual > 0
@@ -251,6 +262,12 @@ note top of Lote
    vencida pasa a Disponible; Bloqueado solo cambia
    por alertas y devoluciones}
   {stock y estado se fijan en una sola sentencia}
+end note
+
+note top of CodigoBarras
+  Es del producto de una marca y no cambia
+  con el lote: la remesa no lo referencia.
+  Se registra con la remesa (ESP-0041, ESP-0043)
 end note
 
 note right of Venta

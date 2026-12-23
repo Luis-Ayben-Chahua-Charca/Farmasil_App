@@ -1,5 +1,6 @@
 @startuml VP-11_ActualizacionRemesa
-' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.00).
+' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.01).
+' v01.01 (23/12/2026, issue #313, DEC-137): tipo, marca y código de barras.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -44,8 +45,10 @@ y presionar LOT-BTN-ACTUALIZAR-LOTE;
 y el estado de solo lectura;
 
 |Actor|
-:Modificar el número de lote, el vencimiento,
-el stock o el proveedor, y confirmar;
+:Modificar el tipo, la marca, el número de lote,
+el vencimiento, el stock o el proveedor,
+agregar un código de barras si hace falta,
+y confirmar;
 
 |Modelo|
 :Verificar el rol del usuario;
@@ -53,7 +56,7 @@ el stock o el proveedor, y confirmar;
 :Leer las remesas del mismo medicamento
 y las unidades comprometidas en órdenes pendientes;
 |Modelo|
-if (¿Número de lote no repetido, stock entero no negativo,
+if (¿Lote y marca no repetidos, tipo válido, stock entero no negativo,
 vencimiento futuro si cambió y proveedor existente?) then (no)
   |Vista y Controlador (hilo de UI)|
   :Señalar el dato inválido;
@@ -83,7 +86,10 @@ end note
 |Persistencia|
 :Iniciar la transacción;
 :Actualizar la remesa con el estado derivado;
-if (¿Todo se registró sin error?) then (sí)
+:Registrar el código de barras, si se ingresó
+(IInventario.RegistrarCodigo);
+if (¿Todo se registró sin error y el código
+no es de otro medicamento, tipo o marca?) then (sí)
   :Confirmar la transacción;
 else (no)
   :Revertir la transacción;
@@ -99,8 +105,8 @@ stop
 
 legend right
   Estados coherentes con EST-01. La baja de remesa (ESP-0044) usa VP-B.
-  Trazabilidad: ESP-0043 · DEC-010, DEC-019 · RNF-0006 (cond. 3)
+  Trazabilidad: ESP-0043 · DEC-010, DEC-019, DEC-137 · RNF-0006 (cond. 3)
   VL-02: Lote · Tablas: TBL_LOTES, TBL_DETALLE_DEVOLUCION, TBL_ORDENES_DEVOLUCION,
-  TBL_PROVEEDORES
+  TBL_PROVEEDORES, TBL_CODIGOS_BARRAS
 endlegend
 @enduml

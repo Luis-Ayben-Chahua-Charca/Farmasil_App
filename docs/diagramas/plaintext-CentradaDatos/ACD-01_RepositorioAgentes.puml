@@ -1,10 +1,10 @@
 @startuml ACD-01_RepositorioAgentes
-' Arquitectura centrada en datos FARMASIL_APP — ACD-01 Repositorio y agentes (nivel 1) — v01.00
+' Arquitectura centrada en datos FARMASIL_APP — ACD-01 Repositorio y agentes (nivel 1) — v01.01 — 23/12/2026 (issue #313: TBL_CODIGOS_BARRAS, DEC-137)
 ' Estilo: repositorio (ArquitecturaSoftware.pdf, "Arquitectura de software centrada en el dato"), combinado
 ' con invocación explícita: los módulos comparten el repositorio DB_FARMASIL y además se invocan por las
 ' 18 dependencias de la arquitectura genérica (VL-04: IVentas, ILotes, IPagos, IRestricciones...).
 ' Cada tabla la escribe solo su módulo dueño (DEC-055).
-' Fuentes: Diccionario de Datos v11.00 (16 tablas y 2 vistas), Contexto de arquitectura §2-§4, RNF-0001,
+' Fuentes: Diccionario de Datos v20.00 (17 tablas y 2 vistas), Contexto de arquitectura §2-§4, RNF-0001,
 ' RNF-0003, RNF-0006, RNF-0007, RNF-0010, VF-01, VL-04, DEC-021, DEC-055, DEC-056.
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -72,8 +72,8 @@ package "Agentes autónomos (hilo de fondo, RNF-0010)" as AA {
 
 component "Respaldo\n<<agente de mantenimiento>>\nscript T-SQL (sqlcmd)\nProgramador de tareas" as BK #F5F5F5
 
-database "DB_FARMASIL\n<<repositorio>>\nSQL Server 2025 Express\n16 tablas y 2 vistas" as DB {
-  rectangle "Catálogos\nUSUARIOS · PROVEEDORES\nMETODOS_PAGO · PRODUCTOS\nRESTRICCIONES_VENTA" as Z1
+database "DB_FARMASIL\n<<repositorio>>\nSQL Server 2025 Express\n17 tablas y 2 vistas" as DB {
+  rectangle "Catálogos\nUSUARIOS · PROVEEDORES\nMETODOS_PAGO · PRODUCTOS\nCODIGOS_BARRAS\nRESTRICCIONES_VENTA" as Z1
   rectangle "Existencias (Lotes)\nLOTES\nVW_STOCK_FISICO · VW_STOCK_VENDIBLE" as Z2 #FFE4E1
   rectangle "Transacciones\nREGISTRO_VENTAS · DETALLE_VENTAS\nCOMPROBANTES_TRIBUTARIOS\nORDENES_DEVOLUCION · DETALLE_DEVOLUCION" as Z3
   rectangle "Control y salidas\nALERTAS_VENCIMIENTO · PRODUCTOS_RETIRADOS\nREPORTES_VENTAS · LISTA_REABASTECIMIENTO\nCOTIZACIONES_PROVEEDOR" as Z4
@@ -94,7 +94,7 @@ BK --> DB : BACKUP DATABASE\n(lectura completa)
 EV ..> AI : evento «aviso de vencimientos»\n(invocación implícita sin buffer, DEC-021)
 
 note as N1
-  Repositorio pasivo y único: las 16 tablas viven
+  Repositorio pasivo y único: las 17 tablas viven
   en un solo nodo (RNF-0007) y operan sin internet
   (RNF-0001). Lo usa una persona a la vez (RNF-0003);
   la única concurrencia es la de los dos procesos
