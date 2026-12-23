@@ -81,6 +81,6 @@ No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo re
 | Dónde | Resultado |
 | --- | --- |
 | Windows Sandbox, sin red ni herramientas de desarrollo (#124, 22/12/2026) | Instalación, uso con una cuenta estándar, actualización y desinstalación. SQL Server se instaló por comandos. |
-| Laptop provisional de la farmacia, versión 0.9.1 (primera visita, #306) | Leyni siguió los tres pasos del paquete e instaló SQL Server Express sin fallos. La aplicación quedó en uso con datos de prueba. |
+| Laptop provisional de la farmacia, versión 0.9.1 (primera visita, #306, 22/12/2026) | Leyni siguió los tres pasos del paquete e instaló SQL Server Express sin fallos. La aplicación quedó en uso con datos de prueba. |
 
 La guía se escribió después de la visita, así que no se siguió como documento. Falta probarla de principio a fin en el equipo definitivo (#129), que la farmacia todavía no tiene.
