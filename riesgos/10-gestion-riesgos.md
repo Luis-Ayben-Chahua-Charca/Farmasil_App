@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 15.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 16.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -25,6 +25,7 @@ generales (RG)**, según la observación del profesor.
 | 13.00 | 20/12/2026 | ILA-0010-R02 cita ART-MKP-DOC-0001: DEC-077 dejó Documentación tributaria en esa pantalla (issue #256, OBS-048). No cambia ningún estado ni el conteo de riesgos. |
 | 14.00 | 21/12/2026 | ILA-0029-R03: una restricción 'Bloqueante' activa se confirma en la venta en lugar de rechazarla (issue #294, DEC-131). No cambia ningún estado ni el conteo de riesgos. |
 | 15.00 | 23/12/2026 | ILA-0003-R03: la cantidad de una línea se puede bajar de una en una; aumentarla sigue exigiendo la validación de stock (issue #309, DEC-140). No cambia ningún estado ni el conteo de riesgos. |
+| 16.00 | 23/12/2026 | ILA-0045-R01 e ILA-0047-R01: la generación automática pone 'Urgente' a los medicamentos sin stock vendible y nunca baja una prioridad (issue #310, DEC-141). No cambia ningún estado ni el conteo de riesgos. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"** o **"v09 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -233,10 +234,10 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 
 | Clave | Riesgo identificado | Prob. | % | Impacto | Estado | Plan de mitigación | Artefactos |
 |---|---|---|---|---|---|---|---|
-| ILA-0045-R01 | El proceso periódico que agrega a la lista los medicamentos bajo `stock_minimo` no tiene especificación ni requisito no funcional (Anexo de 02-ilaciones, punto 4). | Baja | 10% | 4 | Resuelto | v04 — Condición 2 de RNF-0010: ejecución cada 15 días, origen 'Automatico', prioridad 'Normal', sin duplicar ítems. | Anexo 02-ilaciones, 08-RNF |
+| ILA-0045-R01 | El proceso periódico que agrega a la lista los medicamentos bajo `stock_minimo` no tiene especificación ni requisito no funcional (Anexo de 02-ilaciones, punto 4). | Baja | 10% | 4 | Resuelto | v04 — Condición 2 de RNF-0010: ejecución cada 15 días, origen 'Automatico', prioridad 'Urgente' sin stock vendible y 'Normal' en otro caso (DEC-141), sin duplicar ítems. | Anexo 02-ilaciones, 08-RNF |
 | ILA-0045-R02 | Un ítem no sale de la lista cuando se repone el stock: permanece hasta que la dueña lo elimina manualmente. | Baja | 10% | 2 | Resuelto | v04 — Decisión documentada en RNF-0010: el proceso no retira ítems; la dueña los retira al realizar el pedido (ESP-0048). | ESP-0048, proceso periódico |
 | ILA-0046-R01 | La vista de la lista no muestra el stock vendible ni el stock mínimo, datos que la dueña necesita para decidir qué cotizar. | Media | 50% | 2 | Pendiente | Agregar ambas columnas a REA-TBL-LISTA-REABASTECIMIENTO. | ESP-0046 |
-| ILA-0047-R01 | No se define si el proceso periódico respeta o sobrescribe una prioridad cambiada manualmente. | Baja | 10% | 2 | Resuelto | v04 — RNF-0010 establece que el proceso no modifica la prioridad de los ítems existentes. Prueba T-006 agregada. | ESP-0047, proceso periódico |
+| ILA-0047-R01 | No se define si el proceso periódico respeta o sobrescribe una prioridad cambiada manualmente. | Baja | 10% | 2 | Resuelto | v04 — RNF-0010 establece que el proceso nunca baja la prioridad de los ítems existentes; solo la sube a 'Urgente' si el medicamento se queda sin stock vendible (DEC-141). Prueba T-006 agregada. | ESP-0047, proceso periódico |
 | ILA-0048-R01 | Si la dueña elimina un ítem automático cuyo medicamento sigue bajo el mínimo, la siguiente corrida del proceso lo vuelve a agregar. | Baja | 10% | 2 | Resuelto | v04 — RNF-0010 fija el comportamiento: el ítem vuelve a agregarse mientras el medicamento siga bajo el mínimo. Prueba T-006 agregada. | ESP-0048, proceso periódico |
 
 ## Módulo 13 — Comparación de Precios de Proveedores (EDU-0017) · ILA-0049 a ILA-0052 · prefijo COT

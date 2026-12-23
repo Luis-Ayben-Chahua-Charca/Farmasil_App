@@ -1,6 +1,7 @@
 @startuml VP-12_Reabastecimiento
-' Vista de procesos FARMASIL_APP — VP-12_Reabastecimiento (v02.00).
+' Vista de procesos FARMASIL_APP — VP-12_Reabastecimiento (v02.01).
 ' v02.00 (08/11/2026, issue #63): stock vendible (DEC-040), literal 'Automatico' (DEC-031), diccionario v10.00.
+' v02.01 (23/12/2026, issue #310, DEC-141): prioridad 'Urgente' sin stock vendible, también para los que ya figuran.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -44,8 +45,9 @@ generación, o al iniciar si ya pasaron;
 repeat
   if (¿Stock vendible menor que el mínimo?) then (sí)
     |Persistencia|
-    :Insertar el ítem (origen 'Automatico',
-    prioridad 'Normal', fecha actual);
+    :Insertar el ítem (origen 'Automatico', fecha actual,
+    prioridad 'Urgente' si no hay stock
+    vendible, o 'Normal' en otro caso);
     if (¿La unicidad lo rechaza?) then (sí)
       |Hilo de fondo|
       :Tratar el medicamento como "ya figura";
@@ -55,6 +57,10 @@ repeat
   endif
   |Hilo de fondo|
 repeat while (¿Quedan medicamentos?) is (sí) not (no)
+|Persistencia|
+:Subir a 'Urgente' los ítems que ya figuran
+y no tienen stock vendible;
+|Hilo de fondo|
 :Registrar la fecha de esta generación
 en la configuración local;
 stop
@@ -100,9 +106,9 @@ stop
 
 legend right
   Concurrencia: es la única escritura simultánea del sistema; la restricción de unicidad
-  sobre el medicamento evita duplicados (DEC-020). El proceso automático no cambia la
+  sobre el medicamento evita duplicados (DEC-020). El proceso automático nunca baja una
   prioridad ni retira ítems: los retira la dueña tras el pedido (ESP-0048).
-  Trazabilidad: RNF-0010 (proceso 2), ESP-0045 · DEC-020, DEC-031, DEC-040 · Diccionario de Datos v10.00 · VL-03: GeneracionListaReabastecimiento
+  Trazabilidad: RNF-0010 (proceso 2), ESP-0045 · DEC-020, DEC-031, DEC-040, DEC-141 · Diccionario de Datos v10.00 · VL-03: GeneracionListaReabastecimiento
   VL-02: ItemReabastecimiento · Tablas: TBL_LISTA_REABASTECIMIENTO, TBL_PRODUCTOS, TBL_LOTES
 endlegend
 @enduml

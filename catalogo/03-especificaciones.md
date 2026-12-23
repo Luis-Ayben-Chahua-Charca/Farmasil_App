@@ -841,8 +841,8 @@
 | Código especificación | ESP-0045 |
 | --- | --- |
 | Nombre | Incorporación manual de ítem a la lista de reabastecimiento |
-| Versión | 04.00 |
-| Fecha | 28/11/2026 |
+| Versión | 05.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
@@ -854,7 +854,7 @@
 | Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | **Versión 03.00 (issue #110):** C1/C4 de DEC-042, solo **ART-MKP-REA-0001**; se incorporan origen, fecha y cantidad sugerida calculada de solo lectura según PEN-033 y DEC-040/056. El botón «Generar Lista» visible en el diseño no establece una quinta operación; la generación quincenal corresponde a RNF-0010 (condición 2).<br>**Versión 04.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056). |
+| Comentario | **Versión 03.00 (issue #110):** C1/C4 de DEC-042, solo **ART-MKP-REA-0001**; se incorporan origen, fecha y cantidad sugerida calculada de solo lectura según PEN-033 y DEC-040/056. El botón «Generar Lista» visible en el diseño no establece una quinta operación; la generación quincenal corresponde a RNF-0010 (condición 2).<br>**Versión 04.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056).<br>**Versión 05.00:** (issue #310, DEC-141) la generación automática pone prioridad 'Urgente' al medicamento sin stock vendible y sube a 'Urgente' al que ya figura en la lista y se agota, también si se agregó a mano; nunca baja una prioridad ni cambia el origen. En la incorporación manual la dueña sigue eligiendo la prioridad. |
 
 | Código especificación | ESP-0046 |
 | --- | --- |

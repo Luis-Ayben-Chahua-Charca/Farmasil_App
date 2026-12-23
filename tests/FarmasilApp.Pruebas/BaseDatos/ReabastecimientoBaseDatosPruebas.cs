@@ -84,9 +84,40 @@ public sealed class ReabastecimientoBaseDatosPruebas : IDisposable
 
         var item = Item(sinVendible)!;
         Assert.Equal(
-            (OrigenReabastecimiento.Automatico, Prioridad.Normal, DatosIntegracion.Hoy, 0),
+            (OrigenReabastecimiento.Automatico, Prioridad.Urgente, DatosIntegracion.Hoy, 0),
             (item.Origen, item.Prioridad, item.FechaInclusion, item.StockVendible));
         Assert.Null(Item(abastecido));
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "RNF-0010")]
+    [Trait("Decision", "DEC-141")]
+    [Trait("Tecnica", "T-006")]
+    public void LaGeneracionPoneUrgenteLoAgotadoYNuncaBajaUnaPrioridad()
+    {
+        var escaso = CrearBajoElMinimo(minimo: 5);
+        DatosIntegracion.CrearRemesa(escaso, stock: 1);
+        var seAgota = CrearBajoElMinimo(minimo: 5);
+        var remesa = DatosIntegracion.CrearRemesa(seAgota, stock: 2);
+        var repuesto = CrearBajoElMinimo(minimo: 5);
+        DatosIntegracion.CrearRemesa(repuesto, stock: 50);
+        Servicio.Agregar(repuesto.IdProducto, Prioridad.Urgente);
+
+        Assert.True(Generacion(Repositorio, new UltimaGeneracionFalsa()).GenerarSiCorresponde());
+        Assert.Equal((Prioridad.Normal, 1), (Item(escaso)!.Prioridad, Item(escaso)!.StockVendible));
+        var antes = Item(seAgota)!;
+        Assert.Equal(Prioridad.Normal, antes.Prioridad);
+
+        BaseDatosIntegracion.Escalar(
+            "UPDATE dbo.TBL_LOTES SET stock_actual = 0, estado_lote = N'Agotado' WHERE id_lote = @id;", ("@id", remesa));
+        Assert.True(Generacion(Repositorio, new UltimaGeneracionFalsa()).GenerarSiCorresponde());
+
+        var despues = Item(seAgota)!;
+        Assert.Equal(
+            (antes.IdReabastecimiento, OrigenReabastecimiento.Automatico, Prioridad.Urgente, antes.FechaInclusion),
+            (despues.IdReabastecimiento, despues.Origen, despues.Prioridad, despues.FechaInclusion));
+        Assert.Equal(Prioridad.Normal, Item(escaso)!.Prioridad);
+        Assert.Equal(Prioridad.Urgente, Item(repuesto)!.Prioridad);
     }
 
     [FactBaseDatos]
@@ -217,14 +248,16 @@ public sealed class ReabastecimientoBaseDatosPruebas : IDisposable
     private static ItemReabastecimientoConsulta? Item(Surtido surtido) =>
         Servicio.Consultar().SingleOrDefault(item => item.IdProducto == surtido.IdProducto);
 
-    /// <summary>El repositorio real; justo después de leer la lista, otra conexión se adelanta.</summary>
+    /// <summary>El repositorio real; justo después de leer la lista la primera vez, otra conexión se adelanta.</summary>
     private sealed class RepositorioConAdelanto(IReabastecimientoRepositorio real, Action adelanto)
         : IReabastecimientoRepositorio
     {
+        private Action? _adelanto = adelanto;
+
         public IReadOnlyList<ItemReabastecimientoRegistro> Consultar()
         {
             var items = real.Consultar();
-            adelanto();
+            Interlocked.Exchange(ref _adelanto, null)?.Invoke();
             return items;
         }
 

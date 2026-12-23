@@ -252,7 +252,7 @@ Reglas de seguridad clínica para protección en el punto de venta.
 | id_reabastecimiento | INT | PK, IDENTITY(1,1) | Identificador único del ítem de la lista. |
 | id_producto | INT | NOT NULL, FK (TBL_PRODUCTOS), UNIQUE | Medicamento a reabastecer. Un medicamento figura a lo sumo una vez en la lista. |
 | origen | NVARCHAR(20) | NOT NULL, DEFAULT 'Automatico', CHECK (origen IN ('Automatico', 'Manual')) | Valores: 'Automatico' (generado por el proceso periódico), 'Manual' (agregado por la dueña, ESP-0045). |
-| prioridad | NVARCHAR(10) | NOT NULL, DEFAULT 'Normal', CHECK (prioridad IN ('Normal', 'Urgente')) | Valores: 'Normal', 'Urgente'. Determina el resaltado visual en rojo. |
+| prioridad | NVARCHAR(10) | NOT NULL, DEFAULT 'Normal', CHECK (prioridad IN ('Normal', 'Urgente')) | Valores: 'Normal', 'Urgente'. Determina el resaltado visual en rojo. La generación automática pone 'Urgente' si el medicamento no tiene stock vendible (DEC-141). |
 | fecha_inclusion | DATE | NOT NULL | Fecha en que el ítem entró a la lista. |
 
 *Educción asociada: EDU-0016. Ilaciones: ILA-0045 a ILA-0048.*
@@ -439,10 +439,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 16.00
-**Fecha:** 20/12/2026
+**Versión:** 18.00
+**Fecha:** 23/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v18.00 (23/12/2026, issue #310):** `prioridad` de `TBL_LISTA_REABASTECIMIENTO` describe cuándo la generación automática pone 'Urgente' (DEC-141). Sin cambios en las tablas.
 
 > **Aplicado en v17.00 (21/12/2026, issue #294):** `tipo_restriccion` describe el efecto de cada valor en la venta: una 'Bloqueante' se confirma y ya no la impide (DEC-131). Sin cambios en las tablas.
 

@@ -1,10 +1,11 @@
 @startuml AFD-03_ListaReabastecimiento
-' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-03 Lista de reabastecimiento — v01.01 — 04/12/2026
+' Arquitectura centrada en el flujo de datos FARMASIL_APP — AFD-03 Lista de reabastecimiento — v01.02 — 23/12/2026
 ' Variante: lotes secuenciales. Cada etapa procesa el conjunto completo y lo entrega a la siguiente; el proceso
 ' corre por lotes cada 15 días, o al iniciar si ya pasaron 15 días desde la última generación.
 ' Fuentes: RNF-0010 (proceso 2), ESP-0045, ESP-0048, Diccionario de Datos (TBL_LISTA_REABASTECIMIENTO,
 ' VW_STOCK_VENDIBLE), DEC-040, DEC-055, DEC-056, DEC-058. Proceso de control equivalente: VP-12 y VP-T2.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-040, DEC-055 (lectura H2), DEC-056, DEC-058.
+' v01.02 (issue #310, DEC-141): prioridad según el stock vendible y E6, que sube a 'Urgente' los que ya figuran.
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
@@ -39,7 +40,8 @@ component "E1 Seleccionar medicamentos\nestado_producto = 'Disponible'\ncon stoc
 component "E2 Unir con el stock vendible\nsin remesas vendibles = 0" as E2
 component "E3 Filtrar bajo el mínimo\nstock vendible < stock_minimo" as E3
 component "E4 Descartar los que ya figuran\nen la lista" as E4
-component "E5 Insertar ítems\norigen 'Automatico', prioridad 'Normal',\nfecha actual" as E5
+component "E5 Insertar ítems\norigen 'Automatico', fecha actual,\nprioridad 'Urgente' si stock vendible = 0,\n'Normal' en otro caso" as E5
+component "E6 Subir a 'Urgente'\nlos que ya figuran\ncon stock vendible = 0" as E6
 
 RELOJ --> E1 : inicio del lote
 CONF --> RELOJ : última generación
@@ -51,12 +53,16 @@ E3 --> E4 : candidatos
 LISTA --> E4 : medicamentos ya listados
 E4 --> E5 : ítems nuevos
 E5 --> LISTA : ítems 'Automatico'
-E5 --> CONF : fecha de esta generación
+E5 --> E6 : inserción terminada
+E2 --> E6 : medicamentos sin stock vendible
+LISTA --> E6 : ítems 'Normal'
+E6 --> LISTA : prioridad 'Urgente'
+E6 --> CONF : fecha de esta generación
 
 legend bottom
   Stock vendible: suma de stock_actual de las remesas 'Disponible' no vencidas, leído de la vista de Lotes.
   Si la unicidad de id_producto rechaza un ítem (la dueña lo agregó por ESP-0045 durante la ejecución), se trata como «ya figura».
-  El proceso no cambia la prioridad de ítems existentes ni retira ítems: eso lo hace la dueña (ESP-0048).
+  El proceso nunca baja una prioridad, no cambia el origen ni retira ítems: los retira la dueña (ESP-0048).
   Un medicamento que sigue bajo el mínimo vuelve a agregarse en la siguiente ejecución si se retiró de la lista.
   REA escribe solo su tabla. Obtiene los medicamentos por IInventario (arista REA → Inventario)
   y el stock vendible de la vista de Lotes (lectura de verificación, de solo lectura).
