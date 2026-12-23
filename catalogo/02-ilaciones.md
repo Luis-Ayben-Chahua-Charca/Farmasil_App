@@ -925,8 +925,8 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código ilación | ILA-0045 |
 | --- | --- |
 | Nombre | Incorporación manual de ítem a la lista de reabastecimiento |
-| Versión | 04.00 |
-| Fecha | 28/11/2026 |
+| Versión | 05.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 3 |
@@ -939,7 +939,7 @@ Estos componentes deben nombrarse siguiendo la Guía de Estilo de Nomenclatura d
 | Código de artefactos asociados | ART-MKP-REA-0001 |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | La incorporación manual complementa, sin sustituir, la generación quincenal automática de RNF-0010, condición 2. **Versión 03.00 (issue #110, DEC-042 C1-C4):** se utiliza una sola pantalla **ART-MKP-REA-0001**, se documentan fecha, origen y cantidad sugerida calculada sin persistencia según **PEN-033**, y se conserva la prioridad `Normal`/`Urgente`. El botón visual «Generar Lista» no crea una quinta operación manual; el alcance permanece provisional (PEN-033).<br>**Versión 04.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056). |
+| Comentario | La incorporación manual complementa, sin sustituir, la generación quincenal automática de RNF-0010, condición 2. **Versión 03.00 (issue #110, DEC-042 C1-C4):** se utiliza una sola pantalla **ART-MKP-REA-0001**, se documentan fecha, origen y cantidad sugerida calculada sin persistencia según **PEN-033**, y se conserva la prioridad `Normal`/`Urgente`. El botón visual «Generar Lista» no crea una quinta operación manual; el alcance permanece provisional (PEN-033).<br>**Versión 04.00 (28/11/2026, subsanación PR #201):** se retiran los contadores de resumen sin respaldo (DEC-042, C3) y se explicitan IInventario para datos del medicamento y VW_STOCK_VENDIBLE para stock (DEC-055/056).<br>**Versión 05.00:** (issue #310, DEC-141) la generación automática pone prioridad 'Urgente' al medicamento sin stock vendible y sube a 'Urgente' al que ya figura en la lista y se agota, también si se agregó a mano; nunca baja una prioridad ni cambia el origen. En la incorporación manual la dueña sigue eligiendo la prioridad. |
 
 | Código ilación | ILA-0046 |
 | --- | --- |

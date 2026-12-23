@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 28.00 |
+| Versión | 29.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 29.00.** Issue #310 (DEC-141, HAL-070): los casos de la lista de reabastecimiento de RNF-0010 verifican la prioridad que pone la generación automática. Se agrega el caso del medicamento que se agota cuando ya figura. El número de casos pasa a 299.
 
 > **Versión 28.00.** Issue #309 (DEC-140): el caso de la restricción 'Bloqueante' de ESP-0001 verifica que se confirme una sola vez por venta. Se agregan los casos de «Quitar una unidad», en ESP-0001 y ESP-0003, y de la columna «Método de pago», en ESP-0002. El número de casos pasa a 298.
 
@@ -469,7 +471,8 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
 | RNF-0010 | Condición 1 — Evaluación de vencimientos | Con remesas que vencen dentro y fuera del umbral, iniciar la aplicación y verificar que el aviso cuente solo las primeras, que no se registren filas de alerta y que se actualice `fecha_ultima_verif`. | T-001 |
 |  |  | Con una remesa bloqueada y otra vencida que, sumadas, superen el mínimo, verificar que el proceso 2 las excluya del stock vendible y agregue el medicamento. | T-006 |
-| RNF-0010 | Condición 2 — Lista de reabastecimiento | Llevar un medicamento bajo su stock mínimo y ejecutar el proceso: verificar un único ítem 'Automatico' y 'Normal'; ejecutarlo de nuevo y verificar que no se duplique ni cambie una prioridad editada a mano; con un ítem ya incorporado a mano, verificar que el rechazo por unicidad no detenga el proceso. Un medicamento con existencias solo vencidas o bloqueadas también entra en la lista. Con la última generación hace 14 días no se ejecuta; con 15, sí, y también si la fecha falta, es futura o es de una base anterior con el mismo nombre. Si la generación falla o no hay medicamentos 'Disponible', la fecha no se registra (DEC-120). | T-006 |
+| RNF-0010 | Condición 2 — Lista de reabastecimiento | Llevar un medicamento bajo su stock mínimo y ejecutar el proceso: verificar un único ítem 'Automatico', 'Urgente' si no tiene stock vendible y 'Normal' si le queda alguna unidad; ejecutarlo de nuevo y verificar que no se duplique. Un medicamento con stock mínimo 0 no entra; con un ítem ya incorporado a mano, verificar que el rechazo por unicidad no detenga el proceso. Un medicamento con existencias solo vencidas o bloqueadas también entra en la lista. Con la última generación hace 14 días no se ejecuta; con 15, sí, y también si la fecha falta, es futura o es de una base anterior con el mismo nombre. Si la generación falla o no hay medicamentos 'Disponible', la fecha no se registra (DEC-120). | T-006 |
+| RNF-0010 | Condición 2 — Prioridad de los que ya figuran | Agotar un medicamento que figura como 'Normal', también si se agregó a mano, y verificar que en la siguiente ejecución suba a 'Urgente' sin cambiar su origen ni su fecha; reponer uno 'Urgente' y verificar que no baje. | T-006 |
 | RNF-0010 | Condición 2 — Reingreso de ítems | Eliminar un ítem automático cuyo medicamento sigue bajo el mínimo y verificar que reaparezca en la siguiente ejecución. | T-006 |
 
 ---

@@ -1,6 +1,7 @@
 @startuml SEC-02_ReabastecimientoAutomatico
 ' v02.00 (18/12/2026, issue #119, DEC-120): stock vendible desde VW_STOCK_VENDIBLE (DEC-040, DEC-056), sin pedirlo a Lotes;
 ' fecha de la ultima generacion por base; caso sin medicamentos.
+' v02.01 (23/12/2026, issue #310, DEC-141): prioridad 'Urgente' sin stock vendible, tambien para los que ya figuran.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -29,10 +30,10 @@ alt han pasado >= 15 dias, o no hay una fecha valida
     D --> REA : stock vendible por producto\n(sin fila = 0)
     REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO
     D --> REA : items que ya figuran
-    note right of REA : no se modifica la prioridad\nni el origen de los que ya figuran
 
     loop por cada medicamento 'Disponible' que no figura\ncon stock vendible < stock_minimo
-      REA -> D : INSERT (producto, 'Automatico',\n'Normal', FECHA_SISTEMA) EN\nTBL_LISTA_REABASTECIMIENTO
+      REA -> D : INSERT (producto, 'Automatico',\nprioridad, FECHA_SISTEMA) EN\nTBL_LISTA_REABASTECIMIENTO
+      note right of REA : prioridad = 'Urgente' si el stock\nvendible es 0; 'Normal' en otro caso
       alt insercion correcta
         D --> REA : item registrado
       else rechazo por la restriccion de unicidad\nde TBL_LISTA_REABASTECIMIENTO.id_producto
@@ -40,6 +41,13 @@ alt han pasado >= 15 dias, o no hay una fecha valida
         note right of REA : se trata como "ya figura"\n(p. ej., la duena lo agrego a mano\nen ese momento, ESP-0045) y se\ncontinua con el siguiente medicamento
       end
     end
+
+    REA -> D : SELECT TBL_LISTA_REABASTECIMIENTO
+    D --> REA : items de la lista
+    loop por cada item 'Normal' de un medicamento\n'Disponible' con stock vendible = 0
+      REA -> D : UPDATE prioridad = 'Urgente'
+    end
+    note right of REA : nunca se baja una prioridad\nni se cambia el origen
 
     REA -> C : registrar FECHA_SISTEMA como\nultima generacion de esta base
   else no hay ninguno (base sin cargar)
