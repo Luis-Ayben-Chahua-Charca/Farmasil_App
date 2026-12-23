@@ -51,6 +51,7 @@ public class RegistroDependenciasPruebas
         servicios.AgregarPersistencia(configuracion);
         servicios.AgregarModelo();
         servicios.AddSingleton<IEscritorReporte, EscenarioReportes>(); // El real está en la Vista (DEC-078).
+        servicios.AddSingleton<FarmasilApp.Modelo.COT.IEscritorPedido, FarmasilApp.Pruebas.COT.EscenarioCotizaciones>();
         return servicios;
     }
 

@@ -64,6 +64,7 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IReportesRepositorio, EscenarioReportes>();
         servicios.AddSingleton<IArchivoReportes, EscenarioReportes>();
         servicios.AddSingleton<IEscritorReporte, EscenarioReportes>();
+        servicios.AddSingleton<FarmasilApp.Modelo.COT.IEscritorPedido, FarmasilApp.Pruebas.COT.EscenarioCotizaciones>();
         servicios.AddSingleton<IAperturaArchivos, AperturaArchivosFalsa>();
 
         // Repositorio falso del módulo DOC.

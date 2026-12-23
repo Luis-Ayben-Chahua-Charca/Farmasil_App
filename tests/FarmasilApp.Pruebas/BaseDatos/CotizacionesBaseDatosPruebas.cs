@@ -64,7 +64,8 @@ public sealed class CotizacionesBaseDatosPruebas
             puesto.Servicio<IInventario>(),
             puesto.Servicio<IProveedores>(),
             puesto.Servicio<IReabastecimiento>(),
-            new ArchivoCotizaciones(carpeta),
+            new ArchivoCotizaciones(carpeta, carpeta),
+            new FarmasilApp.Pruebas.COT.EscenarioCotizaciones(),
             new SesionSimulada(),
             TimeProvider.System);
         var antes = Huellas(surtido);
