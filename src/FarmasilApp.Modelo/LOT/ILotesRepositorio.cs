@@ -22,16 +22,23 @@ public interface ILotesRepositorio
     RemesaConsulta? ObtenerPorId(int idLote);
 
     /// <summary>
-    /// Indica si ya existe el par producto-número de lote.
+    /// Indica si el producto ya tiene una remesa con ese número de lote y esa marca (DEC-137). Sin marca es un valor más.
     /// excluirIdLote permite validar una actualización sin colisionar consigo misma.
     /// </summary>
     bool ExisteNumeroLote(
         int idProducto,
         string numeroLote,
+        string? marca,
         int? excluirIdLote = null);
 
-    /// <summary>ESP-0041. Registra una nueva remesa y devuelve su identificador.</summary>
-    int Crear(NuevaRemesa remesa);
+    /// <summary>Marcas ya usadas en las remesas de cada medicamento, por nombre, para <c>LOT-CMB-MARCA</c> (DEC-137).</summary>
+    IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento();
+
+    /// <summary>
+    /// Ejecuta la operación en una transacción SQL compartida con el <c>ContextoTransaccionSql</c> (DEC-094). Se confirma
+    /// al terminar y se revierte si la operación falla.
+    /// </summary>
+    T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion);
 
     /// <summary>
     /// Indica si la remesa aparece en cualquier detalle de devolución,
@@ -43,15 +50,6 @@ public interface ILotesRepositorio
     /// Cantidad total comprometida para la remesa en órdenes de devolución pendientes.
     /// </summary>
     int CantidadComprometidaPendiente(int idLote);
-
-    /// <summary>
-    /// ESP-0043. Actualiza únicamente los campos editables de la remesa
-    /// y persiste el estado derivado en la misma sentencia que el stock.
-    /// </summary>
-    void Actualizar(
-        int idLote,
-        ActualizacionRemesa remesa,
-        EstadoLote estadoNuevo);
 
     /// <summary>
     /// Indica si la remesa participa en alguna orden de devolución pendiente.

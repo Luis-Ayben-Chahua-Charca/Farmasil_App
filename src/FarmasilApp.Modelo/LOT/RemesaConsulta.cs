@@ -24,4 +24,10 @@ public sealed class RemesaConsulta
     public DateOnly FechaIngreso { get; init; }
 
     public int IdProveedor { get; init; }
+
+    /// <summary>Si es genérico o comercial (DEC-137).</summary>
+    public TipoMedicamento Tipo { get; init; }
+
+    /// <summary>Marca o laboratorio; nula si es un genérico sin marca.</summary>
+    public string? Marca { get; init; }
 }

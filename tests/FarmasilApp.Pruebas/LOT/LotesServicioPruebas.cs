@@ -38,7 +38,10 @@ public class LotesServicioPruebas
             numeroLote: "  PAR-NUEVO-01  ",
             fechaVencimiento: Hoy.AddMonths(12),
             stockInicial: 30,
-            fechaIngreso: Hoy);
+            fechaIngreso: Hoy,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.Equal(15, id);
 
@@ -67,7 +70,10 @@ public class LotesServicioPruebas
                 numeroLote: "IBU-01",
                 fechaVencimiento: Hoy.AddMonths(6),
                 stockInicial: 10,
-                fechaIngreso: Hoy));
+                fechaIngreso: Hoy,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             MensajesLotes.ProductoNoDisponible,
@@ -93,7 +99,10 @@ public class LotesServicioPruebas
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
                 stockInicial: 10,
-                fechaIngreso: Hoy));
+                fechaIngreso: Hoy,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             MensajesLotes.NumeroLoteDuplicado,
@@ -118,7 +127,10 @@ public class LotesServicioPruebas
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
                 stockInicial: stock,
-                fechaIngreso: Hoy));
+                fechaIngreso: Hoy,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             MensajesLotes.StockInicialInvalido,
@@ -139,7 +151,10 @@ public class LotesServicioPruebas
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
                 stockInicial: 10,
-                fechaIngreso: Hoy.AddDays(1)));
+                fechaIngreso: Hoy.AddDays(1),
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             MensajesLotes.FechaIngresoInvalida,
@@ -191,7 +206,10 @@ public class LotesServicioPruebas
             idProveedor: 1,
             numeroLote: "PAR-CORREGIDO",
             fechaVencimiento: Hoy.AddDays(-10),
-            stockActual: 7);
+            stockActual: 7,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
 
@@ -225,7 +243,10 @@ public class LotesServicioPruebas
                 idProveedor: 1,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddDays(-1),
-                stockActual: 8));
+                stockActual: 8,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             MensajesLotes.FechaVencimientoInvalida,
@@ -251,7 +272,10 @@ public class LotesServicioPruebas
                 idProveedor: 2,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
-                stockActual: 8));
+                stockActual: 8,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             "El proveedor no puede cambiarse: la remesa figura en una orden de devolución",
@@ -305,7 +329,10 @@ public class LotesServicioPruebas
                 idProveedor: 1,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
-                stockActual: 5));
+                stockActual: 5,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(
             "Las existencias no pueden ser inferiores a las unidades comprometidas en devoluciones pendientes",
@@ -332,7 +359,10 @@ public class LotesServicioPruebas
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
-            stockActual: 0);
+            stockActual: 0,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
 
@@ -361,7 +391,10 @@ public class LotesServicioPruebas
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: vencida,
-            stockActual: 4);
+            stockActual: 4,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
 
@@ -387,7 +420,10 @@ public class LotesServicioPruebas
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
-            stockActual: 0);
+            stockActual: 0,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
 
@@ -414,7 +450,10 @@ public class LotesServicioPruebas
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
-            stockActual: 10);
+            stockActual: 10,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
 
@@ -491,7 +530,10 @@ public class LotesServicioPruebas
                 "PAR-001",
                 Hoy.AddMonths(6),
                 10,
-                Hoy));
+                Hoy,
+                TipoMedicamento.Generico,
+                null,
+                null));
 
         Assert.Throws<AccesoDenegadoException>(() =>
             servicio.Actualizar(
@@ -499,7 +541,10 @@ public class LotesServicioPruebas
                 1,
                 "PAR-001",
                 Hoy.AddMonths(6),
-                10));
+                10,
+                TipoMedicamento.Generico,
+                null,
+                null));
 
         Assert.Throws<AccesoDenegadoException>(() =>
             servicio.DarDeBaja(10));
@@ -531,7 +576,10 @@ public class LotesServicioPruebas
             numeroLote: "LOT-COMUN-001",
             fechaVencimiento: Hoy.AddMonths(6),
             stockInicial: 40,
-            fechaIngreso: Hoy);
+            fechaIngreso: Hoy,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         repositorio.IdCreado = 22;
 
@@ -541,7 +589,10 @@ public class LotesServicioPruebas
             numeroLote: "LOT-COMUN-001",
             fechaVencimiento: Hoy.AddMonths(8),
             stockInicial: 25,
-            fechaIngreso: Hoy);
+            fechaIngreso: Hoy,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.Equal(21, idPrimero);
         Assert.Equal(22, idSegundo);
@@ -570,7 +621,10 @@ public class LotesServicioPruebas
                 numeroLote: "LOT-LIM-FEC",
                 fechaVencimiento: fechaVencimiento,
                 stockInicial: 10,
-                fechaIngreso: Hoy));
+                fechaIngreso: Hoy,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Equal(MensajesLotes.FechaVencimientoInvalida, ex.Message);
         Assert.Null(repositorio.UltimaCreacion);
@@ -591,7 +645,10 @@ public class LotesServicioPruebas
             numeroLote: "LOT-LIM-OK",
             fechaVencimiento: fechaVencimiento,
             stockInicial: 1,
-            fechaIngreso: Hoy);
+            fechaIngreso: Hoy,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.Equal(30, id);
         Assert.NotNull(repositorio.UltimaCreacion);
@@ -632,7 +689,10 @@ public class LotesServicioPruebas
             idProveedor: 2,
             numeroLote: "  LOT-2026-MOD  ",
             fechaVencimiento: nuevoVencimiento,
-            stockActual: 150);
+            stockActual: 150,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
         var ultima = repositorio.UltimaActualizacion!.Value;
@@ -675,7 +735,10 @@ public class LotesServicioPruebas
                 idProveedor: 2,
                 numeroLote: "LOT-2026-EXISTENTE",
                 fechaVencimiento: vencimientoValido,
-                stockActual: 100));
+                stockActual: 100,
+                tipo: TipoMedicamento.Generico,
+                marca: null,
+                codigoBarras: null));
 
         Assert.Contains("ya existe", excepcion.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Null(repositorio.UltimaActualizacion);
@@ -713,7 +776,10 @@ public class LotesServicioPruebas
             idProveedor: 2,
             numeroLote: "LOT-2026-030",
             fechaVencimiento: vencimientoValido,
-            stockActual: 100);
+            stockActual: 100,
+            tipo: TipoMedicamento.Generico,
+            marca: null,
+            codigoBarras: null);
 
         Assert.NotNull(repositorio.UltimaActualizacion);
         var ultima = repositorio.UltimaActualizacion!.Value;
@@ -742,6 +808,118 @@ public class LotesServicioPruebas
         Assert.Null(repositorio.UltimaBaja);
     }
 
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public void CrearGuardaElTipoYLaMarcaYRegistraElCodigoDeBarras()
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var inventario = new InventarioFalso();
+
+        CrearConMarca(repositorio, inventario, TipoMedicamento.Comercial, "  Marca Andina ", "7750000000011");
+
+        Assert.Equal(TipoMedicamento.Comercial, repositorio.UltimaCreacion!.Tipo);
+        Assert.Equal("Marca Andina", repositorio.UltimaCreacion.Marca);
+        Assert.Equal("Marca Andina", repositorio.UltimaMarcaComprobada);
+        Assert.Equal(("7750000000011", 1, TipoMedicamento.Comercial, "Marca Andina"), inventario.UltimoCodigo);
+    }
+
+    /// <summary>DEC-137: el código es opcional y un genérico puede no tener marca.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearUnGenericoSinMarcaNiCodigoNoRegistraNingunCodigo(string? vacio)
+    {
+        var repositorio = new RepositorioLotesFalso();
+        var inventario = new InventarioFalso();
+
+        CrearConMarca(repositorio, inventario, TipoMedicamento.Generico, vacio, vacio);
+
+        Assert.Equal(TipoMedicamento.Generico, repositorio.UltimaCreacion!.Tipo);
+        Assert.Null(repositorio.UltimaCreacion.Marca);
+        Assert.Null(inventario.UltimoCodigo);
+    }
+
+    [Theory]
+    [InlineData(null, "Marca Andina", ReglaTipoYMarca.TipoObligatorio)]
+    [InlineData(TipoMedicamento.Comercial, null, ReglaTipoYMarca.MarcaObligatoria)]
+    [InlineData(TipoMedicamento.Comercial, "  ", ReglaTipoYMarca.MarcaObligatoria)]
+    [InlineData(TipoMedicamento.Generico, "1234567890123456789012345678901234567890123456789012345678901", ReglaTipoYMarca.MarcaDemasiadoLarga)]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void CrearRechazaUnTipoOUnaMarcaQueNoCorresponden(TipoMedicamento? tipo, string? marca, string mensaje)
+    {
+        var repositorio = new RepositorioLotesFalso();
+
+        var ex = Assert.Throws<ReglaDeNegocioException>(
+            () => CrearConMarca(repositorio, new InventarioFalso(), tipo, marca, null));
+
+        Assert.Equal(mensaje, ex.Message);
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+    /// <summary>DEC-137: al actualizar se corrigen el tipo y la marca, y se puede agregar un código.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarCambiaElTipoYLaMarcaYRegistraElCodigo()
+    {
+        var repositorio = new RepositorioLotesFalso { RemesaActual = Remesa() };
+        var inventario = new InventarioFalso();
+
+        Servicio(repositorio, inventario: inventario).Actualizar(
+            idLote: 10,
+            idProveedor: 1,
+            numeroLote: "PAR-001",
+            fechaVencimiento: Hoy.AddMonths(6),
+            stockActual: 10,
+            tipo: TipoMedicamento.Comercial,
+            marca: "Marca Sur",
+            codigoBarras: "7750000000028");
+
+        var remesa = repositorio.UltimaActualizacion!.Value.Remesa;
+        Assert.Equal(TipoMedicamento.Comercial, remesa.Tipo);
+        Assert.Equal("Marca Sur", remesa.Marca);
+        Assert.Equal("Marca Sur", repositorio.UltimaMarcaComprobada);
+        Assert.Equal(("7750000000028", 1, TipoMedicamento.Comercial, "Marca Sur"), inventario.UltimoCodigo);
+    }
+
+    /// <summary>DEC-137: un código conocido se devuelve, uno nuevo no existe y el de un descontinuado se avisa.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void BuscarCodigoDistingueElConocidoElNuevoYElDeUnDescontinuado()
+    {
+        var inventario = new InventarioFalso();
+        inventario.Codigos.Add(new() { Codigo = "111", IdProducto = 1, NombreMedicamento = "Paracetamol 500 mg" });
+        inventario.Codigos.Add(new() { Codigo = "222", IdProducto = 2, NombreMedicamento = "Ibuprofeno 400 mg" });
+        var servicio = Servicio(new RepositorioLotesFalso(), inventario: inventario);
+
+        Assert.Equal(1, servicio.BuscarCodigo("111")!.IdProducto);
+        Assert.Null(servicio.BuscarCodigo("333"));
+        var ex = Assert.Throws<ReglaDeNegocioException>(() => servicio.BuscarCodigo("222"));
+        Assert.Equal("El código pertenece a «Ibuprofeno 400 mg», que está descontinuado.", ex.Message);
+    }
+
+    private static int CrearConMarca(
+        RepositorioLotesFalso repositorio,
+        InventarioFalso inventario,
+        TipoMedicamento? tipo,
+        string? marca,
+        string? codigo) =>
+        Servicio(repositorio, inventario: inventario).Crear(
+            idProducto: 1,
+            idProveedor: 1,
+            numeroLote: "PAR-137",
+            fechaVencimiento: Hoy.AddMonths(6),
+            stockInicial: 10,
+            fechaIngreso: Hoy,
+            tipo: tipo,
+            marca: marca,
+            codigoBarras: codigo);
+
     private static RemesaConsulta Remesa(
         EstadoLote estado = EstadoLote.Disponible,
         DateOnly? vencimiento = null,
@@ -762,7 +940,7 @@ public class LotesServicioPruebas
         };
 
     internal sealed class RepositorioLotesFalso
-        : ILotesRepositorio
+        : ILotesRepositorio, ILotesUnidadTrabajo
     {
         public int IdCreado { get; set; } = 1;
 
@@ -820,8 +998,22 @@ public class LotesServicioPruebas
         public bool ExisteNumeroLote(
             int idProducto,
             string numeroLote,
-            int? excluirIdLote = null) =>
-            NumeroDuplicado;
+            string? marca,
+            int? excluirIdLote = null)
+        {
+            UltimaMarcaComprobada = marca;
+            return NumeroDuplicado;
+        }
+
+        /// <summary>Marca con la que se comprobó la unicidad de la remesa (DEC-137).</summary>
+        public string? UltimaMarcaComprobada { get; private set; }
+
+        public Dictionary<int, IReadOnlyList<string>> Marcas { get; } = new();
+
+        public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento() => Marcas;
+
+        /// <summary>Sin base no hay qué revertir: la atomicidad se prueba en LotesRepositorioBaseDatosPruebas.</summary>
+        public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion) => operacion(this);
 
         public int Crear(NuevaRemesa remesa)
         {
@@ -892,6 +1084,16 @@ public class LotesServicioPruebas
 
         public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
             _medicamentos.SingleOrDefault(x => x.IdProducto == idProducto);
+
+        public List<CodigoBarrasDto> Codigos { get; } = new();
+
+        public (string Codigo, int IdProducto, TipoMedicamento Tipo, string? Marca)? UltimoCodigo { get; private set; }
+
+        public CodigoBarrasDto? BuscarCodigo(string codigo) =>
+            Codigos.SingleOrDefault(x => x.Codigo == codigo);
+
+        public void RegistrarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca) =>
+            UltimoCodigo = (codigo, idProducto, tipo, marca);
     }
 
     internal sealed class ProveedoresFalso : IProveedores

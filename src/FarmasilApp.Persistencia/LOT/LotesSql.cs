@@ -122,7 +122,9 @@ public sealed class LotesSql : ILotes
                    p.precio_venta,
                    l.numero_lote,
                    l.fecha_vencimiento,
-                   l.stock_actual
+                   l.stock_actual,
+                   l.tipo_medicamento,
+                   l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -189,6 +191,12 @@ public sealed class LotesSql : ILotes
 
                     StockActual =
                         lector.GetInt32(6),
+
+                    Tipo =
+                        TipoYMarcaSql.LeerTipo(lector, 7),
+
+                    Marca =
+                        TipoYMarcaSql.LeerMarca(lector, 8),
                 });
         }
 
@@ -227,7 +235,9 @@ public sealed class LotesSql : ILotes
                    l.id_proveedor,
                    l.estado_lote,
                    l.stock_actual,
-                   l.id_producto
+                   l.id_producto,
+                   l.tipo_medicamento,
+                   l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -299,7 +309,9 @@ public sealed class LotesSql : ILotes
                    l.id_proveedor,
                    l.estado_lote,
                    l.stock_actual,
-                   l.id_producto
+                   l.id_producto,
+                   l.tipo_medicamento,
+                   l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -343,7 +355,9 @@ public sealed class LotesSql : ILotes
                    l.id_proveedor,
                    l.estado_lote,
                    l.stock_actual,
-                   l.id_producto
+                   l.id_producto,
+                   l.tipo_medicamento,
+                   l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -385,7 +399,9 @@ public sealed class LotesSql : ILotes
                    l.id_proveedor,
                    l.estado_lote,
                    l.stock_actual,
-                   l.id_producto
+                   l.id_producto,
+                   l.tipo_medicamento,
+                   l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -696,6 +712,12 @@ public sealed class LotesSql : ILotes
 
             IdProducto =
                 lector.GetInt32(7),
+
+            Tipo =
+                TipoYMarcaSql.LeerTipo(lector, 8),
+
+            Marca =
+                TipoYMarcaSql.LeerMarca(lector, 9),
         };
     }
 

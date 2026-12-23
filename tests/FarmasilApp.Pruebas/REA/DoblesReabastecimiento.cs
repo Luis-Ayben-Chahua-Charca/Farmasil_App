@@ -108,6 +108,11 @@ internal sealed class InventarioEnMemoria : IInventario
 
     public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
         Items.SingleOrDefault(medicamento => medicamento.IdProducto == idProducto);
+
+    public CodigoBarrasDto? BuscarCodigo(string codigo) => throw new NotSupportedException();
+
+    public void RegistrarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca) =>
+        throw new NotSupportedException();
 }
 
 internal sealed class UltimaGeneracionFalsa : IUltimaGeneracion

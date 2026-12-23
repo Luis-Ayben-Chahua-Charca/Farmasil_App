@@ -211,24 +211,21 @@ public class RegistroDependenciasPruebas
         public bool ExisteNumeroLote(
             int idProducto,
             string numeroLote,
+            string? marca,
             int? excluirIdLote = null)
             => false;
 
-        public int Crear(NuevaRemesa remesa)
-            => 1;
+        public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento()
+            => new Dictionary<int, IReadOnlyList<string>>();
+
+        public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion)
+            => throw new NotSupportedException();
 
         public bool TieneDetalleDevolucion(int idLote)
             => false;
 
         public int CantidadComprometidaPendiente(int idLote)
             => 0;
-
-        public void Actualizar(
-            int idLote,
-            ActualizacionRemesa remesa,
-            EstadoLote estadoNuevo)
-        {
-        }
 
         public bool TieneDevolucionPendiente(int idLote)
             => false;

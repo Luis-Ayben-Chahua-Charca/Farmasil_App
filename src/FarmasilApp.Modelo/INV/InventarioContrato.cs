@@ -48,6 +48,30 @@ public sealed class InventarioContrato : IInventario
             .SingleOrDefault();
     }
 
+    public CodigoBarrasDto? BuscarCodigo(string codigo) =>
+        _repositorio.BuscarCodigo(ReglaCodigoBarras.Validar(codigo));
+
+    public void RegistrarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idProducto);
+
+        var codigoValido = ReglaCodigoBarras.Validar(codigo);
+        var (tipoValido, marcaValida) = ReglaTipoYMarca.Validar(tipo, marca);
+
+        if (_repositorio.ReservarCodigo(codigoValido) is not { } registrado)
+        {
+            _repositorio.AgregarCodigo(codigoValido, idProducto, tipoValido, marcaValida);
+            return;
+        }
+
+        if (registrado.IdProducto != idProducto
+            || registrado.Tipo != tipoValido
+            || !ReglaTipoYMarca.EsLaMisma(registrado.Marca, marcaValida))
+        {
+            throw new ReglaDeNegocioException(ReglaCodigoBarras.PerteneceAOtro(registrado));
+        }
+    }
+
     private static MedicamentoDto Convertir(
         ProductoInventario producto)
     {

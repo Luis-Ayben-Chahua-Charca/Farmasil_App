@@ -10,7 +10,7 @@
         <!-- Remesa del proveedor en DEV-CMB-LOTE-DEVOLUCION: la usan la lista y el tooltip del combo (HAL-055). -->
         <DataTemplate x:Key="PlantillaRemesaDevolucion">
             <TextBlock>
-                <Run Text="{Binding NumeroLote, Mode=OneWay}" FontWeight="SemiBold"/>
+                <Run Text="{Binding LoteYMarca, Mode=OneWay}" FontWeight="SemiBold"/>
                 <Run Text=" — "/>
                 <Run Text="{Binding NombreMedicamento, Mode=OneWay}"/>
                 <Run Text=" (Stock: "/>

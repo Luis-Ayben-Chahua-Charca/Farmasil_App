@@ -17,11 +17,21 @@ public sealed class LotesRepositorio : ILotesRepositorio
     private const string PuntoDeGuardado = "antes_baja_remesa";
 
     private readonly OpcionesBaseDatos _opciones;
+    private readonly ContextoTransaccionSql _contextoTransaccion;
 
-    public LotesRepositorio(OpcionesBaseDatos opciones)
+    /// <summary>
+    /// El contexto llega solo por inyección (DEC-094): es el singleton que comparte la transacción con
+    /// <c>IInventario.RegistrarCodigo</c> (DEC-137).
+    /// </summary>
+    public LotesRepositorio(
+        OpcionesBaseDatos opciones,
+        ContextoTransaccionSql contextoTransaccion)
     {
         _opciones = opciones
             ?? throw new ArgumentNullException(nameof(opciones));
+
+        _contextoTransaccion = contextoTransaccion
+            ?? throw new ArgumentNullException(nameof(contextoTransaccion));
     }
 
     public IReadOnlyList<RemesaConsulta> Consultar(
@@ -39,7 +49,9 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 l.stock_actual,
                 l.estado_lote,
                 l.fecha_ingreso,
-                l.id_proveedor
+                l.id_proveedor,
+                l.tipo_medicamento,
+                l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -118,7 +130,9 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 l.stock_actual,
                 l.estado_lote,
                 l.fecha_ingreso,
-                l.id_proveedor
+                l.id_proveedor,
+                l.tipo_medicamento,
+                l.marca
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -144,6 +158,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
     public bool ExisteNumeroLote(
         int idProducto,
         string numeroLote,
+        string? marca,
         int? excluirIdLote = null)
     {
         const string sql = """
@@ -154,6 +169,11 @@ public sealed class LotesRepositorio : ILotesRepositorio
                     FROM dbo.TBL_LOTES
                     WHERE id_producto = @idProducto
                       AND numero_lote = @numeroLote
+                      AND
+                      (
+                          marca = @marca
+                          OR (marca IS NULL AND @marca IS NULL)
+                      )
                       AND
                       (
                           @excluirIdLote IS NULL
@@ -180,6 +200,8 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 Value = numeroLote
             });
 
+        TipoYMarcaSql.AgregarMarca(comando, marca);
+
         comando.Parameters.Add(
             new SqlParameter("@excluirIdLote", SqlDbType.Int)
             {
@@ -191,79 +213,47 @@ public sealed class LotesRepositorio : ILotesRepositorio
             CultureInfo.InvariantCulture) == 1;
     }
 
-    public int Crear(NuevaRemesa remesa)
+    public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento()
     {
-        ArgumentNullException.ThrowIfNull(remesa);
-
         const string sql = """
-            INSERT INTO dbo.TBL_LOTES
-            (
-                id_producto,
-                numero_lote,
-                fecha_vencimiento,
-                stock_actual,
-                estado_lote,
-                fecha_ingreso,
-                id_proveedor
-            )
-            VALUES
-            (
-                @idProducto,
-                @numeroLote,
-                @fechaVencimiento,
-                @stockInicial,
-                N'Disponible',
-                @fechaIngreso,
-                @idProveedor
-            );
-
-            SELECT CAST(SCOPE_IDENTITY() AS int);
+            SELECT DISTINCT id_producto, marca
+            FROM dbo.TBL_LOTES
+            WHERE marca IS NOT NULL
+            ORDER BY id_producto, marca;
             """;
 
         using var conexion = Abrir();
         using var comando = new SqlCommand(sql, conexion);
+        using var lector = comando.ExecuteReader();
 
-        comando.Parameters.Add(
-            new SqlParameter("@idProducto", SqlDbType.Int)
+        var marcas = new Dictionary<int, IReadOnlyList<string>>();
+
+        while (lector.Read())
+        {
+            var idProducto = lector.GetInt32(0);
+
+            if (!marcas.TryGetValue(idProducto, out var delProducto))
             {
-                Value = remesa.IdProducto
-            });
+                marcas[idProducto] = delProducto = new List<string>();
+            }
 
-        comando.Parameters.Add(
-            new SqlParameter("@numeroLote", SqlDbType.NVarChar, 30)
-            {
-                Value = remesa.NumeroLote
-            });
+            ((List<string>)delProducto).Add(lector.GetString(1));
+        }
 
-        comando.Parameters.Add(
-            new SqlParameter("@fechaVencimiento", SqlDbType.Date)
-            {
-                Value = remesa.FechaVencimiento.ToDateTime(
-                    TimeOnly.MinValue)
-            });
+        return marcas;
+    }
 
-        comando.Parameters.Add(
-            new SqlParameter("@stockInicial", SqlDbType.Int)
-            {
-                Value = remesa.StockInicial
-            });
+    public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion)
+    {
+        ArgumentNullException.ThrowIfNull(operacion);
 
-        comando.Parameters.Add(
-            new SqlParameter("@fechaIngreso", SqlDbType.Date)
-            {
-                Value = remesa.FechaIngreso.ToDateTime(
-                    TimeOnly.MinValue)
-            });
+        using var conexion = Abrir();
 
-        comando.Parameters.Add(
-            new SqlParameter("@idProveedor", SqlDbType.Int)
-            {
-                Value = remesa.IdProveedor
-            });
-
-        return Convert.ToInt32(
-            comando.ExecuteScalar(),
-            CultureInfo.InvariantCulture);
+        return TransaccionSql.Confirmada(conexion, transaccion =>
+        {
+            using var alcance = _contextoTransaccion.Establecer(conexion, transaccion);
+            return operacion(new UnidadTrabajo(conexion, transaccion));
+        });
     }
 
     public bool TieneDetalleDevolucion(int idLote)
@@ -321,71 +311,6 @@ public sealed class LotesRepositorio : ILotesRepositorio
         return Convert.ToInt32(
             comando.ExecuteScalar(),
             CultureInfo.InvariantCulture);
-    }
-
-    public void Actualizar(
-        int idLote,
-        ActualizacionRemesa remesa,
-        EstadoLote estadoNuevo)
-    {
-        ArgumentNullException.ThrowIfNull(remesa);
-
-        const string sql = """
-            UPDATE dbo.TBL_LOTES
-            SET
-                numero_lote = @numeroLote,
-                fecha_vencimiento = @fechaVencimiento,
-                stock_actual = @stockActual,
-                estado_lote = @estadoLote,
-                id_proveedor = @idProveedor
-            WHERE id_lote = @idLote;
-            """;
-
-        using var conexion = Abrir();
-        using var comando = new SqlCommand(sql, conexion);
-
-        comando.Parameters.Add(
-            new SqlParameter("@numeroLote", SqlDbType.NVarChar, 30)
-            {
-                Value = remesa.NumeroLote
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter("@fechaVencimiento", SqlDbType.Date)
-            {
-                Value = remesa.FechaVencimiento.ToDateTime(
-                    TimeOnly.MinValue)
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter("@stockActual", SqlDbType.Int)
-            {
-                Value = remesa.StockActual
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter("@estadoLote", SqlDbType.NVarChar, 25)
-            {
-                Value = EstadoSql(estadoNuevo)
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter("@idProveedor", SqlDbType.Int)
-            {
-                Value = remesa.IdProveedor
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter("@idLote", SqlDbType.Int)
-            {
-                Value = idLote
-            });
-
-        if (comando.ExecuteNonQuery() != 1)
-        {
-            throw new InvalidOperationException(
-                $"La remesa {idLote} no existe.");
-        }
     }
 
     public bool TieneDevolucionPendiente(int idLote)
@@ -563,6 +488,14 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
             IdProveedor = lector.GetInt32(
                 lector.GetOrdinal("id_proveedor")),
+
+            Tipo = TipoYMarcaSql.LeerTipo(
+                lector,
+                lector.GetOrdinal("tipo_medicamento")),
+
+            Marca = TipoYMarcaSql.LeerMarca(
+                lector,
+                lector.GetOrdinal("marca")),
         };
     }
 
@@ -624,5 +557,165 @@ public sealed class LotesRepositorio : ILotesRepositorio
             .Replace("%", @"\%")
             .Replace("_", @"\_")
             .Replace("[", @"\[");
+    }
+
+    private sealed class UnidadTrabajo : ILotesUnidadTrabajo
+    {
+        private readonly SqlConnection _conexion;
+        private readonly SqlTransaction _transaccion;
+
+        public UnidadTrabajo(SqlConnection conexion, SqlTransaction transaccion)
+        {
+            _conexion = conexion;
+            _transaccion = transaccion;
+        }
+
+        public int Crear(NuevaRemesa remesa)
+        {
+            ArgumentNullException.ThrowIfNull(remesa);
+
+            const string sql = """
+                INSERT INTO dbo.TBL_LOTES
+                (
+                    id_producto,
+                    numero_lote,
+                    fecha_vencimiento,
+                    stock_actual,
+                    estado_lote,
+                    fecha_ingreso,
+                    id_proveedor,
+                    tipo_medicamento,
+                    marca
+                )
+                VALUES
+                (
+                    @idProducto,
+                    @numeroLote,
+                    @fechaVencimiento,
+                    @stockInicial,
+                    N'Disponible',
+                    @fechaIngreso,
+                    @idProveedor,
+                    @tipoMedicamento,
+                    @marca
+                );
+
+                SELECT CAST(SCOPE_IDENTITY() AS int);
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+
+            comando.Parameters.Add(
+                new SqlParameter("@idProducto", SqlDbType.Int)
+                {
+                    Value = remesa.IdProducto
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@numeroLote", SqlDbType.NVarChar, 30)
+                {
+                    Value = remesa.NumeroLote
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@fechaVencimiento", SqlDbType.Date)
+                {
+                    Value = remesa.FechaVencimiento.ToDateTime(
+                        TimeOnly.MinValue)
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@stockInicial", SqlDbType.Int)
+                {
+                    Value = remesa.StockInicial
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@fechaIngreso", SqlDbType.Date)
+                {
+                    Value = remesa.FechaIngreso.ToDateTime(
+                        TimeOnly.MinValue)
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@idProveedor", SqlDbType.Int)
+                {
+                    Value = remesa.IdProveedor
+                });
+
+            TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
+
+            return Convert.ToInt32(
+                comando.ExecuteScalar(),
+                CultureInfo.InvariantCulture);
+        }
+
+        public void Actualizar(
+            int idLote,
+            ActualizacionRemesa remesa,
+            EstadoLote estadoNuevo)
+        {
+            ArgumentNullException.ThrowIfNull(remesa);
+
+            const string sql = """
+                UPDATE dbo.TBL_LOTES
+                SET
+                    numero_lote = @numeroLote,
+                    fecha_vencimiento = @fechaVencimiento,
+                    stock_actual = @stockActual,
+                    estado_lote = @estadoLote,
+                    id_proveedor = @idProveedor,
+                    tipo_medicamento = @tipoMedicamento,
+                    marca = @marca
+                WHERE id_lote = @idLote;
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+
+            comando.Parameters.Add(
+                new SqlParameter("@numeroLote", SqlDbType.NVarChar, 30)
+                {
+                    Value = remesa.NumeroLote
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@fechaVencimiento", SqlDbType.Date)
+                {
+                    Value = remesa.FechaVencimiento.ToDateTime(
+                        TimeOnly.MinValue)
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@stockActual", SqlDbType.Int)
+                {
+                    Value = remesa.StockActual
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@estadoLote", SqlDbType.NVarChar, 25)
+                {
+                    Value = EstadoSql(estadoNuevo)
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@idProveedor", SqlDbType.Int)
+                {
+                    Value = remesa.IdProveedor
+                });
+
+            comando.Parameters.Add(
+                new SqlParameter("@idLote", SqlDbType.Int)
+                {
+                    Value = idLote
+                });
+
+            TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
+
+            if (comando.ExecuteNonQuery() != 1)
+            {
+                throw new InvalidOperationException(
+                    $"La remesa {idLote} no existe.");
+            }
+        }
     }
 }

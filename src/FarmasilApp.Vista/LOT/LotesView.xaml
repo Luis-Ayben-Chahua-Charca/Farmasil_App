@@ -116,6 +116,45 @@
 
                         <StackPanel Margin="0,0,0,10">
 
+                            <TextBlock Text="Código de barras (opcional)"/>
+
+                            <!-- El lector escribe el código y manda Enter: busca el código y no llega a ningún botón
+                                 (DEC-137). -->
+                            <TextBox AutomationProperties.AutomationId="LOT-TXT-CODIGO-BARRAS"
+                                     Text="{Binding CodigoBarras,
+                                                    UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="50"
+                                     ToolTip="Páselo por el lector, o escríbalo y pulse Enter."
+                                     Margin="0,5,0,0">
+
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter"
+                                                Command="{Binding BuscarCodigoCommand}"/>
+                                </TextBox.InputBindings>
+
+                            </TextBox>
+
+                            <TextBlock Text="{Binding AvisoCodigo}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock"
+                                           BasedOn="{StaticResource EstiloTextoTenue}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AvisoCodigo}"
+                                                         Value="">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,10">
+
                             <TextBlock Text="Medicamento"/>
 
                             <ComboBox AutomationProperties.AutomationId="LOT-CMB-PRODUCTO"
@@ -140,6 +179,33 @@
                                 </ComboBox.Style>
 
                             </ComboBox>
+
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,10">
+
+                            <TextBlock Text="Tipo"/>
+
+                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-TIPO-MEDICAMENTO"
+                                      ItemsSource="{Binding Tipos}"
+                                      SelectedItem="{Binding TipoFicha}"
+                                      Margin="0,5,0,0"/>
+
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,10">
+
+                            <TextBlock Text="Marca o laboratorio"/>
+
+                            <!-- Se elige una ya usada en el medicamento o se escribe una nueva. Sin autocompletar: una marca
+                                 nueva puede empezar igual que otra. -->
+                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-MARCA"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="False"
+                                      ItemsSource="{Binding Marcas}"
+                                      Text="{Binding Marca,
+                                                     UpdateSourceTrigger=PropertyChanged}"
+                                      Margin="0,5,0,0"/>
 
                         </StackPanel>
 
@@ -257,26 +323,35 @@
                         <DataGridTextColumn Header="Medicamento"
                                             ElementStyle="{StaticResource EstiloTextoCompleto}"
                                             Binding="{Binding NombreMedicamento}"
-                                            Width="*" MinWidth="88"/>
+                                            Width="*" MinWidth="86"/>
 
                         <DataGridTextColumn Header="Lote"
                                             Binding="{Binding NumeroLote}"
-                                            ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.95*" MinWidth="78"/>
+                                            ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="78"/>
+
+                        <DataGridTextColumn Header="Tipo"
+                                            Binding="{Binding Tipo, Converter={StaticResource EtiquetaDominio}}"
+                                            Width="80" MinWidth="80"/>
+
+                        <DataGridTextColumn Header="Marca"
+                                            Binding="{Binding Marca}"
+                                            ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="84"/>
 
                         <DataGridTextColumn Header="Vencimiento"
                                             Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                            Width="94"/>
+                                            Width="88" MinWidth="88"/>
 
                         <DataGridTextColumn Header="Stock"
                                             HeaderStyle="{StaticResource EstiloCabeceraNumero}"
                                             ElementStyle="{StaticResource EstiloTextoNumero}"
                                             Binding="{Binding StockActual}"
-                                            Width="52"/>
+                                            Width="48" MinWidth="48"/>
 
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
                                             CellStyle="{StaticResource EstiloTextoEstado}"
-                                            Width="182"/>
+                                            ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                            Width="90" MinWidth="90"/>
 
                     </DataGrid.Columns>
 

@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
 
 namespace FarmasilApp.Pruebas.INV;
@@ -76,4 +77,32 @@ internal sealed class RepositorioDeInventarioFalso : IInventarioRepositorio
         UltimaBaja = idProducto;
         return ResultadoBajaADevolver;
     }
+
+    /// <summary>Códigos de barras guardados (DEC-137).</summary>
+    public List<CodigoBarrasDto> Codigos { get; } = new();
+
+    public IReadOnlyList<CodigoBarrasDto> CodigosDe(int idProducto) =>
+        Codigos.Where(codigo => codigo.IdProducto == idProducto).ToArray();
+
+    public CodigoBarrasDto? BuscarCodigo(string codigo) =>
+        Codigos.SingleOrDefault(registrado => registrado.Codigo == codigo);
+
+    public CodigoBarrasDto? ReservarCodigo(string codigo) => BuscarCodigo(codigo);
+
+    public void AgregarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca) =>
+        Codigos.Add(new() { Codigo = codigo, IdProducto = idProducto, Tipo = tipo, Marca = marca });
+
+    public bool ActualizarCodigo(string codigo, string codigoNuevo, TipoMedicamento tipo, string? marca)
+    {
+        if (BuscarCodigo(codigo) is not { } actual)
+        {
+            return false;
+        }
+
+        Codigos.Remove(actual);
+        AgregarCodigo(codigoNuevo, actual.IdProducto, tipo, marca);
+        return true;
+    }
+
+    public bool QuitarCodigo(string codigo) => Codigos.RemoveAll(registrado => registrado.Codigo == codigo) == 1;
 }

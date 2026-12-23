@@ -25,4 +25,13 @@ public sealed class DatosRemesaDto
     public EstadoLote EstadoLote { get; init; }
 
     public int StockActual { get; init; }
+
+    /// <summary>Si es genérico o comercial (DEC-137).</summary>
+    public TipoMedicamento Tipo { get; init; }
+
+    /// <summary>Marca o laboratorio; nula si es un genérico sin marca.</summary>
+    public string? Marca { get; init; }
+
+    /// <summary>Número de lote y marca, para elegirla entre remesas que pueden diferir solo en la marca (DEC-137).</summary>
+    public string LoteYMarca => Marca is null ? NumeroLote : $"{NumeroLote} · {Marca}";
 }

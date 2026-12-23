@@ -78,6 +78,7 @@ internal sealed class LecturaVentas
                 IdProducto = remesas[linea.IdLote].IdProducto,
                 NombreMedicamento = remesas[linea.IdLote].NombreMedicamento,
                 NumeroLote = remesas[linea.IdLote].NumeroLote,
+                Marca = remesas[linea.IdLote].Marca,
                 Cantidad = linea.Cantidad,
                 PrecioUnitario = linea.PrecioUnitario,
             })
@@ -140,6 +141,7 @@ internal sealed class LecturaVentas
                     IdProducto = remesas[linea.IdLote].IdProducto,
                     NombreProducto = remesas[linea.IdLote].NombreMedicamento,
                     NumeroLote = remesas[linea.IdLote].NumeroLote,
+                    Marca = remesas[linea.IdLote].Marca,
                     Cantidad = linea.Cantidad,
                     PrecioUnitario = linea.PrecioUnitario,
                 })

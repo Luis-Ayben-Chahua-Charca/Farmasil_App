@@ -71,6 +71,11 @@ internal sealed class EscenarioCotizaciones : ICotizacionesRepositorio, IInventa
     public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
         Medicamentos().SingleOrDefault(m => m.IdProducto == idProducto);
 
+    public CodigoBarrasDto? BuscarCodigo(string codigo) => throw new NotSupportedException();
+
+    public void RegistrarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca) =>
+        throw new NotSupportedException();
+
     public IReadOnlyList<ProveedorDto> ProveedoresActivos() =>
         new[] { 1, 2, 3 }.Where(id => !ProveedoresDeBaja.Contains(id)).Select(id => ObtenerProveedor(id)!).ToArray();
 

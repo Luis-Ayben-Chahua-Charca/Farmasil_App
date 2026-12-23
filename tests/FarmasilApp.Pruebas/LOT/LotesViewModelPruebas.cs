@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Pruebas.VistaModelo;
@@ -327,15 +328,156 @@ public class LotesViewModelPruebas
         Assert.Empty(mensajes.Errores);
     }
 
+    /// <summary>DEC-137: el lector escribe el código y Enter propone el medicamento, el tipo y la marca.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnCodigoConocidoProponeMedicamentoTipoYMarca()
+    {
+        var inventario = InventarioConCodigos(segundoDisponible: true);
+        var vistaModelo = await CrearAsync(new LotesServicioPruebas.RepositorioLotesFalso(), inventario: inventario);
+        vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos.Single(x => x.IdProducto == 1);
+        vistaModelo.CodigoBarras = "222";
+
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Equal(2, vistaModelo.MedicamentoFicha?.IdProducto);
+        Assert.Equal("Comercial", vistaModelo.TipoFicha);
+        Assert.Equal("Marca Sur", vistaModelo.Marca);
+        Assert.Equal("Ibuprofeno 400 mg, comercial de Marca Sur.", vistaModelo.AvisoCodigo);
+
+        vistaModelo.CodigoBarras = "333";
+        Assert.Empty(vistaModelo.AvisoCodigo);
+    }
+
+    /// <summary>DEC-137: un código nuevo no cambia la ficha y se registra al crear la remesa.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnCodigoNuevoSeAvisaYSeRegistraConLaRemesa()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        var inventario = InventarioConCodigos();
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes, inventario: inventario);
+        vistaModelo.CodigoBarras = "999";
+
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesLotes.CodigoNuevo, vistaModelo.AvisoCodigo);
+        Assert.Null(vistaModelo.TipoFicha);
+
+        vistaModelo.NumeroLote = "PAR-137";
+        vistaModelo.FechaVencimiento = Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue);
+        vistaModelo.FechaIngreso = Hoy.ToDateTime(TimeOnly.MinValue);
+        vistaModelo.Stock = "10";
+        await vistaModelo.CrearCommand.ExecuteAsync();
+        Assert.Equal(ReglaTipoYMarca.TipoObligatorio, Assert.Single(mensajes.Advertencias).Mensaje);
+        Assert.Null(repositorio.UltimaCreacion);
+
+        vistaModelo.TipoFicha = "Genérico";
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesLotes.Registrada, Assert.Single(mensajes.Exitos).Mensaje);
+        Assert.Equal(TipoMedicamento.Generico, repositorio.UltimaCreacion!.Tipo);
+        Assert.Equal(("999", 1, TipoMedicamento.Generico, null), inventario.UltimoCodigo);
+        Assert.Empty(vistaModelo.CodigoBarras);
+        Assert.Null(vistaModelo.TipoFicha);
+    }
+
+    /// <summary>DEC-137: el código de un medicamento descontinuado se avisa y no propone nada.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElCodigoDeUnDescontinuadoSeAvisaYNoCambiaLaFicha()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso(), mensajes: mensajes, inventario: InventarioConCodigos());
+        vistaModelo.CodigoBarras = "222";
+
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Contains("descontinuado", Assert.Single(mensajes.Advertencias).Mensaje);
+        Assert.Equal(1, vistaModelo.MedicamentoFicha?.IdProducto);
+        Assert.Null(vistaModelo.TipoFicha);
+        Assert.Empty(vistaModelo.Marca);
+    }
+
+    /// <summary>El medicamento de una remesa registrada no cambia (ESP-0043), así que un código de otro se rechaza.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public async Task AlActualizarSoloSePropongaUnCodigoDelMismoMedicamento()
+    {
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() },
+            mensajes: mensajes,
+            inventario: InventarioConCodigos(segundoDisponible: true));
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+        Assert.False(vistaModelo.BuscarCodigoCommand.CanExecute(null));
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+
+        vistaModelo.CodigoBarras = "222";
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Contains("ya pertenece a Ibuprofeno 400 mg", Assert.Single(mensajes.Advertencias).Mensaje);
+        Assert.Equal("Genérico", vistaModelo.TipoFicha);
+
+        vistaModelo.CodigoBarras = "111";
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Equal(1, vistaModelo.MedicamentoFicha?.IdProducto);
+        Assert.Equal(("Comercial", "Marca Andina"), (vistaModelo.TipoFicha, vistaModelo.Marca));
+    }
+
+    /// <summary>DEC-137: se ofrecen las marcas ya usadas en el medicamento y lo escrito se conserva al cambiarlo.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LasMarcasSonLasDelMedicamentoElegido()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        repositorio.Marcas[1] = new[] { "Marca Andina", "Marca Norte" };
+        var vistaModelo = await CrearAsync(
+            repositorio, inventario: new LotesServicioPruebas.InventarioFalso(segundoDisponible: true));
+
+        vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos.Single(x => x.IdProducto == 1);
+        Assert.Equal(new[] { "Marca Andina", "Marca Norte" }, vistaModelo.Marcas);
+
+        vistaModelo.Marca = "Marca Nueva";
+        vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos.Single(x => x.IdProducto == 2);
+        Assert.Empty(vistaModelo.Marcas);
+        Assert.Equal("Marca Nueva", vistaModelo.Marca);
+    }
+
+    private static LotesServicioPruebas.InventarioFalso InventarioConCodigos(bool segundoDisponible = false)
+    {
+        var inventario = new LotesServicioPruebas.InventarioFalso(segundoDisponible);
+        inventario.Codigos.Add(new CodigoBarrasDto
+        {
+            Codigo = "111", IdProducto = 1, NombreMedicamento = "Paracetamol 500 mg",
+            Tipo = TipoMedicamento.Comercial, Marca = "Marca Andina",
+        });
+        inventario.Codigos.Add(new CodigoBarrasDto
+        {
+            Codigo = "222", IdProducto = 2, NombreMedicamento = "Ibuprofeno 400 mg",
+            Tipo = TipoMedicamento.Comercial, Marca = "Marca Sur",
+        });
+        return inventario;
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
         Rol rol = Rol.Administrador,
-        MensajeServicioFalso? mensajes = null)
+        MensajeServicioFalso? mensajes = null,
+        LotesServicioPruebas.InventarioFalso? inventario = null)
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new LotesServicio(
             repositorio,
-            new LotesServicioPruebas.InventarioFalso(),
+            inventario ?? new LotesServicioPruebas.InventarioFalso(),
             new LotesServicioPruebas.ProveedoresFalso(),
             sesion,
             new RelojFijo(Hoy));

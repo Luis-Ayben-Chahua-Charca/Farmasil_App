@@ -20,12 +20,12 @@ public sealed class LotesRepositorioBaseDatosPruebas
         var surtido = DatosIntegracion.CrearSurtido();
         var otro = DatosIntegracion.CrearSurtido();
         var numero = BaseDatosIntegracion.Unico("LOT");
-        Repositorio.Crear(Remesa(surtido, numero));
+        Crear(Remesa(surtido, numero));
 
         DatosDeRestricciones.Rechaza(
-            "UQ_TBL_LOTES_id_producto_numero_lote",
-            () => Repositorio.Crear(Remesa(surtido, numero)));
-        var idEnOtro = Repositorio.Crear(Remesa(otro, numero));
+            "UQ_TBL_LOTES_id_producto_numero_lote_marca",
+            () => Crear(Remesa(surtido, numero)));
+        var idEnOtro = Crear(Remesa(otro, numero));
 
         Assert.Equal(1, DatosDeRestricciones.Filas("TBL_LOTES", "id_producto", surtido.IdProducto));
         Assert.Equal(numero, Repositorio.ObtenerPorId(idEnOtro)!.NumeroLote);
@@ -41,7 +41,7 @@ public sealed class LotesRepositorioBaseDatosPruebas
 
         DatosDeRestricciones.Rechaza(
             "CK_TBL_LOTES_estado_stock",
-            () => Repositorio.Crear(Remesa(surtido, BaseDatosIntegracion.Unico("LOT"), stock: 0)));
+            () => Crear(Remesa(surtido, BaseDatosIntegracion.Unico("LOT"), stock: 0)));
     }
 
     [TheoryBaseDatos]
@@ -54,7 +54,7 @@ public sealed class LotesRepositorioBaseDatosPruebas
         var surtido = DatosIntegracion.CrearSurtido();
         var id = DatosIntegracion.CrearRemesa(surtido, 5);
 
-        DatosDeRestricciones.Rechaza(restriccion, () => Repositorio.Actualizar(
+        DatosDeRestricciones.Rechaza(restriccion, () => Actualizar(
             id,
             new ActualizacionRemesa
             {
@@ -163,9 +163,89 @@ public sealed class LotesRepositorioBaseDatosPruebas
         Assert.Equal(proxima, Assert.Single(porNumero).IdLote);
     }
 
-    private static LotesRepositorio Repositorio => new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena));
+    /// <summary>DEC-137: la marca forma parte de la unicidad, y no tener marca cuenta como una más.</summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void ElMismoLoteSeAdmiteConOtraMarca()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var numero = BaseDatosIntegracion.Unico("LOT");
+        var sinMarca = Crear(Remesa(surtido, numero));
+        var id = Crear(Remesa(surtido, numero, tipo: TipoMedicamento.Comercial, marca: "Marca Andina"));
 
-    private static NuevaRemesa Remesa(Surtido surtido, string numero, int stock = 5) => new()
+        DatosDeRestricciones.Rechaza(
+            "UQ_TBL_LOTES_id_producto_numero_lote_marca",
+            () => Crear(Remesa(surtido, numero, tipo: TipoMedicamento.Generico, marca: "MARCA ANDINA")));
+
+        Assert.True(Repositorio.ExisteNumeroLote(surtido.IdProducto, numero, null));
+        Assert.False(Repositorio.ExisteNumeroLote(surtido.IdProducto, numero, null, sinMarca));
+        Assert.True(Repositorio.ExisteNumeroLote(surtido.IdProducto, numero, "marca andina"));
+        Assert.False(Repositorio.ExisteNumeroLote(surtido.IdProducto, numero, "Marca Andina", id));
+        Assert.False(Repositorio.ExisteNumeroLote(surtido.IdProducto, numero, "Marca Sur"));
+        var leida = Repositorio.ObtenerPorId(id)!;
+        Assert.Equal((TipoMedicamento.Comercial, "Marca Andina"), (leida.Tipo, leida.Marca));
+        Assert.Equal(new[] { "Marca Andina" }, Repositorio.MarcasPorMedicamento()[surtido.IdProducto]);
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public void ActualizarGuardaElTipoYLaMarca()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var id = DatosIntegracion.CrearRemesa(surtido, 5);
+
+        Actualizar(
+            id,
+            new ActualizacionRemesa
+            {
+                IdProveedor = surtido.IdProveedor,
+                NumeroLote = BaseDatosIntegracion.Unico("LOT"),
+                FechaVencimiento = DatosIntegracion.Hoy.AddMonths(6),
+                StockActual = 4,
+                Tipo = TipoMedicamento.Comercial,
+                Marca = "Marca Sur",
+            },
+            EstadoLote.Disponible);
+
+        var leida = Repositorio.ObtenerPorId(id)!;
+        Assert.Equal((4, TipoMedicamento.Comercial, "Marca Sur"), (leida.StockActual, leida.Tipo, leida.Marca));
+    }
+
+    [TheoryBaseDatos]
+    [InlineData("Comercial", "CK_TBL_LOTES_marca")]
+    [InlineData("Marca propia", "CK_TBL_LOTES_tipo_medicamento")]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void LaBaseRechazaUnTipoDesconocidoYUnComercialSinMarca(string tipo, string restriccion)
+    {
+        var id = DatosIntegracion.CrearRemesa(DatosIntegracion.CrearSurtido(), 5);
+
+        DatosDeRestricciones.Rechaza(restriccion, () => BaseDatosIntegracion.Escalar(
+            "UPDATE dbo.TBL_LOTES SET tipo_medicamento = @tipo, marca = IIF(@tipo = N'Comercial', NULL, N'X') WHERE id_lote = @id;",
+            ("@tipo", tipo),
+            ("@id", id)));
+    }
+
+    private static LotesRepositorio Repositorio =>
+        new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql());
+
+    private static int Crear(NuevaRemesa remesa) => Repositorio.EjecutarTransaccion(unidad => unidad.Crear(remesa));
+
+    private static void Actualizar(int idLote, ActualizacionRemesa remesa, EstadoLote estado) =>
+        Repositorio.EjecutarTransaccion(unidad =>
+        {
+            unidad.Actualizar(idLote, remesa, estado);
+            return true;
+        });
+
+    private static NuevaRemesa Remesa(
+        Surtido surtido,
+        string numero,
+        int stock = 5,
+        TipoMedicamento tipo = TipoMedicamento.Generico,
+        string? marca = null) => new()
     {
         IdProducto = surtido.IdProducto,
         IdProveedor = surtido.IdProveedor,
@@ -173,5 +253,7 @@ public sealed class LotesRepositorioBaseDatosPruebas
         FechaVencimiento = DatosIntegracion.Hoy.AddMonths(6),
         StockInicial = stock,
         FechaIngreso = DatosIntegracion.Hoy,
+        Tipo = tipo,
+        Marca = marca,
     };
 }

@@ -126,8 +126,36 @@ public sealed class LotesServicio
                 MensajesLotes.RemesaObligatoria);
     }
 
+    /// <summary>Marcas ya usadas en las remesas de cada medicamento, para <c>LOT-CMB-MARCA</c> (DEC-137).</summary>
+    public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento()
+    {
+        ExigirRolConsulta();
+        return _repositorio.MarcasPorMedicamento();
+    }
+
     /// <summary>
-    /// ESP-0041. Registro de remesa.
+    /// Medicamento, tipo y marca que propone un código de barras en la ficha, o <c>null</c> si es nuevo (DEC-137).
+    /// </summary>
+    /// <exception cref="ReglaDeNegocioException">
+    /// El código no es válido o es de un medicamento descontinuado, que no admite remesas nuevas.
+    /// </exception>
+    public CodigoBarrasDto? BuscarCodigo(string? codigo)
+    {
+        ExigirRolConsulta();
+
+        if (_inventario.BuscarCodigo(codigo ?? string.Empty) is not { } registrado)
+        {
+            return null;
+        }
+
+        return _inventario.ObtenerMedicamento(registrado.IdProducto)?.Estado == EstadoProducto.Disponible
+            ? registrado
+            : throw new ReglaDeNegocioException(MensajesLotes.CodigoDeDescontinuado(registrado.NombreMedicamento));
+    }
+
+    /// <summary>
+    /// ESP-0041. Registro de remesa. El código de barras es opcional: si se indica, queda registrado para el medicamento,
+    /// el tipo y la marca de la remesa en la misma transacción (DEC-137).
     /// </summary>
     public int Crear(
         int? idProducto,
@@ -135,17 +163,22 @@ public sealed class LotesServicio
         string? numeroLote,
         DateOnly fechaVencimiento,
         int stockInicial,
-        DateOnly fechaIngreso)
+        DateOnly fechaIngreso,
+        TipoMedicamento? tipo,
+        string? marca,
+        string? codigoBarras)
     {
         _sesion.ExigirRol(Rol.Administrador);
 
         var producto = ValidarProductoDisponible(idProducto);
         var proveedor = ValidarProveedor(idProveedor);
         var numero = ValidarNumeroLote(numeroLote);
+        var (tipoValido, marcaValida) = ReglaTipoYMarca.Validar(tipo, marca);
 
         if (_repositorio.ExisteNumeroLote(
                 producto.IdProducto,
-                numero))
+                numero,
+                marcaValida))
         {
             throw new ReglaDeNegocioException(
                 MensajesLotes.NumeroLoteDuplicado);
@@ -169,7 +202,7 @@ public sealed class LotesServicio
                 MensajesLotes.FechaIngresoInvalida);
         }
 
-        return _repositorio.Crear(new NuevaRemesa
+        var remesa = new NuevaRemesa
         {
             IdProducto = producto.IdProducto,
             IdProveedor = proveedor.IdProveedor,
@@ -177,18 +210,31 @@ public sealed class LotesServicio
             FechaVencimiento = fechaVencimiento,
             StockInicial = stockInicial,
             FechaIngreso = fechaIngreso,
+            Tipo = tipoValido,
+            Marca = marcaValida,
+        };
+
+        return _repositorio.EjecutarTransaccion(unidad =>
+        {
+            var idLote = unidad.Crear(remesa);
+            RegistrarCodigo(codigoBarras, producto.IdProducto, tipoValido, marcaValida);
+            return idLote;
         });
     }
 
     /// <summary>
-    /// ESP-0043. Actualización de remesa.
+    /// ESP-0043. Actualización de remesa. Cambiar el tipo o la marca no cambia los códigos ya registrados; si se indica un
+    /// código, se registra como en <see cref="Crear"/> (DEC-137).
     /// </summary>
     public void Actualizar(
         int idLote,
         int? idProveedor,
         string? numeroLote,
         DateOnly fechaVencimiento,
-        int stockActual)
+        int stockActual,
+        TipoMedicamento? tipo,
+        string? marca,
+        string? codigoBarras)
     {
         _sesion.ExigirRol(Rol.Administrador);
 
@@ -204,10 +250,12 @@ public sealed class LotesServicio
 
         var proveedor = ValidarProveedor(idProveedor);
         var numero = ValidarNumeroLote(numeroLote);
+        var (tipoValido, marcaValida) = ReglaTipoYMarca.Validar(tipo, marca);
 
         if (_repositorio.ExisteNumeroLote(
                 actual.IdProducto,
                 numero,
+                marcaValida,
                 idLote))
         {
             throw new ReglaDeNegocioException(
@@ -249,16 +297,30 @@ public sealed class LotesServicio
             fechaVencimiento,
             Hoy);
 
-        _repositorio.Actualizar(
-            idLote,
-            new ActualizacionRemesa
-            {
-                IdProveedor = proveedor.IdProveedor,
-                NumeroLote = numero,
-                FechaVencimiento = fechaVencimiento,
-                StockActual = stockActual,
-            },
-            estadoNuevo);
+        var remesa = new ActualizacionRemesa
+        {
+            IdProveedor = proveedor.IdProveedor,
+            NumeroLote = numero,
+            FechaVencimiento = fechaVencimiento,
+            StockActual = stockActual,
+            Tipo = tipoValido,
+            Marca = marcaValida,
+        };
+
+        _repositorio.EjecutarTransaccion(unidad =>
+        {
+            unidad.Actualizar(idLote, remesa, estadoNuevo);
+            RegistrarCodigo(codigoBarras, actual.IdProducto, tipoValido, marcaValida);
+            return true;
+        });
+    }
+
+    private void RegistrarCodigo(string? codigo, int idProducto, TipoMedicamento tipo, string? marca)
+    {
+        if (!string.IsNullOrWhiteSpace(codigo))
+        {
+            _inventario.RegistrarCodigo(codigo, idProducto, tipo, marca);
+        }
     }
 
     /// <summary>
