@@ -1,6 +1,7 @@
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.Pruebas.VistaModelo;
 using FarmasilApp.VistaModelo.Comun;
 using FarmasilApp.VistaModelo.DOC;
@@ -16,14 +17,13 @@ public sealed class ComprobantesSegundoPlanoPruebas
     public static TheoryData<string> Operaciones => new()
     {
         "Inicializar", "CargarVentasPendientes", "Consultar", "ConfirmarEmision",
-        "IniciarActualizacion", "ConfirmarActualizacion", "SolicitarAnulacion", "ConfirmarAnulacion"
+        "DescargarPdf", "SolicitarAnulacion", "ConfirmarAnulacion"
     };
 
     [Theory]
     [MemberData(nameof(Operaciones))]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Especificacion", "ESP-0010")]
-    [Trait("Especificacion", "ESP-0011")]
     [Trait("Especificacion", "ESP-0012")]
     [Trait("Tecnica", "T-004")]
     public async Task MientrasLaBaseRespondeLaPantallaSigueLibreYLosBotonesDeshabilitados(string operacion)
@@ -46,7 +46,7 @@ public sealed class ComprobantesSegundoPlanoPruebas
 
         Assert.False(vistaModelo.Consultando);
         Assert.False(vistaModelo.Registrando);
-        // Durante la edición y con el modal abierto la consulta sigue disponible.
+        // Con el modal abierto la consulta sigue disponible.
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
     }
 
@@ -119,15 +119,10 @@ public sealed class ComprobantesSegundoPlanoPruebas
                 return vistaModelo.ConsultarCommand;
             case "ConfirmarEmision":
                 vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
-                vistaModelo.NumeroComprobanteRegistro = "B001-0002";
-                vistaModelo.FechaEmisionRegistroTexto = "24/11/2026";
                 vistaModelo.CrearComprobanteCommand.Execute(null);
                 return vistaModelo.ConfirmarEmisionCommand;
-            case "IniciarActualizacion":
-                return vistaModelo.ActualizarComprobanteCommand;
-            case "ConfirmarActualizacion":
-                await vistaModelo.ActualizarComprobanteCommand.ExecuteAsync();
-                return vistaModelo.ConfirmarActualizacionCommand;
+            case "DescargarPdf":
+                return vistaModelo.DescargarPdfCommand;
             case "SolicitarAnulacion":
                 return vistaModelo.AnularComprobanteCommand;
             case "ConfirmarAnulacion":
@@ -142,7 +137,6 @@ public sealed class ComprobantesSegundoPlanoPruebas
     [
         vistaModelo.ConsultarCommand, vistaModelo.CargarVentasPendientesCommand, vistaModelo.CrearComprobanteCommand,
         vistaModelo.CancelarEmisionCommand, vistaModelo.ConfirmarEmisionCommand, vistaModelo.DescargarPdfCommand,
-        vistaModelo.ActualizarComprobanteCommand, vistaModelo.ConfirmarActualizacionCommand,
         vistaModelo.AnularComprobanteCommand, vistaModelo.ConfirmarAnulacionCommand, vistaModelo.CancelarAnulacionCommand
     ];
 
@@ -153,7 +147,11 @@ public sealed class ComprobantesSegundoPlanoPruebas
         ventas.Agregar(new VentaDto { IdVenta = 2, FechaHora = new DateTime(2026, 11, 21), MontoTotal = 4m });
         var sesion = new SesionSimulada();
         return new ComprobantesViewModel(
-            new ComprobanteServicio(repositorio, ventas, sesion), new PdfServicioFalso(), new MensajeServicioFalso(), sesion);
+            new ComprobanteServicio(repositorio, ventas, sesion, TimeProvider.System),
+            new PdfServicioFalso(),
+            new MensajeServicioFalso(),
+            new AperturaArchivosFalsa(),
+            sesion);
     }
 
     private static ComprobanteRepositorioFalso CrearRepositorio(params int[] emitidas) => new()
@@ -163,7 +161,7 @@ public sealed class ComprobantesSegundoPlanoPruebas
         {
             new ComprobanteTributario
             {
-                IdComprobante = 5, IdVenta = 1, NumeroComprobante = "B001-0001", TipoComprobante = "Boleta",
+                IdComprobante = 5, IdVenta = 1, NumeroComprobante = "NV-000005",
                 FechaEmision = new DateTime(2026, 11, 25), EstadoDocumento = "Emitido"
             }
         }

@@ -1,10 +1,11 @@
 @startuml GUI-01_NavegacionGlobalRoles
-' FARMASIL_APP | GUIs | v01.01 | 04/12/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.02 | 23/12/2026 | paquete B aprobado.
 ' Fuentes: RNF-0006, matriz de permisos, DEC-042/075/080, MainWindow y MainViewModel.
 ' Convención propia de navegación: cajas = destinos; grupos = opciones del menú.
 ' Las flechas hacia un grupo resumen la apertura de uno de sus destinos.
 ' No son llamadas entre servicios ni asignan AutomationId (PEN-037).
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-075, DEC-080, PEN-037.
+' v01.02: issue #317, DEC-139. Comprobantes pasa a llamarse Notas de venta.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -33,7 +34,7 @@ MAIN -[norank]left-> ING : cerrar sesión\n/ borrar sesión y vaciar menú
 package "Destinos disponibles para A y T" as COMUN {
   rectangle "Ventas (VEN)\nART-MKP-VEN-0001" as VEN
   rectangle "Inventario (INV)\nART-MKP-INV-0001" as INV
-  rectangle "Comprobantes (DOC)\nART-MKP-DOC-0001" as DOC
+  rectangle "Notas de venta (DOC)\nART-MKP-DOC-0001" as DOC
   rectangle "Alertas (ALV)\nART-MKP-ALV-0001" as ALV
   rectangle "Métodos de Pago (PAG)\nART-MKP-PAG-0001" as PAG
   rectangle "Restricciones (RES)\nART-MKP-RES-0001" as RES

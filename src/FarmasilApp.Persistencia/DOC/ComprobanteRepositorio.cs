@@ -6,9 +6,8 @@ using Microsoft.Data.SqlClient;
 namespace FarmasilApp.Persistencia.DOC;
 
 /// <summary>
-/// Repositorio SQL de comprobantes tributarios. Todos los valores ingresados
-/// por el usuario se envían como parámetros y las operaciones de escritura
-/// se restringen a comprobantes que continúan en estado Emitido.
+/// Repositorio SQL de las notas de venta. Todos los valores ingresados por el usuario se envían como parámetros. El
+/// número no se escribe: es una columna calculada a partir del identificador (DEC-139).
 /// </summary>
 public sealed class ComprobanteRepositorio : IComprobanteRepositorio
 {
@@ -27,14 +26,12 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
             SELECT
                 c.id_comprobante,
                 c.numero_comprobante,
-                c.tipo_comprobante,
                 c.fecha_emision,
                 c.id_venta,
                 c.estado_documento
             FROM dbo.TBL_COMPROBANTES_TRIBUTARIOS AS c
             WHERE
-                (@tipoComprobante IS NULL OR c.tipo_comprobante = @tipoComprobante)
-                AND (@numeroComprobanteLike IS NULL
+                (@numeroComprobanteLike IS NULL
                     OR c.numero_comprobante LIKE N'%' + @numeroComprobanteLike + N'%' ESCAPE N'\')
                 AND (@fechaEmision IS NULL OR c.fecha_emision = @fechaEmision)
             ORDER BY c.fecha_emision DESC, c.id_comprobante DESC;
@@ -43,10 +40,6 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
         var comprobantes = new List<ComprobanteTributario>();
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
         using var comando = new SqlCommand(sql, conexion);
-        comando.Parameters.Add(new SqlParameter("@tipoComprobante", SqlDbType.NVarChar, 20)
-        {
-            Value = (object?)filtro.TipoComprobante ?? DBNull.Value
-        });
         comando.Parameters.Add(new SqlParameter("@numeroComprobanteLike", SqlDbType.NVarChar, 100)
         {
             Value = filtro.NumeroComprobante is null
@@ -74,7 +67,6 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
             SELECT
                 id_comprobante,
                 numero_comprobante,
-                tipo_comprobante,
                 fecha_emision,
                 id_venta,
                 estado_documento
@@ -117,17 +109,12 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
         return idsVentas;
     }
 
-    public void Registrar(
-        string numeroComprobante,
-        string tipoComprobante,
-        DateTime fechaEmision,
-        int idVenta)
+    public int Registrar(DateTime fechaEmision, int idVenta)
     {
         const string sql = """
-            INSERT INTO dbo.TBL_COMPROBANTES_TRIBUTARIOS
-                (numero_comprobante, tipo_comprobante, fecha_emision, id_venta)
-            VALUES
-                (@numeroComprobante, @tipoComprobante, @fechaEmision, @idVenta);
+            INSERT INTO dbo.TBL_COMPROBANTES_TRIBUTARIOS (fecha_emision, id_venta)
+            OUTPUT INSERTED.id_comprobante
+            VALUES (@fechaEmision, @idVenta);
             """;
 
         using var conexion = new SqlConnection(_opciones.CadenaConexion);
@@ -137,59 +124,17 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
         try
         {
             using var comando = new SqlCommand(sql, conexion, transaccion);
-            AgregarDatosComprobante(comando, numeroComprobante, tipoComprobante, fechaEmision);
+            comando.Parameters.Add(new SqlParameter("@fechaEmision", SqlDbType.Date) { Value = fechaEmision.Date });
             comando.Parameters.Add(new SqlParameter("@idVenta", SqlDbType.Int) { Value = idVenta });
-            comando.ExecuteNonQuery();
+            var idComprobante = (int)comando.ExecuteScalar()!;
             transaccion.Commit();
+            return idComprobante;
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627)
         {
+            // El número sale del identificador y no se repite: solo puede ser otra nota vigente de la misma venta.
             transaccion.Rollback();
-            throw TraducirDuplicado(ex);
-        }
-        catch
-        {
-            transaccion.Rollback();
-            throw;
-        }
-    }
-
-    public bool Actualizar(
-        int idComprobante,
-        string numeroComprobante,
-        string tipoComprobante,
-        DateTime fechaEmision)
-    {
-        const string sql = """
-            UPDATE dbo.TBL_COMPROBANTES_TRIBUTARIOS
-            SET numero_comprobante = @numeroComprobante,
-                tipo_comprobante = @tipoComprobante,
-                fecha_emision = @fechaEmision
-            WHERE id_comprobante = @idComprobante
-              AND estado_documento = N'Emitido';
-            """;
-
-        using var conexion = new SqlConnection(_opciones.CadenaConexion);
-        conexion.Open();
-        using var transaccion = conexion.BeginTransaction();
-
-        try
-        {
-            using var comando = new SqlCommand(sql, conexion, transaccion);
-            AgregarDatosComprobante(comando, numeroComprobante, tipoComprobante, fechaEmision);
-            comando.Parameters.Add(new SqlParameter("@idComprobante", SqlDbType.Int)
-            {
-                Value = idComprobante
-            });
-
-            var filas = comando.ExecuteNonQuery();
-            transaccion.Commit();
-            return filas == 1;
-        }
-        catch (SqlException ex) when (ex.Number is 2601 or 2627)
-        {
-            transaccion.Rollback();
-            throw TraducirDuplicado(ex);
+            throw new ReglaDeNegocioException(MensajesComprobantes.VentaYaEmitida);
         }
         catch
         {
@@ -234,50 +179,10 @@ public sealed class ComprobanteRepositorio : IComprobanteRepositorio
     {
         IdComprobante = lector.GetInt32(lector.GetOrdinal("id_comprobante")),
         NumeroComprobante = lector.GetString(lector.GetOrdinal("numero_comprobante")),
-        TipoComprobante = lector.GetString(lector.GetOrdinal("tipo_comprobante")),
         FechaEmision = lector.GetDateTime(lector.GetOrdinal("fecha_emision")),
         IdVenta = lector.GetInt32(lector.GetOrdinal("id_venta")),
         EstadoDocumento = lector.GetString(lector.GetOrdinal("estado_documento"))
     };
-
-    private static void AgregarDatosComprobante(
-        SqlCommand comando,
-        string numeroComprobante,
-        string tipoComprobante,
-        DateTime fechaEmision)
-    {
-        comando.Parameters.Add(new SqlParameter("@numeroComprobante", SqlDbType.NVarChar, 20)
-        {
-            Value = numeroComprobante
-        });
-        comando.Parameters.Add(new SqlParameter("@tipoComprobante", SqlDbType.NVarChar, 20)
-        {
-            Value = tipoComprobante
-        });
-        comando.Parameters.Add(new SqlParameter("@fechaEmision", SqlDbType.Date)
-        {
-            Value = fechaEmision.Date
-        });
-    }
-
-    private static ReglaDeNegocioException TraducirDuplicado(SqlException excepcion)
-    {
-        if (excepcion.Message.Contains(
-            "UQ_TBL_COMPROBANTES_TRIBUTARIOS_numero_comprobante",
-            StringComparison.OrdinalIgnoreCase))
-        {
-            return new ReglaDeNegocioException(MensajesComprobantes.NumeroDuplicado);
-        }
-
-        if (excepcion.Message.Contains(
-            "UX_TBL_COMPROBANTES_TRIBUTARIOS_VentaEmitido",
-            StringComparison.OrdinalIgnoreCase))
-        {
-            return new ReglaDeNegocioException(MensajesComprobantes.VentaYaEmitida);
-        }
-
-        return new ReglaDeNegocioException(MensajesComprobantes.NumeroDuplicado);
-    }
 
     private static string EscaparLike(string valor)
     {

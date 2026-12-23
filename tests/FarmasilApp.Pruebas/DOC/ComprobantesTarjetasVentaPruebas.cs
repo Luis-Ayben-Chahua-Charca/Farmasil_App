@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.Pruebas.VistaModelo;
 using FarmasilApp.VistaModelo.DOC;
 
@@ -153,9 +154,10 @@ public class ComprobantesTarjetasVentaPruebas
         };
         var sesion = new SesionSimulada();
         var vistaModelo = new ComprobantesViewModel(
-            new ComprobanteServicio(repositorio, ventas, sesion),
+            new ComprobanteServicio(repositorio, ventas, sesion, TimeProvider.System),
             new PdfServicioFalso(),
             new MensajeServicioFalso(),
+            new AperturaArchivosFalsa(),
             sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;

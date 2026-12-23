@@ -33,7 +33,7 @@ public static class RegistroDependencias
         // Menú por rol: un módulo por línea, en el orden del catálogo, con su prefijo oficial (DEC-105) y los roles
         // que la matriz de permisos le concede para abrirlo. Los demás roles lo ven deshabilitado, con el motivo (DEC-075).
         servicios.AgregarModuloNavegable<VentaViewModel>("VEN", "Ventas", Rol.Administrador, Rol.Tecnico);
-        servicios.AgregarModuloNavegable<ComprobantesViewModel>("DOC", "Comprobantes tributarios", Rol.Administrador, Rol.Tecnico);
+        servicios.AgregarModuloNavegable<ComprobantesViewModel>("DOC", "Notas de venta", Rol.Administrador, Rol.Tecnico);
         servicios.AgregarModuloNavegable<InventarioViewModel>("INV", "Inventario", Rol.Administrador, Rol.Tecnico);
         servicios.AgregarModuloNavegable<LotesViewModel>("LOT", "Lotes", Rol.Administrador, Rol.Tecnico);
         servicios.AgregarModuloNavegable<AlertasViewModel>("ALV", "Alertas de vencimiento", Rol.Administrador, Rol.Tecnico);

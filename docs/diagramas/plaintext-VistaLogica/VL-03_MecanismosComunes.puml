@@ -1,7 +1,8 @@
 @startuml VL-03_MecanismosComunes
 ' Vista lógica FARMASIL_APP — Mecanismos comunes: generalización, realización,
-' enumeraciones (estereotipos) y procesos programados (v02.00)
+' enumeraciones (estereotipos) y procesos programados (v02.01)
 ' Fuente: Diccionario de Datos v10.00 (dominios cerrados), RNF-0006, RNF-0010.
+' v02.01 (23/12/2026, issue #317): se retira TipoComprobante (DEC-139).
 ' v02.00 (08/11/2026, issue #63): stock vendible (DEC-040) y literal 'Automatico' (DEC-031).
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -125,10 +126,6 @@ package "Enumeraciones (dominios cerrados del diccionario)" #FAFAFA {
     BloqueadoPorDevolucion
     Agotado
   }
-  enum TipoComprobante <<enumeration>> {
-    Boleta
-    Factura
-  }
   enum EstadoDocumento <<enumeration>> {
     Emitido
     Anulado
@@ -164,11 +161,10 @@ package "Enumeraciones (dominios cerrados del diccionario)" #FAFAFA {
 Rol -[hidden]right- EstadoRegistro
 EstadoRegistro -[hidden]right- EstadoProducto
 EstadoProducto -[hidden]right- EstadoLote
-Rol -[hidden]down- TipoComprobante
-TipoComprobante -[hidden]right- EstadoDocumento
+Rol -[hidden]down- EstadoDocumento
 EstadoDocumento -[hidden]right- MotivoDevolucion
 MotivoDevolucion -[hidden]right- EstadoOrden
-TipoComprobante -[hidden]down- TipoRestriccion
+EstadoDocumento -[hidden]down- TipoRestriccion
 TipoRestriccion -[hidden]right- OrigenReabastecimiento
 OrigenReabastecimiento -[hidden]right- Prioridad
 Prioridad -[hidden]right- FormatoReporte

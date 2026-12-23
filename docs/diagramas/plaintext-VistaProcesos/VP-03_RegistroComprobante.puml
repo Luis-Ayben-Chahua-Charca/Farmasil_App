@@ -1,5 +1,6 @@
 @startuml VP-03_RegistroComprobante
-' Vista de procesos FARMASIL_APP — VP-03_RegistroComprobante (v01.00).
+' Vista de procesos FARMASIL_APP — VP-03_RegistroComprobante (v02.00).
+' v02.00 (23/12/2026, issue #317, DEC-139): genera notas de venta; el número y la fecha los pone el sistema.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -24,7 +25,7 @@ skinparam legend {
   BorderColor #AAAAAA
 }
 
-title VP-03 — Documentación tributaria: registro de comprobante (ESP-0009)
+title VP-03 — Notas de venta: generación de una nota (ESP-0009)
 
 |Actor|
 |Vista y Controlador (hilo de UI)|
@@ -37,29 +38,31 @@ note right
   Dueña de la farmacia «Administrador» o
   Técnica farmacéutica «Tecnico».
 end note
-:Presionar DOC-BTN-CREAR-COMPROBANTE
-y seleccionar la venta (DOC-CMB-CODIGO-VENTA);
+:Seleccionar la venta pendiente
+(DOC-BTN-SELECCIONAR-VENTA)
+y pedir la vista previa
+(DOC-BTN-CREAR-COMPROBANTE);
 
-|Modelo|
-:Obtener el monto total de la venta;
-|Persistencia|
-:Leer la venta;
 |Vista y Controlador (hilo de UI)|
-:Mostrar el monto en DOC-LBL-MONTO-TOTAL;
+:Mostrar el detalle y el total de la venta
+con el aviso «No es comprobante de pago.
+Sin validez tributaria.», sin número;
 
 |Actor|
-:Registrar el tipo, el número y la fecha
-de emisión, y confirmar (DOC-BTN-CONFIRMAR-SI);
+if (¿Generar la nota?) then (no)
+  :Volver (DOC-BTN-CANCELAR-EMISION);
+  stop
+else (sí)
+  :Confirmar (DOC-BTN-CONFIRMAR-EMISION);
+endif
 
 |Modelo|
 :Verificar el rol del usuario;
-:Validar el tipo (Boleta o Factura),
-el número y la fecha de emisión;
 |Persistencia|
-:Buscar el número de comprobante y
-los comprobantes 'Emitido' de la venta;
+:Leer la venta y las ventas
+con una nota 'Emitido';
 |Modelo|
-if (¿Número libre y venta sin comprobante 'Emitido'?) then (no)
+if (¿La venta existe y no tiene\nuna nota 'Emitido'?) then (no)
   |Vista y Controlador (hilo de UI)|
   :Señalar el motivo del rechazo;
   stop
@@ -68,28 +71,30 @@ endif
 
 |Persistencia|
 :Iniciar la transacción;
-:Registrar el comprobante como 'Emitido';
+:Registrar la nota como 'Emitido'
+con la fecha actual;
 if (¿Todo se registró sin error?) then (sí)
   :Confirmar la transacción;
 else (no)
   :Revertir la transacción;
 endif
 note right
-  La unicidad del número de comprobante
-  también la garantiza la base de datos.
+  La base calcula el número (NV-000012)
+  y garantiza que no se repita, y que la venta
+  tenga una sola nota 'Emitido'.
 end note
 
 |Vista y Controlador (hilo de UI)|
-if (¿Comprobante registrado?) then (sí)
-  :Actualizar DOC-TBL-COMPROBANTES;
+if (¿Nota generada?) then (sí)
+  :Actualizar DOC-TBL-COMPROBANTES
+  y seleccionar la nota nueva;
 else (no)
-  :Informar que el comprobante
-  no se registró;
+  :Informar que la nota no se generó;
 endif
 stop
 
 legend right
-  Trazabilidad: ESP-0009 · DEC-017 (a lo sumo un comprobante 'Emitido' por venta)
+  Trazabilidad: ESP-0009 · DEC-139 · DEC-017 (a lo sumo una nota 'Emitido' por venta)
   RNF-0006 (cond. 3) · VL-02: ComprobanteTributario, Venta
   Tablas: TBL_COMPROBANTES_TRIBUTARIOS, TBL_REGISTRO_VENTAS
 endlegend

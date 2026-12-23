@@ -10,29 +10,24 @@ using FarmasilApp.VistaModelo.Comun;
 
 namespace FarmasilApp.VistaModelo.DOC;
 
-/// <summary>VistaModelo de consulta, registro, actualización, anulación y previsualización PDF de DOC.</summary>
+/// <summary>VistaModelo de Notas de venta: generar, consultar, descargar en PDF y anular (DEC-139).</summary>
 public sealed class ComprobantesViewModel : ViewModelBase
 {
     private readonly ComprobanteServicio _servicio;
     private readonly IPdfServicio _pdfServicio;
     private readonly IMensajeServicio _mensajes;
+    private readonly IAperturaArchivos _apertura;
     private readonly List<VentaPendienteItem> _todasLasVentas = new();
 
-    private string _tipoComprobanteSeleccionado = "Todos";
     private string _numeroComprobante = string.Empty;
     private DateTime? _fechaEmision;
     private string _fechaEmisionTexto = string.Empty;
     private string _buscarCodigoVenta = string.Empty;
     private DateTime? _fechaFiltroVenta;
     private VentaPendienteItem? _ventaSeleccionada;
-    private string _tipoComprobanteRegistro = "Boleta";
-    private string _numeroComprobanteRegistro = string.Empty;
-    private string _fechaEmisionRegistroTexto = FormatoVisible.Fecha(DateTime.Today);
     private VentaPendienteItem? _ventaPrevisualizada;
     private ComprobanteTributario? _comprobanteSeleccionado;
-    private ComprobanteTributario? _comprobanteEnEdicion;
     private bool _previsualizacionVisible;
-    private bool _editandoComprobante;
     private bool _anulacionVisible;
     private bool _consultando;
     private bool _registrando;
@@ -43,11 +38,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
         ComprobanteServicio servicio,
         IPdfServicio pdfServicio,
         IMensajeServicio mensajes,
+        IAperturaArchivos apertura,
         ISesion sesion)
     {
         _servicio = servicio ?? throw new ArgumentNullException(nameof(servicio));
         _pdfServicio = pdfServicio ?? throw new ArgumentNullException(nameof(pdfServicio));
         _mensajes = mensajes ?? throw new ArgumentNullException(nameof(mensajes));
+        _apertura = apertura ?? throw new ArgumentNullException(nameof(apertura));
         ArgumentNullException.ThrowIfNull(sesion);
         try
         {
@@ -59,8 +56,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
             PuedeAdministrar = false;
         }
 
-        TiposComprobante = new ObservableCollection<string> { "Todos", "Boleta", "Factura" };
-        TiposComprobanteRegistro = new ObservableCollection<string> { "Boleta", "Factura" };
         Comprobantes = new ObservableCollection<ComprobanteTributario>();
         VentasPendientes = new ObservableCollection<VentaPendienteItem>();
 
@@ -69,30 +64,25 @@ public sealed class ComprobantesViewModel : ViewModelBase
         CargarVentasPendientesCommand = new AsyncRelayCommand(CargarVentasPendientesAsync, () => !Ocupado);
         CrearComprobanteCommand = new RelayCommand(
             CrearComprobante,
-            () => !Ocupado && !EditandoComprobante && VentaSeleccionada is not null);
+            () => !Ocupado && VentaSeleccionada is not null);
         CancelarEmisionCommand = new RelayCommand(
             CancelarEmision,
             () => PrevisualizacionVisible && !Ocupado);
         ConfirmarEmisionCommand = new AsyncRelayCommand(
             ConfirmarEmisionAsync,
             () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Ocupado);
-        DescargarPdfCommand = new RelayCommand(
-            DescargarPdf,
-            () => PrevisualizacionVisible && VentaPrevisualizada is not null && !Ocupado);
+        DescargarPdfCommand = new AsyncRelayCommand(
+            DescargarPdfAsync,
+            () => EsEmitido(ComprobanteSeleccionado) && !Ocupado);
+        AbrirCarpetaCommand = new RelayCommand(AbrirCarpeta);
         LimpiarFiltrosVentasCommand = new RelayCommand(LimpiarFiltrosVentas);
         SeleccionarVentaCommand = new RelayCommand<VentaPendienteItem>(
             SeleccionarVenta,
-            venta => venta is not null && PuedeSeleccionarVenta);
+            venta => venta is not null);
 
-        ActualizarComprobanteCommand = new AsyncRelayCommand(
-            IniciarActualizacionAsync,
-            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Ocupado && !EditandoComprobante);
-        ConfirmarActualizacionCommand = new AsyncRelayCommand(
-            ConfirmarActualizacionAsync,
-            () => PuedeAdministrar && EditandoComprobante && ComprobanteEnEdicion is not null && !Ocupado);
         AnularComprobanteCommand = new AsyncRelayCommand(
             SolicitarAnulacionAsync,
-            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Ocupado && !EditandoComprobante);
+            () => PuedeAdministrar && EsEmitido(ComprobanteSeleccionado) && !Ocupado);
         ConfirmarAnulacionCommand = new AsyncRelayCommand(
             ConfirmarAnulacionAsync,
             () => PuedeAdministrar && AnulacionVisible && ComprobanteSeleccionado is not null && !Ocupado);
@@ -101,8 +91,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
             () => AnulacionVisible && !Ocupado);
     }
 
-    public ObservableCollection<string> TiposComprobante { get; }
-    public ObservableCollection<string> TiposComprobanteRegistro { get; }
     public ObservableCollection<ComprobanteTributario> Comprobantes { get; }
     public ObservableCollection<VentaPendienteItem> VentasPendientes { get; }
 
@@ -113,15 +101,18 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public RelayCommand CrearComprobanteCommand { get; }
     public RelayCommand CancelarEmisionCommand { get; }
     public AsyncRelayCommand ConfirmarEmisionCommand { get; }
-    public RelayCommand DescargarPdfCommand { get; }
+
+    /// <summary>DOC-BTN-DESCARGAR-PDF: guarda la nota elegida, las veces que se quiera, si no está anulada.</summary>
+    public AsyncRelayCommand DescargarPdfCommand { get; }
+
+    /// <summary>DOC-BTN-ABRIR-CARPETA: abre la carpeta de los PDF para compartirlos a mano.</summary>
+    public RelayCommand AbrirCarpetaCommand { get; }
     public RelayCommand LimpiarFiltrosVentasCommand { get; }
 
     /// <summary>
     /// DOC-BTN-SELECCIONAR-VENTA de cada tarjeta DOC-CRD-VENTA: lleva la venta a la ficha (ESP-0009, HAL-059).
     /// </summary>
     public RelayCommand<VentaPendienteItem> SeleccionarVentaCommand { get; }
-    public AsyncRelayCommand ActualizarComprobanteCommand { get; }
-    public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
     public AsyncRelayCommand AnularComprobanteCommand { get; }
     public AsyncRelayCommand ConfirmarAnulacionCommand { get; }
     public RelayCommand CancelarAnulacionCommand { get; }
@@ -129,29 +120,16 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public bool PuedeAdministrar { get; }
     public string? MotivoAccionesAdministrador =>
         PuedeAdministrar ? null : MensajesComprobantes.SoloAdministrador;
-    public bool PuedeSeleccionarVenta => !EditandoComprobante;
-    public string VentaIdEnEdicion
-    {
-        get
-        {
-            if (ComprobanteEnEdicion is null)
-            {
-                return string.Empty;
-            }
 
-            return string.IsNullOrWhiteSpace(ComprobanteEnEdicion.CodigoVenta)
-                ? $"Venta #{ComprobanteEnEdicion.IdVenta}"
-                : ComprobanteEnEdicion.CodigoVenta;
-        }
-    }
+    /// <summary>Por qué no se puede descargar la nota, o nulo si se puede (DEC-139).</summary>
+    public string? MotivoDescarga => ComprobanteSeleccionado switch
+    {
+        null => MensajesComprobantes.SeleccioneNota,
+        var nota when !EsEmitido(nota) => MensajesComprobantes.AnuladaNoSeDescarga,
+        _ => null
+    };
 
     // Filtros de consulta.
-    public string TipoComprobanteSeleccionado
-    {
-        get => _tipoComprobanteSeleccionado;
-        set => Establecer(ref _tipoComprobanteSeleccionado, value);
-    }
-
     public string NumeroComprobante
     {
         get => _numeroComprobante;
@@ -232,26 +210,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public IReadOnlyList<DetalleVentaDto> DetalleVentaSeleccionada =>
         VentaSeleccionada?.Venta.Detalle ?? Array.Empty<DetalleVentaDto>();
 
-    // Campos compartidos por emisión y edición.
-    public string TipoComprobanteRegistro
-    {
-        get => _tipoComprobanteRegistro;
-        set => Establecer(ref _tipoComprobanteRegistro, value);
-    }
-
-    public string NumeroComprobanteRegistro
-    {
-        get => _numeroComprobanteRegistro;
-        set => Establecer(ref _numeroComprobanteRegistro, value);
-    }
-
-    public string FechaEmisionRegistroTexto
-    {
-        get => _fechaEmisionRegistroTexto;
-        set => Establecer(ref _fechaEmisionRegistroTexto, value);
-    }
-
-    // Previsualización y PDF.
+    // Vista previa.
     public VentaPendienteItem? VentaPrevisualizada
     {
         get => _ventaPrevisualizada;
@@ -264,7 +223,6 @@ public sealed class ComprobantesViewModel : ViewModelBase
                 Notificar(nameof(FechaVentaPrevisualizada));
                 Notificar(nameof(DetalleVentaPrevisualizada));
                 ConfirmarEmisionCommand.NotificarPuedeEjecutar();
-                DescargarPdfCommand.NotificarPuedeEjecutar();
             }
         }
     }
@@ -273,13 +231,8 @@ public sealed class ComprobantesViewModel : ViewModelBase
     public decimal? MontoTotalPrevisualizado => VentaPrevisualizada?.MontoTotal;
     public DateTime? FechaVentaPrevisualizada => VentaPrevisualizada?.FechaHora;
     public IReadOnlyList<DetalleComprobantePdf> DetalleVentaPrevisualizada =>
-        VentaPrevisualizada?.Venta.Detalle.Select(linea => new DetalleComprobantePdf
-        {
-            NombreProducto = linea.NombreProducto,
-            NumeroLote = linea.NumeroLote,
-            Cantidad = linea.Cantidad,
-            PrecioUnitario = linea.PrecioUnitario
-        }).ToArray() ?? Array.Empty<DetalleComprobantePdf>();
+        VentaPrevisualizada?.Venta.Detalle.Select(DetalleComprobantePdf.Desde).ToArray()
+        ?? Array.Empty<DetalleComprobantePdf>();
 
     public bool PrevisualizacionVisible
     {
@@ -290,12 +243,11 @@ public sealed class ComprobantesViewModel : ViewModelBase
             {
                 CancelarEmisionCommand.NotificarPuedeEjecutar();
                 ConfirmarEmisionCommand.NotificarPuedeEjecutar();
-                DescargarPdfCommand.NotificarPuedeEjecutar();
             }
         }
     }
 
-    // Edición de comprobante existente.
+    /// <summary>La nota elegida en DOC-TBL-COMPROBANTES.</summary>
     public ComprobanteTributario? ComprobanteSeleccionado
     {
         get => _comprobanteSeleccionado;
@@ -303,46 +255,12 @@ public sealed class ComprobantesViewModel : ViewModelBase
         {
             if (Establecer(ref _comprobanteSeleccionado, value))
             {
-                ActualizarComprobanteCommand.NotificarPuedeEjecutar();
+                Notificar(nameof(MotivoDescarga));
+                DescargarPdfCommand.NotificarPuedeEjecutar();
                 AnularComprobanteCommand.NotificarPuedeEjecutar();
             }
         }
     }
-
-    public ComprobanteTributario? ComprobanteEnEdicion
-    {
-        get => _comprobanteEnEdicion;
-        private set
-        {
-            if (Establecer(ref _comprobanteEnEdicion, value))
-            {
-                Notificar(nameof(VentaIdEnEdicion));
-            }
-        }
-    }
-
-    public bool EditandoComprobante
-    {
-        get => _editandoComprobante;
-        private set
-        {
-            if (Establecer(ref _editandoComprobante, value))
-            {
-                Notificar(nameof(PuedeSeleccionarVenta));
-                SeleccionarVentaCommand.NotificarPuedeEjecutar();
-                Notificar(nameof(TituloBloqueRegistro));
-                ActualizarComprobanteCommand.NotificarPuedeEjecutar();
-                ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-                CrearComprobanteCommand.NotificarPuedeEjecutar();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Título del bloque de registro: durante la actualización indica que se está actualizando el comprobante
-    /// seleccionado, no registrando uno nuevo (HAL-047).
-    /// </summary>
-    public string TituloBloqueRegistro => EditandoComprobante ? "Actualizar comprobante" : "Registrar comprobante";
 
     public bool AnulacionVisible
     {
@@ -409,15 +327,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
         CancelarEmisionCommand.NotificarPuedeEjecutar();
         ConfirmarEmisionCommand.NotificarPuedeEjecutar();
         DescargarPdfCommand.NotificarPuedeEjecutar();
-        ActualizarComprobanteCommand.NotificarPuedeEjecutar();
-        ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         AnularComprobanteCommand.NotificarPuedeEjecutar();
         ConfirmarAnulacionCommand.NotificarPuedeEjecutar();
         CancelarAnulacionCommand.NotificarPuedeEjecutar();
     }
 
     private Task ConsultarAsync() =>
-        EjecutarAsync("Consulta", MensajesComprobantes.ErrorConsulta, escribe: false, RefrescarComprobantesAsync);
+        EjecutarAsync("Consulta", MensajesComprobantes.ErrorConsulta, escribe: false, () => RefrescarComprobantesAsync());
 
     private Task CargarVentasPendientesAsync() =>
         EjecutarAsync(
@@ -476,26 +392,26 @@ public sealed class ComprobantesViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Consulta con los filtros y llena DOC-TBL-COMPROBANTES. Muestra su propio error, para que una recarga fallida no
+    /// Consulta con los filtros, llena DOC-TBL-COMPROBANTES y elige la nota indicada, si está. Muestra su propio error, para que una recarga fallida no
     /// se confunda con la escritura que ya terminó.
     /// </summary>
-    private async Task RefrescarComprobantesAsync()
+    private async Task RefrescarComprobantesAsync(int? idElegida = null)
     {
         // Los filtros se leen antes de salir del hilo de la interfaz.
-        var tipo = TipoComprobanteSeleccionado;
         var numero = NumeroComprobante;
         var fecha = FechaEmisionTexto;
 
         try
         {
-            var resultados = await Task.Run(() => _servicio.ConsultarConFechaTexto(tipo, numero, fecha));
+            var resultados = await Task.Run(() => _servicio.ConsultarConFechaTexto(numero, fecha));
 
-            ComprobanteSeleccionado = null;
             Comprobantes.Clear();
             foreach (var comprobante in resultados)
             {
                 Comprobantes.Add(comprobante);
             }
+
+            ComprobanteSeleccionado = Comprobantes.FirstOrDefault(nota => nota.IdComprobante == idElegida);
 
             Mensaje = resultados.Count == 0
                 ? MensajesComprobantes.SinResultados
@@ -504,6 +420,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
         catch (Exception ex)
         {
             Comprobantes.Clear();
+            ComprobanteSeleccionado = null;
             Mensaje = MensajesComprobantes.IndicacionInicial;
             MostrarError("Consulta", MensajesComprobantes.ErrorConsulta, ex);
         }
@@ -569,11 +486,11 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     /// <summary>
     /// ESP-0009: la venta de la tarjeta pasa a DOC-CMB-CODIGO-VENTA y su total a DOC-LBL-MONTO-TOTAL. Solo se aceptan
-    /// ventas de la lista filtrada y no durante la actualización de un comprobante, que conserva su venta.
+    /// ventas de la lista filtrada.
     /// </summary>
     private void SeleccionarVenta(VentaPendienteItem? venta)
     {
-        if (venta is null || !PuedeSeleccionarVenta || !VentasPendientes.Contains(venta))
+        if (venta is null || !VentasPendientes.Contains(venta))
         {
             return;
         }
@@ -591,30 +508,19 @@ public sealed class ComprobantesViewModel : ViewModelBase
 
     private void CrearComprobante()
     {
-        if (Ocupado || EditandoComprobante)
+        if (Ocupado)
         {
             return;
         }
 
         if (VentaSeleccionada is null)
         {
-            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, "Seleccione una venta pendiente.");
+            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, MensajesComprobantes.SeleccioneVenta);
             return;
         }
 
-        try
-        {
-            _servicio.ValidarDatosParaPrevisualizacion(
-                TipoComprobanteRegistro,
-                NumeroComprobanteRegistro,
-                FechaEmisionRegistroTexto);
-            VentaPrevisualizada = VentaSeleccionada;
-            PrevisualizacionVisible = true;
-        }
-        catch (ReglaDeNegocioException ex)
-        {
-            _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, ex.Message);
-        }
+        VentaPrevisualizada = VentaSeleccionada;
+        PrevisualizacionVisible = true;
     }
 
     private void CancelarEmision()
@@ -628,40 +534,32 @@ public sealed class ComprobantesViewModel : ViewModelBase
         VentaPrevisualizada = null;
     }
 
-    private void DescargarPdf()
-    {
-        if (!PrevisualizacionVisible || VentaPrevisualizada is null || Ocupado)
+    private Task DescargarPdfAsync() =>
+        EjecutarAsync("Descarga del PDF", MensajesComprobantes.ErrorPdf, escribe: false, async () =>
         {
-            return;
-        }
-
-        try
-        {
-            var fechaEmision = _servicio.ValidarDatosParaPrevisualizacion(
-                TipoComprobanteRegistro,
-                NumeroComprobanteRegistro,
-                FechaEmisionRegistroTexto);
-
-            var venta = VentaPrevisualizada.Venta;
-            var datos = new DatosComprobantePdf
+            if (ComprobanteSeleccionado is not { } nota)
             {
-                TipoComprobante = TipoComprobanteRegistro.Trim(),
-                NumeroComprobante = NumeroComprobanteRegistro.Trim(),
-                FechaEmision = fechaEmision,
-                CodigoVenta = VentaPrevisualizada.CodigoVenta,
-                FechaVenta = VentaPrevisualizada.FechaHora,
-                MontoTotal = venta.MontoTotal,
-                Detalle = DetalleVentaPrevisualizada
-            };
+                return;
+            }
 
-            var ruta = _pdfServicio.GenerarComprobanteBorrador(datos);
+            var ruta = await Task.Run(() => _pdfServicio.GenerarNotaVenta(_servicio.ObtenerDatosPdf(nota.IdComprobante)));
             _mensajes.MostrarExito(
                 MensajesComprobantes.Titulo,
-                $"Borrador PDF generado correctamente: {Path.GetFileName(ruta)}. Se guardó en Documentos/FarmasilApp/PDF.");
+                string.Format(CultureInfo.CurrentCulture, MensajesComprobantes.DescargaCorrecta, Path.GetFileName(ruta)));
+        });
+
+    private void AbrirCarpeta()
+    {
+        try
+        {
+            if (!_apertura.Abrir(_pdfServicio.PrepararCarpeta()))
+            {
+                _mensajes.MostrarAdvertencia(MensajesComprobantes.Titulo, MensajesComprobantes.ErrorCarpeta);
+            }
         }
         catch (Exception ex)
         {
-            MostrarError("Generación de borrador PDF", MensajesComprobantes.ErrorPdf, ex);
+            MostrarError("Apertura de la carpeta", MensajesComprobantes.ErrorCarpeta, ex);
         }
     }
 
@@ -673,11 +571,7 @@ public sealed class ComprobantesViewModel : ViewModelBase
                 return;
             }
 
-            var tipo = TipoComprobanteRegistro;
-            var numero = NumeroComprobanteRegistro;
-            var fecha = FechaEmisionRegistroTexto;
-
-            await Task.Run(() => _servicio.Registrar(tipo, numero, fecha, venta.IdVenta));
+            var idNota = await Task.Run(() => _servicio.Registrar(venta.IdVenta));
 
             // ESP-0009: se informa el resultado, se cierra el modal y se actualiza la tabla.
             _mensajes.MostrarExito(MensajesComprobantes.Titulo, MensajesComprobantes.RegistroCorrecto);
@@ -686,57 +580,13 @@ public sealed class ComprobantesViewModel : ViewModelBase
             VentaPrevisualizada = null;
             _todasLasVentas.Remove(venta);
             VentaSeleccionada = null;
-            NumeroComprobanteRegistro = string.Empty;
             AplicarFiltrosVentas();
 
-            await RefrescarComprobantesAsync();
+            // DEC-139: la nota nueva queda elegida, para descargarla con un clic. Los filtros podrían ocultarla.
+            NumeroComprobante = string.Empty;
+            FechaEmisionTexto = string.Empty;
+            await RefrescarComprobantesAsync(idNota);
         });
-
-    private Task IniciarActualizacionAsync() =>
-        EjecutarAsync("Inicio de actualización", MensajesComprobantes.ErrorActualizacion, escribe: false, async () =>
-        {
-            if (!PuedeAdministrar || ComprobanteSeleccionado is not { } seleccionado)
-            {
-                return;
-            }
-
-            var comprobante = await Task.Run(() => _servicio.ObtenerPorIdParaActualizar(seleccionado.IdComprobante));
-            ComprobanteEnEdicion = comprobante;
-            TipoComprobanteRegistro = comprobante.TipoComprobante;
-            NumeroComprobanteRegistro = comprobante.NumeroComprobante;
-            FechaEmisionRegistroTexto = FormatoVisible.Fecha(comprobante.FechaEmision);
-            EditandoComprobante = true;
-            Mensaje = "Modifique el tipo, número o fecha. La venta asociada no se puede cambiar.";
-        });
-
-    private Task ConfirmarActualizacionAsync() =>
-        EjecutarAsync("Actualización", MensajesComprobantes.ErrorActualizacion, escribe: true, async () =>
-        {
-            if (!PuedeAdministrar || !EditandoComprobante || ComprobanteEnEdicion is not { } enEdicion)
-            {
-                return;
-            }
-
-            var tipo = TipoComprobanteRegistro;
-            var numero = NumeroComprobanteRegistro;
-            var fecha = FechaEmisionRegistroTexto;
-
-            await Task.Run(() => _servicio.Actualizar(enEdicion.IdComprobante, tipo, numero, fecha));
-
-            // ESP-0011: primero se actualiza la tabla y después se informa el resultado.
-            FinalizarEdicion();
-            await RefrescarComprobantesAsync();
-            _mensajes.MostrarExito(MensajesComprobantes.Titulo, MensajesComprobantes.ActualizacionCorrecta);
-        });
-
-    private void FinalizarEdicion()
-    {
-        EditandoComprobante = false;
-        ComprobanteEnEdicion = null;
-        NumeroComprobanteRegistro = string.Empty;
-        TipoComprobanteRegistro = "Boleta";
-        FechaEmisionRegistroTexto = FormatoVisible.Fecha(DateTime.Today);
-    }
 
     private Task SolicitarAnulacionAsync() =>
         EjecutarAsync("Validación de anulación", MensajesComprobantes.ErrorAnulacion, escribe: false, async () =>
@@ -746,9 +596,9 @@ public sealed class ComprobantesViewModel : ViewModelBase
                 return;
             }
 
-            _ = await Task.Run(() => _servicio.ObtenerPorIdParaActualizar(seleccionado.IdComprobante));
+            await Task.Run(() => _servicio.VerificarAnulacion(seleccionado.IdComprobante));
 
-            // La tabla sigue activa durante la lectura: el modal debe confirmar el comprobante que se validó.
+            // La tabla sigue activa durante la lectura: el modal debe confirmar la nota que se validó.
             ComprobanteSeleccionado = seleccionado;
             AnulacionVisible = true;
         });

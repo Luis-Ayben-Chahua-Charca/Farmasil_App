@@ -1,6 +1,7 @@
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.Pruebas.VistaModelo;
 using FarmasilApp.VistaModelo.DOC;
 namespace FarmasilApp.Pruebas.DOC;
@@ -10,8 +11,6 @@ namespace FarmasilApp.Pruebas.DOC;
 /// </summary>
 public class ComprobanteRegistroPruebas
 {
-    private const string FechaDeEmision = "24/11/2026";
-
     private readonly MensajeServicioFalso _mensajes = new();
 
     [Fact]
@@ -86,19 +85,18 @@ public class ComprobanteRegistroPruebas
     {
         var repositorio = new ComprobanteRepositorioFalso();
         var vistaModelo = await CrearVistaModelo(repositorio);
-        PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000099");
+        PrepararEmision(vistaModelo, idVenta: 2);
 
         await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
         Assert.Equal(2, repositorio.UltimaVentaRegistrada);
-        Assert.Equal("B001-000099", repositorio.UltimoNumeroComprobanteRegistrado);
-        Assert.Contains(vistaModelo.Comprobantes, c => c.NumeroComprobante == "B001-000099");
+        Assert.Contains(vistaModelo.Comprobantes, c => c.NumeroComprobante == "NV-000001");
         Assert.DoesNotContain(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
         Assert.False(vistaModelo.PrevisualizacionVisible);
         Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.RegistroCorrecto), Assert.Single(_mensajes.Exitos));
         Assert.Empty(_mensajes.Advertencias);
         Assert.Empty(_mensajes.Errores);
-        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
+        Assert.Equal("Se encontraron 1 nota(s) de venta.", vistaModelo.Mensaje);
     }
 
     [Fact]
@@ -108,7 +106,7 @@ public class ComprobanteRegistroPruebas
     {
         var repositorio = new ComprobanteRepositorioFalso();
         var vistaModelo = await CrearVistaModelo(repositorio);
-        PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000099");
+        PrepararEmision(vistaModelo, idVenta: 2);
 
         vistaModelo.CancelarEmisionCommand.Execute(null);
 
@@ -119,40 +117,47 @@ public class ComprobanteRegistroPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    public async Task UnNumeroRepetidoMuestraElMensajeYConservaLaVentaPendiente()
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-004")]
+    public async Task LaNotaNuevaQuedaElegidaAunqueLosFiltrosLaOcultaran()
     {
-        var repositorio = new ComprobanteRepositorioFalso
-        {
-            Resultados = new[]
-            {
-                new ComprobanteTributario
-                {
-                    NumeroComprobante = "B001-000001",
-                    TipoComprobante = "Boleta",
-                    IdVenta = 1,
-                    EstadoDocumento = "Emitido"
-                }
-            }
-        };
+        var repositorio = new ComprobanteRepositorioFalso();
+        repositorio.Registrar(new DateTime(2026, 11, 20), 1);
         var vistaModelo = await CrearVistaModelo(repositorio);
-        PrepararEmision(vistaModelo, idVenta: 2, numero: "B001-000001");
+        vistaModelo.NumeroComprobante = "NV-000001";
+        vistaModelo.FechaEmisionTexto = "20/11/2026";
+        PrepararEmision(vistaModelo, idVenta: 2);
 
         await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
 
-        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDuplicado), Assert.Single(_mensajes.Advertencias));
+        Assert.Equal("NV-000002", vistaModelo.ComprobanteSeleccionado?.NumeroComprobante);
+        Assert.Equal(2, vistaModelo.Comprobantes.Count);
+        Assert.Equal((string.Empty, string.Empty), (vistaModelo.NumeroComprobante, vistaModelo.FechaEmisionTexto));
+        Assert.True(vistaModelo.DescargarPdfCommand.CanExecute(null));
+    }
+
+    /// <summary>Desde otro puesto se generó la nota de la misma venta con la vista previa abierta.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-012")]
+    public async Task SiLaVentaYaTieneNotaSeAvisaYNoSeGeneraOtra()
+    {
+        var repositorio = new ComprobanteRepositorioFalso();
+        var vistaModelo = await CrearVistaModelo(repositorio);
+        PrepararEmision(vistaModelo, idVenta: 2);
+        repositorio.IdsVentasConComprobanteEmitido = new[] { 2 };
+
+        await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
+
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.VentaYaEmitida), Assert.Single(_mensajes.Advertencias));
         Assert.Empty(_mensajes.Exitos);
         Assert.True(vistaModelo.PrevisualizacionVisible);
         Assert.Null(repositorio.UltimaVentaRegistrada);
-        Assert.Contains(vistaModelo.VentasPendientes, v => v.IdVenta == 2);
     }
 
-    private static void PrepararEmision(ComprobantesViewModel vistaModelo, int idVenta, string numero)
+    private static void PrepararEmision(ComprobantesViewModel vistaModelo, int idVenta)
     {
         vistaModelo.VentaSeleccionada = vistaModelo.VentasPendientes.Single(v => v.IdVenta == idVenta);
-        vistaModelo.TipoComprobanteRegistro = "Boleta";
-        vistaModelo.NumeroComprobanteRegistro = numero;
-        vistaModelo.FechaEmisionRegistroTexto = FechaDeEmision;
         vistaModelo.CrearComprobanteCommand.Execute(null);
     }
 
@@ -162,13 +167,14 @@ public class ComprobanteRegistroPruebas
             CrearServicio(repositorio, CrearVentas()),
             new PdfServicioFalso(),
             _mensajes,
+            new AperturaArchivosFalsa(),
             new SesionSimulada());
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;
     }
 
     private static ComprobanteServicio CrearServicio(ComprobanteRepositorioFalso repositorio, VentasFalsas ventas)
-        => new(repositorio, ventas, new SesionSimulada());
+        => new(repositorio, ventas, new SesionSimulada(), TimeProvider.System);
 
     private static VentasFalsas CrearVentas()
     {

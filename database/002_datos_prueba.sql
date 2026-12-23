@@ -349,26 +349,21 @@ VALUES
 );
 
 ------------------------------------------------------------
--- 10. COMPROBANTES
+-- 10. NOTAS DE VENTA (DEC-139): la base pone el número.
 --
--- Primera venta CON comprobante.
--- Segunda venta queda SIN comprobante intencionalmente.
+-- Primera venta CON nota vigente.
+-- Segunda venta queda SIN nota vigente intencionalmente.
 ------------------------------------------------------------
 
 INSERT INTO dbo.TBL_COMPROBANTES_TRIBUTARIOS
-    (numero_comprobante, tipo_comprobante,
-     fecha_emision, id_venta, estado_documento)
+    (fecha_emision, id_venta, estado_documento)
 VALUES
 (
-    N'B001-000001',
-    N'Boleta',
     DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
     (SELECT MIN(id_venta) FROM dbo.TBL_REGISTRO_VENTAS),
     N'Emitido'
 ),
 (
-    N'F001-000001',
-    N'Factura',
     DATEADD(DAY, -5, CAST(GETDATE() AS DATE)),
     (SELECT MAX(id_venta) FROM dbo.TBL_REGISTRO_VENTAS),
     N'Anulado'

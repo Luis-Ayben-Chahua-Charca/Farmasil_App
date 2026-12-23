@@ -2,6 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
+    xmlns:doc="clr-namespace:FarmasilApp.Modelo.DOC;assembly=FarmasilApp.Modelo"
     MinWidth="760"
     comun:ComandoAlCargar.Command="{Binding InicializarCommand}"
     Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
@@ -11,14 +12,13 @@
             HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="20">
 
-                <TextBlock Text="Comprobantes tributarios"
+                <TextBlock Text="Notas de venta"
                     Style="{StaticResource EstiloTituloPantalla}"
                     Margin="0,0,0,16" />
 
-                <!-- CONSULTA DE COMPROBANTES: ESP-0010. Franja superior de filtros (DEC-095). -->
+                <!-- CONSULTA DE NOTAS DE VENTA: ESP-0010. Franja superior de filtros (DEC-095). -->
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.1*" />
                         <ColumnDefinition Width="1.5*" />
                         <ColumnDefinition Width="1.1*" />
                         <ColumnDefinition Width="Auto" />
@@ -29,15 +29,7 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,10,0">
-                        <TextBlock Text="Tipo de comprobante"
-                            Margin="0,0,0,5" />
-                        <ComboBox ItemsSource="{Binding TiposComprobante}"
-                            SelectedItem="{Binding TipoComprobanteSeleccionado, UpdateSourceTrigger=PropertyChanged}"
-                            AutomationProperties.AutomationId="DOC-CMB-FILTRO-TIPO" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Grid.Row="0" Margin="0,0,10,0">
-                        <TextBlock Text="Número de comprobante"
+                        <TextBlock Text="Número de nota"
                             Margin="0,0,0,5" />
                         <TextBox
                             Text="{Binding NumeroComprobante, UpdateSourceTrigger=PropertyChanged}"
@@ -46,7 +38,7 @@
                             AutomationProperties.AutomationId="DOC-SRH-NUMERO-COMPROBANTE" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Grid.Row="0" Margin="0,0,10,0">
+                    <StackPanel Grid.Column="1" Grid.Row="0" Margin="0,0,10,0">
                         <TextBlock Text="Fecha de emisión"
                             Margin="0,0,0,5" />
                         <TextBox
@@ -55,7 +47,7 @@
                             AutomationProperties.AutomationId="DOC-FEC-FILTRO-EMISION" />
                     </StackPanel>
 
-                    <Button Grid.Column="3"
+                    <Button Grid.Column="2"
                         Grid.Row="0"
                         Content="Consultar"
                         Command="{Binding ConsultarCommand}"
@@ -64,20 +56,19 @@
 
                     <TextBlock Grid.Row="1"
                         Grid.Column="0"
-                        Grid.ColumnSpan="4"
+                        Grid.ColumnSpan="3"
                         Text="Todos los filtros son opcionales. El número se busca por coincidencia parcial."
                         Style="{StaticResource EstiloTextoTenue}"
                         Margin="0,8,0,0" />
                 </Grid>
 
-                <!-- Tres columnas de proporción fija, como el mockup (DEC-095): ventas pendientes, ficha del
-                     comprobante e historial con los botones. Al tamaño mínimo se llega al resto con el
+                <!-- Dos columnas de proporción fija: ventas pendientes, y nota nueva sobre el historial con sus
+                     botones. La ficha del mockup se retiró: ya no captura ningún dato (DEC-139). Al tamaño mínimo se llega al resto con el
                      desplazamiento del contenido, sin otra disposición. -->
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.85*" />
-                        <ColumnDefinition Width="0.85*" />
-                        <ColumnDefinition Width="2.2*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="2*" />
                     </Grid.ColumnDefinitions>
 
                 <!-- VENTAS PENDIENTES. El identificador DOC-PNL-VENTAS lo lleva la lista de tarjetas, como en el mockup. -->
@@ -89,17 +80,6 @@
                             Style="{StaticResource EstiloTituloFicha}" />
 
                         <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="{x:Type StackPanel}">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-
                             <TextBlock Text="Seleccione una venta pendiente"
                                 TextWrapping="Wrap"
                                 FontWeight="SemiBold"
@@ -178,208 +158,115 @@
                                 </ItemsControl>
                             </comun:PanelIdentificado>
 
-                            <Grid>
-                                <ComboBox ItemsSource="{Binding VentasPendientes}"
-                                    SelectedItem="{Binding VentaSeleccionada, UpdateSourceTrigger=PropertyChanged}"
-                                    DisplayMemberPath="CodigoVenta"
-                                    IsTextSearchEnabled="True"
-                                    VirtualizingPanel.IsVirtualizing="True"
-                                    ToolTip="Seleccione el código de la venta pendiente"
-                                    AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA">
-                                    <ComboBox.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <VirtualizingStackPanel />
-                                        </ItemsPanelTemplate>
-                                    </ComboBox.ItemsPanel>
-                                </ComboBox>
-
-                                <TextBlock Text="{Binding AvisoVentasPendientes}"
-                                    VerticalAlignment="Center"
-                                    Margin="10,0,35,0"
-                                    Foreground="{DynamicResource PincelSecundario}"
-                                    TextTrimming="CharacterEllipsis"
-                                    IsHitTestVisible="False">
-                                    <TextBlock.Style>
-                                        <Style TargetType="{x:Type TextBlock}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding VentasPendientes.Count}"
-                                                    Value="0">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Grid>
-
-                            <!-- Detalle de la venta elegida. No es una tarjeta: no lleva identificador (HAL-059). -->
-                            <Border Style="{StaticResource EstiloDestacado}"
-                                Margin="0,12,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="Detalle de la venta seleccionada"
-                                        FontWeight="SemiBold"
-                                        FontSize="15"
-                                        TextWrapping="Wrap"
-                                        Foreground="{DynamicResource PincelTextoPrincipal}"
-                                        Margin="0,0,0,8" />
-
-                                    <StackPanel Margin="0,0,0,6">
-                                        <TextBlock Text="Código de venta"
-                                            Foreground="{DynamicResource PincelSecundario}" />
-                                        <TextBlock Text="{Binding CodigoVentaSeleccionada}"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource PincelTextoPrincipal}" />
-                                    </StackPanel>
-
-                                    <StackPanel Margin="0,0,0,6">
-                                        <TextBlock Text="Fecha de venta"
-                                            Foreground="{DynamicResource PincelSecundario}" />
-                                        <TextBlock
-                                            Text="{Binding FechaVentaSeleccionada, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource PincelTextoPrincipal}" />
-                                    </StackPanel>
-
-                                    <StackPanel>
-                                        <TextBlock Text="Importe total"
-                                            Foreground="{DynamicResource PincelSecundario}" />
-                                        <TextBlock
-                                            Text="{Binding MontoTotalSeleccionado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                            FontSize="17"
-                                            FontWeight="Bold"
-                                            Foreground="{DynamicResource PincelTextoPrincipal}"
-                                            AutomationProperties.AutomationId="DOC-LBL-MONTO-TOTAL" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
                             <TextBlock
-                                Text="Las ventas con comprobante emitido no aparecen en esta lista."
+                                Text="Las ventas con una nota de venta vigente no aparecen en esta lista."
                                 Foreground="{DynamicResource PincelSecundario}"
                                 FontSize="12"
                                 TextWrapping="Wrap"
                                 Margin="0,10,0,0" />
                         </StackPanel>
-
-                        <Border Margin="0,8,0,0">
-                            <Border.Style>
-                                <Style TargetType="{x:Type Border}" BasedOn="{StaticResource EstiloDestacado}">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <TextBlock Foreground="{DynamicResource PincelTextoPrincipal}"
-                                FontWeight="SemiBold"
-                                TextWrapping="Wrap">
-                                <Run Text="Venta asociada (solo lectura): " />
-                                  <Run Text="{Binding VentaIdEnEdicion, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
                     </StackPanel>
                 </Border>
 
-                <!-- FICHA DEL COMPROBANTE -->
-                <Border Grid.Column="1"
-                    Style="{StaticResource EstiloFicha}"
-                    Margin="0,0,12,0">
+                <StackPanel Grid.Column="1">
+                <!-- NOTA NUEVA: la venta elegida y el botón, a la vista junto al historial (DEC-139). -->
+                <Border Style="{StaticResource EstiloFicha}"
+                    Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="{Binding TituloBloqueRegistro}"
-                            TextWrapping="Wrap"
+                        <TextBlock Text="Nota nueva"
                             Style="{StaticResource EstiloTituloFicha}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Datos del comprobante"
-                            TextWrapping="Wrap"
-                            FontWeight="SemiBold"
-                            FontSize="15"
-                            Foreground="{DynamicResource PincelTextoPrincipal}"
-                            Margin="0,0,0,8" />
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Venta seleccionada"
+                                    Margin="0,0,0,5" />
+                                <Grid>
+                                    <ComboBox ItemsSource="{Binding VentasPendientes}"
+                                        SelectedItem="{Binding VentaSeleccionada, UpdateSourceTrigger=PropertyChanged}"
+                                        DisplayMemberPath="CodigoVenta"
+                                        IsTextSearchEnabled="True"
+                                        VirtualizingPanel.IsVirtualizing="True"
+                                        ToolTip="Seleccione el código de la venta pendiente"
+                                        AutomationProperties.AutomationId="DOC-CMB-CODIGO-VENTA">
+                                        <ComboBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel />
+                                            </ItemsPanelTemplate>
+                                        </ComboBox.ItemsPanel>
+                                    </ComboBox>
 
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Tipo"
-                                Foreground="{DynamicResource PincelSecundario}"
-                                Margin="0,0,0,4" />
-                            <ComboBox ItemsSource="{Binding TiposComprobanteRegistro}"
-                                SelectedItem="{Binding TipoComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
-                                AutomationProperties.AutomationId="DOC-CMB-TIPO-COMPROBANTE" />
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Número de comprobante"
-                                TextWrapping="Wrap"
-                                Foreground="{DynamicResource PincelSecundario}"
-                                Margin="0,0,0,4" />
-                            <TextBox
-                                Text="{Binding NumeroComprobanteRegistro, UpdateSourceTrigger=PropertyChanged}"
-                                MaxLength="20"
-                                AutomationProperties.AutomationId="DOC-TXT-NUMERO-COMPROBANTE" />
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Fecha de emisión"
-                                Foreground="{DynamicResource PincelSecundario}"
-                                Margin="0,0,0,4" />
-                            <TextBox
-                                Text="{Binding FechaEmisionRegistroTexto, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTip="Ingrese la fecha en formato dd/MM/aaaa"
-                                AutomationProperties.AutomationId="DOC-FEC-FECHA-EMISION" />
-                        </StackPanel>
-
-                        <StackPanel>
-                            <Button Content="Previsualizar"
-                                Command="{Binding CrearComprobanteCommand}"
-                                HorizontalAlignment="Left"
-                                Margin="0,6,0,4"
-                                AutomationProperties.AutomationId="DOC-BTN-CREAR-COMPROBANTE">
-                                <Button.Style>
-                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource EstiloBotonPrincipal}">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
+                                    <TextBlock Text="{Binding AvisoVentasPendientes}"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,35,0"
+                                        Foreground="{DynamicResource PincelSecundario}"
+                                        TextTrimming="CharacterEllipsis"
+                                        IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
                                                 <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                            <Button
-                                Command="{Binding ConfirmarActualizacionCommand}"
-                                HorizontalAlignment="Left"
-                                Margin="0,6,0,4"
-                                AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-ACTUALIZACION">
-                                <Button.Style>
-                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource EstiloBotonConfirmarActualizacion}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EditandoComprobante}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </StackPanel>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding VentasPendientes.Count}"
+                                                        Value="0">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" MinWidth="112" Margin="0,0,16,0">
+                                <TextBlock Text="Fecha de venta"
+                                    Foreground="{DynamicResource PincelSecundario}" />
+                                <TextBlock
+                                    Text="{Binding FechaVentaSeleccionada, Converter={StaticResource FormatoVisible}, ConverterParameter=FechaHora}"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource PincelTextoPrincipal}"
+                                    Margin="0,9,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" MinWidth="84" Margin="0,0,16,0">
+                                <TextBlock Text="Importe total"
+                                    Foreground="{DynamicResource PincelSecundario}" />
+                                <TextBlock
+                                    Text="{Binding MontoTotalSeleccionado, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
+                                    FontSize="17"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource PincelTextoPrincipal}"
+                                    Margin="0,5,0,0"
+                                    AutomationProperties.AutomationId="DOC-LBL-MONTO-TOTAL" />
+                            </StackPanel>
+
+                            <Button Grid.Column="3"
+                                Content="Vista previa"
+                                Command="{Binding CrearComprobanteCommand}"
+                                Style="{StaticResource EstiloBotonPrincipal}"
+                                VerticalAlignment="Bottom"
+                                AutomationProperties.AutomationId="DOC-BTN-CREAR-COMPROBANTE" />
+                        </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- RESULTADOS -->
-                <Border Grid.Column="2"
-                    Style="{StaticResource EstiloFicha}"
+                <Border Style="{StaticResource EstiloFicha}"
                     Margin="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="260" />
+                            <RowDefinition Height="200" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0"
-                            Text="Comprobantes registrados"
+                            Text="Notas generadas"
                             Style="{StaticResource EstiloTituloFicha}" />
 
                         <DataGrid Grid.Row="1"
@@ -392,33 +279,36 @@
                             SelectionMode="Single"
                             AutomationProperties.AutomationId="DOC-TBL-COMPROBANTES">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="N° Comprobante"
+                                <DataGridTextColumn Header="N° de nota"
                                     Binding="{Binding NumeroComprobante}"
                                     ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="92" />
-                                <DataGridTextColumn Header="Tipo"
-                                    Binding="{Binding TipoComprobante}"
-                                    Width="64" />
                                 <DataGridTextColumn Header="Fecha de emisión"
                                     Binding="{Binding FechaEmision, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                    Width="88" />
+                                    Width="104" />
                                 <DataGridTextColumn Header="Total"
                                     HeaderStyle="{StaticResource EstiloCabeceraNumero}"
                                     ElementStyle="{StaticResource EstiloTextoNumero}"
                                     Binding="{Binding MontoTotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"
-                                    Width="72" />
+                                    Width="108" />
                                 <DataGridTextColumn Header="Estado"
                                     Binding="{Binding EstadoDocumento}"
-                                    Width="68" />
+                                    Width="88" />
                             </DataGrid.Columns>
                         </DataGrid>
 
                         <WrapPanel Grid.Row="2" Style="{StaticResource EstiloFilaBotones}">
-                            <Button Content="Actualizar"
-                                Command="{Binding ActualizarComprobanteCommand}"
-                                ToolTip="{Binding MotivoAccionesAdministrador}"
+                            <Button Content="Descargar PDF"
+                                Style="{StaticResource EstiloBotonPrincipal}"
+                                Command="{Binding DescargarPdfCommand}"
+                                ToolTip="{Binding MotivoDescarga}"
                                 ToolTipService.ShowOnDisabled="True"
                                 Margin="0,0,8,8"
-                                AutomationProperties.AutomationId="DOC-BTN-ACTUALIZAR-COMPROBANTE" />
+                                AutomationProperties.AutomationId="DOC-BTN-DESCARGAR-PDF" />
+                            <Button Content="Abrir carpeta"
+                                Command="{Binding AbrirCarpetaCommand}"
+                                ToolTip="Abre la carpeta donde se guardan los PDF"
+                                Margin="0,0,8,8"
+                                AutomationProperties.AutomationId="DOC-BTN-ABRIR-CARPETA" />
                             <Button Content="Anular"
                                 Margin="0,0,8,8"
                                 Style="{StaticResource EstiloBotonBaja}"
@@ -435,12 +325,13 @@
                             TextWrapping="Wrap" />
                     </Grid>
                 </Border>
+                </StackPanel>
                 </Grid>
 
             </StackPanel>
         </ScrollViewer>
 
-        <!-- MODAL DE PREVISUALIZACIÓN: ESP-0009 -->
+        <!-- MODAL DE VISTA PREVIA: ESP-0009 -->
         <Border Grid.Row="0"
             Background="{DynamicResource PincelVelo}"
             CornerRadius="{DynamicResource RadioFicha}"
@@ -464,8 +355,13 @@
                 AutomationProperties.AutomationId="DOC-MDL-PREVISUALIZAR-COMPROBANTE">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Previsualizar comprobante"
+                        <TextBlock Text="Vista previa de la nota de venta"
                             Style="{StaticResource EstiloTituloFicha}"
+                            Margin="0,0,0,6" />
+                        <TextBlock Text="{x:Static doc:MensajesComprobantes.SinValidez}"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource PincelRojoTexto}"
+                            TextWrapping="Wrap"
                             Margin="0,0,0,14" />
 
                         <Grid Margin="0,0,0,12">
@@ -542,55 +438,19 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <TextBlock Text="Datos del comprobante"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource PincelTextoPrincipal}"
-                            Margin="0,0,0,6" />
-
-                        <Grid Margin="0,0,0,18">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Tipo"
-                                    Foreground="{DynamicResource PincelSecundario}" />
-                                <TextBlock Text="{Binding TipoComprobanteRegistro}"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource PincelTextoPrincipal}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Número"
-                                    Foreground="{DynamicResource PincelSecundario}" />
-                                <TextBlock Text="{Binding NumeroComprobanteRegistro}"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource PincelTextoPrincipal}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Fecha de emisión"
-                                    Foreground="{DynamicResource PincelSecundario}" />
-                                <TextBlock Text="{Binding FechaEmisionRegistroTexto}"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource PincelTextoPrincipal}" />
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock Text="El número y la fecha de emisión se asignan al generar la nota."
+                            Style="{StaticResource EstiloTextoTenue}"
+                            TextWrapping="Wrap"
+                            Margin="0,0,0,18" />
 
                         <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Right">
-                            <Button Content="Descargar borrador PDF"
-                                Command="{Binding DescargarPdfCommand}"
-                                Margin="0,0,8,0"
-                                AutomationProperties.AutomationId="DOC-BTN-DESCARGAR-PDF" />
                             <Button Content="Cancelar"
                                 Command="{Binding CancelarEmisionCommand}"
                                 Margin="0,0,8,0"
                                 AutomationProperties.AutomationId="DOC-BTN-CANCELAR-EMISION" />
 
-                            <Button Content="Confirmar registro"
+                            <Button Content="Generar nota"
                                 Style="{StaticResource EstiloBotonPrincipal}"
                                 Command="{Binding ConfirmarEmisionCommand}"
                                 AutomationProperties.AutomationId="DOC-BTN-CONFIRMAR-EMISION" />
@@ -642,7 +502,7 @@
                                 FontWeight="Bold" />
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="¿Está seguro de anular este comprobante? El documento se conservará con estado Anulado."
+                    <TextBlock Text="{x:Static doc:MensajesComprobantes.ConfirmarAnulacion}"
                         FontSize="14"
                         LineHeight="21"
                         TextWrapping="Wrap"

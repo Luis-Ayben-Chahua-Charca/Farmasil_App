@@ -81,7 +81,7 @@ public class CambiosDeVentaPruebas
     {
         _repositorio.ComprobantesPorVenta[IdVenta] = ComprobantesDeVenta.Emitido;
         Assert.Equal(
-            "La venta tiene comprobante emitido. Anule el comprobante antes de modificarla",
+            "La venta tiene una nota de venta vigente. Anule la nota antes de modificar la venta",
             Rechazo(() => Servicio().IniciarActualizacion(IdVenta)));
 
         _repositorio.ComprobantesPorVenta[IdVenta] = ComprobantesDeVenta.SoloAnulados;
@@ -458,8 +458,8 @@ public class CambiosDeVentaPruebas
     [Trait("Especificacion", "ESP-0004")]
     public void ConCualquierComprobanteNoSeElimina(ComprobantesDeVenta comprobantes)
     {
-        const string motivo = "La venta tiene un comprobante tributario asociado y no puede eliminarse. "
-            + "Si requiere corrección, anule el comprobante y actualice la venta";
+        const string motivo = "La venta tiene una nota de venta asociada, vigente o anulada, y no puede eliminarse. "
+            + "Si requiere corrección, anule la nota y actualice la venta";
         var servicio = Servicio();
         var venta = Mostrada(servicio);
 

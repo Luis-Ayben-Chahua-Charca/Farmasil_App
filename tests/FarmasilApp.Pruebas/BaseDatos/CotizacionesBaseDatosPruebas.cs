@@ -57,8 +57,9 @@ public sealed class CotizacionesBaseDatosPruebas
         var surtido = DatosIntegracion.CrearSurtido();
         Repositorio.Crear(
             surtido.IdProducto, surtido.IdProveedor, 2.50m, DatosIntegracion.Hoy, null, BaseDatosIntegracion.IdUsuarioSemilla);
+        // 'Urgente': la generación automática, que otra prueba ejecuta a la vez, sube a ese valor lo que no tiene stock.
         puesto.Servicio<IReabastecimientoRepositorio>().Agregar(
-            surtido.IdProducto, OrigenReabastecimiento.Manual, Prioridad.Normal, DatosIntegracion.Hoy);
+            surtido.IdProducto, OrigenReabastecimiento.Manual, Prioridad.Urgente, DatosIntegracion.Hoy);
         var servicio = new CotizacionesServicio(
             Repositorio,
             puesto.Servicio<IInventario>(),

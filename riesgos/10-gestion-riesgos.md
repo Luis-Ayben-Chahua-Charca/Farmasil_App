@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 16.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 17.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -26,8 +26,9 @@ generales (RG)**, según la observación del profesor.
 | 14.00 | 21/12/2026 | ILA-0029-R03: una restricción 'Bloqueante' activa se confirma en la venta en lugar de rechazarla (issue #294, DEC-131). No cambia ningún estado ni el conteo de riesgos. |
 | 15.00 | 23/12/2026 | ILA-0003-R03: la cantidad de una línea se puede bajar de una en una; aumentarla sigue exigiendo la validación de stock (issue #309, DEC-140). No cambia ningún estado ni el conteo de riesgos. |
 | 16.00 | 23/12/2026 | ILA-0045-R01 e ILA-0047-R01: la generación automática pone 'Urgente' a los medicamentos sin stock vendible y nunca baja una prioridad (issue #310, DEC-141). No cambia ningún estado ni el conteo de riesgos. |
+| 17.00 | 23/12/2026 | El módulo 3 genera notas de venta sin validez tributaria (issue #317, DEC-139). Se resuelven ILA-0011-R01 e ILA-0012-R02, porque una nota no se modifica ni se declara ante la autoridad tributaria. ILA-0009-R02 describe el número que asigna el sistema. |
 
-En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"** o **"v09 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
+En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"**, **"v09 —"** o **"v17 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
 ## Criterio usado para el campo Estado
 
@@ -104,19 +105,19 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0008-R02 | Falta de validación de que el producto no tenga stock ni ventas históricas antes de eliminar. | Baja | 10% | 4 | Resuelto | v02 — ESP-0008 evalúa `tieneMovimientos` contra `TBL_LOTES` y `TBL_RESTRICCIONES_VENTA`; las ventas cuelgan de las remesas. | ESP-0008 |
 | ILA-0008-R03 | Riesgo de dar de baja un producto con alerta de vencimiento activa sin advertencia previa. | Media | 50% | 3 | Pendiente | Validar y notificar si hay alertas activas antes de confirmar. | ESP-0008, ESP-0013 |
 
-## Módulo 3 — Gestión de Documentación Tributaria (EDU-0003) · ILA-0009 a ILA-0012 · prefijo DOC
+## Módulo 3 — Gestión de Notas de Venta (EDU-0003) · ILA-0009 a ILA-0012 · prefijo DOC
 
 | Clave | Riesgo identificado | Prob. | % | Impacto | Estado | Plan de mitigación | Artefactos |
 |---|---|---|---|---|---|---|---|
 | ILA-0009-R01 | No se valida que la venta exista antes de registrar el comprobante. | Baja | 10% | 3 | Resuelto | v02 — ESP-0009 exige una venta sin comprobante asociado y la selecciona desde DOC-CMB-CODIGO-VENTA. | ESP-0009 |
-| ILA-0009-R02 | Ambigüedad sobre si numeroComprobante debe ser único o puede repetirse entre tipos. | Baja | 10% | 3 | Resuelto | v02 — ESP-0009 valida unicidad global de `numero_comprobante`. | ESP-0009 |
+| ILA-0009-R02 | Ambigüedad sobre si numeroComprobante debe ser único o puede repetirse entre tipos. | Baja | 10% | 3 | Resuelto | v17 — La base calcula `numero_comprobante` a partir de `id_comprobante`, con su `UNIQUE`; ya no hay tipos (DEC-139). | ESP-0009 |
 | ILA-0009-R03 | Inconsistencia si el monto del comprobante no coincide con el de la venta. | Baja | 10% | 4 | Resuelto | v02 — ESP-0009 recupera `monto_total` de la venta y lo muestra en solo lectura. | ESP-0009 |
 | ILA-0010-R01 | Ambigüedad sobre si la búsqueda combinada (fecha/tipo/número) exige todos los campos o admite filtros parciales. | Media-alta | 75% | 2 | Pendiente | Declarar los filtros como opcionales e independientes. | ESP-0010 |
 | ILA-0010-R02 | Exposición de datos tributarios a la técnica, que consulta comprobantes con la misma vista que la dueña. | Baja | 10% | 4 | Pendiente | Evaluar columnas visibles por rol; hoy la matriz de permisos autoriza ILA-0010 a ambos roles. | ART-MKP-DOC-0001, Matriz de permisos |
-| ILA-0011-R01 | No se define si un comprobante ya reportado en declaración tributaria puede modificarse (solo existe 'Emitido'/'Anulado'). | Alta | 90% | 5 | Pendiente | Definir un estado o marca de "declarado" que bloquee la edición. | ESP-0011 |
-| ILA-0011-R02 | Riesgo de que actualizar codigoVenta rompa la trazabilidad con la venta original. | Baja | 10% | 3 | Resuelto | v02 — ESP-0011 muestra `id_venta` en solo lectura. | ESP-0011 |
+| ILA-0011-R01 | No se define si un comprobante ya reportado en declaración tributaria puede modificarse (solo existe 'Emitido'/'Anulado'). | Alta | 90% | 5 | Resuelto | v17 — No aplica: una nota no tiene validez tributaria ni se modifica (DEC-139); ESP-0011 está retirada. | ESP-0009 |
+| ILA-0011-R02 | Riesgo de que actualizar codigoVenta rompa la trazabilidad con la venta original. | Baja | 10% | 3 | Resuelto | v17 — Una nota no se modifica (DEC-139); ESP-0011 está retirada. | ESP-0011 |
 | ILA-0012-R01 | No se define si la eliminación es física o lógica. | Baja | 10% | 5 | Resuelto | v02 — ESP-0012 aplica baja lógica `estado_documento = 'Anulado'`. | ESP-0012 |
-| ILA-0012-R02 | Riesgo de anular un comprobante ya presentado ante la autoridad tributaria sin advertencia. | Media-alta | 75% | 5 | Pendiente | Mismo mecanismo que ILA-0011-R01: marca de "declarado" que bloquee la anulación. | ESP-0012 |
+| ILA-0012-R02 | Riesgo de anular un comprobante ya presentado ante la autoridad tributaria sin advertencia. | Media-alta | 75% | 5 | Resuelto | v17 — No aplica: una nota no se presenta ante la autoridad tributaria (DEC-139). | ESP-0012 |
 | ILA-0012-R03 | Falta de validación de integridad referencial con TBL_REGISTRO_VENTAS al eliminar. | Baja | 10% | 2 | Resuelto | v02 — La baja lógica conserva el registro y su FK. Ver ILA-0004-R03 para el caso inverso (eliminar la venta). | ESP-0012 |
 
 ## Módulo 4 — Gestión de Alertas de Productos Vencidos (EDU-0004) · ILA-0013 a ILA-0016 · prefijo ALV
@@ -260,7 +261,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | Generales | RG-011 |
 | 1 Ventas | ILA-0001-R02, ILA-0001-R03, ILA-0001-R04, ILA-0002-R02, ILA-0003-R01, ILA-0003-R02, ILA-0003-R03, ILA-0004-R01, ILA-0004-R02, ILA-0004-R03 |
 | 2 Inventario | ILA-0005-R01, ILA-0005-R03, ILA-0005-R04, ILA-0007-R01, ILA-0007-R02, ILA-0007-R03, ILA-0008-R01, ILA-0008-R02 |
-| 3 Documentación | ILA-0009-R01, ILA-0009-R02, ILA-0009-R03, ILA-0011-R02, ILA-0012-R01, ILA-0012-R03 |
+| 3 Notas de venta | ILA-0009-R01, ILA-0009-R02, ILA-0009-R03, ILA-0011-R01, ILA-0011-R02, ILA-0012-R01, ILA-0012-R02, ILA-0012-R03 |
 | 4 Alertas de vencimiento | ILA-0013-R01, ILA-0013-R03, ILA-0014-R02, ILA-0015-R01, ILA-0015-R02, ILA-0016-R01, ILA-0016-R03, ILA-0016-R04 |
 | 5 Métodos de pago | ILA-0017-R01, ILA-0017-R02, ILA-0018-R01, ILA-0019-R01, ILA-0019-R02, ILA-0020-R01, ILA-0020-R02 |
 | 6 Reportes | ILA-0021-R02, ILA-0022-R03, ILA-0023-R01, ILA-0023-R03, ILA-0023-R04, ILA-0024-R01, ILA-0024-R02, ILA-0024-R03 |
@@ -272,7 +273,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | 12 Reabastecimiento | ILA-0045-R01, ILA-0045-R02, ILA-0047-R01, ILA-0048-R01 |
 | 13 Comparación de precios | ILA-0052-R01 |
 
-**Total: 74 resueltos.**
+**Total: 76 resueltos.**
 
 ## Riesgos abiertos de mayor severidad (impacto ≥ 4 y probabilidad ≥ 50 %)
 
@@ -281,8 +282,6 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | RG-006 | Acceso no autorizado al equipo, exponiendo datos tributarios y de ventas. |
 | RG-007 | Corrupción de la BD por cierre inesperado del sistema mientras una transacción está en curso. |
 | RG-010 | Pérdida de información por ausencia de copias de seguridad periódicas de DB_FARMASIL. |
-| ILA-0011-R01 | No se define si un comprobante ya reportado en declaración tributaria puede modificarse (solo existe 'Emitido'/'Anulado'). |
-| ILA-0012-R02 | Riesgo de anular un comprobante ya presentado ante la autoridad tributaria sin advertencia. |
 | ILA-0031-R01 | Desactivar una restricción deja sin protección una venta próxima. |
 
 No queda ningún riesgo en estado **Retrasado**.
@@ -292,6 +291,6 @@ No queda ningún riesgo en estado **Retrasado**.
 | Bloque | Filas | Resuelto | En proceso | Pendiente |
 |---|---|---|---|---|
 | RG | 11 | 1 | 4 | 6 |
-| Módulos 1-8 | 89 | 60 | 3 | 26 |
+| Módulos 1-8 | 89 | 62 | 3 | 24 |
 | Módulos 9-13 | 27 | 13 | 0 | 14 |
-| **Total** | **127** | **74** | **7** | **46** |
+| **Total** | **127** | **76** | **7** | **44** |

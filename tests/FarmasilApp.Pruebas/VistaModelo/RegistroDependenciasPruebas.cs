@@ -114,7 +114,7 @@ public class RegistroDependenciasPruebas
     new[]
     {
       "Ventas",
-      "Comprobantes tributarios",
+      "Notas de venta",
     "Inventario",
     "Lotes",
     "Alertas de vencimiento",

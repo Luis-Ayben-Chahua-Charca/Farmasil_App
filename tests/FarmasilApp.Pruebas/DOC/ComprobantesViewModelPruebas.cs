@@ -3,6 +3,7 @@ using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Pruebas.DOC;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.VistaModelo.DOC;
 
 namespace FarmasilApp.Pruebas.VistaModelo;
@@ -18,8 +19,6 @@ public class ComprobantesViewModelPruebas
     {
         var vistaModelo = await Crear(new ComprobanteRepositorioFalso(), new VentasFalsas());
 
-        Assert.Equal(new[] { "Todos", "Boleta", "Factura" }, vistaModelo.TiposComprobante);
-        Assert.Equal("Todos", vistaModelo.TipoComprobanteSeleccionado);
         Assert.Empty(vistaModelo.Comprobantes);
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
         Assert.False(vistaModelo.Consultando);
@@ -38,8 +37,7 @@ public class ComprobantesViewModelPruebas
                 {
                     IdComprobante = 1,
                     IdVenta = 10,
-                    NumeroComprobante = "B001-000001",
-                    TipoComprobante = "Boleta",
+                    NumeroComprobante = "NV-000001",
                     FechaEmision = new DateTime(2026, 11, 17),
                     EstadoDocumento = "Emitido"
                 }
@@ -53,7 +51,7 @@ public class ComprobantesViewModelPruebas
 
         var comprobante = Assert.Single(vistaModelo.Comprobantes);
         Assert.Equal(35.90m, comprobante.MontoTotal);
-        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
+        Assert.Equal("Se encontraron 1 nota(s) de venta.", vistaModelo.Mensaje);
         Assert.False(vistaModelo.Consultando);
         Assert.True(vistaModelo.ConsultarCommand.CanExecute(null));
     }
@@ -85,12 +83,12 @@ public class ComprobantesViewModelPruebas
         };
         var vistaModelo = await Crear(repositorio, new VentasFalsas());
         await vistaModelo.ConsultarCommand.ExecuteAsync();
-        vistaModelo.TipoComprobanteSeleccionado = "Nota de crédito";
+        vistaModelo.NumeroComprobante = new string('1', 21);
 
         await vistaModelo.ConsultarCommand.ExecuteAsync();
 
         Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.TipoInvalido), Assert.Single(_mensajes.Advertencias));
+        Assert.Equal((MensajesComprobantes.Titulo, MensajesComprobantes.NumeroDemasiadoLargo), Assert.Single(_mensajes.Advertencias));
         Assert.Equal(MensajesComprobantes.IndicacionInicial, vistaModelo.Mensaje);
     }
 
@@ -127,7 +125,7 @@ public class ComprobantesViewModelPruebas
     {
         var repositorio = new ComprobanteRepositorioFalso
         {
-            Resultados = new[] { new ComprobanteTributario { IdVenta = 1 } }
+            Resultados = new[] { new ComprobanteTributario { IdVenta = 1, FechaEmision = new DateTime(2026, 11, 17) } }
         };
         var vistaModelo = await Crear(repositorio, new VentasFalsas());
         if (consultaPrevia)
@@ -195,84 +193,138 @@ public class ComprobantesViewModelPruebas
         vistaModelo.CrearComprobanteCommand.Execute(null);
 
         Assert.Equal(
-            (MensajesComprobantes.Titulo, "Seleccione una venta pendiente."), Assert.Single(_mensajes.Advertencias));
+            (MensajesComprobantes.Titulo, MensajesComprobantes.SeleccioneVenta), Assert.Single(_mensajes.Advertencias));
         Assert.Empty(_mensajes.Errores);
         Assert.False(vistaModelo.PrevisualizacionVisible);
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-001")]
-    public async Task PrevisualizacionNoSeAbreSiFaltaElNumeroDeComprobante()
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-006")]
+    public async Task DescargarGuardaLaNotaElegidaLasVecesQueSeQuiera()
     {
-        var ventas = new VentasFalsas();
-        ventas.Agregar(new VentaDto
-        {
-            IdVenta = 43,
-            FechaHora = new DateTime(2026, 11, 25),
-            MontoTotal = 10m
-        });
-        var vistaModelo = await Crear(new ComprobanteRepositorioFalso(), ventas);
+        var pdf = new PdfServicioFalso();
+        var vistaModelo = await CrearConNota("Emitido", pdf);
+        Assert.Null(vistaModelo.MotivoDescarga);
 
-        vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
-        vistaModelo.CrearComprobanteCommand.Execute(null);
+        await vistaModelo.DescargarPdfCommand.ExecuteAsync();
+        await vistaModelo.DescargarPdfCommand.ExecuteAsync();
 
-        Assert.False(vistaModelo.PrevisualizacionVisible);
-        Assert.Equal(MensajesComprobantes.NumeroObligatorio, Assert.Single(_mensajes.Advertencias).Mensaje);
+        Assert.Equal(2, pdf.Llamadas);
+        Assert.Equal(
+            ("NV-000012", "VEN-2026-042", 24.00m),
+            (pdf.UltimosDatosComprobante!.NumeroComprobante, pdf.UltimosDatosComprobante.CodigoVenta, pdf.UltimosDatosComprobante.MontoTotal));
+        Assert.Equal(2, _mensajes.Exitos.Count);
+        Assert.Equal("Se guardó «Nota de venta NV-000012.pdf» en Documentos/FarmasilApp/PDF.", _mensajes.Exitos[0].Mensaje);
     }
 
     [Fact]
-    [Trait("Especificacion", "ESP-0009")]
-    [Trait("Tecnica", "T-006")]
-    public async Task DescargarPdfEnvíaAlServicioLosDatosDeLaVentaPrevisualizada()
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-004")]
+    public async Task UnaNotaAnuladaNoSeDescargaYSeDiceElMotivo()
     {
-        var repositorio = new ComprobanteRepositorioFalso();
-        var ventas = new VentasFalsas();
-        ventas.Agregar(new VentaDto
-        {
-            IdVenta = 42,
-            FechaHora = new DateTime(2026, 11, 25, 10, 30, 0),
-            MontoTotal = 24.00m,
-            Detalle = new[]
-            {
-                new DetalleVentaDto
-                {
-                    NombreProducto = "Producto de prueba",
-                    NumeroLote = "L-2026-01",
-                    Cantidad = 2,
-                    PrecioUnitario = 12.00m
-                }
-            }
-        });
-        var pdf = new PdfServicioFalso();
-        var vistaModelo = await Crear(repositorio, ventas, pdf);
+        var vistaModelo = await CrearConNota("Anulado", new PdfServicioFalso());
 
-        vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
-        vistaModelo.NumeroComprobanteRegistro = "B001-000042";
-        vistaModelo.CrearComprobanteCommand.Execute(null);
-        vistaModelo.DescargarPdfCommand.Execute(null);
+        Assert.False(vistaModelo.DescargarPdfCommand.CanExecute(null));
+        Assert.Equal(MensajesComprobantes.AnuladaNoSeDescarga, vistaModelo.MotivoDescarga);
 
-        Assert.Equal(1, pdf.Llamadas);
-        Assert.NotNull(pdf.UltimosDatosComprobante);
-        Assert.Equal("B001-000042", pdf.UltimosDatosComprobante.NumeroComprobante);
-        Assert.Equal("VEN-2026-042", pdf.UltimosDatosComprobante.CodigoVenta);
-        Assert.Equal(24.00m, pdf.UltimosDatosComprobante.MontoTotal);
-        var detalle = Assert.Single(pdf.UltimosDatosComprobante.Detalle);
-        Assert.Equal(24.00m, detalle.Subtotal);
-        Assert.Contains("Borrador PDF generado", Assert.Single(_mensajes.Exitos).Mensaje);
+        vistaModelo.ComprobanteSeleccionado = null;
+        Assert.False(vistaModelo.DescargarPdfCommand.CanExecute(null));
+        Assert.Equal(MensajesComprobantes.SeleccioneNota, vistaModelo.MotivoDescarga);
     }
+
+    /// <summary>La tabla puede estar desactualizada: otro puesto anuló la nota.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-012")]
+    public async Task SiLaNotaSeAnuloEnOtroPuestoNoSeGuardaElPdf()
+    {
+        var pdf = new PdfServicioFalso();
+        var repositorio = RepositorioConNota("Emitido");
+        var vistaModelo = await CrearConNota(repositorio, pdf);
+        repositorio.Anular(12);
+
+        await vistaModelo.DescargarPdfCommand.ExecuteAsync();
+
+        Assert.Equal(0, pdf.Llamadas);
+        Assert.Equal(MensajesComprobantes.AnuladaNoSeDescarga, Assert.Single(_mensajes.Advertencias).Mensaje);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Tecnica", "T-002")]
+    public async Task SiElArchivoNoSePuedeEscribirSeAvisa()
+    {
+        var pdf = new PdfServicioFalso { Excepcion = new IOException("El archivo está en uso.") };
+        var vistaModelo = await CrearConNota("Emitido", pdf);
+
+        await vistaModelo.DescargarPdfCommand.ExecuteAsync();
+
+        Assert.Empty(_mensajes.Exitos);
+        Assert.Equal(MensajesComprobantes.ErrorPdf, Assert.Single(_mensajes.Errores).Mensaje);
+        Assert.True(vistaModelo.DescargarPdfCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [Trait("Especificacion", "ESP-0010")]
+    [Trait("Decision", "DEC-139")]
+    [Trait("Tecnica", "T-002")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AbrirCarpetaAbreLaDeLosPdfOAvisa(bool seAbre)
+    {
+        var apertura = new AperturaArchivosFalsa { HayPrograma = seAbre };
+        var pdf = new PdfServicioFalso();
+        var vistaModelo = await Crear(new ComprobanteRepositorioFalso(), new VentasFalsas(), pdf, apertura);
+
+        vistaModelo.AbrirCarpetaCommand.Execute(null);
+
+        Assert.Equal(pdf.Carpeta, Assert.Single(apertura.Abiertos));
+        Assert.Equal(seAbre ? 0 : 1, _mensajes.Advertencias.Count);
+    }
+
+    private Task<ComprobantesViewModel> CrearConNota(string estado, PdfServicioFalso pdf) =>
+        CrearConNota(RepositorioConNota(estado), pdf);
+
+    /// <summary>La pantalla con la nota NV-000012, de la venta 42, elegida en la tabla.</summary>
+    private async Task<ComprobantesViewModel> CrearConNota(ComprobanteRepositorioFalso repositorio, PdfServicioFalso pdf)
+    {
+        var ventas = new VentasFalsas();
+        ventas.Agregar(new VentaDto { IdVenta = 42, FechaHora = new DateTime(2026, 11, 25, 10, 30, 0), MontoTotal = 24.00m });
+        var vistaModelo = await Crear(repositorio, ventas, pdf);
+        await vistaModelo.ConsultarCommand.ExecuteAsync();
+        vistaModelo.ComprobanteSeleccionado = Assert.Single(vistaModelo.Comprobantes);
+        return vistaModelo;
+    }
+
+    private static ComprobanteRepositorioFalso RepositorioConNota(string estado) => new()
+    {
+        Resultados = new[]
+        {
+            new ComprobanteTributario
+            {
+                IdComprobante = 12, IdVenta = 42, NumeroComprobante = "NV-000012",
+                FechaEmision = new DateTime(2026, 11, 25), EstadoDocumento = estado
+            }
+        }
+    };
 
     /// <summary>La pantalla ya abierta: con las ventas pendientes cargadas.</summary>
     private async Task<ComprobantesViewModel> Crear(
         ComprobanteRepositorioFalso repositorio,
         VentasFalsas ventas,
-        PdfServicioFalso? pdf = null)
+        PdfServicioFalso? pdf = null,
+        AperturaArchivosFalsa? apertura = null)
     {
         var sesion = new SesionSimulada();
         var vistaModelo = new ComprobantesViewModel(
-            new ComprobanteServicio(repositorio, ventas, sesion),
+            new ComprobanteServicio(repositorio, ventas, sesion, TimeProvider.System),
             pdf ?? new PdfServicioFalso(),
             _mensajes,
+            apertura ?? new AperturaArchivosFalsa(),
             sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         return vistaModelo;

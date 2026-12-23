@@ -1,14 +1,13 @@
+using FarmasilApp.Modelo.VEN;
+
 namespace FarmasilApp.Modelo.DOC;
 
 /// <summary>
-/// Datos de la previsualización que DOC entrega al servicio PDF.
-/// Contiene únicamente información existente en FarmasilApp; no representa
-/// una factura electrónica autorizada ni datos enviados a SUNAT/OSE.
+/// Datos de la nota de venta que DOC entrega al servicio PDF. No es un comprobante de pago ni tiene validez
+/// tributaria (DEC-139).
 /// </summary>
 public sealed class DatosComprobantePdf
 {
-    public string TipoComprobante { get; init; } = string.Empty;
-
     public string NumeroComprobante { get; init; } = string.Empty;
 
     public DateTime FechaEmision { get; init; }
@@ -23,7 +22,7 @@ public sealed class DatosComprobantePdf
         = Array.Empty<DetalleComprobantePdf>();
 }
 
-/// <summary>Una línea del detalle usado en el borrador PDF.</summary>
+/// <summary>Una línea del detalle, en la vista previa y en el PDF.</summary>
 public sealed class DetalleComprobantePdf
 {
     public string NombreProducto { get; init; } = string.Empty;
@@ -35,4 +34,16 @@ public sealed class DetalleComprobantePdf
     public decimal PrecioUnitario { get; init; }
 
     public decimal Subtotal => Cantidad * PrecioUnitario;
+
+    public static DetalleComprobantePdf Desde(DetalleVentaDto linea)
+    {
+        ArgumentNullException.ThrowIfNull(linea);
+        return new DetalleComprobantePdf
+        {
+            NombreProducto = linea.NombreProducto,
+            NumeroLote = linea.NumeroLote,
+            Cantidad = linea.Cantidad,
+            PrecioUnitario = linea.PrecioUnitario
+        };
+    }
 }

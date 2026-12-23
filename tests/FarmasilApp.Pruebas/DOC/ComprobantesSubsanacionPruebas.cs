@@ -2,6 +2,7 @@ using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Modelo.VEN;
+using FarmasilApp.Pruebas.REP;
 using FarmasilApp.Pruebas.VistaModelo;
 using FarmasilApp.VistaModelo.DOC;
 
@@ -10,26 +11,6 @@ namespace FarmasilApp.Pruebas.DOC;
 public sealed class ComprobantesSubsanacionPruebas
 {
     private readonly MensajeServicioFalso _mensajes = new();
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0011")]
-    [Trait("Tecnica", "T-002")]
-    public async Task ActualizarConservaElResultadoYElErrorDeRecarga()
-    {
-        var repositorio = CrearRepositorio();
-        repositorio.DespuesDeActualizar = () => repositorio.FallarAlConsultar = true;
-        var vistaModelo = await Crear(repositorio, CrearVentas());
-        await vistaModelo.ActualizarComprobanteCommand.ExecuteAsync();
-        vistaModelo.NumeroComprobanteRegistro = "B001-0099";
-
-        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
-
-        Assert.Equal("B001-0099", Assert.Single(repositorio.Resultados).NumeroComprobante);
-        Assert.False(vistaModelo.EditandoComprobante);
-        Assert.Empty(vistaModelo.Comprobantes);
-        Assert.Equal(MensajesComprobantes.ActualizacionCorrecta, Assert.Single(_mensajes.Exitos).Mensaje);
-        Assert.Equal(MensajesComprobantes.ErrorConsulta, Assert.Single(_mensajes.Errores).Mensaje);
-    }
 
     [Fact]
     [Trait("Especificacion", "ESP-0012")]
@@ -70,39 +51,49 @@ public sealed class ComprobantesSubsanacionPruebas
         Assert.Equal(MensajesComprobantes.ErrorConsultaVentasPendientes, Assert.Single(_mensajes.Errores).Mensaje);
     }
 
-    [Theory]
-    [Trait("Especificacion", "ESP-0011")]
+    [Fact]
+    [Trait("Especificacion", "ESP-0009")]
+    [Trait("Tecnica", "T-002")]
+    public async Task GenerarConservaElResultadoYElErrorDeRecarga()
+    {
+        var repositorio = CrearRepositorio();
+        var vistaModelo = await Crear(repositorio, CrearVentas());
+        await vistaModelo.AnularComprobanteCommand.ExecuteAsync();
+        await vistaModelo.ConfirmarAnulacionCommand.ExecuteAsync();
+        _mensajes.Exitos.Clear();
+        repositorio.DespuesDeRegistrar = () => repositorio.FallarAlConsultar = true;
+        vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
+        vistaModelo.CrearComprobanteCommand.Execute(null);
+
+        await vistaModelo.ConfirmarEmisionCommand.ExecuteAsync();
+
+        Assert.Equal("NV-000006", repositorio.Resultados[1].NumeroComprobante);
+        Assert.False(vistaModelo.PrevisualizacionVisible);
+        Assert.Empty(vistaModelo.Comprobantes);
+        Assert.Null(vistaModelo.ComprobanteSeleccionado);
+        Assert.Equal(MensajesComprobantes.RegistroCorrecto, Assert.Single(_mensajes.Exitos).Mensaje);
+        Assert.Equal(MensajesComprobantes.ErrorConsulta, Assert.Single(_mensajes.Errores).Mensaje);
+    }
+
+    [Fact]
     [Trait("Especificacion", "ESP-0012")]
     [Trait("Tecnica", "T-002")]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task GuardarRecargaLosComprobantesYMuestraElResultado(bool anular)
+    public async Task AnularRecargaLasNotasYMuestraElResultado()
     {
         var vistaModelo = await Crear(CrearRepositorio(), CrearVentas());
-        if (anular)
-        {
-            await vistaModelo.AnularComprobanteCommand.ExecuteAsync();
-            await vistaModelo.ConfirmarAnulacionCommand.ExecuteAsync();
-        }
-        else
-        {
-            await vistaModelo.ActualizarComprobanteCommand.ExecuteAsync();
-            vistaModelo.NumeroComprobanteRegistro = "B001-0099";
-            await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
-        }
 
-        var comprobante = Assert.Single(vistaModelo.Comprobantes);
-        Assert.Equal(anular ? "Anulado" : "Emitido", comprobante.EstadoDocumento);
-        Assert.Equal(anular ? "B001-0005" : "B001-0099", comprobante.NumeroComprobante);
-        Assert.Equal(anular ? MensajesComprobantes.AnulacionCorrecta : MensajesComprobantes.ActualizacionCorrecta,
-            Assert.Single(_mensajes.Exitos).Mensaje);
+        await vistaModelo.AnularComprobanteCommand.ExecuteAsync();
+        await vistaModelo.ConfirmarAnulacionCommand.ExecuteAsync();
+
+        var nota = Assert.Single(vistaModelo.Comprobantes);
+        Assert.Equal(("NV-000005", "Anulado"), (nota.NumeroComprobante, nota.EstadoDocumento));
+        Assert.Equal(MensajesComprobantes.AnulacionCorrecta, Assert.Single(_mensajes.Exitos).Mensaje);
         Assert.Empty(_mensajes.Advertencias);
         Assert.Empty(_mensajes.Errores);
-        Assert.Equal("Se encontraron 1 comprobante(s).", vistaModelo.Mensaje);
+        Assert.Equal("Se encontraron 1 nota(s) de venta.", vistaModelo.Mensaje);
     }
 
     [Theory]
-    [Trait("Especificacion", "ESP-0011")]
     [Trait("Especificacion", "ESP-0012")]
     [Trait("Tecnica", "T-012")]
     [InlineData(Rol.Administrador, true)]
@@ -111,62 +102,40 @@ public sealed class ComprobantesSubsanacionPruebas
     {
         var vistaModelo = await Crear(CrearRepositorio(), CrearVentas(), rol);
 
-        Assert.Equal(permitido, vistaModelo.ActualizarComprobanteCommand.CanExecute(null));
+        // DEC-139: descargar es de los dos roles.
+        Assert.True(vistaModelo.DescargarPdfCommand.CanExecute(null));
+        Assert.True(vistaModelo.AbrirCarpetaCommand.CanExecute(null));
         Assert.Equal(permitido, vistaModelo.AnularComprobanteCommand.CanExecute(null));
         // HAL-048: el motivo es el de DEC-075, el mismo de los demás módulos.
         Assert.Equal(permitido ? null : "Solo disponible para el Administrador.",
             vistaModelo.MotivoAccionesAdministrador);
     }
 
-    /// <summary>HAL-047: mientras se actualiza un comprobante, el bloque indica que se está actualizando.</summary>
-    [Fact]
-    [Trait("Especificacion", "ESP-0011")]
-    [Trait("Tecnica", "T-002")]
-    public async Task ElBloqueIndicaQueSeEstaActualizando()
-    {
-        var vistaModelo = await Crear(CrearRepositorio(), CrearVentas());
-        var notificadas = new List<string?>();
-        vistaModelo.PropertyChanged += (_, e) => notificadas.Add(e.PropertyName);
-
-        Assert.Equal("Registrar comprobante", vistaModelo.TituloBloqueRegistro);
-
-        await vistaModelo.ActualizarComprobanteCommand.ExecuteAsync();
-
-        Assert.True(vistaModelo.EditandoComprobante);
-        Assert.Equal("Actualizar comprobante", vistaModelo.TituloBloqueRegistro);
-        Assert.Contains(nameof(vistaModelo.TituloBloqueRegistro), notificadas);
-    }
-
     [Fact]
     [Trait("Especificacion", "ESP-0009")]
     [Trait("Tecnica", "T-006")]
-    public async Task LaPrevisualizacionYPdfCalculanElSubtotalDentroDeDoc()
+    public async Task LaVistaPreviaCalculaElSubtotalDentroDeDoc()
     {
         var sesion = new SesionSimulada();
-        var pdf = new PdfServicioFalso();
         var vistaModelo = new ComprobantesViewModel(
-            new ComprobanteServicio(new ComprobanteRepositorioFalso(), CrearVentas(), sesion), pdf, _mensajes, sesion);
+            new ComprobanteServicio(new ComprobanteRepositorioFalso(), CrearVentas(), sesion, TimeProvider.System),
+            new PdfServicioFalso(), _mensajes, new AperturaArchivosFalsa(), sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         vistaModelo.VentaSeleccionada = Assert.Single(vistaModelo.VentasPendientes);
-        vistaModelo.NumeroComprobanteRegistro = "B001-0017";
-        vistaModelo.FechaEmisionRegistroTexto = "28/11/2026";
         vistaModelo.CrearComprobanteCommand.Execute(null);
 
         var linea = Assert.Single(vistaModelo.DetalleVentaPrevisualizada);
-        Assert.Equal("Producto de prueba", linea.NombreProducto);
-        Assert.Equal("L-2026-01", linea.NumeroLote);
-        Assert.Equal(24m, linea.Subtotal);
-        vistaModelo.DescargarPdfCommand.Execute(null);
-        Assert.NotNull(pdf.UltimosDatosComprobante);
-        Assert.Equal(linea.Subtotal, Assert.Single(pdf.UltimosDatosComprobante.Detalle).Subtotal);
+        Assert.Equal(("Producto de prueba", "L-2026-01", 24m), (linea.NombreProducto, linea.NumeroLote, linea.Subtotal));
+        // La nota todavía no existe: no hay nada que descargar (DEC-139).
+        Assert.False(vistaModelo.DescargarPdfCommand.CanExecute(null));
     }
 
     private async Task<ComprobantesViewModel> Crear(
         ComprobanteRepositorioFalso repositorio, VentasFalsas ventas, Rol rol = Rol.Administrador)
     {
         var sesion = new SesionSimulada(rol);
-        var vistaModelo = new ComprobantesViewModel(new ComprobanteServicio(repositorio, ventas, sesion),
-            new PdfServicioFalso(), _mensajes, sesion);
+        var vistaModelo = new ComprobantesViewModel(new ComprobanteServicio(repositorio, ventas, sesion, TimeProvider.System),
+            new PdfServicioFalso(), _mensajes, new AperturaArchivosFalsa(), sesion);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         await vistaModelo.ConsultarCommand.ExecuteAsync();
         vistaModelo.ComprobanteSeleccionado = Assert.Single(vistaModelo.Comprobantes);
@@ -180,7 +149,7 @@ public sealed class ComprobantesSubsanacionPruebas
         {
             new ComprobanteTributario
             {
-                IdComprobante = 5, IdVenta = 17, NumeroComprobante = "B001-0005", TipoComprobante = "Boleta",
+                IdComprobante = 5, IdVenta = 17, NumeroComprobante = "NV-000005",
                 FechaEmision = new DateTime(2026, 11, 25), EstadoDocumento = "Emitido"
             }
         }

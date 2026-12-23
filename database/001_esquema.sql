@@ -10,7 +10,8 @@
     - índices
     - 2 vistas de stock
 
-    También activa ALLOW_SNAPSHOT_ISOLATION, que la aplicación necesita para leer ventas y devoluciones (DEC-119).
+    También activa ALLOW_SNAPSHOT_ISOLATION, que la aplicación necesita para leer ventas y devoluciones (DEC-119), y
+    desactiva IDENTITY_CACHE, para que un apagado brusco no salte números en las notas de venta (DEC-139).
 
     La creación/eliminación de la base se realiza desde recrear.ps1.
 */
@@ -20,9 +21,12 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 /* =========================================================
-   OPCIÓN DE LA BASE (DEC-119)
+   OPCIONES DE LA BASE (DEC-119, DEC-139)
    ========================================================= */
 ALTER DATABASE CURRENT SET ALLOW_SNAPSHOT_ISOLATION ON;
+GO
+
+ALTER DATABASE SCOPED CONFIGURATION SET IDENTITY_CACHE = OFF;
 GO
 
 /* =========================================================
@@ -324,13 +328,18 @@ GO
 
 
 /* =========================================================
-   10. TBL_COMPROBANTES_TRIBUTARIOS
+   10. TBL_COMPROBANTES_TRIBUTARIOS (notas de venta, DEC-139)
    ========================================================= */
 CREATE TABLE dbo.TBL_COMPROBANTES_TRIBUTARIOS
 (
     id_comprobante INT IDENTITY(1,1) NOT NULL,
-    numero_comprobante NVARCHAR(20) NOT NULL,
-    tipo_comprobante NVARCHAR(20) NOT NULL,
+    -- 'NV-' y el identificador con seis dígitos; desde 1 000 000 crece, no se corta.
+    numero_comprobante AS CONVERT(NVARCHAR(20), N'NV-' +
+        CASE
+            WHEN id_comprobante < 1000000
+                THEN RIGHT(N'000000' + CONVERT(NVARCHAR(10), id_comprobante), 6)
+            ELSE CONVERT(NVARCHAR(10), id_comprobante)
+        END) PERSISTED NOT NULL,
     fecha_emision DATE NOT NULL,
     id_venta INT NOT NULL,
     estado_documento NVARCHAR(25) NOT NULL
@@ -342,9 +351,6 @@ CREATE TABLE dbo.TBL_COMPROBANTES_TRIBUTARIOS
 
     CONSTRAINT UQ_TBL_COMPROBANTES_TRIBUTARIOS_numero_comprobante
         UNIQUE (numero_comprobante),
-
-    CONSTRAINT CK_TBL_COMPROBANTES_TRIBUTARIOS_tipo_comprobante
-        CHECK (tipo_comprobante IN ('Boleta', 'Factura')),
 
     CONSTRAINT CK_TBL_COMPROBANTES_TRIBUTARIOS_estado_documento
         CHECK (estado_documento IN ('Emitido', 'Anulado')),

@@ -14,7 +14,7 @@
 |  | ILA-0008 | ESP-0008 | ART-MKP-INV-0001 |
 | EDU-0003 | ILA-0009 | ESP-0009 | ART-MKP-DOC-0001, DOC-MDL-PREVISUALIZAR-COMPROBANTE |
 |  | ILA-0010 | ESP-0010 | ART-MKP-DOC-0001 |
-|  | ILA-0011 | ESP-0011 | ART-MKP-DOC-0001 |
+|  | ILA-0011 (retirada) | ESP-0011 (retirada) | Ninguno (DEC-139) |
 |  | ILA-0012 | ESP-0012 | ART-MKP-DOC-0001 |
 | EDU-0004 | ILA-0013 | ESP-0013 | ART-MKP-ALV-0001 |
 |  | ILA-0014 | ESP-0014 | ART-MKP-ALV-0001 |
@@ -73,10 +73,10 @@
 | 2 | EDU-0002 | ILA-0006 | Leer | ESP-0006 | A y T | Concluido | T-001, T-002, T-006, T-007, T-008 |
 | 2 | EDU-0002 | ILA-0007 | Actualizar | ESP-0007 | A | Concluido | T-001, T-002, T-005, T-006, T-007, T-015 |
 | 2 | EDU-0002 | ILA-0008 | Eliminar | ESP-0008 | A | Concluido | T-001, T-002, T-003, T-006, T-007 |
-| 3 | EDU-0003 | ILA-0009 | Crear | ESP-0009 | A y T | Pendiente | T-001, T-002, T-004, T-005, T-006, T-012 |
-| 3 | EDU-0003 | ILA-0010 | Leer | ESP-0010 | A y T | Concluido | T-001, T-002, T-006, T-008 |
-| 3 | EDU-0003 | ILA-0011 | Actualizar | ESP-0011 | A | Concluido | T-001, T-002, T-004, T-005 |
-| 3 | EDU-0003 | ILA-0012 | Eliminar | ESP-0012 | A | Concluido | T-001, T-002, T-006, T-007, T-013 |
+| 3 | EDU-0003 | ILA-0009 | Crear | ESP-0009 | A y T | Concluido | T-001, T-002, T-004, T-005, T-006, T-012 |
+| 3 | EDU-0003 | ILA-0010 | Leer | ESP-0010 | A y T | Concluido | T-001, T-002, T-006 |
+| 3 | EDU-0003 | ILA-0011 | Actualizar | ESP-0011 | Ninguno | Retirada | Ninguna |
+| 3 | EDU-0003 | ILA-0012 | Eliminar | ESP-0012 | A | Concluido | T-002, T-006, T-007, T-012 |
 | 4 | EDU-0004 | ILA-0013 | Leer | ESP-0013 | A y T | Concluido | T-001, T-002, T-006, T-008, T-013, T-018 |
 | 4 | EDU-0004 | ILA-0014 | Crear | ESP-0014 | A y T | Concluido | T-001, T-002, T-004, T-005, T-006, T-007, T-012 |
 | 4 | EDU-0004 | ILA-0015 | Actualizar | ESP-0015 | A | Concluido | T-001, T-002, T-004, T-005, T-007 |
@@ -151,7 +151,7 @@
 | TBL_LOTES | ESP-0041, ESP-0043, ESP-0044, ESP-0001, ESP-0003, ESP-0004, ESP-0014, ESP-0016, ESP-0027 | ESP-0042, ESP-0006, ESP-0013, ESP-0002, ESP-0025, ESP-0026 |
 | TBL_REGISTRO_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0009, ESP-0010, ESP-0020, ESP-0021, ESP-0023, ESP-0036 |
 | TBL_DETALLE_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0021, ESP-0023, ESP-0044 |
-| TBL_COMPROBANTES_TRIBUTARIOS | ESP-0009, ESP-0011, ESP-0012 | ESP-0010, ESP-0003, ESP-0004 |
+| TBL_COMPROBANTES_TRIBUTARIOS | ESP-0009, ESP-0012 | ESP-0010, ESP-0003, ESP-0004 |
 | TBL_METODOS_PAGO | ESP-0017, ESP-0019, ESP-0020 | ESP-0018, ESP-0001 |
 | TBL_ALERTAS_VENCIMIENTO | **ninguna** (la actualiza el proceso 1 de RNF-0010) | ESP-0013 |
 | TBL_PRODUCTOS_RETIRADOS | ESP-0014, ESP-0015, ESP-0016 | ESP-0013 |
@@ -174,9 +174,9 @@
 | Ilaciones con especificación | 52 de 52 |
 | Especificaciones con ilación de origen | 52 de 52 |
 | Correspondencia uno a uno EDU→ILA→ESP | Sin huecos ni duplicados |
-| Ilaciones con rol autorizado declarado | 52 de 52 |
+| Ilaciones con rol autorizado declarado | 51 de 51 vigentes (ILA-0011 está retirada) |
 | Estado coincidente entre ilación y especificación | 52 de 52 |
-| Especificaciones con pruebas definidas | 52 de 52 |
+| Especificaciones con pruebas definidas | 51 de 51 vigentes (ESP-0011 está retirada) |
 | Mockups referenciados que existen | **28 de 48** |
 
 ### Huecos abiertos
@@ -194,9 +194,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 09.00
+**Versión:** 10.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 10.00** (issue #317; DEC-139): el módulo 3 genera notas de venta. ILA-0011 y ESP-0011 pasan a Retirada y dejan de contar en la cobertura; ESP-0009 e ILA-0009 pasan a Concluido.
 
 **Cambios de la versión 09.00** (issue #311; DEC-142, PEN-002): ESP-0050 e ILA-0050 pasan a Concluido.
 

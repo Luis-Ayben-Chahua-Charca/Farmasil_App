@@ -81,9 +81,9 @@ La solución oficial usa una separación de capas. La integración sigue ese pat
 - El ejemplo mínimo que se ejecutaba desde la pantalla inicial (`InicioViewModel` e `InicioView`, del #84) se retiró en el #216: la pantalla inicial es Ventas (DEC-102). `PdfServicio` se mantiene.
 - `FarmasilApp.Vista/FarmasilApp.Vista.csproj`: referencia fijada a `PDFsharp-MigraDoc-WPF` 6.2.4.
 
-El método de demostración `GenerarEjemplo()` se retiró en la limpieza posterior al #216 (#238); queda `GenerarComprobanteBorrador(DatosComprobantePdf)`. Para la previsualización de DOC se agregó el método `GenerarComprobanteBorrador(DatosComprobantePdf)`, que recibe el número y tipo de comprobante, la fecha, el código y la fecha de venta, el importe total y las líneas de producto/lote/cantidad/precio/subtotal que ya proporciona `IVentas`. El borrador se guarda en la carpeta de documentos local `FarmasilApp/PDF`; descargarlo no registra ni emite el comprobante.
+El método de demostración `GenerarEjemplo()` se retiró en la limpieza posterior al #216 (#238). El módulo DOC usa `GenerarNotaVenta(DatosComprobantePdf)`, que sustituye al borrador de comprobante (#317, DEC-139). Recibe el número de la nota, las fechas de emisión y de venta, el código de la venta, el importe total y las líneas de producto, lote, cantidad, precio y subtotal que proporciona `IVentas`. El archivo se guarda en la carpeta de documentos local `FarmasilApp/PDF`, que `PrepararCarpeta()` crea si falta.
 
-Este nuevo método genera únicamente una **vista previa interna**: no certifica un comprobante electrónico, no incorpora información tributaria no disponible, y no realiza conexión, firma, envío ni autorización de SUNAT/OSE. Los datos de cliente e IGV permanecen sujetos a las decisiones pendientes registradas en PEN-010 y PEN-003.
+La nota de venta **no tiene validez tributaria** y lo dice en todas sus páginas. No lleva datos del cliente ni IGV, y FARMASIL no la envía a SUNAT/OSE ni al cliente.
 
 ## 6. Prueba y límites
 

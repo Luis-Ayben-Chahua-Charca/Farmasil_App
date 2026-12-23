@@ -242,11 +242,9 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
         var (puesto, idVenta, monto) = VentaRegistrada();
         using (puesto)
         {
-            var numero = NumeroComprobante();
+            var id = puesto.Comprobantes.Registrar(idVenta);
 
-            puesto.Comprobantes.Registrar("Boleta", numero, Hoy.ToString("dd/MM/yyyy"), idVenta);
-
-            var comprobante = Assert.Single(puesto.Comprobantes.Consultar(null, numero, null));
+            var comprobante = Assert.Single(puesto.Comprobantes.Consultar($"NV-{id:000000}", null));
             Assert.Equal((idVenta, monto, "Emitido"), (comprobante.IdVenta, comprobante.MontoTotal, comprobante.EstadoDocumento));
             Assert.DoesNotContain(puesto.Comprobantes.ConsultarVentasPendientes(), venta => venta.IdVenta == idVenta);
         }
@@ -261,16 +259,14 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
         var (puesto, idVenta, _) = VentaRegistrada();
         using (puesto)
         {
-            var primero = NumeroComprobante();
-            var segundo = NumeroComprobante();
-            puesto.Comprobantes.Registrar("Boleta", primero, Hoy.ToString("dd/MM/yyyy"), idVenta);
+            var primero = puesto.Comprobantes.Registrar(idVenta);
 
             var error = Assert.Throws<ReglaDeNegocioException>(() => puesto.RepositorioComprobantes.Registrar(
-                segundo, "Factura", Hoy.ToDateTime(TimeOnly.MinValue), idVenta));
+                Hoy.ToDateTime(TimeOnly.MinValue), idVenta));
 
             Assert.Equal(MensajesComprobantes.VentaYaEmitida, error.Message);
             Assert.Equal(
-                primero,
+                $"NV-{primero:000000}",
                 BaseDatosIntegracion.Escalar(
                     "SELECT STRING_AGG(numero_comprobante, ',') FROM dbo.TBL_COMPROBANTES_TRIBUTARIOS WHERE id_venta = @id;",
                     ("@id", idVenta)));
@@ -290,8 +286,6 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
         var puesto = new PuestoDeTrabajo();
         return (puesto, puesto.Ventas.RegistrarVenta(Carrito(puesto, surtido, (remesa, 2)), Efectivo), surtido.Precio * 2);
     }
-
-    private static string NumeroComprobante() => BaseDatosIntegracion.Unico("B")[..20];
 
     internal static int CrearOrden(PuestoDeTrabajo puesto, Surtido surtido, params (int IdLote, int Cantidad)[] lineas) =>
         puesto.Devoluciones.Crear(

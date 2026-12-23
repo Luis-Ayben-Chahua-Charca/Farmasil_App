@@ -107,20 +107,21 @@ Restricción adicional: `UNIQUE (id_venta, id_lote)`. Una remesa aparece una sol
 
 ## 7. TBL_COMPROBANTES_TRIBUTARIOS
 
-Documentos fiscales emitidos formalmente por cada venta efectuada.
+Notas de venta que genera FARMASIL, sin validez tributaria (DEC-139). La tabla conserva su nombre; no guarda boletas ni facturas.
 
 | Campo | Tipo de dato | Restricciones | Descripción |
 | --- | --- | --- | --- |
-| id_comprobante | INT | PK, IDENTITY(1,1) | Identificador interno del documento tributario. |
-| **numero_comprobante** | **NVARCHAR(20)** | **NOT NULL, UNIQUE** | **Número de serie y correlativo impreso en el documento fiscal. Campo agregado en v03.00.** |
-| tipo_comprobante | NVARCHAR(20) | NOT NULL, CHECK (tipo_comprobante IN ('Boleta', 'Factura')) | Valores: 'Boleta' o 'Factura'. |
-| fecha_emision | DATE | NOT NULL | Fecha de emisión fiscal. |
-| id_venta | INT | NOT NULL, FK (TBL_REGISTRO_VENTAS) | Enlace directo a la venta que originó el documento. |
+| id_comprobante | INT | PK, IDENTITY(1,1) | Identificador interno de la nota. |
+| **numero_comprobante** | **NVARCHAR(20)** | **NOT NULL, UNIQUE, calculada y persistida** | **Número de la nota: 'NV-' más `id_comprobante` con ceros hasta seis dígitos ('NV-000012'). Desde 1 000 000 crece y no se corta. Lo calcula la base y no se puede escribir.** |
+| fecha_emision | DATE | NOT NULL | Fecha en que se genera la nota. |
+| id_venta | INT | NOT NULL, FK (TBL_REGISTRO_VENTAS) | Enlace directo a la venta que originó la nota. |
 | estado_documento | NVARCHAR(25) | NOT NULL, DEFAULT 'Emitido', CHECK (estado_documento IN ('Emitido', 'Anulado')) | Estados: 'Emitido', 'Anulado'. |
 
 Restricción adicional: índice único filtrado `UX_TBL_COMPROBANTES_TRIBUTARIOS_VentaEmitido (id_venta) WHERE estado_documento = 'Emitido'`. Hace cumplir en el motor «a lo sumo un comprobante 'Emitido' por venta» (DEC-017) sin impedir conservar los anulados; por eso no es un `UNIQUE` sobre toda la columna.
 
-*Relación uno a muchos con la venta: una venta puede acumular comprobantes anulados, pero tiene a lo sumo uno 'Emitido' (ESP-0009). Un comprobante emitido nunca se elimina físicamente: ILA-0012 lo anula.*
+La base tiene desactivada la opción `IDENTITY_CACHE`, para que un apagado brusco no salte cientos de números. Aun así puede faltar un número, si la base rechaza una operación después de asignarlo. No es un error y no hay que buscar la nota que falta (DEC-139).
+
+*Relación uno a muchos con la venta: una venta puede acumular notas anuladas, pero tiene a lo sumo una 'Emitido' (ESP-0009). Una nota nunca se modifica ni se elimina físicamente: ILA-0012 la anula.*
 
 ## 8. TBL_METODOS_PAGO
 
@@ -304,7 +305,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 **Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`.
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_comprobante`, `tipo_restriccion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -439,10 +440,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 18.00
+**Versión:** 19.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v19.00 (23/12/2026, issue #317):** `TBL_COMPROBANTES_TRIBUTARIOS` guarda notas de venta (DEC-139). `numero_comprobante` pasa a ser una columna calculada y persistida, se elimina `tipo_comprobante` y la base desactiva `IDENTITY_CACHE`. No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v18.00 (23/12/2026, issue #310):** `prioridad` de `TBL_LISTA_REABASTECIMIENTO` describe cuándo la generación automática pone 'Urgente' (DEC-141). Sin cambios en las tablas.
 
