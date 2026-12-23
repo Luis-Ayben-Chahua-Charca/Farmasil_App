@@ -11,7 +11,7 @@ internal static class ScriptPowerShell
 {
     private static readonly TimeSpan Limite = TimeSpan.FromMinutes(2);
 
-    /// <param name="script">Nombre del archivo dentro de <c>database/</c>.</param>
+    /// <param name="script">Nombre del archivo dentro de <c>database/</c>, o su ruta completa.</param>
     /// <param name="argumentos">Parámetros del script, como se escriben en la consola.</param>
     /// <param name="entorno">Variables de entorno del proceso; por ahí van las contraseñas, nunca en la línea de comandos.</param>
     public static (int Codigo, string Salida) Ejecutar(

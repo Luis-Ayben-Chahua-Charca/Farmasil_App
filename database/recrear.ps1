@@ -37,6 +37,12 @@ $DirectorioScript = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ScriptEsquema = Join-Path $DirectorioScript "001_esquema.sql"
 $ScriptDatos = Join-Path $DirectorioScript "002_datos_prueba.sql"
 
+# El paquete de instalación lleva su propio sqlcmd en esta carpeta (DEC-133). Si no está, se usa el del equipo.
+$Sqlcmd = Join-Path $DirectorioScript "sqlcmd.exe"
+if (-not (Test-Path $Sqlcmd)) {
+    $Sqlcmd = "sqlcmd"
+}
+
 if (-not (Test-Path $ScriptEsquema)) {
     throw "No se encontró el archivo: $ScriptEsquema"
 }
@@ -73,7 +79,7 @@ CREATE DATABASE [$Base]
 COLLATE Modern_Spanish_CI_AS;
 "@
 
-sqlcmd `
+& $Sqlcmd `
     @Conexion `
     -I `
     -b `
@@ -88,7 +94,7 @@ Write-Host "Base creada correctamente."
 Write-Host ""
 Write-Host "Ejecutando 001_esquema.sql..."
 
-sqlcmd `
+& $Sqlcmd `
     @Conexion `
     -I `
     -b `
@@ -107,7 +113,7 @@ else {
     Write-Host ""
     Write-Host "Ejecutando 002_datos_prueba.sql..."
 
-    sqlcmd `
+    & $Sqlcmd `
         @Conexion `
         -I `
         -b `
@@ -133,7 +139,7 @@ SELECT
      WHERE is_ms_shipped = 0) AS vistas;
 "@
 
-sqlcmd `
+& $Sqlcmd `
     @Conexion `
     -I `
     -b `
@@ -146,3 +152,4 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host ""
 Write-Host "$Base recreada correctamente."
+Write-Host "Las cuentas de Windows que tenían acceso lo perdieron con la base anterior: dáselo de nuevo con dar_acceso.ps1."

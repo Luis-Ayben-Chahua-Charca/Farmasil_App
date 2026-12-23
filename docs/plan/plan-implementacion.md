@@ -240,7 +240,7 @@ La integración es continua: cada PR fusionado ya está integrado en `main`, y n
 - Hasta la puesta en producción, el esquema se corrige dentro de `001_esquema.sql`. Desde la producción, cada cambio es un script nuevo numerado (`003_...`), porque la base de la farmacia ya tendrá datos reales.
 - Antes de escribir `001_esquema.sql` se auditó la normalización del diccionario de datos; sus observaciones se aplicaron en el #63 (Diccionario de Datos v10.00).
 - Cada módulo escribe solo en sus propias tablas; lo que necesita de una tabla ajena lo pide por la interfaz de su dueño, salvo las lecturas cruzadas que admite DEC-055.
-- La aplicación se autentica ante SQL Server con la cuenta de Windows. Esta forma es provisional (PEN-035, registrado en el #53) y se confirma antes de la puesta en producción.
+- La aplicación se autentica ante SQL Server con la cuenta de Windows (DEC-133). Cada cuenta que use la aplicación recibe acceso a la base con `database/dar_acceso.ps1`.
 
 **Hitos de integración:**
 

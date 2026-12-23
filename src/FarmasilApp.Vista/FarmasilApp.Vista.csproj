@@ -24,8 +24,8 @@
 
   <ItemGroup>
     <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Configuración local opcional de cada integrante; no se versiona (*.local.json en .gitignore). -->
-    <Content Include="appsettings.local.json" Condition="Exists('appsettings.local.json')" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Configuración local opcional de cada integrante; no se versiona (*.local.json en .gitignore) ni se publica (DEC-133). -->
+    <Content Include="appsettings.local.json" Condition="Exists('appsettings.local.json')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>

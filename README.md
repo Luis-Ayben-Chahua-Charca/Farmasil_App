@@ -156,7 +156,7 @@ La aplicación lee `ConnectionStrings:DB_FARMASIL` de `src/FarmasilApp.Vista/app
 Server=.\SQLEXPRESS;Database=DB_FARMASIL;Integrated Security=true;TrustServerCertificate=true
 ```
 
-- Se conecta con la cuenta de Windows de quien ejecuta la aplicación. Esta forma es provisional (PEN-035) y la cadena de conexión no lleva usuario ni contraseña de SQL Server. Las cuentas de la aplicación son otra cosa: la aplicación pide iniciar sesión (DEC-080) y sus contraseñas se guardan como hash en `TBL_USUARIOS`; las cuentas de prueba están en [Datos de prueba](#datos-de-prueba).
+- Se conecta con la cuenta de Windows de quien ejecuta la aplicación (DEC-133). Una cuenta que no administra SQL Server necesita que se le dé acceso con [`database/dar_acceso.ps1`](database/dar_acceso.ps1), y otra vez cada vez que se recrea la base. La cadena de conexión no lleva usuario ni contraseña de SQL Server. Las cuentas de la aplicación son otra cosa: la aplicación pide iniciar sesión (DEC-080) y sus contraseñas se guardan como hash en `TBL_USUARIOS`; las cuentas de prueba están en [Datos de prueba](#datos-de-prueba).
 - `TrustServerCertificate=true` es necesario porque el cliente cifra la conexión por defecto y la instancia local de Express no tiene un certificado de confianza.
 - Para usar otra instancia o base, por ejemplo `DB_FARMASIL_PRUEBAS`, crea `src/FarmasilApp.Vista/appsettings.local.json` con la misma estructura. Ese archivo no se versiona (`*.local.json` está en `.gitignore`) y prevalece sobre `appsettings.json`.
 - La aplicación guarda la fecha de la última generación de la lista de reabastecimiento en `%LOCALAPPDATA%\FARMASIL\procesos.json`, por base y sin datos de conexión (DEC-120). Si se borra el archivo, la lista se genera al iniciar la aplicación y puede volver a incluir medicamentos que ya se habían retirado de ella.
@@ -203,6 +203,18 @@ La plantilla llena tiene datos privados: guárdala fuera del repositorio. `.giti
 4. La dueña inicia sesión en la aplicación y crea las demás cuentas en Usuarios.
 
 Para ensayar la carga, usa otra base en los pasos 2 y 3, por ejemplo `-Base DB_FARMASIL_ENSAYO`. Como queda marcada con datos reales, `recrear.ps1` ya no la borra: hay que eliminarla a mano con `DROP DATABASE`.
+
+### Armar el paquete de instalación
+
+El paquete lleva FARMASIL a un equipo sin el repositorio, sin el SDK y sin internet (DEC-133). Se arma en un equipo de desarrollo, con los cambios ya confirmados:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File despliegue/armar_paquete.ps1 -Version 1.0.0
+```
+
+El script publica la aplicación autocontenida para win-x64, sin recorte de ensamblados, y la junta con los scripts de `database/`, la plantilla de datos y `sqlcmd`. Deja `FARMASIL-1.0.0.zip` en `despliegue/bin/`, que no se versiona. Se detiene si en el paquete entró una configuración local. Necesita el `sqlcmd` de `winget` en la versión que fija el script, la misma de la CI. Con `-ConCambios` arma un ensayo con cambios sin confirmar.
+
+Cómo instalar, actualizar y desinstalar está en el `LEEME.txt` del paquete ([`despliegue/paquete/LEEME.txt`](despliegue/paquete/LEEME.txt)). Hace falta aparte el instalador completo, sin conexión, de SQL Server 2025 Express en inglés (`SQLEXPR_x64_ENU.exe`): el instalador en español se niega si Windows usa el formato regional de Perú o México.
 
 ### Pruebas Automatizadas
 

@@ -1,0 +1,96 @@
+﻿FARMASIL - Instalación en el equipo de la farmacia
+==================================================
+
+Nada de esto necesita internet. Sirve para Windows 11, o Windows 10
+actualizado, de 64 bits con procesador Intel o AMD.
+
+Además de esta carpeta hace falta el instalador completo (sin conexión) de
+SQL Server 2025 Express EN INGLÉS (SQLEXPR_x64_ENU.exe), que se descarga antes
+de Microsoft. El instalador en español solo funciona si Windows está en
+español de España: con el de Perú o el de México se niega. FARMASIL se ve en
+español igual, y el idioma de SQL Server no se nota al usarlo.
+
+
+ORDEN
+-----
+1. Trabaja desde el USB, con el paquete ya descomprimido en él. No copies la
+   carpeta al equipo: contiene el script que borra la base.
+
+2. Doble clic en "1-Comprobar-equipo.cmd". No cambia nada: muestra los datos
+   del equipo y avisa de lo que falta.
+
+3. Instala SQL Server 2025 Express:
+   - Elige una instalación nueva, con solo el motor de base de datos
+     (Database Engine Services).
+   - Instancia con nombre: SQLEXPRESS (es la que propone).
+   - Autenticación de Windows, con tu cuenta como administradora.
+   - Suele tardar unos minutos. Sin internet y con el control de aplicaciones
+     en evaluación puede pasar de una hora: no la canceles si avanza.
+
+4. Doble clic en "2-Crear-base-de-prueba.cmd". Crea la base con datos de
+   prueba y pregunta qué cuentas de Windows usarán FARMASIL.
+
+5. Doble clic en "3-Instalar-aplicacion.cmd". Pide permiso de administrador
+   y deja el acceso directo FARMASIL en el escritorio y en el menú Inicio.
+
+6. Abre FARMASIL e inicia sesión con admin_prueba. La contraseña de prueba
+   está al inicio de database\002_datos_prueba.sql.
+
+
+CUENTAS DE WINDOWS
+------------------
+- Solo entran a la base las cuentas a las que se dio acceso. Para agregar una
+  más tarde: "Dar-acceso.cmd", desde la cuenta que instaló SQL Server.
+- Si FARMASIL dice "No se pudo iniciar sesión. Inténtelo nuevamente.", lo más
+  probable es que esa cuenta de Windows no tenga acceso o que SQL Server esté
+  detenido. Una contraseña equivocada muestra otro mensaje.
+- Si se vuelve a crear la base, hay que dar acceso otra vez.
+- Los PDF y CSV se guardan en Documentos\FarmasilApp de la cuenta de Windows
+  que los exporta. La dueña debe exportar siempre desde la misma cuenta.
+
+
+ACTUALIZAR
+----------
+Cierra FARMASIL y ejecuta "3-Instalar-aplicacion.cmd" del paquete nuevo.
+Reemplaza la aplicación y no toca la base. La versión instalada está en
+C:\Program Files\FARMASIL\version.txt.
+
+
+DESINSTALAR
+-----------
+"Desinstalar.cmd" quita la aplicación y sus accesos directos. No borra la
+base, SQL Server ni los documentos.
+
+
+CONTROL INTELIGENTE DE APLICACIONES
+-----------------------------------
+Es una protección de Windows 11 que bloquea los programas sin firma digital,
+y FARMASIL todavía no la tiene. Los pasos 1 y 3 la comprueban:
+
+- Desactivada: no hay nada que hacer.
+- En evaluación: FARMASIL funciona, pero dejaría de abrir si Windows la activa
+  más adelante. Anótalo y avisa a la dueña.
+- Activada: el paquete se detiene, porque FARMASIL no abriría.
+
+Se ve en Seguridad de Windows > Control de aplicaciones y navegador. Apagarla
+quita una protección del equipo, así que lo decide su dueña, no quien instala.
+En algunos equipos no se puede volver a activar sin reinstalar Windows.
+
+
+CUIDADO
+-------
+"2-Crear-base-de-prueba.cmd" BORRA la base que haya, con todo lo registrado.
+Solo se niega si la base tiene los datos reales de la farmacia, cargados con
+cargar_datos.ps1. No lo uses para arreglar un problema.
+
+
+DISCO CON SECTORES GRANDES
+--------------------------
+Si la comprobación dice que el disco usa sectores de más de 4096 bytes, SQL
+Server no se podrá instalar hasta aplicar el ajuste que indica Microsoft. En
+una consola abierta como administrador:
+
+REG ADD "HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device" /v "ForcedPhysicalSectorSizeInBytes" /t REG_MULTI_SZ /d "* 4095" /f
+
+Después reinicia el equipo y repite la comprobación. Explicación de Microsoft:
+https://learn.microsoft.com/troubleshoot/sql/database-engine/database-file-operations/troubleshoot-os-4kb-disk-sector-size
