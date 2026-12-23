@@ -21,6 +21,7 @@ public sealed class GeneracionListaReabastecimientoPruebas
         _inventario.Poner(3, "En el mínimo", stockMinimo: 5);
         _inventario.Poner(4, "Descontinuado", stockMinimo: 5, EstadoProducto.Descontinuado);
         _inventario.Poner(5, "Ya figura", stockMinimo: 5);
+        _inventario.Poner(6, "Sin mínimo ni remesas", stockMinimo: 0);
         _repositorio.Stock[2] = 4;
         _repositorio.Stock[3] = 5;
         _repositorio.Poner(5, OrigenReabastecimiento.Manual, Prioridad.Urgente);
@@ -31,9 +32,70 @@ public sealed class GeneracionListaReabastecimientoPruebas
         Assert.Equal(new[] { 1, 2, 5 }, _repositorio.Items.Select(item => item.IdProducto).Order());
         Assert.Contains(yaFiguraba, _repositorio.Items);
         Assert.All(_repositorio.Items.Where(item => item.IdProducto != 5), item => Assert.Equal(
-            (OrigenReabastecimiento.Automatico, Prioridad.Normal, Hoy),
-            (item.Origen, item.Prioridad, item.FechaInclusion)));
+            (OrigenReabastecimiento.Automatico, Hoy),
+            (item.Origen, item.FechaInclusion)));
         Assert.Equal(Hoy, _ultima.Fecha);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-141")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(null, Prioridad.Urgente)]
+    [InlineData(0, Prioridad.Urgente)]
+    [InlineData(1, Prioridad.Normal)]
+    [InlineData(4, Prioridad.Normal)]
+    public void EntraComoUrgenteSoloSiNoQuedaNadaParaVender(int? stockVendible, Prioridad esperada)
+    {
+        _inventario.Poner(1, "Paracetamol", stockMinimo: 5);
+        if (stockVendible is { } stock)
+        {
+            _repositorio.Stock[1] = stock;
+        }
+
+        Assert.True(Proceso().GenerarSiCorresponde());
+
+        Assert.Equal(esperada, Assert.Single(_repositorio.Items).Prioridad);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-141")]
+    [Trait("Tecnica", "T-001")]
+    [InlineData(5, 0, Prioridad.Normal, Prioridad.Urgente)]
+    [InlineData(0, 0, Prioridad.Normal, Prioridad.Urgente)]
+    [InlineData(5, 1, Prioridad.Normal, Prioridad.Normal)]
+    [InlineData(5, 1, Prioridad.Urgente, Prioridad.Urgente)]
+    [InlineData(5, 50, Prioridad.Urgente, Prioridad.Urgente)]
+    public void ElQueYaFiguraSubeSiSeAgotaYNuncaBaja(int minimo, int stockVendible, Prioridad anterior, Prioridad esperada)
+    {
+        _inventario.Poner(1, "Paracetamol", minimo);
+        _repositorio.Stock[1] = stockVendible;
+        _repositorio.Poner(1, OrigenReabastecimiento.Manual, anterior);
+
+        Assert.True(Proceso().GenerarSiCorresponde());
+
+        var item = Assert.Single(_repositorio.Items);
+        Assert.Equal(
+            (101, OrigenReabastecimiento.Manual, esperada, new DateOnly(2026, 12, 1)),
+            (item.IdReabastecimiento, item.Origen, item.Prioridad, item.FechaInclusion));
+    }
+
+    [Fact]
+    [Trait("Decision", "DEC-141")]
+    [Trait("Tecnica", "T-001")]
+    public void NoSubeUnDescontinuadoNiAntesDeLosQuinceDias()
+    {
+        _inventario.Poner(1, "Paracetamol", stockMinimo: 5);
+        _inventario.Poner(2, "Descontinuado", stockMinimo: 5, EstadoProducto.Descontinuado);
+        _repositorio.Poner(1);
+        _repositorio.Poner(2);
+        _ultima.Fecha = Hoy.AddDays(-14);
+
+        Assert.False(Proceso().GenerarSiCorresponde());
+        Assert.All(_repositorio.Items, item => Assert.Equal(Prioridad.Normal, item.Prioridad));
+
+        _ultima.Fecha = Hoy.AddDays(-15);
+        Assert.True(Proceso().GenerarSiCorresponde());
+        Assert.Equal(new[] { Prioridad.Urgente, Prioridad.Normal }, _repositorio.Items.Select(item => item.Prioridad));
     }
 
     [Theory]
@@ -101,7 +163,7 @@ public sealed class GeneracionListaReabastecimientoPruebas
         _repositorio.AntesDeAgregar = () =>
         {
             _repositorio.AntesDeAgregar = null;
-            _repositorio.Poner(1, OrigenReabastecimiento.Manual, Prioridad.Urgente);
+            _repositorio.Poner(1, OrigenReabastecimiento.Manual, Prioridad.Normal);
         };
 
         Assert.True(Proceso().GenerarSiCorresponde());
@@ -109,6 +171,8 @@ public sealed class GeneracionListaReabastecimientoPruebas
         Assert.Equal(
             new[] { (1, OrigenReabastecimiento.Manual), (2, OrigenReabastecimiento.Automatico) },
             _repositorio.Items.Select(item => (item.IdProducto, item.Origen)));
+        // No queda nada para vender: también sube el que la dueña acaba de agregar (DEC-141).
+        Assert.All(_repositorio.Items, item => Assert.Equal(Prioridad.Urgente, item.Prioridad));
         Assert.Equal(Hoy, _ultima.Fecha);
     }
 

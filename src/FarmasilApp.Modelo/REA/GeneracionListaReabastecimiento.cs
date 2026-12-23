@@ -5,8 +5,8 @@ namespace FarmasilApp.Modelo.REA;
 
 /// <summary>
 /// RNF-0010, proceso 2 (VP-12, SEC-02): cada 15 días agrega a la lista los medicamentos 'Disponible' cuyo stock
-/// vendible es inferior a su stock mínimo. No cambia ni retira los ítems que ya figuran, y no necesita una sesión
-/// iniciada.
+/// vendible es inferior a su stock mínimo, y sube a 'Urgente' los que ya figuran y se agotaron (DEC-141). Nunca baja una
+/// prioridad, cambia un origen ni retira un ítem, y no necesita una sesión iniciada.
 /// </summary>
 /// <remarks>
 /// Comprueba en cada vuelta si ya pasaron los 15 días. La fecha se registra solo si la generación terminó sin error,
@@ -73,17 +73,38 @@ public sealed class GeneracionListaReabastecimiento : ProcesoProgramado
         var stock = _repositorio.StockVendible();
         var yaFiguran = _repositorio.Consultar().Select(item => item.IdProducto).ToHashSet();
 
-        foreach (var medicamento in medicamentos.Where(medicamento =>
-            !yaFiguran.Contains(medicamento.IdProducto)
-            && ReglaReabastecimiento.EstaBajoElMinimo(
-                medicamento.StockMinimo,
-                stock.GetValueOrDefault(medicamento.IdProducto))))
+        foreach (var medicamento in medicamentos.Where(medicamento => !yaFiguran.Contains(medicamento.IdProducto)))
         {
-            // Si la dueña lo agregó mientras tanto, la unicidad lo rechaza: ya figura y se continúa (DEC-020).
-            _repositorio.Agregar(medicamento.IdProducto, OrigenReabastecimiento.Automatico, Prioridad.Normal, hoy);
+            var vendible = stock.GetValueOrDefault(medicamento.IdProducto);
+            if (ReglaReabastecimiento.EstaBajoElMinimo(medicamento.StockMinimo, vendible))
+            {
+                // Si la dueña lo agregó mientras tanto, la unicidad lo rechaza: ya figura y se continúa (DEC-020).
+                _repositorio.Agregar(
+                    medicamento.IdProducto,
+                    OrigenReabastecimiento.Automatico,
+                    ReglaReabastecimiento.PrioridadAutomatica(vendible),
+                    hoy);
+            }
         }
+
+        SubirAgotados(medicamentos, stock);
 
         _ultimaGeneracion.Registrar(hoy);
         return true;
+    }
+
+    // DEC-141. Se lee la lista otra vez para incluir lo que la dueña haya agregado durante la generación.
+    private void SubirAgotados(IEnumerable<MedicamentoDto> disponibles, IReadOnlyDictionary<int, int> stock)
+    {
+        var agotados = disponibles
+            .Select(medicamento => medicamento.IdProducto)
+            .Where(id => ReglaReabastecimiento.PrioridadAutomatica(stock.GetValueOrDefault(id)) == Prioridad.Urgente)
+            .ToHashSet();
+
+        foreach (var item in _repositorio.Consultar()
+            .Where(item => item.Prioridad != Prioridad.Urgente && agotados.Contains(item.IdProducto)))
+        {
+            _repositorio.ActualizarPrioridad(item.IdReabastecimiento, Prioridad.Urgente);
+        }
     }
 }
