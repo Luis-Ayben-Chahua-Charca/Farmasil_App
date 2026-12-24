@@ -118,15 +118,15 @@
 | --- | --- |
 | Nombre | Integridad y respaldo de la base de datos DB_FARMASIL |
 | Atributo de calidad | Integridad |
-| Versión | 07.00 |
+| Versión | 08.00 |
 | Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0004 |
 | Fuente | Ninguno |
 | Experto | Ninguno |
-| Descripción | El sistema debe almacenar la información de: Usuarios (TBL_USUARIOS), Proveedores (TBL_PROVEEDORES), Productos (TBL_PRODUCTOS), Códigos de barras (TBL_CODIGOS_BARRAS), Lotes (TBL_LOTES), Ventas (TBL_REGISTRO_VENTAS), Detalle de ventas (TBL_DETALLE_VENTAS), Comprobantes tributarios (TBL_COMPROBANTES_TRIBUTARIOS), Métodos de pago (TBL_METODOS_PAGO), Alertas de vencimiento (TBL_ALERTAS_VENCIMIENTO), Productos retirados (TBL_PRODUCTOS_RETIRADOS), Órdenes de devolución (TBL_ORDENES_DEVOLUCION), Detalle de devolución (TBL_DETALLE_DEVOLUCION), Restricciones de venta (TBL_RESTRICCIONES_VENTA), Reportes de ventas (TBL_REPORTES_VENTAS), Lista de reabastecimiento (TBL_LISTA_REABASTECIMIENTO) y Cotizaciones de proveedores (TBL_COTIZACIONES_PROVEEDOR), en una base de datos estructurada (DB_FARMASIL), garantizando que los registros no se dupliquen, no se pierdan y mantengan consistencia entre los módulos del sistema. Además, la base de datos debe permitir realizar copias de respaldo periódicas para recuperar la información en caso de fallas del equipo, errores del usuario o pérdida de datos. |
+| Descripción | El sistema debe almacenar la información de: Usuarios (TBL_USUARIOS), Proveedores (TBL_PROVEEDORES), Productos (TBL_PRODUCTOS), Códigos de barras (TBL_CODIGOS_BARRAS), Acciones terapéuticas (TBL_ACCIONES_TERAPEUTICAS), Acciones de cada producto (TBL_PRODUCTOS_ACCIONES), Lotes (TBL_LOTES), Ventas (TBL_REGISTRO_VENTAS), Detalle de ventas (TBL_DETALLE_VENTAS), Comprobantes tributarios (TBL_COMPROBANTES_TRIBUTARIOS), Métodos de pago (TBL_METODOS_PAGO), Alertas de vencimiento (TBL_ALERTAS_VENCIMIENTO), Productos retirados (TBL_PRODUCTOS_RETIRADOS), Órdenes de devolución (TBL_ORDENES_DEVOLUCION), Detalle de devolución (TBL_DETALLE_DEVOLUCION), Restricciones de venta (TBL_RESTRICCIONES_VENTA), Reportes de ventas (TBL_REPORTES_VENTAS), Lista de reabastecimiento (TBL_LISTA_REABASTECIMIENTO) y Cotizaciones de proveedores (TBL_COTIZACIONES_PROVEEDOR), en una base de datos estructurada (DB_FARMASIL), garantizando que los registros no se dupliquen, no se pierdan y mantengan consistencia entre los módulos del sistema. Además, la base de datos debe permitir realizar copias de respaldo periódicas para recuperar la información en caso de fallas del equipo, errores del usuario o pérdida de datos. |
 | Importancia | Vital |
 | Estado | Pendiente |
-| Comentario | Este requisito es necesario debido a que la farmacia actualmente maneja parte de su información de forma manual y ha presentado pérdida de registros físicos.<br>En la versión 05.00 se incorporó `TBL_LOTES`, que eleva el modelo a catorce tablas, conforme al Diccionario de Datos v04.00.<br>**Versión 06.00:** se incorporan `TBL_LISTA_REABASTECIMIENTO` y `TBL_COTIZACIONES_PROVEEDOR`, que elevan el modelo a dieciséis tablas, conforme al Diccionario de Datos v06.00.<br>**Versión 07.00:** (issue #313, DEC-137) se incorpora `TBL_CODIGOS_BARRAS`, que eleva el modelo a diecisiete tablas, conforme al Diccionario de Datos v20.00. |
+| Comentario | Este requisito es necesario debido a que la farmacia actualmente maneja parte de su información de forma manual y ha presentado pérdida de registros físicos.<br>En la versión 05.00 se incorporó `TBL_LOTES`, que eleva el modelo a catorce tablas, conforme al Diccionario de Datos v04.00.<br>**Versión 06.00:** se incorporan `TBL_LISTA_REABASTECIMIENTO` y `TBL_COTIZACIONES_PROVEEDOR`, que elevan el modelo a dieciséis tablas, conforme al Diccionario de Datos v06.00.<br>**Versión 07.00:** (issue #313, DEC-137) se incorpora `TBL_CODIGOS_BARRAS`, que eleva el modelo a diecisiete tablas, conforme al Diccionario de Datos v20.00.<br>**Versión 08.00:** (issue #315, DEC-136) se incorporan `TBL_ACCIONES_TERAPEUTICAS` y `TBL_PRODUCTOS_ACCIONES`, que elevan el modelo a diecinueve tablas, conforme al Diccionario de Datos v22.00. |
 
 | Código | RNF-0010 |
 | --- | --- |
@@ -190,3 +190,6 @@ La escalabilidad se resuelve por la vía barata en la condición 3 de RNF-0006: 
 
 > **Actualización del 23/12/2026 (issue #313).** Cambios respecto a la versión anterior:
 > - **RNF-0009 actualizado a la versión 07.00**: diecisiete tablas, con `TBL_CODIGOS_BARRAS` (DEC-137).
+
+> **Actualización del 23/12/2026 (issue #315).** Cambios respecto a la versión anterior:
+> - **RNF-0009 actualizado a la versión 08.00**: diecinueve tablas, con `TBL_ACCIONES_TERAPEUTICAS` y `TBL_PRODUCTOS_ACCIONES` (DEC-136).

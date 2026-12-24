@@ -1,9 +1,9 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 19.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 20.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
-filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
+filas a la hoja de cálculo. Cubre **las 56 ilaciones de los 13 módulos** más un bloque de **riesgos
 generales (RG)**, según la observación del profesor.
 
 ## Historial de versiones
@@ -29,6 +29,7 @@ generales (RG)**, según la observación del profesor.
 | 17.00 | 23/12/2026 | El módulo 3 genera notas de venta sin validez tributaria (issue #317, DEC-139). Se resuelven ILA-0011-R01 e ILA-0012-R02, porque una nota no se modifica ni se declara ante la autoridad tributaria. ILA-0009-R02 describe el número que asigna el sistema. |
 | 18.00 | 23/12/2026 | ILA-0005-R03 describe la unicidad de la remesa con la marca (issue #313, DEC-137). No cambia ningún estado ni el conteo de riesgos. |
 | 19.00 | 23/12/2026 | El precio pasa a la remesa (issue #314, DEC-135). Se resuelve ILA-0005-R02: los precios admiten 0 por decisión y se limitan a dos decimales. ILA-0007-R02 cita las operaciones de Lotes. |
+| 20.00 | 23/12/2026 | Issue #315 (DEC-136): se agregan los riesgos de las cuatro ilaciones de acciones terapéuticas, ILA-0053 a ILA-0056, los cuatro resueltos. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"**, **"v09 —"** o **"v17 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -89,7 +90,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0004-R02 | Falta de validación sobre si una venta con comprobante emitido puede eliminarse. | Baja | 10% | 4 | Resuelto | v02 — ESP-0004 bloquea la eliminación si existe comprobante 'Emitido'. | ESP-0004 |
 | ILA-0004-R03 | Una venta con comprobante **'Anulado'** sí puede eliminarse físicamente, pero `TBL_COMPROBANTES_TRIBUTARIOS.id_venta` sigue apuntando a ella: violación de integridad referencial y pérdida del vínculo que la auditoría tributaria necesita. | Baja | 10% | 4 | Resuelto | v05 — ESP-0004 v04.00 e ILA-0004 v07.00 bloquean la eliminación ante cualquier comprobante asociado, 'Emitido' o 'Anulado'; la corrección se hace con ESP-0003. Prueba T-006 ampliada. | ESP-0004, ESP-0012 |
 
-## Módulo 2 — Gestión de Inventario (EDU-0002) · ILA-0005 a ILA-0008 · prefijo INV
+## Módulo 2 — Gestión de Inventario (EDU-0002, EDU-0018) · ILA-0005 a ILA-0008, ILA-0053 a ILA-0056 · prefijo INV
 
 | Clave | Riesgo identificado | Prob. | % | Impacto | Estado | Plan de mitigación | Artefactos |
 |---|---|---|---|---|---|---|---|
@@ -106,6 +107,10 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0008-R01 | No se define si la eliminación es física o lógica. | Baja | 10% | 4 | Resuelto | v02 — ESP-0008 v02.00: física si no hay movimientos, baja lógica 'Descontinuado' en caso contrario. | ESP-0008 |
 | ILA-0008-R02 | Falta de validación de que el producto no tenga stock ni ventas históricas antes de eliminar. | Baja | 10% | 4 | Resuelto | v02 — ESP-0008 evalúa `tieneMovimientos` contra `TBL_LOTES` y `TBL_RESTRICCIONES_VENTA`; las ventas cuelgan de las remesas. | ESP-0008 |
 | ILA-0008-R03 | Riesgo de dar de baja un producto con alerta de vencimiento activa sin advertencia previa. | Media | 50% | 3 | Pendiente | Validar y notificar si hay alertas activas antes de confirmar. | ESP-0008, ESP-0013 |
+| ILA-0053-R01 | La misma acción terapéutica se registra varias veces con distinta escritura y el filtro deja medicamentos fuera. | Baja | 10% | 2 | Resuelto | v20 — El nombre es único sin distinguir mayúsculas ni tildes, y se elige de una lista. El cargador muestra la lista final para detectar las casi iguales (DEC-136). | ESP-0053 |
+| ILA-0054-R01 | No se sabe a cuántos medicamentos afecta corregir o desactivar una acción. | Baja | 10% | 1 | Resuelto | v20 — La tabla muestra el número de medicamentos de cada acción. | ESP-0054 |
+| ILA-0055-R01 | Cambiar una acción descarta lo escrito en la ficha del producto. | Baja | 10% | 2 | Resuelto | v20 — La pestaña «Productos» se actualiza sin tocar la ficha en curso, y hay pruebas de ello. | ESP-0055 |
+| ILA-0056-R01 | Desactivar una acción deja medicamentos sin clasificar. | Baja | 10% | 2 | Resuelto | v20 — Los medicamentos que la tienen la conservan, y los filtros la siguen ofreciendo mientras alguno la tenga. | ESP-0056 |
 
 ## Módulo 3 — Gestión de Notas de Venta (EDU-0003) · ILA-0009 a ILA-0012 · prefijo DOC
 
@@ -262,7 +267,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 |---|---|
 | Generales | RG-011 |
 | 1 Ventas | ILA-0001-R02, ILA-0001-R03, ILA-0001-R04, ILA-0002-R02, ILA-0003-R01, ILA-0003-R02, ILA-0003-R03, ILA-0004-R01, ILA-0004-R02, ILA-0004-R03 |
-| 2 Inventario | ILA-0005-R01, ILA-0005-R03, ILA-0005-R04, ILA-0007-R01, ILA-0007-R02, ILA-0007-R03, ILA-0008-R01, ILA-0008-R02 |
+| 2 Inventario | ILA-0005-R01, ILA-0005-R03, ILA-0005-R04, ILA-0007-R01, ILA-0007-R02, ILA-0007-R03, ILA-0008-R01, ILA-0008-R02, ILA-0053-R01, ILA-0054-R01, ILA-0055-R01, ILA-0056-R01 |
 | 3 Notas de venta | ILA-0009-R01, ILA-0009-R02, ILA-0009-R03, ILA-0011-R01, ILA-0011-R02, ILA-0012-R01, ILA-0012-R02, ILA-0012-R03 |
 | 4 Alertas de vencimiento | ILA-0013-R01, ILA-0013-R03, ILA-0014-R02, ILA-0015-R01, ILA-0015-R02, ILA-0016-R01, ILA-0016-R03, ILA-0016-R04 |
 | 5 Métodos de pago | ILA-0017-R01, ILA-0017-R02, ILA-0018-R01, ILA-0019-R01, ILA-0019-R02, ILA-0020-R01, ILA-0020-R02 |
@@ -275,7 +280,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | 12 Reabastecimiento | ILA-0045-R01, ILA-0045-R02, ILA-0047-R01, ILA-0048-R01 |
 | 13 Comparación de precios | ILA-0052-R01 |
 
-**Total: 76 resueltos.**
+**Total: 80 resueltos.**
 
 ## Riesgos abiertos de mayor severidad (impacto ≥ 4 y probabilidad ≥ 50 %)
 
@@ -293,6 +298,6 @@ No queda ningún riesgo en estado **Retrasado**.
 | Bloque | Filas | Resuelto | En proceso | Pendiente |
 |---|---|---|---|---|
 | RG | 11 | 1 | 4 | 6 |
-| Módulos 1-8 | 89 | 63 | 2 | 24 |
+| Módulos 1-8 | 93 | 67 | 2 | 24 |
 | Módulos 9-13 | 27 | 13 | 0 | 14 |
-| **Total** | **127** | **77** | **6** | **44** |
+| **Total** | **131** | **81** | **6** | **44** |

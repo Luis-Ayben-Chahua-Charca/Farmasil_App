@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 39.00 |
+| Versión | 40.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -49,6 +49,7 @@
 | 37.00 | 21/12/2026 | Issue #139, cierre de S4: OBS-039 y OBS-061 pasan a *En issue* con el #120. El #117 cerró sin corregir OBS-039. OBS-057 y OBS-062 siguen abiertas sin issue, porque no dañan datos y casi no ocurren; se revisan al cerrar S5. |
 | 38.00 | 23/12/2026 | Issue #325: se agrega OBS-063, la ficha de Lotes tras «Buscar» con una remesa seleccionada. |
 | 39.00 | 23/12/2026 | Issue #327: OBS-063 se cierra como Corregido. |
+| 40.00 | 23/12/2026 | Issue #315: se agrega OBS-064, el interbloqueo entre el catálogo de Ventas y una venta que agota una remesa. |
 
 ## 1. Para qué existe
 
@@ -96,6 +97,7 @@ No sustituye a otros documentos:
 | OBS-057 | Con tres conexiones editando órdenes de devolución sin pausa, las lecturas que buscan las órdenes pendientes de una remesa (`OrdenesPendientesDeRemesa`, `CantidadComprometidaPendiente` y `TieneDevolucionPendiente`) todavía se cancelan alguna vez por interbloqueo (1205): 5 de 74 043. Con una sola conexión escribiendo, 0 de 196 908. Causa del resto sin confirmar. La operación cancelada se revierte completa: no daña datos, y basta repetirla. | DEV, LOT, ALV | Defecto latente | Baja | Nuevo | #274 | DEC-119, OBS-056 |  |
 | OBS-061 | Si dos puestos registran a la vez el mismo número de lote del mismo medicamento, la base rechaza el segundo, pero se muestra un error genérico en lugar de `MensajesLotes.NumeroLoteDuplicado`. `LotesServicio` lo comprueba antes de guardar y `LotesRepositorio` no traduce los errores 2601 y 2627, como sí hacen USR, PRV, PAG y DOC. Visto en el código, no reproducido. No daña datos. | LOT | Defecto latente | Baja | En issue | #264 | ESP-0041, ESP-0043 | #120 |
 | OBS-062 | Dos bajas a la vez de remesas distintas, las dos con alertas y sin ninguna otra en medio, pueden interbloquearse (1205). Al dejar sus retiros sin remesa (`ON DELETE SET NULL`), cada baja reserva en `IX_TBL_PRODUCTOS_RETIRADOS_Lote` sus filas y la clave siguiente, e inserta el valor nulo al principio del índice. Solo ocurrió forzándolo, con una baja detenida en la fila de su retiro, y no siempre; en 600 cruces sin forzar no apareció. La operación cancelada se revierte: la remesa quedó con su stock y su estado. No necesita issue mientras no se vea sin forzar. | LOT, ALV | Defecto latente | Baja | Nuevo | #285 | ESP-0044, DEC-125, OBS-060 |  |
+| OBS-064 | Cargar el catálogo de Ventas en un equipo mientras en otro una venta agota una remesa puede fallar por interbloqueo (1205), y también puede fallar la venta. La venta actualiza la remesa y espera a `IX_TBL_LOTES_FEFO`; `ILotes.MedicamentosVendibles` lee ese índice y espera a la remesa para obtener `precio_unidad`, que el índice no incluye desde DEC-135. Falló en 3 de 5 ejecuciones de las pruebas contra SQL Server, y los gráficos de `system_health` lo confirman. La operación cancelada se revierte y no daña datos, pero puede hacer fallar la CI. Con pocas remesas y accesos seguidos se repite siempre; con `precio_unidad` incluido en el índice, ninguna vez en 48 000 lecturas. | LOT, VEN | Defecto latente | Media | Nuevo | #315 | ESP-0001, DEC-119, DEC-135 |  |
 
 ## 5. Observaciones cerradas
 
@@ -196,6 +198,8 @@ OBS-059 la encontró el Arquitecto el 19/12/2026 al revisar OBS-058, en el códi
 OBS-060 y OBS-061 salen de revisar las pruebas del issue #264, el 19/12/2026, con apoyo de un agente de IA. OBS-060 se vio en los interbloqueos que guarda SQL Server (`system_health`) y se reprodujo con las mismas consultas en una base desechable. Con `Categoria=BaseDatos`, fallaron 6 de 30 pasadas sin cambios, 4 de 30 con solo el índice y 0 de 25 con el índice y la solución de OBS-058.
 
 OBS-062 la propuso el Arquitecto al revisar DEC-125 y se midió el 19/12/2026, en el issue #285, contra una base desechable y con apoyo de un agente de IA.
+
+OBS-064 salió el 23/12/2026 al ejecutar todas las pruebas del issue #315, con apoyo de un agente de IA. Se reprodujo en una base desechable con la consulta del #314 y con la del #315: el precio entró en la lectura con el #314.
 
 ## 7. Cobertura de este documento y auditoría de los PR desde S1
 

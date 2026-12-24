@@ -2,7 +2,7 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.06 |
+| Versión | 03.07 |
 | Fecha | 23/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
@@ -20,6 +20,7 @@
 | 03.04 | 16/12/2026 | Issue #225 (DEC-096): en USR, PRV, INV y PAG la tabla es la única lista de resultados; se quitan las tarjetas de la revisión común, de los recorridos y de las tablas de controles, y E1 queda resuelto. |
 | 03.05 | 16/12/2026 | Issue #228 (DEC-097): la revisión común y las tablas de controles de USR, PRV, INV y PAG incluyen el botón «Limpiar». |
 | 03.06 | 23/12/2026 | Issue #314 (DEC-135): Inventario deja de pedir y de mostrar el precio, que pasa a la remesa. |
+| 03.07 | 23/12/2026 | Issue #315 (DEC-136): Inventario tiene dos pestañas y un producto lleva varias acciones terapéuticas; se agrega el recorrido de la pestaña nueva. |
 
 ## Propósito
 
@@ -142,24 +143,28 @@ Administrador: las cuatro operaciones. Técnico: solo la consulta (ESP-0006); cr
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Consulta (ESP-0006) | Sin criterios: 7 productos. Buscar «ibu» (parcial), el ID 3 (exacto), el proveedor Laboratorios del Pacífico y la acción terapéutica «Antiinflamatorio», por separado y combinados. Omeprazol 20 mg muestra stock físico 0. Seleccionar una fila carga la ficha. | | INV-01 |
-| Alta (ESP-0005) | Crear «Cetirizina 10 mg», «Antihistaminico», Droguería Andina, stock mínimo 5: `Producto registrado correctamente`, ID generado y estado 'Disponible'. Probar también nombre vacío, y stock mínimo negativo y con letras. El combo de proveedor no ofrece Proveedor Inactivo SAC. | | INV-02 |
+| Consulta (ESP-0006) | Sin criterios: 7 productos. Buscar «ibu» (parcial), el ID 3 (exacto), el proveedor Laboratorios del Pacífico y la acción terapéutica «Analgesico», que devuelve Paracetamol e Ibuprofeno, por separado y combinados. Omeprazol 20 mg muestra stock físico 0. Seleccionar una fila carga la ficha. | | INV-01 |
+| Alta (ESP-0005) | Crear «Cetirizina 10 mg», con «Antihistaminico» marcada, Droguería Andina, stock mínimo 5: `Producto registrado correctamente`, ID generado y estado 'Disponible'. Probar también nombre vacío, ninguna acción marcada, y stock mínimo negativo y con letras. El combo de proveedor no ofrece Proveedor Inactivo SAC. | | INV-02 |
 | Actualización (ESP-0007) | Seleccionar Amoxicilina 500 mg, «Actualizar producto», cambiar el stock mínimo y «Guardar cambios»: `Producto actualizado correctamente`; el ID no cambia. | | INV-03 |
 | Baja (ESP-0008) | Con «Cetirizina 10 mg» (sin remesas): confirmar y el producto desaparece. Con Paracetamol 500 mg (con remesas): queda 'Descontinuado'. En el modal, Cancelar y Escape no cambian nada; Enter no confirma. | | INV-04, INV-05 |
-| Permisos | Con `tecnico_prueba`: la consulta funciona y los botones de alta, actualización y baja están deshabilitados y muestran el motivo. | | INV-06 |
+| Acciones terapéuticas (ESP-0053 a ESP-0056) | Con un producto a medio escribir, abrir «Acciones terapéuticas» y crear «Antialérgico»; al volver a «Productos» la ficha sigue igual y ofrece la acción. Crear «analgésico»: se rechaza, porque ya existe. Corregir «Analgesico» a «Analgésico»: cambia en Paracetamol e Ibuprofeno. Desactivar «Antipiretico»: Paracetamol la conserva y no se ofrece a otros. | | INV-07 |
+| Permisos | Con `tecnico_prueba`: la consulta funciona, los botones de alta, actualización y baja están deshabilitados y muestran el motivo, y la pestaña «Acciones terapéuticas» también. | | INV-06 |
 
 | Control | Rótulo o uso |
 | --- | --- |
 | `INV-SRH-PRODUCTO`, `INV-CMB-FILTRO-PROVEEDOR`, `INV-CMB-FILTRO-ACCION-TERAPEUTICA`, `INV-BTN-LEER-PRODUCTO` | Búsqueda, filtros y «Buscar». |
 | `INV-TBL-PRODUCTOS` | Tabla de resultados; seleccionar una fila carga la ficha. |
-| `INV-LBL-ID-PRODUCTO`, `INV-TXT-NOMBRE-PRODUCTO`, `INV-TXT-ACCION-TERAPEUTICA`, `INV-CMB-PROVEEDOR`, `INV-NUM-STOCK-MINIMO` | Ficha; el ID es de solo lectura. |
+| `INV-LBL-ID-PRODUCTO`, `INV-TXT-NOMBRE-PRODUCTO`, `INV-PNL-ACCIONES-PRODUCTO` (casillas `INV-CHK-ACCION-PRODUCTO`), `INV-CMB-PROVEEDOR`, `INV-NUM-STOCK-MINIMO` | Ficha; el ID es de solo lectura. |
+| `INV-PNL-PRODUCTOS`, `INV-PNL-ACCIONES-TERAPEUTICAS` | Pestañas «Productos» y «Acciones terapéuticas». |
+| `INV-CMB-FILTRO-ESTADO-ACCION`, `INV-SRH-ACCION`, `INV-BTN-LEER-ACCION`, `INV-TBL-ACCIONES-TERAPEUTICAS` | Filtros, «Buscar» y tabla de acciones. |
+| `INV-TXT-NOMBRE-ACCION`, `INV-CMB-ESTADO-ACCION`, `INV-BTN-CREAR-ACCION`, `INV-BTN-ACTUALIZAR-ACCION`, `INV-BTN-CONFIRMAR-ACTUALIZACION-ACCION`, `INV-BTN-ELIMINAR-ACCION`, `INV-BTN-LIMPIAR-ACCION` | Ficha de la acción y «Crear acción», «Actualizar acción», «Guardar cambios», «Desactivar» y «Limpiar». |
 | `INV-BTN-CREAR-PRODUCTO`, `INV-BTN-ACTUALIZAR-PRODUCTO`, `INV-BTN-CONFIRMAR-ACTUALIZACION`, `INV-BTN-ELIMINAR-PRODUCTO`, `INV-BTN-LIMPIAR-PRODUCTO` | «Crear producto», «Actualizar producto», «Guardar cambios», «Dar de baja» y «Limpiar». |
 
 | Situación | Mensaje |
 | --- | --- |
 | Con o sin resultados | `Productos encontrados: {cantidad}.` / `No se encontraron productos.` |
 | Alta, actualización y baja correctas | `Producto registrado correctamente` / `Producto actualizado correctamente` / `Producto dado de baja correctamente` |
-| Validaciones | `El nombre del producto es obligatorio.`, `La acción terapéutica es obligatoria.`, `El stock mínimo debe ser mayor o igual a cero.`, `Seleccione un proveedor.`, `El proveedor seleccionado no está activo.` |
+| Validaciones | `El nombre del producto es obligatorio.`, `Elija al menos una acción terapéutica.`, `El stock mínimo debe ser mayor o igual a cero.`, `Seleccione un proveedor.`, `El proveedor seleccionado no está activo.` |
 | Confirmación de baja | `¿Está seguro de dar de baja este producto?` |
 
 Riesgos pendientes de la gestión de riesgos: `ILA-0006-R01` (búsqueda exacta o parcial; la ESP vigente dice parcial), `ILA-0006-R02` (indicador de vencimiento, que la ESP no define) e `ILA-0006-R03` (sin paginación). Anota lo que observes sin resolver aquí la diferencia.

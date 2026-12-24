@@ -4,7 +4,7 @@
 
 Los códigos **EDU-0005, EDU-0006, EDU-0007 y EDU-0008** no se encuentran en uso. Los requisitos que ocupaban ese rango fueron analizados durante la trazabilidad y resultaron ser **requisitos no funcionales**, por lo que se retiraron de la etapa de educción y se trasladaron al catálogo de requisitos no funcionales (`RequisitosNoFuncionales.md`).
 
-Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto de numeración deje constancia de la depuración realizada. Las educciones vigentes son trece: EDU-0001 a EDU-0004 y EDU-0009 a EDU-0017.
+Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto de numeración deje constancia de la depuración realizada. Las educciones vigentes son catorce: EDU-0001 a EDU-0004 y EDU-0009 a EDU-0018.
 
 ## Mapa de módulos
 
@@ -12,6 +12,7 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | --- | --- | --- | --- | --- |
 | 1 | EDU-0001 | Gestión de ventas | ILA-0001 a ILA-0004 | ESP-0001 a ESP-0004 |
 | 2 | EDU-0002 | Gestión de inventario | ILA-0005 a ILA-0008 | ESP-0005 a ESP-0008 |
+| 2 | EDU-0018 | Gestión de acciones terapéuticas | ILA-0053 a ILA-0056 | ESP-0053 a ESP-0056 |
 | 3 | EDU-0003 | Gestión de notas de venta | ILA-0009 a ILA-0012 | ESP-0009 a ESP-0012 |
 | 4 | EDU-0004 | Gestión de alertas de productos vencidos | ILA-0013 a ILA-0016 | ESP-0013 a ESP-0016 |
 | 5 | EDU-0009 | Gestión de métodos de pago | ILA-0017 a ILA-0020 | ESP-0017 a ESP-0020 |
@@ -50,17 +51,32 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0002 |
 | --- | --- |
 | Nombre | Gestión de inventario |
-| Versión | 07.00 |
+| Versión | 08.00 |
 | Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0004, FUE-0005, Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
 | Código ilación | ILA-0005, ILA-0006, ILA-0007, ILA-0008 |
-| Descripción | El módulo debe permitir al usuario la creación, lectura, actualización y eliminación de los medicamentos del catálogo de la farmacia, cuyos datos son:<br>• Código<br>• Nombre del producto<br>• Acción terapéutica<br>• Proveedor que lo abastece<br>• Códigos de barras, cada uno de un solo tipo y marca<br>El número de lote, la fecha de vencimiento, las existencias y los precios no son atributos del medicamento sino de cada remesa recibida, y se gestionan en EDU-0015. |
+| Descripción | El módulo debe permitir al usuario la creación, lectura, actualización y eliminación de los medicamentos del catálogo de la farmacia, cuyos datos son:<br>• Código<br>• Nombre del producto<br>• Acciones terapéuticas, una o más, que se administran en EDU-0018<br>• Proveedor que lo abastece<br>• Códigos de barras, cada uno de un solo tipo y marca<br>El número de lote, la fecha de vencimiento, las existencias y los precios no son atributos del medicamento sino de cada remesa recibida, y se gestionan en EDU-0015. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | La técnica farmacéutica manifiesta la necesidad de mantener información actualizada del stock y productos farmacéuticos en tiempo real para evitar pérdidas y desabastecimiento.<br>El actor pasó de ACT-0002 a ACT-0001: en la Sección 1 del Registro de Entrevista 1, a la pregunta "¿Quién autoriza el ingreso de nuevos productos al inventario?", se responde que la dueña autoriza personalmente. RNF-0006 reserva además la modificación de precios y la eliminación de productos al rol Administrador. La consulta de inventario permanece disponible para ambos roles, según la Matriz de Actores, Roles y Permisos.<br>En la versión 05.00 el lote, el vencimiento y el stock se trasladaron a EDU-0015: un mismo medicamento convive en el estante en remesas con vencimientos distintos, y tratarlos como atributos del producto obligaba a duplicar el medicamento en el catálogo.<br>**Versión 06.00:** (issue #313, DEC-137) el nombre lleva el medicamento, la concentración y la forma, sin la marca, que es de cada remesa. El medicamento conserva los códigos de barras de sus marcas, pedidos por la dueña en la primera visita.<br>**Versión 07.00:** (issue #314, DEC-135) el precio deja de ser del medicamento: cambia con la marca y con cada compra, según la dueña en la primera visita, y pasa a la remesa (EDU-0015). |
+| Comentario | La técnica farmacéutica manifiesta la necesidad de mantener información actualizada del stock y productos farmacéuticos en tiempo real para evitar pérdidas y desabastecimiento.<br>El actor pasó de ACT-0002 a ACT-0001: en la Sección 1 del Registro de Entrevista 1, a la pregunta "¿Quién autoriza el ingreso de nuevos productos al inventario?", se responde que la dueña autoriza personalmente. RNF-0006 reserva además la modificación de precios y la eliminación de productos al rol Administrador. La consulta de inventario permanece disponible para ambos roles, según la Matriz de Actores, Roles y Permisos.<br>En la versión 05.00 el lote, el vencimiento y el stock se trasladaron a EDU-0015: un mismo medicamento convive en el estante en remesas con vencimientos distintos, y tratarlos como atributos del producto obligaba a duplicar el medicamento en el catálogo.<br>**Versión 06.00:** (issue #313, DEC-137) el nombre lleva el medicamento, la concentración y la forma, sin la marca, que es de cada remesa. El medicamento conserva los códigos de barras de sus marcas, pedidos por la dueña en la primera visita.<br>**Versión 07.00:** (issue #314, DEC-135) el precio deja de ser del medicamento: cambia con la marca y con cada compra, según la dueña en la primera visita, y pasa a la remesa (EDU-0015).<br>**Versión 08.00:** (issue #315, DEC-136) la dueña quiere clasificar un medicamento por varias acciones terapéuticas, no por una sola. |
+
+| Código educción | EDU-0018 |
+| --- | --- |
+| Nombre | Gestión de acciones terapéuticas |
+| Versión | 01.00 |
+| Fecha | 23/12/2026 |
+| Autor de la plantilla | AUT-0001 |
+| Actor | ACT-0001 |
+| Fuente | Primera visita a la farmacia (22/12/2026) |
+| Experto | Ninguno |
+| Código ilación | ILA-0053, ILA-0054, ILA-0055, ILA-0056 |
+| Descripción | La dueña pide clasificar cada medicamento por una o más acciones terapéuticas y administrar ella misma la lista de acciones, para que todos usen los mismos nombres al registrar y al filtrar. El módulo debe permitir consultar, crear, corregir y desactivar acciones terapéuticas, cuyos datos son:<br>• Nombre, que no se repite aunque cambien las mayúsculas o las tildes<br>• Estado: activa o inactiva<br>Una acción desactivada se conserva en los medicamentos que ya la tienen y no se ofrece a otros. |
+| Importancia | Media |
+| Estado | Concluido |
+| Comentario | Pertenece al módulo 2, Inventario: no es un módulo nuevo (DEC-136, issue #315). La administra solo el Administrador, como el resto de los datos del catálogo; el personal técnico ve las acciones en cada medicamento y en los filtros. Borrar o fusionar acciones no se pidió: una mal escrita se corrige cambiándole el nombre. |
 
 ---
 
@@ -293,6 +309,8 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 > **Ampliación del 13/11/2026 (ventas).** En la revisión de los mockups con la dueña (07/11/2026) se pidió organizar la pantalla de ventas en tres secciones: vista del inventario, detalle del medicamento y detalle de la venta. **EDU-0001** pasa a la versión 05.00 y agrega esa revisión a su fuente (DEC-066, issue #65).
 >
 > **Ampliación del 23/12/2026 (notas de venta).** En la primera visita a la farmacia (22/12/2026) la dueña pidió que el módulo 3 genere notas de venta sin validez tributaria, en lugar de registrar boletas y facturas. **EDU-0003** pasa a la versión 05.00, cambia de nombre y agrega la visita a su fuente (DEC-139, issue #317).
+>
+> **Ampliación del 23/12/2026 (acciones terapéuticas).** En la misma visita la dueña pidió clasificar un medicamento por varias acciones terapéuticas y administrarlas. Se agrega **EDU-0018 (Gestión de acciones terapéuticas)** dentro del módulo 2 y **EDU-0002** pasa a la versión 08.00 (DEC-136, issue #315).
 >
 > El inicio y cierre de sesión **no** se incorporan como educción: son un requisito de seguridad ya cubierto por RNF-0006, y una sesión no es una entidad sobre la que aplique el ciclo CRUD que estructura este catálogo.
 

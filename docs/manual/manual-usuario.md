@@ -2,7 +2,7 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.04 |
+| Versión | 02.05 |
 | Fecha | 23/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
@@ -17,6 +17,7 @@
 | 02.02 | 23/12/2026 | Issue #317: el módulo de comprobantes se llama Notas de venta (DEC-139). |
 | 02.03 | 23/12/2026 | Issue #313: tipo, marca y código de barras en Lotes, Inventario y Ventas (DEC-137). |
 | 02.04 | 23/12/2026 | Issue #314: precios, presentaciones y costo en Lotes, venta por unidad, blíster o caja, e Inventario sin precio (DEC-135). |
+| 02.05 | 23/12/2026 | Issue #315: varias acciones terapéuticas por medicamento y pestaña para administrarlas (DEC-136). La consulta de Inventario deja de mencionar las tarjetas, que se quitaron con DEC-096. |
 
 ## Índice
 
@@ -118,25 +119,27 @@ Para quitar una unidad, un blíster o una caja de una línea, selecciónala y pu
 
 ## Inventario (INV)
 
-El inventario es el catálogo de medicamentos de la botica: nombre, acción terapéutica, proveedor y stock mínimo. Las existencias y los precios se cargan por remesas, en **Lotes**.
+El inventario es el catálogo de medicamentos de la botica: nombre, acciones terapéuticas, proveedor y stock mínimo. Las existencias y los precios se cargan por remesas, en **Lotes**.
 
 Los dos roles pueden consultar. Solo el Administrador puede crear, actualizar y dar de baja.
+
+La pantalla tiene dos pestañas: **Productos** y **Acciones terapéuticas**. La segunda es solo del Administrador.
 
 ![Pantalla de Inventario](img/inventario-consulta.png)
 
 ### Consultar medicamentos
 
 1. Abre **Inventario** en el menú.
-2. Para filtrar, escribe el identificador o parte del nombre en **Producto**, elige un **Proveedor** o una **Acción terapéutica** («Todos» quita cada filtro) y pulsa **Buscar**.
-3. El resultado se ve en tarjetas y en la tabla, con el estado y el **stock físico**: la suma de las unidades de todas sus remesas. Un medicamento sin remesas muestra 0.
-4. Pulsa **Seleccionar** en una tarjeta, o una fila de la tabla, para cargar el medicamento en la **Ficha del producto**.
+2. Para filtrar, escribe el identificador o parte del nombre en **Producto**, elige un **Proveedor** o una **Acción terapéutica** («Todos» quita cada filtro) y pulsa **Buscar**. Un medicamento con varias acciones aparece al filtrar por cualquiera de ellas.
+3. El resultado se ve en la tabla, con el estado y el **stock físico**: la suma de las unidades de todas sus remesas. Un medicamento sin remesas muestra 0.
+4. Pulsa una fila de la tabla para cargar el medicamento en la **Ficha del producto**.
 
 ### Crear un medicamento
 
-1. Completa **Nombre**, **Acción terapéutica**, **Proveedor** y **Stock mínimo**.
+1. Completa **Nombre**, **Proveedor** y **Stock mínimo**, y marca una o más **Acciones terapéuticas**. Para llegar rápido a una, pulsa la lista y escribe su primera letra.
 2. Pulsa **Crear producto**. Aparece «Producto registrado correctamente», con el identificador que asignó el sistema. El medicamento queda «Disponible».
 
-Escribe en el nombre el medicamento, la concentración y la forma, por ejemplo «Paracetamol 500 mg tableta». La marca va en cada remesa. El nombre y la acción terapéutica son obligatorios; el stock mínimo se cuenta en unidades y no puede ser negativo, y solo se ofrecen los proveedores activos. Antes de crear, revisa que la ficha tenga los datos del medicamento nuevo y no los de uno seleccionado.
+Escribe en el nombre el medicamento, la concentración y la forma, por ejemplo «Paracetamol 500 mg tableta». La marca va en cada remesa. El nombre y al menos una acción terapéutica son obligatorios; el stock mínimo se cuenta en unidades y no puede ser negativo, y solo se ofrecen los proveedores activos. Antes de crear, revisa que la ficha tenga los datos del medicamento nuevo y no los de uno seleccionado.
 
 ### Actualizar un medicamento
 
@@ -144,6 +147,17 @@ Escribe en el nombre el medicamento, la concentración y la forma, por ejemplo �
 2. Cambia lo que necesites y pulsa **Guardar cambios**. Aparece «Producto actualizado correctamente».
 
 El identificador no cambia. El precio se cambia en **Lotes**, en cada remesa.
+
+### Administrar las acciones terapéuticas
+
+Solo el Administrador. Abre la pestaña **Acciones terapéuticas**. La tabla muestra cada acción, su estado y cuántos medicamentos la tienen.
+
+- **Crear:** escribe el nombre y pulsa **Crear acción**. Si estabas registrando un medicamento, vuelve a **Productos**: lo que escribiste sigue ahí y la acción nueva ya está en la lista.
+- **Corregir el nombre:** selecciona la acción, pulsa **Actualizar acción**, cambia el nombre y pulsa **Guardar cambios**. Se corrige en todos los medicamentos que la tienen.
+- **Desactivar:** selecciona la acción, pulsa **Desactivar** y confirma. Los medicamentos que la tienen la conservan, y no se puede elegir en otros.
+- **Volver a activar:** pulsa **Actualizar acción**, cambia el **Estado** a «Activo» y pulsa **Guardar cambios**.
+
+No se puede repetir un nombre, aunque cambien las mayúsculas o las tildes, ni usar punto y coma.
 
 ### Corregir o quitar un código de barras
 
