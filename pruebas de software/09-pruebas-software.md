@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 37.00 |
-| Fecha | 23/12/2026 |
+| Versión | 38.00 |
+| Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 38.00.** Issue #316 (DEC-138): permisos del técnico, baja con motivo, historial de remesas y cierre de alertas. Casos nuevos en ESP-0013 (1), ESP-0015 (1), ESP-0016 (2), ESP-0041 (1), ESP-0043 (2), ESP-0044 (3) y ESP-0057 (3). El número de casos pasa a 359.
 
 > **Versión 37.00.** Issue #315 (DEC-136): un medicamento tiene varias acciones terapéuticas. Casos nuevos en ESP-0001 (1), ESP-0005 (1), ESP-0006 (1), ESP-0007 (1), ESP-0053 (3), ESP-0054 (2), ESP-0055 (3) y ESP-0056 (2). El número de casos pasa a 346.
 
@@ -246,7 +248,8 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | --- | --- | --- | --- |
 | ESP-0013 | Consulta de alertas de productos vencidos (Leer) | Camino básico: elegir opcionalmente remesa y estado, leer el umbral, comparar los vencimientos de las remesas y consolidar con las ya retiradas. | T-002 |
 |  |  | Valores límite sobre el umbral: remesa que vence justo en el límite, un día antes y un día después. | T-001 |
-|  |  | Verificar que el resultado identifique cada entrada por medicamento y número de lote, y que los filtros de remesa (una o todas) y de estado (Todos, Por vencer, Retirados) devuelvan solo lo elegido sin modificar datos. | T-006 |
+|  |  | Verificar que el resultado identifique cada entrada por medicamento y número de lote, y que los filtros de remesa (una o todas) y de estado (Vigentes, Por vencer, Retirados) devuelvan solo lo elegido sin modificar datos. | T-006 |
+|  |  | Verificar que Vigentes no incluya las alertas cerradas y que Cerrados muestre solo esas, con su fecha y su usuario, sin poder modificarlas ni cerrarlas; con dos remesas del mismo número y distinta marca, que la lista y el filtro las distingan. | T-006 |
 |  |  | Modificar el umbral en la base y verificar que la consulta refleje el nuevo criterio sin cambios en el código. | T-018 |
 |  |  | Verificar que una remesa 'Bloqueado por devolucion' o 'Agotado' no se cuente entre las próximas a vencer y que el conteo coincida con el aviso del proceso 1 de RNF-0010. | T-006 |
 | ESP-0014 | Registro manual de alerta de producto vencido (Crear) | Camino básico: seleccionar remesa, marcar lote defectuoso, registrar código DIGEMID y confirmar. | T-002 |
@@ -254,16 +257,19 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar que la alerta y el bloqueo de la remesa se apliquen de forma atómica: si una falla, ninguna se aplica. | T-012 |
 |  |  | Levantar una alerta sobre una remesa y verificar que las demás del mismo medicamento sigan vendiéndose. | T-006 |
 |  |  | Verificar que la remesa bloqueada deje de ofrecerse en ventas y quede disponible para una orden de devolución. | T-006 |
-|  |  | Verificar que el registro conserve el nombre del medicamento y el número de lote como copia de texto. | T-007 |
-| ESP-0015 | Modificación de alerta de producto vencido (Actualizar) | Camino básico: seleccionar alerta, modificar remesa o condiciones y confirmar. | T-002 |
+|  |  | Verificar que el registro conserve el nombre del medicamento, el número de lote y la marca como copia de texto. | T-007 |
+| ESP-0015 | Modificación de alerta de producto vencido (Actualizar) | Camino básico: seleccionar alerta, modificar sus condiciones y confirmar. | T-002 |
 |  |  | Verificar que la remesa y su fecha de vencimiento se muestren en solo lectura y que ninguna ruta permita cambiar la remesa de una alerta existente. | T-012 |
 |  |  | Verificar que el bloqueo de venta se mantenga vigente durante y después de la modificación. | T-007 |
-| ESP-0016 | Eliminación de alerta de producto vencido (Eliminar) | Camino básico: seleccionar alerta, confirmar y verificar la eliminación con restitución del estado de la remesa. | T-002 |
+|  |  | Intentar modificar una alerta ya cerrada, también si otro equipo la cerró mientras se editaba, y verificar el rechazo. | T-006 |
+| ESP-0016 | Cierre de alerta de producto vencido (Eliminar) | Camino básico: seleccionar alerta, confirmar y verificar el cierre con restitución del estado de la remesa. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, confirmación afirmativa y negativa. | T-003 |
-|  |  | Intentar eliminar la alerta de una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
-|  |  | Verificar que tras la eliminación la remesa vuelva a 'Disponible' y se ofrezca de nuevo en ventas. | T-006 |
-|  |  | Intentar eliminar la alerta de una remesa con fecha de vencimiento igual o anterior a la actual y verificar el rechazo y que la remesa no vuelva a 'Disponible'. | T-001 |
-|  |  | Registrar dos alertas sobre la misma remesa, eliminar una y verificar que la remesa siga 'Bloqueado por devolucion'; eliminar la otra y verificar que quede 'Disponible', o 'Agotado' si no tiene existencias. | T-006 |
+|  |  | Intentar cerrar la alerta de una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
+|  |  | Verificar que tras el cierre la remesa vuelva a 'Disponible' y se ofrezca de nuevo en ventas. | T-006 |
+|  |  | Intentar cerrar la alerta de una remesa con existencias y fecha de vencimiento igual o anterior a la actual y verificar el rechazo y que la remesa no vuelva a 'Disponible'; repetir con stock 0 y verificar que se cierre y quede 'Agotado'. | T-001 |
+|  |  | Registrar dos alertas sobre la misma remesa, cerrar una y verificar que la remesa siga 'Bloqueado por devolucion'; cerrar la otra y verificar que quede 'Disponible', o 'Agotado' si no tiene existencias. | T-006 |
+|  |  | Cerrar una alerta y verificar que el retiro se conserve con la fecha y el usuario del cierre, y que la base rechace uno sin el otro. | T-007 |
+|  |  | Cerrar la misma alerta desde dos equipos a la vez y verificar que solo uno lo consiga y que el otro reciba el aviso. | T-006 |
 | Módulo 4 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que ESP-0013 y ESP-0014 se ejecuten y que ESP-0015 y ESP-0016 sean rechazadas. | T-012 |
 
 ## Módulo 5 — Gestión de Métodos de Pago (EDU-0009)
@@ -441,6 +447,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Sumar unidades y verificar el costo en cada caso: con costo en las dos partes, promedio ponderado por unidades; la entrada sin costo lo conserva; la remesa sin costo y con unidades sigue sin él; la remesa en 0 toma el de la entrada. Repetir mientras otro equipo vende de la misma remesa y verificar que no se pierda ninguna unidad. | T-006 |
 |  |  | Con un código conocido y una remesa nueva, verificar que proponga las presentaciones y los precios de la última remesa de ese medicamento, tipo y marca, y no el costo; con una remesa seleccionada, que sus precios no cambien. | T-002 |
 |  |  | Registrar una remesa con el código de otro medicamento, tipo o marca y verificar que no se guarde ni la remesa ni el código; repetir con dos equipos que registran a la vez el mismo código nuevo. | T-012 |
+|  |  | Registrar una remesa y sumarle otra entrega con costo, estando la remesa sin él: verificar un 'Ingreso' por entrega, el segundo con su costo, y que la remesa siga sin costo. | T-006 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
 | ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
 |  |  | Con una remesa seleccionada, también a media edición, presionar «Buscar» y verificar que la ficha quede como después de «Limpiar» y que se conserven los filtros; sin selección, que no se borre lo escrito en la ficha. | T-002 |
@@ -457,14 +464,22 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Cambiar el tipo y la marca y agregar un código: verificar que se guarden juntos, que un código ajeno revierta todo y que los códigos ya registrados no cambien. | T-012 |
 |  |  | Cambiar los precios de una remesa y verificar que las ventas ya registradas conserven los suyos; quitar el blíster y verificar que deje de ofrecerse en Ventas. | T-006 |
 |  |  | Guardar con «Pagado» y «Unid. compradas» vacíos y verificar que se conserve el costo; llenarlos y verificar que lo reemplacen, sin promediar. | T-001 |
-| ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, confirmar y verificar la baja aplicada. | T-002 |
-|  |  | Complejidad ciclomática: ramas de devolución pendiente, con movimientos, sin movimientos y confirmación negativa. | T-003 |
+|  |  | Cambiar el stock y verificar un 'Ajuste' con la diferencia y el usuario; cambiar solo el precio, el costo u otros datos y verificar que no quede ningún movimiento. Con sesión 'Tecnico', bajar el stock hasta 0 y verificar que se admita. | T-006 |
+|  |  | Vender una unidad desde otro equipo con la ficha abierta y guardar: verificar que no se guarde nada y que se pida volver a seleccionar la remesa. | T-006 |
+| ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, elegir el motivo, confirmar y verificar que quede 'Agotado' con stock 0 y una 'Baja' en su historial. | T-002 |
+|  |  | Complejidad ciclomática: ramas de devolución pendiente, sin existencias, stock cambiado y confirmación negativa. | T-003 |
 |  |  | Intentar dar de baja una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
-|  |  | Dar de baja una remesa con ventas y verificar que se aplique baja lógica con estado 'Agotado' y existencias en cero. | T-006 |
-|  |  | Tras la baja lógica, consultar las ventas históricas de esa remesa y verificar que el rastreo por lote siga siendo posible. | T-012 |
+|  |  | Dar de baja una remesa con ventas y otra sin ellas y verificar que ninguna se borre. Repetir con una remesa 'Bloqueado por devolucion' y verificar que siga bloqueada. | T-006 |
+|  |  | Partición sobre el motivo: sin elegir no se puede confirmar; 'Otro' sin detalle, o con el detalle en blanco, tampoco; los demás admiten el detalle vacío. | T-001 |
+|  |  | Intentar dar de baja una remesa con stock 0, y otra cuyo stock cambió con la ficha abierta, y verificar el rechazo. | T-001 |
+|  |  | Corregir el stock de una remesa dada de baja y verificar que vuelva a 'Disponible' si no está vencida ni bloqueada. | T-006 |
+|  |  | Tras la baja, consultar las ventas históricas de esa remesa y verificar que el rastreo por lote siga siendo posible. | T-012 |
 |  |  | Verificar que el stock físico del medicamento se reduzca en las existencias dadas de baja. | T-006 |
-|  |  | Dar de baja una remesa sin ventas ni devoluciones pero con un retiro registrado, y verificar el borrado físico y que el retiro conserve su histórico con `id_lote` nulo. | T-007 |
-| Módulo 11 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que solo ESP-0042 se ejecute y que las otras tres sean rechazadas. | T-012 |
+|  |  | Dar de baja una remesa con una alerta abierta y verificar que la alerta siga abierta y se pueda cerrar después. | T-007 |
+| ESP-0057 | Consulta del historial de una remesa (Leer) | Camino básico: seleccionar una remesa, abrir **LOT-PNL-HISTORIAL** y verificar sus movimientos, del más reciente al más antiguo, con el tipo, las unidades, el stock, el costo, el motivo y el usuario. | T-002 |
+|  |  | Registrar, sumar, vender, corregir la venta, eliminarla, devolver, ajustar y dar de baja una remesa: verificar un movimiento por cada cambio, con quien hizo la operación, y que la suma de las unidades sea el stock después de cada paso. | T-006 |
+|  |  | Provocar un error después de cambiar el stock y verificar que no quede ni el cambio ni el movimiento; comprobar que la base rechace un signo que no corresponda al tipo y una 'Baja' sin motivo. | T-001 |
+| Módulo 11 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que ESP-0041, ESP-0042 y ESP-0043 se ejecuten, también con el costo, y que ESP-0044 y ESP-0057 sean rechazadas. | T-012 |
 
 ## Módulo 12 — Gestión de Reabastecimiento (EDU-0016)
 
@@ -522,7 +537,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0005 | Velocidad bajo volumen real | Repetir la medición anterior con el volumen de un año de operación cargado, para verificar que el límite de 4 segundos se mantenga. | T-008 |
 | RNF-0006 | Condición 1 — Autenticación | Iniciar sesión con credenciales válidas, con contraseña incorrecta, con usuario inexistente y con cuenta 'Inactivo'. | T-012 |
 | RNF-0006 | Condición 2 — Identificación en la trazabilidad | Registrar una venta y una devolución desde dos cuentas distintas y verificar que cada operación quede atribuida a su usuario. | T-012 |
-| RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 55 operaciones con una sesión 'Tecnico' y verificar que las 45 restringidas sean rechazadas y las 10 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
+| RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 56 operaciones con una sesión 'Tecnico' y verificar que las 44 restringidas sean rechazadas y las 12 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
 | RNF-0006 | Condición 3 — Verificación en el sistema | Invocar directamente una operación restringida sin pasar por la interfaz y verificar que el sistema la rechace igualmente. | T-012 |
 | RNF-0006 | Condición 4 — Operación no autorizada | Con sesión 'Tecnico', verificar que las opciones restringidas se muestren visibles pero deshabilitadas, indicando el motivo al intentar activarlas. | T-016 |
 | RNF-0006 | Condición 5 — Protección de credenciales | Inspeccionar la tabla, los resultados de consulta, los reportes y los archivos de registro, y verificar que la contraseña no aparezca en texto plano en ninguno. | T-012 |
@@ -530,7 +545,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0007 | Funcionamiento en el equipo objetivo | Instalar y ejecutar el sistema en Windows 11 con la especificación declarada, sin instalar software adicional. | T-020 |
 | RNF-0007 | Visualización en el equipo objetivo | Verificar la visualización de los mockups de los trece módulos en la resolución del equipo objetivo. | T-015 |
 | RNF-0008 | Stack tecnológico | Verificar que los importes se manejen con el tipo decimal y no con float o double, comprobando que no aparezcan errores de redondeo en el monto total. | T-004 |
-| RNF-0009 | Integridad del esquema | Verificar que las diecinueve tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
+| RNF-0009 | Integridad del esquema | Verificar que las veinte tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
 | RNF-0009 | Atomicidad de las operaciones | Interrumpir cada una de las operaciones transaccionales del catálogo a mitad de ejecución y verificar que ninguna deje datos parciales. | T-012 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
@@ -546,9 +561,9 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 346 |
-| Especificaciones con al menos una prueba | 55 de 55 vigentes |
-| Especificaciones con prueba de camino básico (T-002) | 55 de 55 vigentes |
+| Pruebas definidas | 359 |
+| Especificaciones con al menos una prueba | 56 de 56 vigentes |
+| Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |
 | Especificaciones con prueba de complejidad ciclomática (T-003) | 10, las que tienen tres o más ramas |
 | Condiciones de RNF-0006 con prueba propia | 6 de 6 |

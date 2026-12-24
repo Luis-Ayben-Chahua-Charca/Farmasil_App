@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.05 |
-| Fecha | 23/12/2026 |
+| Versión | 02.06 |
+| Fecha | 24/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -18,6 +18,7 @@
 | 02.03 | 23/12/2026 | Issue #313: tipo, marca y código de barras en Lotes, Inventario y Ventas (DEC-137). |
 | 02.04 | 23/12/2026 | Issue #314: precios, presentaciones y costo en Lotes, venta por unidad, blíster o caja, e Inventario sin precio (DEC-135). |
 | 02.05 | 23/12/2026 | Issue #315: varias acciones terapéuticas por medicamento y pestaña para administrarlas (DEC-136). La consulta de Inventario deja de mencionar las tarjetas, que se quitaron con DEC-096. |
+| 02.06 | 24/12/2026 | Issue #316: el técnico registra y actualiza remesas, la baja pide un motivo y Lotes tiene la pestaña «Historial» (DEC-138). La consulta de Lotes deja de mencionar las tarjetas (DEC-096). |
 
 ## Índice
 
@@ -50,7 +51,7 @@ Hay dos roles:
 | Rol | Qué puede hacer |
 | --- | --- |
 | Administrador | Todo: consultar y también registrar, modificar y dar de baja. Es el único que gestiona usuarios y proveedores. |
-| Técnico | Atender: registrar y consultar ventas, generar notas de venta y consultar el inventario, las alertas y los métodos de pago. |
+| Técnico | Atender: registrar y consultar ventas, generar notas de venta, registrar y actualizar remesas, y consultar el inventario, las alertas y los métodos de pago. |
 
 Lo que tu rol no permite se ve deshabilitado. Si pasas el cursor por encima, dice por qué, por ejemplo: «Solo disponible para el Administrador.».
 
@@ -76,7 +77,7 @@ Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izq
 | Ventas | Sí | Sí |
 | Notas de venta | Sí | Sí |
 | Inventario | Sí | Solo consulta |
-| Lotes | Sí | Solo consulta |
+| Lotes | Sí | Sí, salvo la baja y el historial |
 | Alertas de vencimiento | Sí | Sí |
 | Métodos de pago | Sí | Solo consulta |
 | Restricciones de venta | Sí | Solo consulta |
@@ -295,15 +296,15 @@ Si el proveedor tiene una orden de devolución pendiente, la baja no se hace y a
 
 Cada remesa es un lote de un medicamento recibido de un proveedor, con su tipo, su marca, su número de lote, su fecha de vencimiento, sus existencias y sus precios. Las existencias se cuentan siempre en **unidades**: la pieza más pequeña que se vende, aunque la remesa llegue en blísteres o cajas. La suma de las remesas es el stock del medicamento.
 
-Los dos roles pueden consultar. Solo el Administrador puede registrar, actualizar y dar de baja.
+Los dos roles pueden consultar, registrar y actualizar. Solo el Administrador puede dar de baja y ver el **Historial**.
 
 ### Consultar remesas
 
 1. Abre **Lotes** en el menú.
 2. Para filtrar, elige un **Medicamento**, escribe el **Número de lote** o elige un **Estado**, y pulsa **Buscar**.
-3. El resultado se ve en tarjetas y en la tabla, ordenado por fecha de vencimiento: primero las que vencen antes. Pulsa una tarjeta o una fila para cargar la remesa en la **Ficha de la remesa**.
+3. El resultado se ve en la tabla, ordenado por fecha de vencimiento: primero las que vencen antes. Pulsa una fila para cargar la remesa en la **Ficha de la remesa**.
 
-El estado lo pone el sistema según las existencias: **Disponible**, **Agotado** cuando llega a 0, o **Bloqueado por devolucion** mientras la remesa está en una alerta o una devolución.
+El estado lo pone el sistema según las existencias: **Disponible**, **Agotado** cuando llega a 0, o **Bloqueado por devolución** mientras la remesa está en una alerta o una devolución.
 
 ### Registrar una remesa
 
@@ -332,9 +333,29 @@ Si la fecha de vencimiento o el tipo no coinciden, no se suma: revisa el número
 
 También puedes agregar su código de barras. Para dejar de vender por blíster o por caja, vacía su precio y sus unidades. **Pagado** y **Unid. compradas** empiezan vacíos: déjalos así para conservar el **Costo actual**, o llénalos para reemplazarlo. Las ventas ya registradas conservan sus precios. El medicamento y el estado no se cambian a mano. Si la remesa figura en una orden de devolución, no se le puede cambiar el proveedor, y las existencias no pueden quedar por debajo de lo comprometido en devoluciones pendientes.
 
+Si cambias las existencias, el cambio queda en el historial con tu nombre. Si aparece «La remesa cambió desde que la abrió. Vuelva a seleccionarla», otra operación, como una venta, cambió su stock mientras la editabas: no se guardó nada; selecciónala otra vez y repite el cambio.
+
 ### Dar de baja una remesa
 
-1. Selecciona la remesa y pulsa **Dar de baja**.
-2. Confirma con **Sí, Confirmar Acción**, o pulsa **Cancelar** (o Escape) para no hacer nada.
+Se usa cuando la mercadería sale de la farmacia sin venderse ni devolverse, por ejemplo si venció o se dañó. Solo la hace el Administrador.
 
-Si la remesa está en una devolución pendiente, la baja no se hace y aparece «La remesa está comprometida en una orden de devolución pendiente». Si tiene ventas u otros registros, queda **Agotado** con existencias en 0, para conservar el historial de ventas. Si no tiene ninguno, se elimina.
+1. Selecciona la remesa y pulsa **Dar de baja**.
+2. Elige el **Motivo**: vencimiento, deterioro, retiro sanitario, error de registro u otro. Puedes escribir un detalle; con «Otro» es obligatorio.
+3. Confirma con **Sí, Confirmar Acción**, o pulsa **Cancelar** (o Escape) para no hacer nada.
+
+Salen todas las unidades y la remesa queda **Agotado** con existencias en 0. No se borra: conserva sus ventas y su historial. Si tiene una alerta abierta, sigue **Bloqueado por devolución**.
+
+La baja no se hace si la remesa está en una devolución pendiente («La remesa está comprometida en una orden de devolución pendiente») o si ya no tiene existencias.
+
+### Ver el historial de una remesa
+
+Solo el Administrador. Selecciona la remesa y abre la pestaña **Historial**. Muestra cada cambio de stock, del más reciente al más antiguo: la fecha, el tipo, las unidades que entraron o salieron, el stock que quedó, el costo, el motivo si fue una baja y quién lo hizo.
+
+| Tipo | Cuándo aparece |
+| --- | --- |
+| Ingreso | Al registrar la remesa o sumarle otra entrega. |
+| Venta | Al vender, o al aumentar la cantidad en una venta ya registrada. |
+| Restitución | Al quitar unidades de una venta ya registrada o al eliminarla. |
+| Devolución | Al completar una orden de devolución al proveedor. |
+| Ajuste | Al corregir las existencias en **Actualizar**. |
+| Baja | Al dar de baja la remesa. |

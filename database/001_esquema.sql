@@ -4,7 +4,7 @@
     Base de datos: DB_FARMASIL
 
     Este archivo crea:
-    - 19 tablas
+    - 20 tablas
     - claves primarias y foráneas
     - restricciones CHECK y UNIQUE
     - índices
