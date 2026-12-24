@@ -205,12 +205,6 @@ public sealed class LotesViewModel : ViewModelBase
 
             _proveedorFijoPorDevolucion = false;
             Ficha.Seleccionar(value is not null);
-
-            if (value is null)
-            {
-                QuitarAgregados();
-            }
-
             CargarFicha(value);
         }
     }
@@ -630,8 +624,10 @@ public sealed class LotesViewModel : ViewModelBase
     private void CargarFicha(
         RemesaConsulta? remesa)
     {
+        // OBS-063: sin remesa seleccionada la ficha queda en blanco, también cuando la quita «Buscar».
         if (remesa is null)
         {
+            PrepararNueva();
             return;
         }
 
