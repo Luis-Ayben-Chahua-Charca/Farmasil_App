@@ -89,7 +89,7 @@ Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre 
    powershell -NoProfile -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS
    ```
 
-   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
+   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 20 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
 
 3. Apunta la aplicación a esa base con `src/FarmasilApp.Vista/appsettings.local.json`. Ese archivo no se versiona y prevalece sobre `appsettings.json`:
 

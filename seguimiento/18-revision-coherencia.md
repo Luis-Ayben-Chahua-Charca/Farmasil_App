@@ -33,7 +33,7 @@ Se revisó `main` en `b34ca30` más los cambios de este issue, con apoyo de un a
 | Interfaces entre módulos | Interfaces del código frente a la matriz de interfaces y a VL-01 | Coinciden |
 | Consultas SQL | Lectura de toda consulta con texto interpolado | Solo se interpolan constantes; los valores van como parámetros |
 | Lógica en el code-behind | Lectura de los `.xaml.cs` | No hay, salvo el arranque en `App.xaml.cs` |
-| Fallo de la base | Los trece módulos y todas sus acciones con la base inaccesible | Un fallo: HAL-079 |
+| Fallo de la base | Los trece módulos y las acciones disponibles al abrirlos, con la base inaccesible. Las que piden una selección se revisaron en el código | Un fallo: HAL-079 |
 | Recorrido con las dos cuentas de prueba | La aplicación real contra SQL Server, con una base de prueba | Sección 4 |
 | Volumen | 3007 productos, 6008 remesas y 36 503 ventas en un año | Sección 5 |
 
