@@ -38,7 +38,7 @@ public sealed class ValidacionDePlantillaPruebas
 
         Assert.True(codigo == 0, salida);
         Assert.Contains("La plantilla no tiene errores.", salida, StringComparison.Ordinal);
-        Assert.Contains("Remesas: 3 filas", salida, StringComparison.Ordinal);
+        Assert.Contains("Remesas: 5 filas", salida, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -70,10 +70,14 @@ public sealed class ValidacionDePlantillaPruebas
 
         plantilla.Llenar(
             Remesas,
-            ["Paracetamol", "A1", new DateOnly(2099, 1, 1), 1, null],
-            ["Paracetamol", "a1", hoy, 0, "Otro SAC"],
-            ["Aspirina", null, "2099-01-01", new Numero("1.5"), null],
-            [null, new Numero("1200000"), null, "diez", null]);
+            ["Paracetamol", "A1", new DateOnly(2099, 1, 1), 1, null, "Genérico", null, "111"],
+            ["Paracetamol", "a1", hoy, 0, "Otro SAC", "Generico"],
+            ["Aspirina", null, "2099-01-01", new Numero("1.5"), null, "De marca"],
+            [null, new Numero("1200000"), null, "diez", null],
+            ["Paracetamol", "A1", new DateOnly(2099, 1, 1), 1, null, "Comercial"],
+            ["Paracetamol", "A2", new DateOnly(2099, 1, 1), 1, null, "Comercial", "Marca Sur", "111"],
+            ["Paracetamol", "A2", new DateOnly(2099, 1, 1), 1, null, "Genérico", "marca sur", new Numero("7750000000011")],
+            ["Paracetamol", "A3", new DateOnly(2099, 1, 1), 1, null, "Genérico", new string('m', 61), new string('1', 51)]);
 
         plantilla.Llenar(MetodosDePago, ["Efectivo"], ["EFECTIVO"], [new string('m', 51)]);
 
@@ -107,11 +111,20 @@ public sealed class ValidacionDePlantillaPruebas
                 "Remesas, fila 4: Falta «Número de lote».",
                 "Remesas, fila 4: «Fecha de vencimiento» debe ser una fecha, por ejemplo 31/12/2027 («2099-01-01»).",
                 "Remesas, fila 4: «Cantidad» debe ser un entero mayor que cero. No anote remesas sin unidades.",
+                "Remesas, fila 4: «Tipo» debe ser Genérico o Comercial («De marca»).",
                 "Remesas, fila 4: El medicamento «Aspirina» no está en la hoja Medicamentos.",
                 "Remesas, fila 5: Falta «Medicamento».",
                 "Remesas, fila 5: «Número de lote» está guardado como número. Ponga la celda en formato Texto y vuelva a escribirlo.",
                 "Remesas, fila 5: Falta «Fecha de vencimiento».",
                 "Remesas, fila 5: «Cantidad» debe ser un número, sin letras ni símbolos («diez»).",
+                "Remesas, fila 5: Falta «Tipo».",
+                "Remesas, fila 6: Falta «Marca o laboratorio», obligatoria si el tipo es Comercial.",
+                "Remesas, fila 6: El lote «A1» de «Paracetamol» ya está en la hoja (fila 2).",
+                "Remesas, fila 7: El código de barras «111» ya está en otro medicamento, tipo o marca (fila 2).",
+                "Remesas, fila 8: «Código de barras» está guardado como número. Ponga la celda en formato Texto y vuelva a escribirlo.",
+                "Remesas, fila 8: El lote «A2» de «Paracetamol», marca «marca sur», ya está en la hoja (fila 7).",
+                "Remesas, fila 9: «Marca o laboratorio» supera los 60 caracteres.",
+                "Remesas, fila 9: «Código de barras» supera los 50 caracteres.",
                 "Métodos de pago, fila 3: El método «EFECTIVO» ya está en la hoja (fila 2).",
                 "Métodos de pago, fila 4: «Método de pago» supera los 50 caracteres.",
             ],

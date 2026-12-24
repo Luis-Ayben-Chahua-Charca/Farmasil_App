@@ -211,7 +211,8 @@ public sealed class InventarioRepositorioBaseDatosPruebas
         Assert.Throws<InvalidOperationException>(() => Repositorio.Actualizar(int.MaxValue, Producto(proveedor)));
     }
 
-    private static InventarioRepositorio Repositorio => new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena));
+    private static InventarioRepositorio Repositorio =>
+        new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql());
 
     private static ProductoEscritura Producto(
         int idProveedor,

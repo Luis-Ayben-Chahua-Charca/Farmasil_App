@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 34.00 |
+| Versión | 35.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -44,6 +44,7 @@
 | 32.00 | 23/12/2026 | Issue #309: se cierran como Corregidos HAL-075 y HAL-076 (DEC-140). HAL-070 y HAL-077 pasan a *En issue* (#310 y #311). |
 | 33.00 | 23/12/2026 | Issue #310: se cierra como Corregido HAL-070 (DEC-141). |
 | 34.00 | 23/12/2026 | Issue #311: se cierra como Corregido HAL-077 (DEC-142). No quedan hallazgos abiertos. |
+| 35.00 | 23/12/2026 | Issue #313: se registra HAL-078. |
 
 ## 1. Para qué existe
 
@@ -87,6 +88,7 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HAL-078 | En la ficha de una remesa nueva, elegir otro medicamento no cambia el proveedor: queda el del primer medicamento de la lista, y la remesa se puede registrar con un proveedor equivocado. ESP-0041 pide proponer el proveedor habitual del medicamento elegido. Pasa igual cuando el medicamento lo propone el código de barras (DEC-137). | LOT | Defecto | Media | Nuevo | 23/12/2026 | ESP-0041, ILA-0041, DEC-137 | Por crear |
 
 ## 5. Hallazgos cerrados
 
@@ -199,3 +201,5 @@ HAL-073 lo encontró el agente el 21/12/2026 al comprobar el #294 con la pantall
 HAL-074 lo registró el agente el 21/12/2026 al investigar HAL-073 en el #301. Lo midió en la aplicación sobre `DB_FARMASIL_INTEGRACION` y en un programa aparte que abre las pantallas reales con datos simulados. Leyni aprobó corregirlo en el mismo issue.
 
 HAL-075 a HAL-077 los vio la dueña o el personal en la primera visita a la farmacia (#306), con la versión 0.9.1 y datos de prueba, y los trajo Leyni. El agente los confirmó en el código: `VentaView.xaml`, `VentaViewModel.cs` y `CotizacionesView.xaml`.
+
+HAL-078 lo registró el agente el 23/12/2026 al comprobar en pantalla el #313, sobre `DB_FARMASIL_INTEGRACION` con `admin_prueba`: al pasar de Amoxicilina 500 mg a Ibuprofeno 400 mg el proveedor no cambia. `LotesViewModel.cs` solo propone el proveedor habitual al preparar una ficha vacía. Ya ocurría antes del #313.

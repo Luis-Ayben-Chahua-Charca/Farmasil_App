@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 32.00 |
+| Versión | 33.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 33.00.** Issue #313 (DEC-137): se agregan los casos del tipo, la marca y el código de barras en ESP-0001, ESP-0007, ESP-0008, ESP-0041 y ESP-0043, y la unicidad de la remesa incluye la marca. El número de casos pasa a 318.
 
 > **Versión 32.00.** Issue #317 (DEC-139): el módulo 3 prueba notas de venta. Se agregan los casos del número correlativo, de la descarga y de la carpeta, y salen los de ESP-0011, que está retirada. El número de casos pasa a 310, y la tabla de cobertura vuelve a coincidir con él.
 
@@ -130,6 +132,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con un medicamento que tiene dos restricciones activas, una 'Informativa' y otra 'Bloqueante', verificar que se confirme solo la 'Bloqueante' y que después se muestre la 'Informativa'; con dos 'Informativa', verificar que se muestren ambas y se acepte la línea. | T-006 |
 |  |  | Agregar dos veces la misma remesa en una venta y verificar que se acumule en una sola línea y que la validación de stock use la cantidad acumulada. | T-006 |
 |  |  | Quitar unidades de una línea de tres y verificar que la cantidad y el total bajen de una en una, y que con una sola unidad «Quitar una unidad» quede deshabilitado. | T-001 |
+|  |  | Con dos remesas del mismo medicamento y el mismo número de lote, de marcas distintas, verificar que el combo y las dos tablas de detalle las distingan por la marca. | T-006 |
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
 |  |  | Verificar que el filtro por medicamento se resuelva uniendo detalle y lotes, y devuelva las ventas correctas. | T-006 |
@@ -172,12 +175,15 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | ESP-0007 | Actualización del producto de inventario (Actualizar) | Camino básico: seleccionar producto en una fila de **INV-TBL-PRODUCTOS**, iniciar la edición, modificar los campos de catálogo y confirmar los cambios mediante **INV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
 |  |  | Verificar que el identificador permanezca inalterado y que las referencias desde lotes y restricciones sigan siendo válidas. | T-007 |
 |  |  | Modificar el precio y verificar que las ventas ya registradas conserven el precio vigente al momento de la venta. | T-006 |
+|  |  | Corregir el código, el tipo y la marca de un código de barras; repetir con un código que ya existe, vacío, sin tipo y comercial sin marca, y verificar el rechazo. | T-001 |
+|  |  | Quitar un código: con «No» se conserva; al confirmar se borra y la remesa mantiene su tipo y su marca. | T-006 |
 | ESP-0008 | Eliminación del producto de inventario (Eliminar) | Camino básico: seleccionar producto, confirmar y verificar la baja aplicada. | T-002 |
 |  |  | Complejidad ciclomática: ramas de producto con movimientos, sin movimientos y confirmación negativa. | T-003 |
 |  |  | Dar de baja un medicamento con remesas y verificar que se aplique baja lógica con estado 'Descontinuado'. | T-006 |
 |  |  | Dar de baja un medicamento sin remesas ni restricciones y verificar que se elimine físicamente. | T-001 |
 |  |  | Verificar que en ningún caso se produzca una violación de integridad referencial. | T-007 |
 |  |  | Dar de baja un producto que solo figura en la lista de reabastecimiento o en una cotización y verificar que el rechazo del motor derive en baja lógica 'Descontinuado'. | T-006 |
+|  |  | Dar de baja un medicamento sin remesas y verificar que se borren sus códigos de barras; con remesas queda 'Descontinuado' y los conserva. | T-007 |
 | Módulo 2 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que solo ESP-0006 se ejecute y que las otras tres sean rechazadas, conforme a RNF-0006. | T-012 |
 
 ## Módulo 3 — Gestión de Notas de Venta (EDU-0003)
@@ -394,11 +400,14 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
 | ESP-0041 | Registro de remesa (Crear) | Camino básico: seleccionar medicamento y proveedor, ingresar número de lote, vencimiento, existencias y fecha de ingreso, y confirmar. | T-002 |
-|  |  | Registrar dos remesas del mismo medicamento con el mismo número de lote y verificar el rechazo por unicidad. | T-012 |
+|  |  | Registrar dos remesas del mismo medicamento con el mismo número de lote y la misma marca, y dos sin marca, y verificar el rechazo por unicidad; con otra marca se admite. | T-012 |
 |  |  | Registrar el mismo número de lote para dos medicamentos distintos y verificar que sea admitido, ya que la unicidad es por medicamento. | T-001 |
 |  |  | Valores límite sobre el vencimiento y las existencias: fecha anterior a hoy, igual a hoy, posterior; existencias cero, positivas y negativas. | T-001 |
 |  |  | Registrar tres remesas del mismo medicamento con vencimientos distintos y verificar que coexistan sin duplicar la fila del producto. | T-006 |
 |  |  | Verificar que el stock físico del medicamento se incremente en las unidades recibidas. | T-006 |
+|  |  | Partición sobre el tipo y la marca: sin tipo, comercial sin marca y marca de más de 60 caracteres se rechazan; genérico sin marca se admite. | T-001 |
+|  |  | Pasar por el lector un código conocido y verificar que proponga medicamento, tipo y marca; uno nuevo, que se avise y se registre con la remesa; y el de un descontinuado, que se avise sin proponer nada. El Enter del lector no registra la remesa. | T-002 |
+|  |  | Registrar una remesa con el código de otro medicamento, tipo o marca y verificar que no se guarde ni la remesa ni el código; repetir con dos equipos que registran a la vez el mismo código nuevo. | T-012 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
 | ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
 |  |  | Verificar que el resultado se muestre ordenado por vencimiento ascendente, como contraparte visual del criterio FEFO. | T-004 |
@@ -411,6 +420,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar que el estado se muestre en solo lectura y que no exista ruta para modificarlo. | T-012 |
 |  |  | Cambiar la fecha de vencimiento a una fecha pasada y verificar el rechazo; editar otro campo de una remesa ya vencida sin tocar su fecha y verificar que se acepte. | T-001 |
 |  |  | Cambiar el proveedor de una remesa que figura en una orden de devolución (de cualquier estado) y verificar el rechazo; cambiarlo en una remesa sin devoluciones y verificar que se acepte. | T-001 |
+|  |  | Cambiar el tipo y la marca y agregar un código: verificar que se guarden juntos, que un código ajeno revierta todo y que los códigos ya registrados no cambien. | T-012 |
 | ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, confirmar y verificar la baja aplicada. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, con movimientos, sin movimientos y confirmación negativa. | T-003 |
 |  |  | Intentar dar de baja una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
@@ -484,7 +494,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0007 | Funcionamiento en el equipo objetivo | Instalar y ejecutar el sistema en Windows 11 con la especificación declarada, sin instalar software adicional. | T-020 |
 | RNF-0007 | Visualización en el equipo objetivo | Verificar la visualización de los mockups de los trece módulos en la resolución del equipo objetivo. | T-015 |
 | RNF-0008 | Stack tecnológico | Verificar que los importes se manejen con el tipo decimal y no con float o double, comprobando que no aparezcan errores de redondeo en el monto total. | T-004 |
-| RNF-0009 | Integridad del esquema | Verificar que las dieciséis tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
+| RNF-0009 | Integridad del esquema | Verificar que las diecisiete tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
 | RNF-0009 | Atomicidad de las operaciones | Interrumpir cada una de las operaciones transaccionales del catálogo a mitad de ejecución y verificar que ninguna deje datos parciales. | T-012 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
@@ -500,7 +510,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 310 |
+| Pruebas definidas | 318 |
 | Especificaciones con al menos una prueba | 51 de 51 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 51 de 51 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

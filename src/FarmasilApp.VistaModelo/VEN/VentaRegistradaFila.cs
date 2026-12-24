@@ -40,8 +40,8 @@ public sealed class VentaRegistradaFila
 }
 
 /// <summary>
-/// Fila de <c>VEN-TBL-DETALLE-VENTA-REGISTRADA</c>, con las columnas de DEC-051: Medicamento, Lote, Cantidad, Precio
-/// unitario y Subtotal.
+/// Fila de <c>VEN-TBL-DETALLE-VENTA-REGISTRADA</c>, con las columnas de DEC-051 y DEC-137: Medicamento, Lote, Marca,
+/// Cantidad, Precio unitario y Subtotal.
 /// </summary>
 public sealed class LineaVentaRegistradaFila
 {
@@ -50,6 +50,7 @@ public sealed class LineaVentaRegistradaFila
         ArgumentNullException.ThrowIfNull(linea);
         NombreMedicamento = linea.NombreProducto;
         NumeroLote = linea.NumeroLote;
+        Marca = linea.Marca;
         Cantidad = linea.Cantidad;
         PrecioUnitario = linea.PrecioUnitario;
     }
@@ -57,6 +58,8 @@ public sealed class LineaVentaRegistradaFila
     public string NombreMedicamento { get; }
 
     public string NumeroLote { get; }
+
+    public string? Marca { get; }
 
     public int Cantidad { get; }
 

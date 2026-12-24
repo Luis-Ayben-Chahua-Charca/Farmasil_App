@@ -13,6 +13,9 @@ public sealed class LineaVenta
 
     public string NumeroLote { get; init; } = string.Empty;
 
+    /// <summary>Marca o laboratorio de la remesa; nula si es un genérico sin marca (DEC-137).</summary>
+    public string? Marca { get; init; }
+
     public int Cantidad { get; init; }
 
     /// <summary><c>precio_venta</c> vigente del medicamento cuando se agregó la línea.</summary>

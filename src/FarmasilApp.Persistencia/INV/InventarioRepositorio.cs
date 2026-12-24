@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -15,11 +16,21 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
     private const string PuntoDeGuardado = "antes_baja_producto";
 
     private readonly OpcionesBaseDatos _opciones;
+    private readonly ContextoTransaccionSql _contextoTransaccion;
 
-    public InventarioRepositorio(OpcionesBaseDatos opciones)
+    /// <summary>
+    /// El contexto llega solo por inyección (DEC-094): trae la transacción de Lotes, que registra la remesa y su código de
+    /// barras a la vez (DEC-137).
+    /// </summary>
+    public InventarioRepositorio(
+        OpcionesBaseDatos opciones,
+        ContextoTransaccionSql contextoTransaccion)
     {
         _opciones = opciones
             ?? throw new ArgumentNullException(nameof(opciones));
+
+        _contextoTransaccion = contextoTransaccion
+            ?? throw new ArgumentNullException(nameof(contextoTransaccion));
     }
 
     public IReadOnlyList<ProductoInventario> Consultar(
@@ -271,6 +282,7 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
     /// Primero intenta el borrado físico. Si una clave foránea lo impide
     /// mediante el error 547 y la transacción sigue confirmable, vuelve
     /// al punto de guardado y marca el producto como Descontinuado.
+    /// Los códigos de barras se borran con el producto (ON DELETE CASCADE); si queda Descontinuado, se conservan (DEC-137).
     /// </summary>
     public ResultadoBajaProducto DarDeBaja(int idProducto)
     {
@@ -358,6 +370,119 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             return ResultadoBajaProducto.Descontinuado;
         }
     }
+
+    public IReadOnlyList<CodigoBarrasDto> CodigosDe(int idProducto)
+    {
+        const string sql = SelectCodigos + """
+
+            WHERE c.id_producto = @idProducto
+            ORDER BY c.tipo_medicamento DESC, c.marca, c.codigo;
+            """;
+
+        using var conexion = Abrir();
+        using var comando = new SqlCommand(sql, conexion);
+        comando.Parameters.Add("@idProducto", SqlDbType.Int).Value = idProducto;
+        using var lector = comando.ExecuteReader();
+
+        var codigos = new List<CodigoBarrasDto>();
+
+        while (lector.Read())
+        {
+            codigos.Add(LeerCodigo(lector));
+        }
+
+        return codigos;
+    }
+
+    public CodigoBarrasDto? BuscarCodigo(string codigo)
+    {
+        using var conexion = Abrir();
+        using var comando = new SqlCommand(SelectCodigos + " WHERE c.codigo = @codigo;", conexion);
+        return LeerCodigo(comando, codigo);
+    }
+
+    public CodigoBarrasDto? ReservarCodigo(string codigo)
+    {
+        // HOLDLOCK retiene también el hueco de un código que todavía no existe: dos registros a la vez no lo duplican.
+        const string sql = """
+            SELECT c.codigo, c.id_producto, p.nombre, c.tipo_medicamento, c.marca
+            FROM dbo.TBL_CODIGOS_BARRAS AS c WITH (UPDLOCK, HOLDLOCK)
+            INNER JOIN dbo.TBL_PRODUCTOS AS p
+                ON p.id_producto = c.id_producto
+            WHERE c.codigo = @codigo;
+            """;
+
+        var actual = _contextoTransaccion.ExigirActual();
+        using var comando = new SqlCommand(sql, actual.Conexion, actual.Transaccion);
+        return LeerCodigo(comando, codigo);
+    }
+
+    public void AgregarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca)
+    {
+        const string sql = """
+            INSERT INTO dbo.TBL_CODIGOS_BARRAS (codigo, id_producto, tipo_medicamento, marca)
+            VALUES (@codigo, @idProducto, @tipoMedicamento, @marca);
+            """;
+
+        var actual = _contextoTransaccion.ExigirActual();
+        using var comando = new SqlCommand(sql, actual.Conexion, actual.Transaccion);
+        AgregarCodigo(comando, "@codigo", codigo);
+        comando.Parameters.Add("@idProducto", SqlDbType.Int).Value = idProducto;
+        TipoYMarcaSql.Agregar(comando, tipo, marca);
+        comando.ExecuteNonQuery();
+    }
+
+    public bool ActualizarCodigo(string codigo, string codigoNuevo, TipoMedicamento tipo, string? marca)
+    {
+        const string sql = """
+            UPDATE dbo.TBL_CODIGOS_BARRAS
+            SET codigo = @codigoNuevo,
+                tipo_medicamento = @tipoMedicamento,
+                marca = @marca
+            WHERE codigo = @codigo;
+            """;
+
+        using var conexion = Abrir();
+        using var comando = new SqlCommand(sql, conexion);
+        AgregarCodigo(comando, "@codigo", codigo);
+        AgregarCodigo(comando, "@codigoNuevo", codigoNuevo);
+        TipoYMarcaSql.Agregar(comando, tipo, marca);
+        return comando.ExecuteNonQuery() == 1;
+    }
+
+    public bool QuitarCodigo(string codigo)
+    {
+        using var conexion = Abrir();
+        using var comando = new SqlCommand("DELETE FROM dbo.TBL_CODIGOS_BARRAS WHERE codigo = @codigo;", conexion);
+        AgregarCodigo(comando, "@codigo", codigo);
+        return comando.ExecuteNonQuery() == 1;
+    }
+
+    private const string SelectCodigos = """
+        SELECT c.codigo, c.id_producto, p.nombre, c.tipo_medicamento, c.marca
+        FROM dbo.TBL_CODIGOS_BARRAS AS c
+        INNER JOIN dbo.TBL_PRODUCTOS AS p
+            ON p.id_producto = c.id_producto
+        """;
+
+    private static void AgregarCodigo(SqlCommand comando, string parametro, string codigo) =>
+        comando.Parameters.Add(parametro, SqlDbType.NVarChar, ReglaCodigoBarras.LongitudMaxima).Value = codigo;
+
+    private static CodigoBarrasDto? LeerCodigo(SqlCommand comando, string codigo)
+    {
+        AgregarCodigo(comando, "@codigo", codigo);
+        using var lector = comando.ExecuteReader();
+        return lector.Read() ? LeerCodigo(lector) : null;
+    }
+
+    private static CodigoBarrasDto LeerCodigo(SqlDataReader lector) => new()
+    {
+        Codigo = lector.GetString(0),
+        IdProducto = lector.GetInt32(1),
+        NombreMedicamento = lector.GetString(2),
+        Tipo = TipoYMarcaSql.LeerTipo(lector, 3),
+        Marca = TipoYMarcaSql.LeerMarca(lector, 4),
+    };
 
     private SqlConnection Abrir()
     {

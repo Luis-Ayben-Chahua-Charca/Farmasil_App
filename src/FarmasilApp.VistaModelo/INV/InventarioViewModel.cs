@@ -40,6 +40,11 @@ public sealed class InventarioViewModel : ViewModelBase
     private string _stockMinimoTexto = string.Empty;
     private string _mensaje = string.Empty;
 
+    private CodigoBarrasDto? _codigoSeleccionado;
+    private string _codigoTexto = string.Empty;
+    private string? _tipoCodigo;
+    private string _marcaCodigo = string.Empty;
+
     public InventarioViewModel(
         InventarioServicio servicio,
         IMensajeServicio mensajes,
@@ -87,6 +92,16 @@ public sealed class InventarioViewModel : ViewModelBase
 
         LimpiarCommand =
             new RelayCommand(Limpiar);
+
+        ActualizarCodigoCommand =
+            new AsyncRelayCommand(
+                ActualizarCodigoAsync,
+                () => PuedeCambiarCodigo);
+
+        QuitarCodigoCommand =
+            new AsyncRelayCommand(
+                QuitarCodigoAsync,
+                () => PuedeCambiarCodigo);
     }
 
     private bool EsAdministrador =>
@@ -133,6 +148,62 @@ public sealed class InventarioViewModel : ViewModelBase
     /// <summary>INV-BTN-LIMPIAR-PRODUCTO: vuelve a la ficha en blanco (DEC-097).</summary>
     public RelayCommand LimpiarCommand { get; }
 
+    /// <summary>INV-BTN-ACTUALIZAR-CODIGO: corrige el código, el tipo o la marca del código elegido (DEC-137).</summary>
+    public AsyncRelayCommand ActualizarCodigoCommand { get; }
+
+    /// <summary>INV-BTN-ELIMINAR-CODIGO: quita el código elegido (DEC-137).</summary>
+    public AsyncRelayCommand QuitarCodigoCommand { get; }
+
+    /// <summary>Códigos de barras del producto seleccionado, <c>INV-TBL-CODIGOS-BARRAS</c> (DEC-137).</summary>
+    public ObservableCollection<CodigoBarrasDto> CodigosBarras { get; } = new();
+
+    /// <summary>Rótulos de <c>INV-CMB-TIPO-CODIGO</c>.</summary>
+    public IReadOnlyList<string> Tipos { get; } = EtiquetasDominio.Rotulos<TipoMedicamento>();
+
+    /// <summary>La última carga de los códigos, para saber cuándo terminó.</summary>
+    public Task CargaDeCodigos { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Los códigos se corrigen aparte de la ficha, así que no se cambian mientras se edita el producto. Solo el
+    /// Administrador.
+    /// </summary>
+    public bool PuedeCambiarCodigo => EsAdministrador && CodigoSeleccionado is not null && !EnEdicion;
+
+    public CodigoBarrasDto? CodigoSeleccionado
+    {
+        get => _codigoSeleccionado;
+        set
+        {
+            if (!Establecer(ref _codigoSeleccionado, value))
+            {
+                return;
+            }
+
+            CodigoTexto = value?.Codigo ?? string.Empty;
+            TipoCodigo = value is null ? null : EtiquetasDominio.Rotulo(value.Tipo);
+            MarcaCodigo = value?.Marca ?? string.Empty;
+            NotificarCodigos();
+        }
+    }
+
+    public string CodigoTexto
+    {
+        get => _codigoTexto;
+        set => Establecer(ref _codigoTexto, value);
+    }
+
+    /// <summary>Rótulo del tipo del código, o nulo si no hay ninguno elegido.</summary>
+    public string? TipoCodigo
+    {
+        get => _tipoCodigo;
+        set => Establecer(ref _tipoCodigo, value);
+    }
+
+    public string MarcaCodigo
+    {
+        get => _marcaCodigo;
+        set => Establecer(ref _marcaCodigo, value);
+    }
 
     public string? Busqueda
     {
@@ -164,6 +235,7 @@ public sealed class InventarioViewModel : ViewModelBase
 
             Ficha.Seleccionar(value is not null);
             CargarFicha(value);
+            CargaDeCodigos = CargarCodigosAsync(value);
         }
     }
 
@@ -555,7 +627,108 @@ public sealed class InventarioViewModel : ViewModelBase
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         EliminarCommand.NotificarPuedeEjecutar();
+        NotificarCodigos();
     }
+
+    private void NotificarCodigos()
+    {
+        Notificar(nameof(PuedeCambiarCodigo));
+        ActualizarCodigoCommand.NotificarPuedeEjecutar();
+        QuitarCodigoCommand.NotificarPuedeEjecutar();
+    }
+
+    private async Task CargarCodigosAsync(ProductoInventario? producto)
+    {
+        CodigosBarras.Clear();
+        CodigoSeleccionado = null;
+
+        if (producto is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var codigos = await Task.Run(
+                () => _servicio.CodigosDe(producto.IdProducto));
+
+            // Mientras se consultaba pudo elegirse otro producto, o este mismo de nuevo.
+            if (!ReferenceEquals(producto, ProductoSeleccionado))
+            {
+                return;
+            }
+
+            CodigosBarras.Clear();
+
+            foreach (var codigo in codigos)
+            {
+                CodigosBarras.Add(codigo);
+            }
+        }
+        catch (Exception ex)
+        {
+            RegistrarError("Consulta de los códigos de barras", ex);
+            Mensaje = "No se pudieron consultar los códigos de barras del producto.";
+        }
+    }
+
+    private Task ActualizarCodigoAsync() =>
+        EjecutarAsync(
+            "Actualización del código de barras",
+            "No se pudo actualizar el código de barras.",
+            async () =>
+            {
+                if (CodigoSeleccionado is not { } codigo)
+                {
+                    return;
+                }
+
+                var nuevo = CodigoTexto;
+                var marca = MarcaCodigo;
+                TipoMedicamento? tipo =
+                    EtiquetasDominio.TryValor<TipoMedicamento>(TipoCodigo, out var elegido) ? elegido : null;
+
+                await Task.Run(
+                    () => _servicio.ActualizarCodigo(codigo.Codigo, nuevo, tipo, marca));
+
+                _mensajes.MostrarExito(
+                    "Inventario",
+                    "Código de barras actualizado correctamente");
+
+                await RecargarCodigosAsync();
+            });
+
+    private Task QuitarCodigoAsync() =>
+        EjecutarAsync(
+            "Retiro del código de barras",
+            "No se pudo quitar el código de barras.",
+            async () =>
+            {
+                if (CodigoSeleccionado is not { } codigo)
+                {
+                    return;
+                }
+
+                if (!_mensajes.Confirmar(
+                        "INV",
+                        null,
+                        $"¿Está seguro de quitar el código de barras {codigo.Codigo}? Las remesas no cambian."))
+                {
+                    return;
+                }
+
+                await Task.Run(
+                    () => _servicio.QuitarCodigo(codigo.Codigo));
+
+                _mensajes.MostrarExito(
+                    "Inventario",
+                    "Código de barras quitado correctamente");
+
+                await RecargarCodigosAsync();
+            });
+
+    private Task RecargarCodigosAsync() =>
+        CargaDeCodigos = CargarCodigosAsync(ProductoSeleccionado);
 
     private decimal ObtenerPrecio()
     {

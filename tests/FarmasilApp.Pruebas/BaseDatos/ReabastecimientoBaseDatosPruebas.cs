@@ -19,7 +19,7 @@ public sealed class ReabastecimientoBaseDatosPruebas : IDisposable
 
     private static ReabastecimientoRepositorio Repositorio => new(Opciones);
 
-    private static InventarioContrato Inventario => new(new InventarioRepositorio(Opciones));
+    private static InventarioContrato Inventario => new(new InventarioRepositorio(Opciones, new ContextoTransaccionSql()));
 
     private static ReabastecimientoServicio Servicio =>
         new(Repositorio, Inventario, new SesionSimulada(), TimeProvider.System);

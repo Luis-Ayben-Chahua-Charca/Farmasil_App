@@ -1,7 +1,7 @@
 @startuml ACD-02_EsquemaRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-02 Esquema del repositorio DB_FARMASIL — v01.02 — 23/12/2026 (issue #118: id_producto del reporte; issue #317: notas de venta, DEC-139)
-' Estructura del almacenamiento central: 16 tablas agrupadas por el agente que es dueño de cada una,
-' y sus 2 vistas, con las 18 claves foráneas del Diccionario de Datos v19.00 (resumen de relaciones). Notación pata de gallo.
+' Arquitectura centrada en datos FARMASIL_APP — ACD-02 Esquema del repositorio DB_FARMASIL — v01.03 — 23/12/2026 (issue #118: id_producto del reporte; issue #317: notas de venta, DEC-139; issue #313: tipo, marca y códigos de barras, DEC-137)
+' Estructura del almacenamiento central: 17 tablas agrupadas por el agente que es dueño de cada una,
+' y sus 2 vistas, con las 19 claves foráneas del Diccionario de Datos v20.00 (resumen de relaciones). Notación pata de gallo.
 ' Leyenda de columnas: PK clave primaria, FK clave foránea, UQ única, UQ1 parte de una UNIQUE compuesta,
 ' UX índice único filtrado, CK restricción CHECK, NULL anulable (las demás son NOT NULL).
 skinparam shadowing false
@@ -21,7 +21,7 @@ skinparam package {
 }
 skinparam noteBackgroundColor #FFF8DC
 skinparam noteBorderColor #999999
-title ACD-02 Esquema del repositorio DB_FARMASIL (16 tablas y 2 vistas, Diccionario de Datos v19.00)
+title ACD-02 Esquema del repositorio DB_FARMASIL (17 tablas y 2 vistas, Diccionario de Datos v20.00)
 package "Catálogo base y seguridad" {
   entity "TBL_USUARIOS" as TBL_USUARIOS <<USR>> {
     * id_usuario : INT <<PK>>
@@ -57,10 +57,19 @@ package "Inventario físico" {
     * id_proveedor : INT <<FK>>
     * stock_minimo : INT <<CK>>
   }
+  entity "TBL_CODIGOS_BARRAS" as TBL_CODIGOS_BARRAS <<INV>> {
+    * codigo : NVARCHAR(50) <<PK>>
+    --
+    * id_producto : INT <<FK, CASCADE>>
+    * tipo_medicamento : NVARCHAR(25) <<CK>>
+    marca : NVARCHAR(60) <<NULL, CK>>
+  }
   entity "TBL_LOTES" as TBL_LOTES <<LOT>> #FFE4E1 {
     * id_lote : INT <<PK>>
     --
     * id_producto : INT <<FK, UQ1>>
+    * tipo_medicamento : NVARCHAR(25) <<CK>>
+    marca : NVARCHAR(60) <<NULL, UQ1, CK>>
     * numero_lote : NVARCHAR(30) <<UQ1>>
     * fecha_vencimiento : DATE
     * stock_actual : INT <<CK>>
@@ -186,6 +195,7 @@ package "Abastecimiento" {
 }
 TBL_PROVEEDORES ||--o{ TBL_PRODUCTOS
 TBL_PRODUCTOS ||--o{ TBL_LOTES
+TBL_PRODUCTOS ||--o{ TBL_CODIGOS_BARRAS
 TBL_PROVEEDORES ||--o{ TBL_LOTES
 TBL_METODOS_PAGO ||--o{ TBL_REGISTRO_VENTAS
 TBL_USUARIOS ||--o{ TBL_REGISTRO_VENTAS
@@ -204,5 +214,5 @@ TBL_PROVEEDORES ||--o{ TBL_COTIZACIONES_PROVEEDOR
 TBL_USUARIOS ||--o{ TBL_COTIZACIONES_PROVEEDOR
 VW_STOCK_FISICO ..> TBL_LOTES : suma stock_actual
 VW_STOCK_VENDIBLE ..> TBL_LOTES : suma Disponible\nno vencidas
-note "El estereotipo de cada tabla indica el módulo dueño, el único que la escribe (DEC-055).\nTBL_LOTES (rosado) es el dato más usado: solo Lotes la escribe; Ventas, Devoluciones y Alertas\nle piden descontar, restituir o bloquear por ILotes, con la regla única de DEC-034.\nLas vistas de stock son de solo lectura y no agregan columnas (DEC-040, DEC-056).\nTBL_ALERTAS_VENCIMIENTO y TBL_REPORTES_VENTAS no tienen claves foráneas.\nTodas las FK son ON DELETE NO ACTION, salvo TBL_PRODUCTOS_RETIRADOS.id_lote (SET NULL, DEC-006)." as NE
+note "El estereotipo de cada tabla indica el módulo dueño, el único que la escribe (DEC-055).\nTBL_LOTES (rosado) es el dato más usado: solo Lotes la escribe; Ventas, Devoluciones y Alertas\nle piden descontar, restituir o bloquear por ILotes, con la regla única de DEC-034.\nLas vistas de stock son de solo lectura y no agregan columnas (DEC-040, DEC-056).\nTBL_ALERTAS_VENCIMIENTO y TBL_REPORTES_VENTAS no tienen claves foráneas.\nTodas las FK son ON DELETE NO ACTION, salvo TBL_PRODUCTOS_RETIRADOS.id_lote (SET NULL, DEC-006)\ny TBL_CODIGOS_BARRAS.id_producto (CASCADE, DEC-137)." as NE
 @enduml

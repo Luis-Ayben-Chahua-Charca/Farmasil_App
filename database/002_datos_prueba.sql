@@ -163,7 +163,8 @@ VALUES
 -- Paracetamol: stock fisico 25, vendible 20.
 INSERT INTO dbo.TBL_LOTES
     (id_producto, numero_lote, fecha_vencimiento,
-     stock_actual, estado_lote, fecha_ingreso, id_proveedor)
+     stock_actual, estado_lote, fecha_ingreso, id_proveedor,
+     tipo_medicamento, marca)
 VALUES
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -174,7 +175,9 @@ VALUES
     N'Disponible',
     DATEADD(DAY, -30, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20100070970')
+     WHERE ruc = N'20100070970'),
+    N'Generico',
+    NULL
 ),
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -185,7 +188,9 @@ VALUES
     N'Bloqueado por devolucion',
     DATEADD(DAY, -25, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20100070970')
+     WHERE ruc = N'20100070970'),
+    N'Comercial',
+    N'Marca Andina'
 ),
 
 -- Vencido: sigue existiendo fisicamente, pero no es vendible.
@@ -198,7 +203,9 @@ VALUES
     N'Disponible',
     DATEADD(MONTH, -6, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20481234567')
+     WHERE ruc = N'20481234567'),
+    N'Generico',
+    NULL
 ),
 
 -- Por vencer dentro del umbral inicial de 2 meses.
@@ -211,7 +218,9 @@ VALUES
     N'Disponible',
     DATEADD(DAY, -20, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20609876543')
+     WHERE ruc = N'20609876543'),
+    N'Generico',
+    N'Laboratorio Sur'
 ),
 
 -- Agotado: stock cero permitido porque no está Disponible.
@@ -224,7 +233,9 @@ VALUES
     N'Agotado',
     DATEADD(DAY, -90, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20100070970')
+     WHERE ruc = N'20100070970'),
+    N'Comercial',
+    N'Marca Andina'
 ),
 
 -- Otro lote bloqueado para devoluciones.
@@ -237,7 +248,9 @@ VALUES
     N'Bloqueado por devolucion',
     DATEADD(DAY, -40, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20609876543')
+     WHERE ruc = N'20609876543'),
+    N'Generico',
+    N'Laboratorio Pacifico'
 );
 
 -- Omeprazol queda intencionalmente SIN LOTES.
@@ -580,7 +593,8 @@ VALUES
 
 INSERT INTO dbo.TBL_LOTES
     (id_producto, numero_lote, fecha_vencimiento,
-     stock_actual, estado_lote, fecha_ingreso, id_proveedor)
+     stock_actual, estado_lote, fecha_ingreso, id_proveedor,
+     tipo_medicamento, marca)
 VALUES
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -591,7 +605,9 @@ VALUES
     N'Disponible',
     DATEADD(DAY, -15, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20481234567')
+     WHERE ruc = N'20481234567'),
+    N'Comercial',
+    N'Marca Sur'
 ),
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -602,7 +618,9 @@ VALUES
     N'Disponible',
     DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
-     WHERE ruc = N'20100070970')
+     WHERE ruc = N'20100070970'),
+    N'Comercial',
+    N'Marca Andina'
 );
 
 INSERT INTO dbo.TBL_RESTRICCIONES_VENTA
@@ -687,6 +705,52 @@ VALUES
     NULL,
     (SELECT id_usuario FROM dbo.TBL_USUARIOS
      WHERE nombre_usuario = N'admin_prueba')
+);
+
+------------------------------------------------------------
+-- 18. CODIGOS DE BARRAS (#313, DEC-137)
+--
+-- Inventados. Ibuprofeno tiene dos de la misma marca y el del
+-- producto descontinuado permite probar el aviso de Lotes.
+------------------------------------------------------------
+
+INSERT INTO dbo.TBL_CODIGOS_BARRAS
+    (codigo, id_producto, tipo_medicamento, marca)
+VALUES
+(
+    N'7750000000011',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Paracetamol 500 mg'),
+    N'Comercial',
+    N'Marca Andina'
+),
+(
+    N'7750000000028',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    N'Comercial',
+    N'Marca Sur'
+),
+(
+    N'7750000000035',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Ibuprofeno 400 mg'),
+    N'Comercial',
+    N'Marca Sur'
+),
+(
+    N'7750000000042',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Loratadina 10 mg'),
+    N'Comercial',
+    N'Marca Andina'
+),
+(
+    N'7750000000097',
+    (SELECT id_producto FROM dbo.TBL_PRODUCTOS
+     WHERE nombre = N'Producto Descontinuado'),
+    N'Generico',
+    NULL
 );
 
 COMMIT TRANSACTION;

@@ -231,7 +231,7 @@ La integración es continua: cada PR fusionado ya está integrado en `main`, y n
 
 | Archivo | Contenido | Dueño |
 | --- | --- | --- |
-| `database/001_esquema.sql` | Las 16 tablas del diccionario, con claves, restricciones `CHECK` y `UNIQUE`, y las vistas `VW_STOCK_FISICO` y `VW_STOCK_VENDIBLE` (DEC-056, DEC-058) | R2 |
+| `database/001_esquema.sql` | Las 17 tablas del diccionario, con claves, restricciones `CHECK` y `UNIQUE`, y las vistas `VW_STOCK_FISICO` y `VW_STOCK_VENDIBLE` (DEC-056, DEC-058) | R2 |
 | `database/002_datos_prueba.sql` | Datos de prueba para todos los módulos (PEN-009) | R2 |
 | `database/recrear.ps1` | Borra y vuelve a crear la base local con los dos scripts; recibe el nombre de la base para crear también `DB_FARMASIL_PRUEBAS` | R2 |
 

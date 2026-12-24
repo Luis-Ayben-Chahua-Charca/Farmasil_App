@@ -114,4 +114,9 @@ internal sealed class InventarioDeRestriccionesFalso : IInventario
 
     public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
         Productos.SingleOrDefault(producto => producto.IdProducto == idProducto);
+
+    public CodigoBarrasDto? BuscarCodigo(string codigo) => throw new NotSupportedException();
+
+    public void RegistrarCodigo(string codigo, int idProducto, TipoMedicamento tipo, string? marca) =>
+        throw new NotSupportedException();
 }

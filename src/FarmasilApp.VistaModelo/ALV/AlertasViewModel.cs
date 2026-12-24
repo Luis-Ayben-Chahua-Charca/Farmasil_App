@@ -179,7 +179,7 @@ public sealed class AlertasViewModel : ViewModelBase
         _remesas = remesas;
         LotesFicha.Clear();
         foreach (var r in remesas)
-            LotesFicha.Add(new AlertaFiltroLote { IdLote = r.IdLote, Descripcion = $"{r.NumeroLote} — {r.NombreMedicamento}" });
+            LotesFicha.Add(new AlertaFiltroLote { IdLote = r.IdLote, Descripcion = $"{r.LoteYMarca} — {r.NombreMedicamento}" });
         Notificar(nameof(EsAdministrador));
         ActualizarBotones();
     });

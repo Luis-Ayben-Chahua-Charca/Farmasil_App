@@ -13,6 +13,8 @@ public sealed class InventarioServicio
     public const int LongitudMaximaNombre = 100;
     public const int LongitudMaximaAccionTerapeutica = 150;
 
+    public const string CodigoYaNoExiste = "El código de barras ya no está registrado. Vuelva a consultar el producto.";
+
     private readonly IInventarioRepositorio _repositorio;
     private readonly IProveedores _proveedores;
     private readonly ISesion _sesion;
@@ -141,6 +143,57 @@ public sealed class InventarioServicio
 
         return _repositorio.DarDeBaja(idProducto);
     }
+
+    /// <summary>Códigos de barras del medicamento, para <c>INV-TBL-CODIGOS-BARRAS</c> (ESP-0006, DEC-137).</summary>
+    public IReadOnlyList<CodigoBarrasDto> CodigosDe(int idProducto)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idProducto);
+        return _repositorio.CodigosDe(idProducto);
+    }
+
+    /// <summary>
+    /// ESP-0007 - Corrige el código, el tipo o la marca de un código de barras (DEC-137). El medicamento no se cambia: si
+    /// el código está en otro, se quita y se registra de nuevo con la remesa.
+    /// </summary>
+    public void ActualizarCodigo(
+        string? codigo,
+        string? codigoNuevo,
+        TipoMedicamento? tipo,
+        string? marca)
+    {
+        _sesion.ExigirRol(Rol.Administrador);
+
+        var actual = ExigirCodigo(codigo);
+        var nuevo = ReglaCodigoBarras.Validar(codigoNuevo);
+        var (tipoValido, marcaValida) = ReglaTipoYMarca.Validar(tipo, marca);
+
+        if (!string.Equals(actual, nuevo, StringComparison.OrdinalIgnoreCase)
+            && _repositorio.BuscarCodigo(nuevo) is { } registrado)
+        {
+            throw new ReglaDeNegocioException(ReglaCodigoBarras.YaRegistrado(registrado));
+        }
+
+        if (!_repositorio.ActualizarCodigo(actual, nuevo, tipoValido, marcaValida))
+        {
+            throw new ReglaDeNegocioException(CodigoYaNoExiste);
+        }
+    }
+
+    /// <summary>ESP-0007 - Quita un código de barras (DEC-137). No cambia las remesas, que no guardan el código.</summary>
+    public void QuitarCodigo(string? codigo)
+    {
+        _sesion.ExigirRol(Rol.Administrador);
+
+        if (!_repositorio.QuitarCodigo(ExigirCodigo(codigo)))
+        {
+            throw new ReglaDeNegocioException(CodigoYaNoExiste);
+        }
+    }
+
+    private static string ExigirCodigo(string? codigo) =>
+        string.IsNullOrWhiteSpace(codigo)
+            ? throw new ReglaDeNegocioException("Seleccione un código de barras.")
+            : codigo;
 
     private ProductoEscritura ValidarProducto(
         string? nombre,

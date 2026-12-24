@@ -10,7 +10,7 @@ Sistema de gestión para farmacia. Universidad Nacional de San Agustín, Ingenie
 | [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 52 ilaciones, una retirada (ILA-0011, DEC-139). Cuatro fases CRUD por educción. |
 | [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 52 especificaciones en pseudocódigo, una retirada (ESP-0011, DEC-139). |
 | [`catalogo/04-trazabilidad.md`](catalogo/04-trazabilidad.md) | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
-| [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 16 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
+| [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 17 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
 | [`diseno/06-guia-nomenclatura-mockups.md`](diseno/06-guia-nomenclatura-mockups.md) | Prefijos por módulo, tipos de componente, inventario completo e identidad visual. |
 | [`diseno/07-matriz-permisos.md`](diseno/07-matriz-permisos.md) | Actores, roles y permisos por operación. |
 | [`catalogo/08-requisitos-no-funcionales.md`](catalogo/08-requisitos-no-funcionales.md) | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |

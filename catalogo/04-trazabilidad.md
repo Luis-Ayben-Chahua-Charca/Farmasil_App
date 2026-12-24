@@ -134,7 +134,7 @@
 | RNF-0006 Control de acceso, autorización y protección de credenciales | Seguridad | EDU-0013, ILA-0033 a ILA-0036, ESP-0033 a ESP-0036, y las 52 precondiciones | El módulo 9 hace implementable a este requisito. Sus seis condiciones se verifican en: autenticación e identificación en ESP-0001 y ESP-0025 mediante `id_usuario`; autorización en las 44 precondiciones según la Matriz de Permisos; cuenta inactiva en ESP-0036; credenciales en ESP-0033 y ESP-0034; continuidad de la administración en ESP-0035. |
 | RNF-0007 Funcionamiento en el equipo objetivo | Compatibilidad | Todos los módulos | Verificado por las pruebas T-015 y T-011. |
 | RNF-0008 Stack tecnológico | Restricción de implementación | Todos los módulos | Determina la correspondencia de tipos de la sección de tipos del Diccionario de Datos v04.00. |
-| RNF-0009 Integridad y respaldo de DB_FARMASIL | Integridad | Las 16 tablas de `DB_FARMASIL` | Las 52 especificaciones operan sobre el esquema declarado en este requisito. Las transacciones declaradas en cada especificación son el mecanismo por el que se cumple la parte de integridad. |
+| RNF-0009 Integridad y respaldo de DB_FARMASIL | Integridad | Las 17 tablas de `DB_FARMASIL` | Las 52 especificaciones operan sobre el esquema declarado en este requisito. Las transacciones declaradas en cada especificación son el mecanismo por el que se cumple la parte de integridad. |
 | RNF-0010 Procesos programados del sistema | Adecuación funcional | ESP-0013, ESP-0045 a ESP-0048, `TBL_LOTES`, `TBL_LISTA_REABASTECIMIENTO` | Evaluación diaria de vencimientos y generación quincenal de la lista de reabastecimiento. Cubierto por T-001 y T-006. |
 
 **Educciones reclasificadas.** Los requisitos que ocupaban EDU-0005 a EDU-0008 se trasladaron al catálogo de requisitos no funcionales. Su trazabilidad se conserva por la nota de códigos reservados de `01-educciones.md` y por esta matriz.
@@ -148,6 +148,7 @@
 | TBL_USUARIOS | ESP-0033, ESP-0035, ESP-0036 | ESP-0034, ESP-0021 |
 | TBL_PROVEEDORES | ESP-0037, ESP-0039, ESP-0040 | ESP-0038, ESP-0005, ESP-0007, ESP-0025, ESP-0026, ESP-0041, ESP-0043, ESP-0049, ESP-0050 |
 | TBL_PRODUCTOS | ESP-0005, ESP-0007, ESP-0008 | ESP-0006, ESP-0026, ESP-0029, ESP-0030, ESP-0041, ESP-0042 |
+| TBL_CODIGOS_BARRAS | ESP-0007, ESP-0008, ESP-0041, ESP-0043 | ESP-0006 |
 | TBL_LOTES | ESP-0041, ESP-0043, ESP-0044, ESP-0001, ESP-0003, ESP-0004, ESP-0014, ESP-0016, ESP-0027 | ESP-0042, ESP-0006, ESP-0013, ESP-0002, ESP-0025, ESP-0026 |
 | TBL_REGISTRO_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0009, ESP-0010, ESP-0020, ESP-0021, ESP-0023, ESP-0036 |
 | TBL_DETALLE_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0021, ESP-0023, ESP-0044 |
@@ -194,9 +195,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 10.00
+**Versión:** 11.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 11.00** (issue #313; DEC-137): se agrega `TBL_CODIGOS_BARRAS`, la tabla 17. La matriz de requisitos no cambia.
 
 **Cambios de la versión 10.00** (issue #317; DEC-139): el módulo 3 genera notas de venta. ILA-0011 y ESP-0011 pasan a Retirada y dejan de contar en la cobertura; ESP-0009 e ILA-0009 pasan a Concluido.
 

@@ -52,7 +52,8 @@ $Hoy = (Get-Date).Date
 $Columnas = [ordered]@{
     "Proveedores"     = @("RUC", "Razón social", "Teléfono")
     "Medicamentos"    = @("Nombre", "Acción terapéutica", "Precio de venta", "Stock mínimo", "Proveedor habitual")
-    "Remesas"         = @("Medicamento", "Número de lote", "Fecha de vencimiento", "Cantidad", "Proveedor que la entregó")
+    "Remesas"         = @("Medicamento", "Número de lote", "Fecha de vencimiento", "Cantidad", "Proveedor que la entregó",
+        "Tipo", "Marca o laboratorio", "Código de barras")
     "Métodos de pago" = @("Método de pago")
 }
 
@@ -312,6 +313,26 @@ function Get-Texto([string]$Hoja, $Fila, [string]$Columna, [int]$Maximo, [switch
     return $texto
 }
 
+# Devuelve el literal que guarda la base (DEC-031, DEC-137).
+function Get-TipoDeMedicamento([string]$Hoja, $Fila, [string]$Columna) {
+    $texto = Get-Texto $Hoja $Fila $Columna 60
+
+    if ($null -eq $texto) {
+        return $null
+    }
+
+    if ($texto -in @("Genérico", "Generico")) {
+        return "Generico"
+    }
+
+    if ($texto -eq "Comercial") {
+        return "Comercial"
+    }
+
+    Add-ErrorDeFila $Hoja $Fila.Numero "«$Columna» debe ser Genérico o Comercial («$texto»)."
+    return $null
+}
+
 function Get-Numero([string]$Hoja, $Fila, [string]$Columna) {
     $celda = Get-Celda $Hoja $Fila $Columna
 
@@ -483,6 +504,7 @@ function Get-Medicamentos($Filas, [hashtable]$ProveedoresPorNombre) {
 function Get-Remesas($Filas, [hashtable]$MedicamentosPorNombre, [hashtable]$ProveedoresPorNombre, [bool]$Desde1904) {
     $hoja = "Remesas"
     $lotes = @{}
+    $codigos = @{}
     $validas = New-Object System.Collections.Generic.List[object]
 
     foreach ($fila in $Filas) {
@@ -491,14 +513,23 @@ function Get-Remesas($Filas, [hashtable]$MedicamentosPorNombre, [hashtable]$Prov
         $vencimiento = Get-Fecha $hoja $fila "Fecha de vencimiento" $Desde1904
         $cantidad = Get-Entero $hoja $fila "Cantidad" 1 "«Cantidad» debe ser un entero mayor que cero. No anote remesas sin unidades."
         $proveedor = Get-Texto $hoja $fila "Proveedor que la entregó" 150 -Opcional
+        $tipo = Get-TipoDeMedicamento $hoja $fila "Tipo"
+        $marca = Get-Texto $hoja $fila "Marca o laboratorio" 60 -Opcional
+        $codigo = Get-Texto $hoja $fila "Código de barras" 50 -Opcional
 
-        # ESP-0041: medicamento y proveedor registrados, lote sin repetir en el medicamento y vencimiento futuro.
+        # DEC-137: la marca es obligatoria si el medicamento es comercial.
+        if ($tipo -eq "Comercial" -and -not $fila.Celdas.ContainsKey("Marca o laboratorio")) {
+            Add-ErrorDeFila $hoja $fila.Numero "Falta «Marca o laboratorio», obligatoria si el tipo es Comercial."
+        }
+
+        # ESP-0041: medicamento y proveedor registrados, lote sin repetir en el medicamento y la marca, y vencimiento futuro.
         if ($null -ne $medicamento) {
             if (-not $MedicamentosPorNombre.ContainsKey($medicamento)) {
                 Add-ErrorDeFila $hoja $fila.Numero "El medicamento «$medicamento» no está en la hoja Medicamentos."
             }
             elseif ($null -ne $lote) {
-                [void](Test-Repetido $lotes "$medicamento`n$lote" $hoja $fila.Numero "El lote «$lote» de «$medicamento» ya está en la hoja")
+                $deMarca = if ($null -ne $marca) { ", marca «$marca»," } else { "" }
+                [void](Test-Repetido $lotes "$medicamento`n$lote`n$marca" $hoja $fila.Numero "El lote «$lote» de «$medicamento»$deMarca ya está en la hoja")
             }
         }
 
@@ -510,8 +541,21 @@ function Get-Remesas($Filas, [hashtable]$MedicamentosPorNombre, [hashtable]$Prov
             Add-ErrorDeFila $hoja $fila.Numero "La fecha de vencimiento ($($vencimiento.ToString("dd/MM/yyyy", $Invariante))) debe ser posterior a hoy. No anote remesas vencidas."
         }
 
+        # DEC-137: un código identifica un solo medicamento, tipo y marca; se puede repetir en sus demás remesas.
+        if ($null -ne $codigo -and $null -ne $medicamento -and $null -ne $tipo) {
+            $duenoDelCodigo = "$medicamento`n$tipo`n$marca"
+
+            if (-not $codigos.ContainsKey($codigo)) {
+                $codigos[$codigo] = @{ Dueno = $duenoDelCodigo; Fila = $fila.Numero }
+            }
+            elseif ($codigos[$codigo].Dueno -ne $duenoDelCodigo) {
+                Add-ErrorDeFila $hoja $fila.Numero "El código de barras «$codigo» ya está en otro medicamento, tipo o marca (fila $($codigos[$codigo].Fila))."
+            }
+        }
+
         $validas.Add([pscustomobject]@{
                 Medicamento = $medicamento; Lote = $lote; Vencimiento = $vencimiento; Cantidad = $cantidad; Proveedor = $proveedor
+                Tipo = $tipo; Marca = $marca; Codigo = $codigo
             })
     }
 
@@ -782,17 +826,28 @@ VALUES (@nombre, @accion, @precio, N'Disponible', @id_proveedor, @stock_minimo);
         }
 
         # ESP-0041: la remesa entra 'Disponible', con la fecha de la carga como ingreso y, si no se indicó otro,
-        # con el proveedor habitual del medicamento.
+        # con el proveedor habitual del medicamento. Su código de barras se registra una sola vez (DEC-137).
+        $codigosRegistrados = @{}
         foreach ($r in $remesas) {
             $entregadaPor = if ($null -ne $r.Proveedor) { $r.Proveedor } else { $medicamentosPorNombre[$r.Medicamento].Proveedor }
 
             [void](Invoke-Escalar $conexion $transaccion @"
-INSERT INTO dbo.TBL_LOTES (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor)
-VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @id_proveedor);
+INSERT INTO dbo.TBL_LOTES (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor, tipo_medicamento, marca)
+VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @id_proveedor, @tipo, @marca);
 "@ @{
                     id_producto = $idProducto[$r.Medicamento]; lote = $r.Lote; vencimiento = $r.Vencimiento
                     cantidad = $r.Cantidad; ingreso = $Hoy; id_proveedor = $idProveedor[$entregadaPor]
+                    tipo = $r.Tipo; marca = $r.Marca
                 })
+
+            if ($null -ne $r.Codigo -and -not $codigosRegistrados.ContainsKey($r.Codigo)) {
+                $codigosRegistrados[$r.Codigo] = $true
+
+                [void](Invoke-Escalar $conexion $transaccion @"
+INSERT INTO dbo.TBL_CODIGOS_BARRAS (codigo, id_producto, tipo_medicamento, marca)
+VALUES (@codigo, @id_producto, @tipo, @marca);
+"@ @{ codigo = $r.Codigo; id_producto = $idProducto[$r.Medicamento]; tipo = $r.Tipo; marca = $r.Marca })
+            }
         }
 
         # DEC-032: la única regla de alerta, que ninguna operación de la aplicación crea.

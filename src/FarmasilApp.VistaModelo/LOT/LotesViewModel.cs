@@ -21,6 +21,8 @@ namespace FarmasilApp.VistaModelo.LOT;
 /// Los estados comunes los decide <see cref="EstadoFicha"/>.</para>
 /// <para>Propio de LOT: en edición, el medicamento y la fecha de ingreso quedan fijos, y el proveedor también si la
 /// remesa figura en una orden de devolución, con el motivo de ESP-0043 (HAL-013).</para>
+/// <para>Código de barras (DEC-137): el lector lo escribe y manda Enter, que ejecuta <see cref="BuscarCodigoCommand"/>. Un
+/// código conocido propone el medicamento, el tipo y la marca; uno nuevo se registra con la remesa.</para>
 /// </remarks>
 public sealed class LotesViewModel : ViewModelBase
 {
@@ -46,6 +48,12 @@ public sealed class LotesViewModel : ViewModelBase
     private string _stock = string.Empty;
     private DateTime? _fechaIngreso;
     private string _estadoFicha = "Disponible";
+    private string _codigoBarras = string.Empty;
+    private string _avisoCodigo = string.Empty;
+    private string? _tipoFicha;
+    private string _marca = string.Empty;
+    private IReadOnlyDictionary<int, IReadOnlyList<string>> _marcasPorMedicamento =
+        new Dictionary<int, IReadOnlyList<string>>();
     private bool _proveedorFijoPorDevolucion;
     private string _mensaje = string.Empty;
 
@@ -102,6 +110,11 @@ public sealed class LotesViewModel : ViewModelBase
 
         LimpiarCommand =
             new RelayCommand(Limpiar);
+
+        BuscarCodigoCommand =
+            new AsyncRelayCommand(
+                BuscarCodigoAsync,
+                () => Ficha.Editable);
     }
 
     private bool EsAdministrador =>
@@ -137,6 +150,12 @@ public sealed class LotesViewModel : ViewModelBase
 
     public ObservableCollection<string> EstadosFiltro { get; } = new();
 
+    /// <summary>Rótulos de <c>LOT-CMB-TIPO-MEDICAMENTO</c> (DEC-137).</summary>
+    public IReadOnlyList<string> Tipos { get; } = EtiquetasDominio.Rotulos<TipoMedicamento>();
+
+    /// <summary>Marcas ya usadas en el medicamento de la ficha; en <c>LOT-CMB-MARCA</c> también se escribe una nueva.</summary>
+    public ObservableCollection<string> Marcas { get; } = new();
+
     public AsyncRelayCommand InicializarCommand { get; }
 
     public AsyncRelayCommand BuscarCommand { get; }
@@ -153,6 +172,8 @@ public sealed class LotesViewModel : ViewModelBase
     /// <summary>LOT-BTN-LIMPIAR-LOTE: vuelve a la ficha en blanco (DEC-097).</summary>
     public RelayCommand LimpiarCommand { get; }
 
+    /// <summary>Enter en <c>LOT-TXT-CODIGO-BARRAS</c>: propone los datos del código (DEC-137).</summary>
+    public AsyncRelayCommand BuscarCodigoCommand { get; }
 
     public MedicamentoDto? MedicamentoFiltro
     {
@@ -209,7 +230,45 @@ public sealed class LotesViewModel : ViewModelBase
     public MedicamentoDto? MedicamentoFicha
     {
         get => _medicamentoFicha;
-        set => Establecer(ref _medicamentoFicha, value);
+        set
+        {
+            if (Establecer(ref _medicamentoFicha, value))
+            {
+                CargarMarcas();
+            }
+        }
+    }
+
+    public string CodigoBarras
+    {
+        get => _codigoBarras;
+        set
+        {
+            if (Establecer(ref _codigoBarras, value))
+            {
+                AvisoCodigo = string.Empty;
+            }
+        }
+    }
+
+    /// <summary>Qué se encontró al leer el código; vacío hasta que se busca.</summary>
+    public string AvisoCodigo
+    {
+        get => _avisoCodigo;
+        private set => Establecer(ref _avisoCodigo, value);
+    }
+
+    /// <summary>Rótulo del tipo elegido, o nulo si falta elegirlo.</summary>
+    public string? TipoFicha
+    {
+        get => _tipoFicha;
+        set => Establecer(ref _tipoFicha, value);
+    }
+
+    public string Marca
+    {
+        get => _marca;
+        set => Establecer(ref _marca, value ?? string.Empty);
     }
 
     public ProveedorDto? ProveedorFicha
@@ -277,6 +336,9 @@ public sealed class LotesViewModel : ViewModelBase
 
         var proveedores = await Task.Run(
             () => _servicio.ProveedoresActivos());
+
+        _marcasPorMedicamento = await Task.Run(
+            () => _servicio.MarcasPorMedicamento());
 
         _medicamentoAgregado = null;
         _proveedorAgregado = null;
@@ -386,7 +448,10 @@ public sealed class LotesViewModel : ViewModelBase
                         NumeroLote,
                         vencimiento,
                         stock,
-                        ingreso));
+                        ingreso,
+                        TipoElegido(),
+                        Marca,
+                        CodigoBarras));
 
                 _mensajes.MostrarExito(
                     "Lotes",
@@ -441,7 +506,10 @@ public sealed class LotesViewModel : ViewModelBase
                         ProveedorFicha?.IdProveedor,
                         NumeroLote,
                         vencimiento,
-                        stock));
+                        stock,
+                        TipoElegido(),
+                        Marca,
+                        CodigoBarras));
 
                 Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(
@@ -483,6 +551,75 @@ public sealed class LotesViewModel : ViewModelBase
 
                 await RefrescarAsync();
             });
+
+    private Task BuscarCodigoAsync() =>
+        EjecutarAsync(
+            "Búsqueda del código de barras",
+            async () =>
+            {
+                if (string.IsNullOrWhiteSpace(CodigoBarras))
+                {
+                    return;
+                }
+
+                var codigo = CodigoBarras;
+                var registrado = await Task.Run(
+                    () => _servicio.BuscarCodigo(codigo));
+
+                // Mientras se consultaba pudo cambiar el código o la remesa de la ficha.
+                if (codigo != CodigoBarras || !Ficha.Editable)
+                {
+                    return;
+                }
+
+                if (registrado is null)
+                {
+                    AvisoCodigo = MensajesLotes.CodigoNuevo;
+                    return;
+                }
+
+                // El medicamento de una remesa registrada no cambia (ESP-0043).
+                if (EnEdicion && registrado.IdProducto != MedicamentoFicha?.IdProducto)
+                {
+                    throw new ReglaDeNegocioException(
+                        ReglaCodigoBarras.PerteneceAOtro(registrado));
+                }
+
+                if (!EnEdicion)
+                {
+                    MedicamentoFicha =
+                        Medicamentos.FirstOrDefault(
+                            x => x.IdProducto == registrado.IdProducto);
+                }
+
+                TipoFicha = EtiquetasDominio.Rotulo(registrado.Tipo);
+                Marca = registrado.Marca ?? string.Empty;
+                AvisoCodigo =
+                    $"{registrado.NombreMedicamento}, {ReglaTipoYMarca.Describir(registrado.Tipo, registrado.Marca)}.";
+            });
+
+    private TipoMedicamento? TipoElegido() =>
+        EtiquetasDominio.TryValor<TipoMedicamento>(TipoFicha, out var tipo)
+            ? tipo
+            : null;
+
+    // El combo editable pierde su texto al vaciar la lista si estaba elegido de ella: se repone.
+    private void CargarMarcas()
+    {
+        var escrita = Marca;
+        Marcas.Clear();
+
+        if (MedicamentoFicha is { } medicamento
+            && _marcasPorMedicamento.TryGetValue(medicamento.IdProducto, out var marcas))
+        {
+            foreach (var marca in marcas)
+            {
+                Marcas.Add(marca);
+            }
+        }
+
+        Marca = escrita;
+    }
 
     private void CargarFicha(
         RemesaConsulta? remesa)
@@ -528,6 +665,11 @@ public sealed class LotesViewModel : ViewModelBase
         EstadoFicha =
             EtiquetasDominio.Rotulo(
                 remesa.Estado);
+
+        // La remesa no guarda el código: el campo queda libre para agregar uno al actualizarla (DEC-137).
+        CodigoBarras = string.Empty;
+        TipoFicha = EtiquetasDominio.Rotulo(remesa.Tipo);
+        Marca = remesa.Marca ?? string.Empty;
     }
 
     private void PrepararNueva()
@@ -558,6 +700,9 @@ public sealed class LotesViewModel : ViewModelBase
         Stock = string.Empty;
         FechaIngreso = DateTime.Today;
         EstadoFicha = EtiquetasDominio.Rotulo(EstadoLote.Disponible);
+        CodigoBarras = string.Empty;
+        TipoFicha = null;
+        Marca = string.Empty;
     }
 
     /// <summary>
@@ -579,6 +724,7 @@ public sealed class LotesViewModel : ViewModelBase
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
         EliminarCommand.NotificarPuedeEjecutar();
+        BuscarCodigoCommand.NotificarPuedeEjecutar();
     }
 
     /// <summary>

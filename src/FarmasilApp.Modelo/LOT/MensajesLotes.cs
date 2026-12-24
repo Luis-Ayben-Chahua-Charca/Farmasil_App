@@ -25,7 +25,7 @@ public static class MensajesLotes
         "El número de lote es obligatorio.";
 
     public const string NumeroLoteDuplicado =
-        "Ya existe una remesa con ese número de lote para el medicamento seleccionado.";
+        "Ya existe una remesa con ese número de lote y esa marca para el medicamento seleccionado.";
 
     public const string FechaVencimientoInvalida =
         "La fecha de vencimiento debe ser posterior a la fecha actual.";
@@ -47,6 +47,13 @@ public static class MensajesLotes
 
     public const string DevolucionPendiente =
         "La remesa está comprometida en una orden de devolución pendiente";
+
+    public const string CodigoNuevo =
+        "Código nuevo: se registrará con la remesa.";
+
+    /// <summary>El código de un medicamento descontinuado no propone nada (DEC-137).</summary>
+    public static string CodigoDeDescontinuado(string medicamento) =>
+        $"El código pertenece a «{medicamento}», que está descontinuado.";
 
     public const string ConfirmarBaja =
         "¿Está seguro de dar de baja esta remesa? El histórico de ventas que la involucra se conservará.";

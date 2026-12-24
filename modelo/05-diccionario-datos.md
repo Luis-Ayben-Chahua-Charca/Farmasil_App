@@ -35,7 +35,7 @@ Catálogo de medicamentos e insumos médicos disponibles en el inventario.
 | Campo | Tipo de dato | Restricciones | Descripción |
 | --- | --- | --- | --- |
 | id_producto | INT | PK, IDENTITY(1,1) | Identificador único del medicamento. |
-| nombre | NVARCHAR(100) | NOT NULL | Nombre de marca del producto. |
+| nombre | NVARCHAR(100) | NOT NULL | Medicamento, concentración y forma, sin la marca, que es de cada remesa (DEC-137). |
 | accion_terapeutica | NVARCHAR(150) | NOT NULL | Principio activo o categoría terapéutica; cuál de los dos guarda está por definir (PEN-010). |
 | precio_venta | DECIMAL(10,2) | NOT NULL, CHECK (precio_venta >= 0) | Precio al público por unidad o blíster. |
 | estado_producto | NVARCHAR(25) | NOT NULL, DEFAULT 'Disponible', CHECK (estado_producto IN ('Disponible', 'Descontinuado')) | Estados: 'Disponible', 'Descontinuado'. |
@@ -56,6 +56,8 @@ Remesas físicas de cada medicamento. Un producto del catálogo puede tener vari
 | --- | --- | --- | --- |
 | id_lote | INT | PK, IDENTITY(1,1) | Identificador único de la remesa. |
 | id_producto | INT | NOT NULL, FK (TBL_PRODUCTOS) | Medicamento al que pertenece la remesa. |
+| **tipo_medicamento** | **NVARCHAR(25)** | **NOT NULL, CHECK (tipo_medicamento IN ('Generico', 'Comercial'))** | **Tipo del medicamento de esta remesa: 'Generico' o 'Comercial'.** |
+| **marca** | **NVARCHAR(60)** | **Opcional, CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL)** | **Marca o laboratorio. Obligatoria si es 'Comercial'.** |
 | numero_lote | NVARCHAR(30) | NOT NULL | Número de lote impreso por el laboratorio. |
 | fecha_vencimiento | DATE | NOT NULL | Fecha de caducidad de esta remesa. |
 | stock_actual | INT | NOT NULL, CHECK (stock_actual >= 0) | Unidades físicas de esta remesa. Nunca negativo: ESP-0027 valida el stock antes de completar una devolución. Sin valor por defecto: una remesa nueva se registra con stock mayor que cero (ESP-0041). |
@@ -67,11 +69,13 @@ Restricción adicional: `CHECK (stock_actual >= 0)`, que impide en el motor un d
 
 Restricción adicional: `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)`. Una remesa 'Disponible' siempre tiene existencias; el motor rechaza la combinación 'Disponible' con cero unidades (DEC-030). La regla que mantiene el estado coherente con el stock es única y la invocan todas las operaciones que cambian existencias: 'Disponible' con stock 0 pasa a 'Agotado'; 'Agotado' con stock mayor que 0 y no vencida pasa a 'Disponible'; 'Bloqueado por devolucion' solo cambia por las operaciones de alertas y devoluciones (DEC-034).
 
-Restricción adicional: `UNIQUE (id_producto, numero_lote)`. El mismo laboratorio no repite número de lote para un mismo medicamento, y admitir duplicados haría ambiguo el rastreo sanitario.
+Restricción adicional: `UNIQUE (id_producto, numero_lote, marca)`. El mismo laboratorio no repite número de lote para un mismo medicamento, y admitir duplicados haría ambiguo el rastreo sanitario. Dos marcas sí pueden coincidir en el número. Para el motor dos remesas sin marca son iguales, así que tampoco se repiten (DEC-137).
 
 *Educción asociada: EDU-0015. El estado 'Bloqueado por devolucion' lo asigna ILA-0014 y lo restituye ILA-0016, salvo que la remesa ya esté vencida (v06.00).*
 
 *Cambio en v05.00: se agrega `id_proveedor`, que resuelve la limitación del modelo para el caso de remesas de un mismo medicamento provenientes de proveedores distintos. Exige corregir ESP-0025 (que hasta v02.00 validaba el proveedor contra `TBL_PRODUCTOS` en vez de contra la remesa) y ampliar ESP-0041/ESP-0043 para capturarlo.*
+
+*Cambio en v20.00: se agregan `tipo_medicamento` y `marca`, que entra en la unicidad de la remesa. El código de barras no se guarda aquí: es del producto de una marca y no cambia con el lote (`TBL_CODIGOS_BARRAS`).*
 
 ## 5. TBL_REGISTRO_VENTAS
 
@@ -282,6 +286,21 @@ Reglas de seguridad clínica para protección en el punto de venta.
 
 *Fuente: ESP-0049 (registro), ESP-0050 (consulta comparativa y exportación), ESP-0051 (actualización), ESP-0052 (eliminación).*
 
+## 17. TBL_CODIGOS_BARRAS
+
+Códigos de barras de los medicamentos. Cada código identifica el producto de una marca y no cambia con el lote (DEC-137).
+
+| Campo | Tipo de dato | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| **codigo** | **NVARCHAR(50)** | **PK** | **Código impreso en la caja, tal como lo escribe el lector.** |
+| **id_producto** | **INT** | **NOT NULL, FK (TBL_PRODUCTOS), ON DELETE CASCADE** | **Medicamento al que pertenece.** |
+| **tipo_medicamento** | **NVARCHAR(25)** | **NOT NULL, CHECK (tipo_medicamento IN ('Generico', 'Comercial'))** | **Tipo del producto: 'Generico' o 'Comercial'.** |
+| **marca** | **NVARCHAR(60)** | **Opcional, CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL)** | **Marca o laboratorio. Obligatoria si es 'Comercial'.** |
+
+Un código pertenece a un solo medicamento, tipo y marca; una marca puede tener varios códigos. Las remesas no lo referencian: cambiar el tipo o la marca de una remesa no cambia sus códigos, ni al revés.
+
+*Educción asociada: EDU-0002. Es de Inventario. Los códigos se registran con la remesa (ESP-0041, ESP-0043), que los pide con `IInventario.RegistrarCodigo` en su transacción, y el Administrador los corrige o quita en Inventario (ESP-0007).*
+
 ---
 
 ## Correspondencia de tipos entre base de datos, código e interfaz
@@ -305,7 +324,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 **Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`.
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -330,6 +349,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 | `TBL_PROVEEDORES` → `TBL_LOTES` | No identificadora, 1:N | Nueva en v05.00. Un proveedor entrega muchas remesas; cada remesa registra su proveedor real. |
 | `TBL_PRODUCTOS` → `TBL_LISTA_REABASTECIMIENTO` | No identificadora, 1:0..1 | Nueva en v05.00. En cada momento un medicamento figura a lo sumo una vez (UNIQUE, DEC-020); puede reaparecer después de eliminarse su ítem. Corregida en v10.00. |
 | `TBL_PRODUCTOS` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un medicamento acumula cotizaciones de varios proveedores y en varias fechas. |
+| `TBL_PRODUCTOS` → `TBL_CODIGOS_BARRAS` | No identificadora, 1:N | Nueva en v20.00. Un medicamento tiene varios códigos, de una o más marcas; un código es de un solo medicamento. |
 | `TBL_PROVEEDORES` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un proveedor ofrece muchas cotizaciones. |
 | `TBL_USUARIOS` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un usuario registra muchas cotizaciones. |
 | `TBL_LOTES` → `TBL_PRODUCTOS_RETIRADOS` | No identificadora, 1:N | Nueva en v06.00. Una remesa puede acumular varios retiros sanitarios a lo largo del tiempo. |
@@ -340,7 +360,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 ## Acciones referenciales
 
-Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_PRODUCTOS_RETIRADOS.id_lote`, que es `ON DELETE SET NULL ON UPDATE NO ACTION` (DEC-006). Ninguna clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación.
+Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_PRODUCTOS_RETIRADOS.id_lote`, que es `ON DELETE SET NULL ON UPDATE NO ACTION` (DEC-006), y `TBL_CODIGOS_BARRAS.id_producto`, que es `ON DELETE CASCADE` (DEC-137): al borrar un medicamento sin remesas se van sus códigos, y si solo se descontinúa, se conservan. Ninguna otra clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación.
 
 ---
 
@@ -371,6 +391,7 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 | --- | --- | --- |
 | `IX_TBL_LOTES_FEFO` | `(id_producto, estado_lote, fecha_vencimiento)` INCLUDE `(stock_actual)` | Selección FEFO de ESP-0001 y ESP-0042. |
 | `IX_TBL_LOTES_Proveedor` | `(id_proveedor, fecha_vencimiento)` | Combo de remesas de ESP-0025 (DEC-023). |
+| `IX_TBL_CODIGOS_BARRAS_Producto` | `(id_producto)` | Códigos de un medicamento: ESP-0006, y la baja del medicamento, ESP-0008 (DEC-137). |
 | `IX_TBL_REGISTRO_VENTAS_FechaHora` | `(fecha_hora)` | Ventas de un día o de un rango: ESP-0002, ESP-0021, ESP-0023. |
 | `IX_TBL_DETALLE_VENTAS_Lote` | `(id_lote)` | Ventas de una remesa: ESP-0043, ESP-0044. |
 | `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` INCLUDE `(id_devolucion, cantidad_devolver)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
@@ -436,14 +457,16 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 1. ~~**Múltiples lotes por medicamento.**~~ **Resuelto en la versión 04.00** con la incorporación de `TBL_LOTES` y del módulo 11.
 2. **Clientes.** No existe `TBL_CLIENTES` ni relación desde la venta, pese a que en la Entrevista 1 la dueña confirmó que quiere registrar clientes, llevar historial de compras y manejar clientes frecuentes.
 3. ~~**Stock mínimo.**~~ **Resuelto en la versión 05.00** con `TBL_PRODUCTOS.stock_minimo` y la tabla `TBL_LISTA_REABASTECIMIENTO` (EDU-0016).
-4. **Tipo y presentación del producto.** No existe un campo que distinga medicamento genérico de comercial, ni que permita un precio por unidad y otro por conjunto, ambos solicitados en la entrevista.
+4. **Presentación del producto.** El tipo quedó resuelto en la versión 20.00 con `tipo_medicamento` (DEC-137). No existe todavía un campo que permita un precio por unidad y otro por conjunto, solicitado en la entrevista (DEC-135, issue #314).
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 19.00
+**Versión:** 20.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v20.00 (23/12/2026, issue #313):** `TBL_LOTES` gana `tipo_medicamento` y `marca`, y su unicidad pasa a (`id_producto`, `numero_lote`, `marca`). Tabla 17, `TBL_CODIGOS_BARRAS`, de Inventario. `TBL_PRODUCTOS.nombre` va sin la marca (DEC-137). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v19.00 (23/12/2026, issue #317):** `TBL_COMPROBANTES_TRIBUTARIOS` guarda notas de venta (DEC-139). `numero_comprobante` pasa a ser una columna calculada y persistida, se elimina `tipo_comprobante` y la base desactiva `IDENTITY_CACHE`. No hay migración: la base se vuelve a crear con `recrear.ps1`.
 

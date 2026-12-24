@@ -165,6 +165,8 @@ public sealed class VentaServicio
                 NombreMedicamento = datos.NombreMedicamento,
                 NumeroLote = datos.NumeroLote,
                 FechaVencimiento = datos.FechaVencimiento,
+                Tipo = datos.Tipo,
+                Marca = datos.Marca,
             }))
             .OrderBy(remesa => remesa.FechaVencimiento)
             .ThenBy(remesa => remesa.IdLote)
@@ -569,6 +571,8 @@ public sealed class VentaServicio
         NumeroLote = remesa.NumeroLote,
         FechaVencimiento = remesa.FechaVencimiento,
         StockActual = stock,
+        Tipo = remesa.Tipo,
+        Marca = remesa.Marca,
     };
 
     // DEC-108: una línea es vendible si su remesa sigue en SugerirFefo, que aplica el predicado de DEC-033, con stock

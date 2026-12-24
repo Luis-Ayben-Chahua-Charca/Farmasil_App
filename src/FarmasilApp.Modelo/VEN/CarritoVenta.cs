@@ -59,6 +59,7 @@ public sealed class CarritoVenta
                 IdProducto = remesa.IdProducto,
                 NombreMedicamento = remesa.NombreMedicamento,
                 NumeroLote = remesa.NumeroLote,
+                Marca = remesa.Marca,
                 Cantidad = cantidad,
                 PrecioUnitario = remesa.PrecioVenta,
             });
@@ -128,6 +129,7 @@ public sealed class CarritoVenta
             IdProducto = actual.IdProducto,
             NombreMedicamento = actual.NombreMedicamento,
             NumeroLote = actual.NumeroLote,
+            Marca = actual.Marca,
             Cantidad = actual.Cantidad + diferencia,
             PrecioUnitario = actual.PrecioUnitario,
         };

@@ -664,6 +664,89 @@ public class InventarioViewModelPruebas
         Assert.Empty(mensajes.Errores);
     }
 
+    /// <summary>DEC-137: al elegir un producto se ven sus códigos, y el Administrador corrige el elegido.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElAdministradorCorrigeElCodigoDeBarrasElegido()
+    {
+        var repositorio = ConCodigo();
+        var (vistaModelo, mensajes) = CrearConMensajes(repositorio);
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+        await vistaModelo.CargaDeCodigos;
+
+        Assert.False(vistaModelo.ActualizarCodigoCommand.CanExecute(null));
+        vistaModelo.CodigoSeleccionado = Assert.Single(vistaModelo.CodigosBarras);
+        Assert.Equal(("111", "Comercial", "Marca Andina"), (vistaModelo.CodigoTexto, vistaModelo.TipoCodigo, vistaModelo.MarcaCodigo));
+
+        vistaModelo.CodigoTexto = "112";
+        vistaModelo.MarcaCodigo = "Marca Norte";
+        await vistaModelo.ActualizarCodigoCommand.ExecuteAsync();
+
+        var guardado = Assert.Single(vistaModelo.CodigosBarras);
+        Assert.Equal(("112", "Marca Norte"), (guardado.Codigo, guardado.Marca));
+        Assert.Null(vistaModelo.CodigoSeleccionado);
+        Assert.Empty(vistaModelo.CodigoTexto);
+        Assert.Single(mensajes.Exitos);
+
+        vistaModelo.ProductoSeleccionado = null;
+        await vistaModelo.CargaDeCodigos;
+        Assert.Empty(vistaModelo.CodigosBarras);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-003")]
+    public async Task QuitarUnCodigoPideConfirmacion(bool respuesta, int quedan)
+    {
+        var repositorio = ConCodigo();
+        var (vistaModelo, mensajes) = CrearConMensajes(repositorio);
+        mensajes.RespuestaConfirmacion = respuesta;
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+        await vistaModelo.CargaDeCodigos;
+        vistaModelo.CodigoSeleccionado = vistaModelo.CodigosBarras[0];
+
+        await vistaModelo.QuitarCodigoCommand.ExecuteAsync();
+
+        Assert.Contains("111", Assert.Single(mensajes.Confirmaciones).Mensaje);
+        Assert.Equal(quedan, repositorio.Codigos.Count);
+        Assert.Equal(quedan, vistaModelo.CodigosBarras.Count);
+    }
+
+    /// <summary>El Técnico ve los códigos sin poder cambiarlos; durante la edición de la ficha tampoco se cambian.</summary>
+    [Theory]
+    [InlineData(Rol.Tecnico, false)]
+    [InlineData(Rol.Administrador, true)]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-012")]
+    public async Task LosCodigosSoloLosCambiaElAdministradorYFueraDeLaEdicion(Rol rol, bool puede)
+    {
+        var vistaModelo = Crear(ConCodigo(), rol);
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba();
+        await vistaModelo.CargaDeCodigos;
+        vistaModelo.CodigoSeleccionado = Assert.Single(vistaModelo.CodigosBarras);
+
+        Assert.Equal(puede, vistaModelo.PuedeCambiarCodigo);
+        Assert.Equal(puede, vistaModelo.ActualizarCodigoCommand.CanExecute(null));
+        Assert.Equal(puede, vistaModelo.QuitarCodigoCommand.CanExecute(null));
+
+        if (puede)
+        {
+            vistaModelo.ActualizarCommand.Execute(null);
+            Assert.False(vistaModelo.QuitarCodigoCommand.CanExecute(null));
+        }
+    }
+
+    private static RepositorioDeInventarioFalso ConCodigo()
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        repositorio.AgregarCodigo("111", 1, TipoMedicamento.Comercial, "Marca Andina");
+        return repositorio;
+    }
+
     private static ProductoInventario ProductoDePrueba() =>
         new()
         {

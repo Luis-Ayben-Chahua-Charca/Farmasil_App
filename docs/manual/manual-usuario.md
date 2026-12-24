@@ -2,7 +2,7 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.02 |
+| Versión | 02.03 |
 | Fecha | 23/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
@@ -15,6 +15,7 @@
 | 02.00 | 05/12/2026 | Issue #103: capítulos del núcleo de Ventas (sin el registro de la venta, pendiente del #99), Inventario, Proveedores y Lotes. |
 | 02.01 | 06/12/2026 | Issue #216: al iniciar sesión se abre Ventas (DEC-102) y, tras un intento rechazado, el cursor vuelve a la contraseña (HAL-003). |
 | 02.02 | 23/12/2026 | Issue #317: el módulo de comprobantes se llama Notas de venta (DEC-139). |
+| 02.03 | 23/12/2026 | Issue #313: tipo, marca y código de barras en Lotes, Inventario y Ventas (DEC-137). |
 
 ## Índice
 
@@ -97,7 +98,7 @@ En **Venta** se arma el detalle de una venta: se eligen los medicamentos, la rem
 
 ### Agregar una línea al detalle
 
-1. En **Lote** aparece propuesta la remesa que vence primero. Puedes elegir otra de la lista; se muestra su fecha de **Vencimiento**.
+1. En **Lote** aparece propuesta la remesa que vence primero. Puedes elegir otra de la lista, que muestra el número de lote y la marca; debajo se ve su fecha de **Vencimiento**.
 2. Escribe la **Cantidad** y pulsa **Agregar producto**.
 3. La línea aparece en el **Detalle de la venta**, con su precio unitario y su subtotal, y el **Total** se actualiza. Si agregas otra vez la misma remesa, se suma la cantidad.
 4. Si el medicamento tiene una restricción de venta, aparece un aviso debajo del botón, por ejemplo «Consultar dosis recomendada antes de la venta.». Algunas restricciones impiden agregar la línea.
@@ -133,7 +134,7 @@ Los dos roles pueden consultar. Solo el Administrador puede crear, actualizar y 
 1. Completa **Nombre**, **Acción terapéutica**, **Precio (S/)**, **Proveedor** y **Stock mínimo**.
 2. Pulsa **Crear producto**. Aparece «Producto registrado correctamente», con el identificador que asignó el sistema. El medicamento queda «Disponible».
 
-El nombre y la acción terapéutica son obligatorios; el precio y el stock mínimo no pueden ser negativos, y solo se ofrecen los proveedores activos. Antes de crear, revisa que la ficha tenga los datos del medicamento nuevo y no los de uno seleccionado.
+Escribe en el nombre el medicamento, la concentración y la forma, por ejemplo «Paracetamol 500 mg tableta». La marca va en cada remesa. El nombre y la acción terapéutica son obligatorios; el precio y el stock mínimo no pueden ser negativos, y solo se ofrecen los proveedores activos. Antes de crear, revisa que la ficha tenga los datos del medicamento nuevo y no los de uno seleccionado.
 
 ### Actualizar un medicamento
 
@@ -141,6 +142,16 @@ El nombre y la acción terapéutica son obligatorios; el precio y el stock míni
 2. Cambia lo que necesites y pulsa **Guardar cambios**. Aparece «Producto actualizado correctamente».
 
 El identificador no cambia. Las ventas ya registradas conservan el precio con el que se vendieron.
+
+### Corregir o quitar un código de barras
+
+Los códigos se registran en **Lotes**, con la remesa. En Inventario se ven al seleccionar un medicamento, en **Códigos de barras**. Solo el Administrador los cambia.
+
+1. Selecciona el medicamento y, en la tabla de códigos, el código.
+2. Para corregirlo, cambia el **Código**, el **Tipo** o la **Marca o laboratorio** y pulsa **Guardar código**.
+3. Para quitarlo, pulsa **Quitar código** y confirma.
+
+Las remesas ya registradas conservan su tipo y su marca.
 
 ### Dar de baja un medicamento
 
@@ -266,7 +277,7 @@ Si el proveedor tiene una orden de devolución pendiente, la baja no se hace y a
 
 ## Lotes (LOT)
 
-Cada remesa es un lote de un medicamento recibido de un proveedor, con su número de lote, su fecha de vencimiento y sus existencias. La suma de las remesas es el stock del medicamento.
+Cada remesa es un lote de un medicamento recibido de un proveedor, con su tipo, su marca, su número de lote, su fecha de vencimiento y sus existencias. La suma de las remesas es el stock del medicamento.
 
 Los dos roles pueden consultar. Solo el Administrador puede registrar, actualizar y dar de baja.
 
@@ -280,17 +291,18 @@ El estado lo pone el sistema según las existencias: **Disponible**, **Agotado**
 
 ### Registrar una remesa
 
-1. Elige el **Medicamento** y el **Proveedor**, y completa **Número de lote**, **Fecha de vencimiento**, **Stock** y **Fecha de ingreso**.
-2. Pulsa **Crear remesa**. Aparece «Remesa registrada correctamente» y la remesa queda «Disponible».
+1. Pasa la caja por el lector con el cursor en **Código de barras**, o escríbelo y pulsa Enter. Si el código ya está registrado, la ficha propone el medicamento, el tipo y la marca. Si es nuevo, se registra con la remesa. Es opcional.
+2. Revisa o elige el **Medicamento**, el **Tipo**, la **Marca o laboratorio** y el **Proveedor**, y completa **Número de lote**, **Fecha de vencimiento**, **Stock** y **Fecha de ingreso**.
+3. Pulsa **Crear remesa**. Aparece «Remesa registrada correctamente» y la remesa queda «Disponible».
 
-El número de lote no puede repetirse para el mismo medicamento; la fecha de vencimiento debe ser posterior a hoy, las existencias mayores que 0 y la fecha de ingreso no posterior a hoy. Antes de crear, revisa que la ficha tenga los datos de la remesa nueva y no los de una seleccionada.
+La marca se elige entre las ya usadas en ese medicamento o se escribe una nueva; es obligatoria si el tipo es Comercial. Un código que ya es de otro medicamento, tipo o marca se rechaza, y el mensaje dice a cuál pertenece. El número de lote no puede repetirse para el mismo medicamento y la misma marca; la fecha de vencimiento debe ser posterior a hoy, las existencias mayores que 0 y la fecha de ingreso no posterior a hoy. Antes de crear, revisa que la ficha tenga los datos de la remesa nueva y no los de una seleccionada.
 
 ### Actualizar una remesa
 
 1. Selecciona la remesa y pulsa **Actualizar**.
-2. Corrige el número de lote, la fecha de vencimiento, las existencias o el proveedor, y pulsa **Guardar cambios**. Aparece «Remesa actualizada correctamente».
+2. Corrige el tipo, la marca, el número de lote, la fecha de vencimiento, las existencias o el proveedor, y pulsa **Guardar cambios**. Aparece «Remesa actualizada correctamente».
 
-El medicamento y el estado no se cambian a mano. Si la remesa figura en una orden de devolución, no se le puede cambiar el proveedor, y las existencias no pueden quedar por debajo de lo comprometido en devoluciones pendientes.
+También puedes agregar su código de barras. El medicamento y el estado no se cambian a mano. Si la remesa figura en una orden de devolución, no se le puede cambiar el proveedor, y las existencias no pueden quedar por debajo de lo comprometido en devoluciones pendientes.
 
 ### Dar de baja una remesa
 

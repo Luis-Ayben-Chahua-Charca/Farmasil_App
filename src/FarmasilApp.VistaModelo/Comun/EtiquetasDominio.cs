@@ -20,6 +20,8 @@ public static class EtiquetasDominio
         [EstadoLote.Disponible] = "Disponible",
         [EstadoLote.BloqueadoPorDevolucion] = "Bloqueado por devolución",
         [EstadoLote.Agotado] = "Agotado",
+        [TipoMedicamento.Generico] = "Genérico",
+        [TipoMedicamento.Comercial] = "Comercial",
         [OrigenReabastecimiento.Automatico] = "Automático",
         [OrigenReabastecimiento.Manual] = "Manual",
     };

@@ -14,6 +14,7 @@ public class CarritoVentaPruebas
         IdProducto = idProducto,
         NombreMedicamento = $"Medicamento {idProducto}",
         NumeroLote = $"LOTE-{idLote}",
+        Marca = "Marca Andina",
         PrecioVenta = precio,
         FechaVencimiento = new DateOnly(2027, 11, 14),
         StockActual = 100,
@@ -38,6 +39,7 @@ public class CarritoVentaPruebas
         var linea = Assert.Single(carrito.Lineas);
         Assert.Equal(1, linea.IdLote);
         Assert.Equal("LOTE-1", linea.NumeroLote);
+        Assert.Equal("Marca Andina", linea.Marca);
         Assert.Equal(3, linea.Cantidad);
         Assert.Equal(2.50m, linea.PrecioUnitario);
         Assert.Equal(7.50m, linea.Subtotal);
