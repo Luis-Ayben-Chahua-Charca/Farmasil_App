@@ -452,9 +452,135 @@ public class LotesViewModelPruebas
         Assert.Equal("Marca Nueva", vistaModelo.Marca);
     }
 
-    private static LotesServicioPruebas.InventarioFalso InventarioConCodigos(bool segundoDisponible = false)
+    /// <summary>HAL-078: en una remesa nueva se propone el proveedor habitual del medicamento elegido (ESP-0041).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task AlElegirOtroMedicamentoSeProponeSuProveedorHabitual()
     {
-        var inventario = new LotesServicioPruebas.InventarioFalso(segundoDisponible);
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        var vistaModelo = await CrearAsync(repositorio, inventario: InventarioConCodigos(true, idProveedorSegundo: 2));
+
+        // La lista va por nombre: la ficha abre en Ibuprofeno, con su proveedor.
+        Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
+        Elegir(vistaModelo, medicamento: 1);
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+
+        Elegir(vistaModelo, medicamento: 2);
+        Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
+
+        // Lo elegido a mano era para el medicamento anterior.
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 2);
+        Elegir(vistaModelo, medicamento: 1);
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+
+        // El propuesto se puede cambiar antes de registrar.
+        Elegir(vistaModelo, medicamento: 2);
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 1);
+        CompletarRemesa(vistaModelo);
+        await vistaModelo.CrearCommand.ExecuteAsync();
+        Assert.Equal(1, repositorio.UltimaCreacion?.IdProveedor);
+    }
+
+    /// <summary>HAL-078: igual cuando el medicamento lo propone el código de barras (DEC-137).</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ElCodigoDeBarrasProponeElProveedorSoloSiCambiaElMedicamento()
+    {
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso(),
+            inventario: InventarioConCodigos(true, idProveedorSegundo: 2));
+        Elegir(vistaModelo, medicamento: 1);
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 1);
+        vistaModelo.CodigoBarras = "222";
+
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+        Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
+
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 1);
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+    }
+
+    /// <summary>Con el proveedor habitual dado de baja no se propone otro: hay que elegirlo.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task ConElProveedorHabitualDadoDeBajaElComboQuedaVacio()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(
+            repositorio, mensajes: mensajes, inventario: InventarioConCodigos(true, idProveedorSegundo: 3));
+
+        Elegir(vistaModelo, medicamento: 1);
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+        Elegir(vistaModelo, medicamento: 2);
+        Assert.Null(vistaModelo.ProveedorFicha);
+
+        CompletarRemesa(vistaModelo);
+        await vistaModelo.CrearCommand.ExecuteAsync();
+        Assert.Equal(MensajesLotes.ProveedorObligatorio, Assert.Single(mensajes.Advertencias).Mensaje);
+        Assert.Null(repositorio.UltimaCreacion);
+    }
+
+    /// <summary>La ficha en blanco sigue la misma regla, también tras «Limpiar».</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaEnBlancoNoProponeOtroProveedorQueElHabitual()
+    {
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso(),
+            inventario: InventarioConCodigos(idProveedorPrimero: 3));
+        Assert.Null(vistaModelo.ProveedorFicha);
+
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores[0];
+        vistaModelo.LimpiarCommand.Execute(null);
+
+        Assert.Null(vistaModelo.ProveedorFicha);
+    }
+
+    /// <summary>La propuesta no pisa el proveedor de una remesa registrada, aunque no sea el habitual.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnaRemesaRegistradaConservaSuProveedorYSinSeleccionSeVuelveAProponer()
+    {
+        // El habitual del medicamento 1 es el proveedor 2; la remesa es del 1.
+        var vistaModelo = await CrearAsync(
+            new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() },
+            inventario: InventarioConCodigos(true, idProveedorPrimero: 2, idProveedorSegundo: 2));
+
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+
+        // «Buscar» quita la selección y deja los datos en la ficha, que vuelve a ser de una remesa nueva.
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Elegir(vistaModelo, medicamento: 2);
+        Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
+    }
+
+    private static void Elegir(LotesViewModel vistaModelo, int medicamento) =>
+        vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos.Single(x => x.IdProducto == medicamento);
+
+    private static void CompletarRemesa(LotesViewModel vistaModelo)
+    {
+        vistaModelo.NumeroLote = "NUE-001";
+        vistaModelo.FechaVencimiento = Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue);
+        vistaModelo.FechaIngreso = Hoy.ToDateTime(TimeOnly.MinValue);
+        vistaModelo.Stock = "10";
+        vistaModelo.TipoFicha = "Genérico";
+    }
+
+    private static LotesServicioPruebas.InventarioFalso InventarioConCodigos(
+        bool segundoDisponible = false, int idProveedorPrimero = 1, int idProveedorSegundo = 1)
+    {
+        var inventario = new LotesServicioPruebas.InventarioFalso(
+            segundoDisponible, idProveedorPrimero, idProveedorSegundo);
         inventario.Codigos.Add(new CodigoBarrasDto
         {
             Codigo = "111", IdProducto = 1, NombreMedicamento = "Paracetamol 500 mg",
