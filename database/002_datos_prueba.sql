@@ -75,12 +75,11 @@ VALUES
 ------------------------------------------------------------
 
 INSERT INTO dbo.TBL_PRODUCTOS
-    (nombre, accion_terapeutica,
+    (nombre,
      estado_producto, id_proveedor, stock_minimo)
 VALUES
 (
     N'Paracetamol 500 mg',
-    N'Analgesico y antipiretico',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -89,7 +88,6 @@ VALUES
 ),
 (
     N'Ibuprofeno 400 mg',
-    N'Antiinflamatorio',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -98,7 +96,6 @@ VALUES
 ),
 (
     N'Amoxicilina 500 mg',
-    N'Antibiotico',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -107,7 +104,6 @@ VALUES
 ),
 (
     N'Loratadina 10 mg',
-    N'Antihistaminico',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -116,7 +112,6 @@ VALUES
 ),
 (
     N'Diclofenaco 50 mg',
-    N'Antiinflamatorio',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -125,7 +120,6 @@ VALUES
 ),
 (
     N'Omeprazol 20 mg',
-    N'Gastroprotector',
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -134,7 +128,6 @@ VALUES
 ),
 (
     N'Producto Descontinuado',
-    N'Producto historico',
     N'Descontinuado',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -771,6 +764,47 @@ VALUES
     N'Generico',
     NULL
 );
+
+------------------------------------------------------------
+-- 19. ACCIONES TERAPEUTICAS (#315, DEC-136)
+--
+-- Paracetamol e Ibuprofeno tienen dos y comparten una.
+-- 'Producto historico' esta inactiva y la conserva el producto
+-- descontinuado; 'Antigripal' no la tiene ningun producto.
+------------------------------------------------------------
+
+INSERT INTO dbo.TBL_ACCIONES_TERAPEUTICAS
+    (nombre, estado)
+VALUES
+(N'Analgesico', N'Activo'),
+(N'Antipiretico', N'Activo'),
+(N'Antiinflamatorio', N'Activo'),
+(N'Antibiotico', N'Activo'),
+(N'Antihistaminico', N'Activo'),
+(N'Gastroprotector', N'Activo'),
+(N'Antigripal', N'Activo'),
+(N'Producto historico', N'Inactivo');
+
+INSERT INTO dbo.TBL_PRODUCTOS_ACCIONES
+    (id_producto, id_accion)
+SELECT p.id_producto, a.id_accion
+FROM
+(
+    VALUES
+    (N'Paracetamol 500 mg', N'Analgesico'),
+    (N'Paracetamol 500 mg', N'Antipiretico'),
+    (N'Ibuprofeno 400 mg', N'Antiinflamatorio'),
+    (N'Ibuprofeno 400 mg', N'Analgesico'),
+    (N'Amoxicilina 500 mg', N'Antibiotico'),
+    (N'Loratadina 10 mg', N'Antihistaminico'),
+    (N'Diclofenaco 50 mg', N'Antiinflamatorio'),
+    (N'Omeprazol 20 mg', N'Gastroprotector'),
+    (N'Producto Descontinuado', N'Producto historico')
+) AS v (producto, accion)
+INNER JOIN dbo.TBL_PRODUCTOS AS p
+    ON p.nombre = v.producto
+INNER JOIN dbo.TBL_ACCIONES_TERAPEUTICAS AS a
+    ON a.nombre = v.accion;
 
 COMMIT TRANSACTION;
 

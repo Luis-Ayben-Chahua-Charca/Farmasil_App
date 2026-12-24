@@ -41,13 +41,24 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
             ["20100000001|Droguería Ñusta SAC|054000111|Activo", "20100000002|Distribuidora Sur SAC||Activo"],
             Filas("SELECT CONCAT_WS('|', ruc, razon_social, ISNULL(telefono, ''), estado) FROM dbo.TBL_PROVEEDORES ORDER BY ruc;"));
         Assert.Equal(
-            ["Jarabe 120 ml|Antitusígeno|0|20100000002|Disponible", "Paracetamol 500 mg|Analgésico|10|20100000001|Disponible"],
+            [
+                "Jarabe 120 ml|Antipirético;Antitusígeno|0|20100000002|Disponible",
+                "Paracetamol 500 mg|Analgésico;Antipirético|10|20100000001|Disponible",
+            ],
             Filas("""
-                SELECT CONCAT_WS('|', p.nombre, p.accion_terapeutica, p.stock_minimo, v.ruc, p.estado_producto)
+                SELECT CONCAT_WS('|', p.nombre,
+                    (SELECT STRING_AGG(a.nombre COLLATE DATABASE_DEFAULT, ';') WITHIN GROUP (ORDER BY a.nombre)
+                     FROM dbo.TBL_PRODUCTOS_ACCIONES AS pa
+                     INNER JOIN dbo.TBL_ACCIONES_TERAPEUTICAS AS a ON a.id_accion = pa.id_accion
+                     WHERE pa.id_producto = p.id_producto),
+                    p.stock_minimo, v.ruc, p.estado_producto)
                 FROM dbo.TBL_PRODUCTOS AS p
                 INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = p.id_proveedor
                 ORDER BY p.nombre;
                 """));
+        Assert.Equal(
+            ["Analgésico|Activo", "Antipirético|Activo", "Antitusígeno|Activo"],
+            Filas("SELECT CONCAT_WS('|', nombre COLLATE DATABASE_DEFAULT, estado) FROM dbo.TBL_ACCIONES_TERAPEUTICAS ORDER BY nombre;"));
         Assert.Equal(
             [
                 "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible|Generico|Laboratorio Sur|18.00|||||",

@@ -4,7 +4,7 @@
     Base de datos: DB_FARMASIL
 
     Este archivo crea:
-    - 17 tablas
+    - 19 tablas
     - claves primarias y foráneas
     - restricciones CHECK y UNIQUE
     - índices
@@ -112,7 +112,6 @@ CREATE TABLE dbo.TBL_PRODUCTOS
 (
     id_producto INT IDENTITY(1,1) NOT NULL,
     nombre NVARCHAR(100) NOT NULL,
-    accion_terapeutica NVARCHAR(150) NOT NULL,
     estado_producto NVARCHAR(25) NOT NULL
         CONSTRAINT DF_TBL_PRODUCTOS_estado_producto DEFAULT 'Disponible',
     id_proveedor INT NOT NULL,
@@ -666,6 +665,63 @@ GO
 
 
 /* =========================================================
+   18. TBL_ACCIONES_TERAPEUTICAS (DEC-136)
+   El nombre es único sin distinguir mayúsculas ni tildes. El
+   punto y coma separa las acciones en la plantilla de datos,
+   así que un nombre no lo admite. Una acción nunca se borra:
+   se desactiva.
+   ========================================================= */
+CREATE TABLE dbo.TBL_ACCIONES_TERAPEUTICAS
+(
+    id_accion INT IDENTITY(1,1) NOT NULL,
+    nombre NVARCHAR(150) COLLATE Modern_Spanish_CI_AI NOT NULL,
+    estado NVARCHAR(10) NOT NULL
+        CONSTRAINT DF_TBL_ACCIONES_TERAPEUTICAS_estado DEFAULT 'Activo',
+
+    CONSTRAINT PK_TBL_ACCIONES_TERAPEUTICAS
+        PRIMARY KEY (id_accion),
+
+    CONSTRAINT UQ_TBL_ACCIONES_TERAPEUTICAS_nombre
+        UNIQUE (nombre),
+
+    CONSTRAINT CK_TBL_ACCIONES_TERAPEUTICAS_nombre
+        CHECK (LTRIM(RTRIM(nombre)) <> N'' AND CHARINDEX(N';', nombre) = 0),
+
+    CONSTRAINT CK_TBL_ACCIONES_TERAPEUTICAS_estado
+        CHECK (estado IN ('Activo', 'Inactivo'))
+);
+GO
+
+
+/* =========================================================
+   19. TBL_PRODUCTOS_ACCIONES (DEC-136)
+   Acciones de cada medicamento. Se borran con él. Que tenga
+   al menos una lo exige la aplicación.
+   ========================================================= */
+CREATE TABLE dbo.TBL_PRODUCTOS_ACCIONES
+(
+    id_producto INT NOT NULL,
+    id_accion INT NOT NULL,
+
+    CONSTRAINT PK_TBL_PRODUCTOS_ACCIONES
+        PRIMARY KEY (id_producto, id_accion),
+
+    CONSTRAINT FK_TBL_PRODUCTOS_ACCIONES_TBL_PRODUCTOS
+        FOREIGN KEY (id_producto)
+        REFERENCES dbo.TBL_PRODUCTOS(id_producto)
+        ON DELETE CASCADE
+        ON UPDATE NO ACTION,
+
+    CONSTRAINT FK_TBL_PRODUCTOS_ACCIONES_TBL_ACCIONES_TERAPEUTICAS
+        FOREIGN KEY (id_accion)
+        REFERENCES dbo.TBL_ACCIONES_TERAPEUTICAS(id_accion)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION
+);
+GO
+
+
+/* =========================================================
    ÍNDICES ÚNICOS FILTRADOS
    ========================================================= */
 
@@ -704,6 +760,10 @@ GO
 
 CREATE INDEX IX_TBL_CODIGOS_BARRAS_Producto
 ON dbo.TBL_CODIGOS_BARRAS(id_producto);
+GO
+
+CREATE INDEX IX_TBL_PRODUCTOS_ACCIONES_Accion
+ON dbo.TBL_PRODUCTOS_ACCIONES(id_accion);
 GO
 
 CREATE INDEX IX_TBL_REGISTRO_VENTAS_FechaHora

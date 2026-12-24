@@ -38,10 +38,11 @@ internal sealed class PlantillaDePrueba : IDisposable
             ["20100000001", "Droguería Ñusta SAC", "054000111"],
             ["20100000002", "Distribuidora Sur SAC", null]);
 
+        // El jarabe repite una acción del paracetamol con otra escritura, y una suya sin tilde (DEC-136).
         plantilla.Llenar(
             Medicamentos,
-            ["Paracetamol 500 mg", "Analgésico", 10, "Droguería Ñusta SAC"],
-            ["  Jarabe 120 ml ", "Antitusígeno", 0, "distribuidora sur sac"]);
+            ["Paracetamol 500 mg", "Analgésico; Antipirético", 10, "Droguería Ñusta SAC"],
+            ["  Jarabe 120 ml ", " ANTIPIRETICO ;; Antitusígeno;antitusigeno", 0, "distribuidora sur sac"]);
 
         // La segunda remesa la entregó otro proveedor y la tercera trae la fecha escrita como texto. Las dos últimas tienen
         // el mismo lote que otra, de otra marca, y repiten el código de barras de la suya (DEC-137).
