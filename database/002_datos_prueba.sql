@@ -75,13 +75,12 @@ VALUES
 ------------------------------------------------------------
 
 INSERT INTO dbo.TBL_PRODUCTOS
-    (nombre, accion_terapeutica, precio_venta,
+    (nombre, accion_terapeutica,
      estado_producto, id_proveedor, stock_minimo)
 VALUES
 (
     N'Paracetamol 500 mg',
     N'Analgesico y antipiretico',
-    2.50,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -91,7 +90,6 @@ VALUES
 (
     N'Ibuprofeno 400 mg',
     N'Antiinflamatorio',
-    4.00,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -101,7 +99,6 @@ VALUES
 (
     N'Amoxicilina 500 mg',
     N'Antibiotico',
-    6.50,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -111,7 +108,6 @@ VALUES
 (
     N'Loratadina 10 mg',
     N'Antihistaminico',
-    3.00,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -121,7 +117,6 @@ VALUES
 (
     N'Diclofenaco 50 mg',
     N'Antiinflamatorio',
-    5.00,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -131,7 +126,6 @@ VALUES
 (
     N'Omeprazol 20 mg',
     N'Gastroprotector',
-    4.50,
     N'Disponible',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -141,7 +135,6 @@ VALUES
 (
     N'Producto Descontinuado',
     N'Producto historico',
-    2.00,
     N'Descontinuado',
     (SELECT id_proveedor
      FROM dbo.TBL_PROVEEDORES
@@ -160,11 +153,17 @@ VALUES
 -- Agotado
 ------------------------------------------------------------
 
+-- Cada remesa lleva sus precios y sus presentaciones (DEC-135). Casos cubiertos:
+-- blister y caja (PAR-001), solo caja (AMO-PROX-001), solo blister (IBU-002), solo
+-- unidad, y con costo conocido o sin el (NULL).
+
 -- Paracetamol: stock fisico 25, vendible 20.
 INSERT INTO dbo.TBL_LOTES
     (id_producto, numero_lote, fecha_vencimiento,
      stock_actual, estado_lote, fecha_ingreso, id_proveedor,
-     tipo_medicamento, marca)
+     tipo_medicamento, marca,
+     precio_unidad, precio_blister, unidades_blister,
+     precio_caja, unidades_caja, costo_unitario)
 VALUES
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -177,7 +176,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20100070970'),
     N'Generico',
-    NULL
+    NULL,
+    2.50, 20.00, 10, 180.00, 100, 1.4000
 ),
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -190,7 +190,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20100070970'),
     N'Comercial',
-    N'Marca Andina'
+    N'Marca Andina',
+    3.00, NULL, NULL, NULL, NULL, NULL
 ),
 
 -- Vencido: sigue existiendo fisicamente, pero no es vendible.
@@ -205,7 +206,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20481234567'),
     N'Generico',
-    NULL
+    NULL,
+    4.00, NULL, NULL, NULL, NULL, 2.6000
 ),
 
 -- Por vencer dentro del umbral inicial de 2 meses.
@@ -220,7 +222,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20609876543'),
     N'Generico',
-    N'Laboratorio Sur'
+    N'Laboratorio Sur',
+    6.50, NULL, NULL, 70.00, 12, 4.8000
 ),
 
 -- Agotado: stock cero permitido porque no está Disponible.
@@ -235,7 +238,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20100070970'),
     N'Comercial',
-    N'Marca Andina'
+    N'Marca Andina',
+    3.00, NULL, NULL, NULL, NULL, 1.8000
 ),
 
 -- Otro lote bloqueado para devoluciones.
@@ -250,7 +254,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20609876543'),
     N'Generico',
-    N'Laboratorio Pacifico'
+    N'Laboratorio Pacifico',
+    5.00, NULL, NULL, NULL, NULL, NULL
 );
 
 -- Omeprazol queda intencionalmente SIN LOTES.
@@ -337,28 +342,38 @@ VALUES
 ------------------------------------------------------------
 
 INSERT INTO dbo.TBL_DETALLE_VENTAS
-    (id_venta, id_lote, cantidad, precio_unitario)
+    (id_venta, id_lote, cantidad, precio_unitario,
+     presentacion, unidades_por_presentacion, costo_unitario)
 VALUES
 (
     (SELECT MIN(id_venta) FROM dbo.TBL_REGISTRO_VENTAS),
     (SELECT id_lote FROM dbo.TBL_LOTES
      WHERE numero_lote = N'PAR-001'),
     2,
-    2.50
+    2.50,
+    N'Unidad',
+    1,
+    1.4000
 ),
 (
     (SELECT MIN(id_venta) + 1 FROM dbo.TBL_REGISTRO_VENTAS),
     (SELECT id_lote FROM dbo.TBL_LOTES
      WHERE numero_lote = N'IBU-VENC-001'),
     1,
-    4.00
+    4.00,
+    N'Unidad',
+    1,
+    2.6000
 ),
 (
     (SELECT MAX(id_venta) FROM dbo.TBL_REGISTRO_VENTAS),
     (SELECT id_lote FROM dbo.TBL_LOTES
      WHERE numero_lote = N'PAR-001'),
     1,
-    2.50
+    2.50,
+    N'Unidad',
+    1,
+    1.4000
 );
 
 ------------------------------------------------------------
@@ -594,7 +609,9 @@ VALUES
 INSERT INTO dbo.TBL_LOTES
     (id_producto, numero_lote, fecha_vencimiento,
      stock_actual, estado_lote, fecha_ingreso, id_proveedor,
-     tipo_medicamento, marca)
+     tipo_medicamento, marca,
+     precio_unidad, precio_blister, unidades_blister,
+     precio_caja, unidades_caja, costo_unitario)
 VALUES
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -607,7 +624,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20481234567'),
     N'Comercial',
-    N'Marca Sur'
+    N'Marca Sur',
+    4.00, 14.00, 4, NULL, NULL, 2.6000
 ),
 (
     (SELECT id_producto FROM dbo.TBL_PRODUCTOS
@@ -620,7 +638,8 @@ VALUES
     (SELECT id_proveedor FROM dbo.TBL_PROVEEDORES
      WHERE ruc = N'20100070970'),
     N'Comercial',
-    N'Marca Andina'
+    N'Marca Andina',
+    3.00, NULL, NULL, NULL, NULL, NULL
 );
 
 INSERT INTO dbo.TBL_RESTRICCIONES_VENTA

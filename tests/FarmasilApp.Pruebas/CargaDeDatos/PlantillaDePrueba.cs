@@ -38,21 +38,22 @@ internal sealed class PlantillaDePrueba : IDisposable
             ["20100000001", "Droguería Ñusta SAC", "054000111"],
             ["20100000002", "Distribuidora Sur SAC", null]);
 
-        // Excel guarda 2.55 como el número binario más cercano.
         plantilla.Llenar(
             Medicamentos,
-            ["Paracetamol 500 mg", "Analgésico", new Numero("2.5499999999999998"), 10, "Droguería Ñusta SAC"],
-            ["  Jarabe 120 ml ", "Antitusígeno", 18, 0, "distribuidora sur sac"]);
+            ["Paracetamol 500 mg", "Analgésico", 10, "Droguería Ñusta SAC"],
+            ["  Jarabe 120 ml ", "Antitusígeno", 0, "distribuidora sur sac"]);
 
         // La segunda remesa la entregó otro proveedor y la tercera trae la fecha escrita como texto. Las dos últimas tienen
         // el mismo lote que otra, de otra marca, y repiten el código de barras de la suya (DEC-137).
+        // La primera se vende por unidad, blíster y caja; las demás, sin caja, y solo dos traen costo (DEC-135): 1.2346 sale
+        // de redondear 123.46 entre 100. Excel guarda 2.55 como el número binario más cercano.
         plantilla.Llenar(
             Remesas,
-            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 40, null, "Genérico"],
-            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 15, "Distribuidora Sur SAC", "Comercial", "Marca Ñandú", "0750000000011"],
-            ["Jarabe 120 ml", "0012", "05/03/2099", 7, null, "generico", "Laboratorio Sur", "0750000000028"],
-            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 6, null, "COMERCIAL", "Marca Ñandú", "0750000000011"],
-            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 9, null, "Comercial", "Marca Andina", "0750000000035"]);
+            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 40, null, "Genérico", null, new Numero("2.5499999999999998"), new Numero("20.5"), 10, 180, 100, new Numero("123.46"), 100],
+            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 15, "Distribuidora Sur SAC", "Comercial", "Marca Ñandú", 3, 42, 14, null, null, null, null, "0750000000011"],
+            ["Jarabe 120 ml", "0012", "05/03/2099", 7, null, "generico", "Laboratorio Sur", 18, null, null, null, null, null, null, "0750000000028"],
+            ["Paracetamol 500 mg", "0012", new DateOnly(2099, 12, 31), 6, null, "COMERCIAL", "Marca Ñandú", 4, null, null, null, null, 0, 6, "0750000000011"],
+            ["Paracetamol 500 mg", "12E5", new DateOnly(2098, 6, 30), 9, null, "Comercial", "Marca Andina", new Numero("3.5"), null, null, null, null, null, null, "0750000000035"]);
 
         plantilla.Llenar(MetodosDePago, ["Efectivo"], ["Yape"]);
 

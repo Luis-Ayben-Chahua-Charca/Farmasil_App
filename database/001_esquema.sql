@@ -113,7 +113,6 @@ CREATE TABLE dbo.TBL_PRODUCTOS
     id_producto INT IDENTITY(1,1) NOT NULL,
     nombre NVARCHAR(100) NOT NULL,
     accion_terapeutica NVARCHAR(150) NOT NULL,
-    precio_venta DECIMAL(10,2) NOT NULL,
     estado_producto NVARCHAR(25) NOT NULL
         CONSTRAINT DF_TBL_PRODUCTOS_estado_producto DEFAULT 'Disponible',
     id_proveedor INT NOT NULL,
@@ -122,9 +121,6 @@ CREATE TABLE dbo.TBL_PRODUCTOS
 
     CONSTRAINT PK_TBL_PRODUCTOS
         PRIMARY KEY (id_producto),
-
-    CONSTRAINT CK_TBL_PRODUCTOS_precio_venta
-        CHECK (precio_venta >= 0),
 
     CONSTRAINT CK_TBL_PRODUCTOS_estado_producto
         CHECK (estado_producto IN ('Disponible', 'Descontinuado')),
@@ -157,6 +153,12 @@ CREATE TABLE dbo.TBL_LOTES
     id_proveedor INT NOT NULL,
     tipo_medicamento NVARCHAR(25) NOT NULL,
     marca NVARCHAR(60) NULL,
+    precio_unidad DECIMAL(10,2) NOT NULL,
+    precio_blister DECIMAL(10,2) NULL,
+    unidades_blister INT NULL,
+    precio_caja DECIMAL(10,2) NULL,
+    unidades_caja INT NULL,
+    costo_unitario DECIMAL(10,4) NULL,
 
     CONSTRAINT PK_TBL_LOTES
         PRIMARY KEY (id_lote),
@@ -194,6 +196,29 @@ CREATE TABLE dbo.TBL_LOTES
     -- La marca o el laboratorio es obligatorio si el medicamento es comercial (DEC-137).
     CONSTRAINT CK_TBL_LOTES_marca
         CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL),
+
+    CONSTRAINT CK_TBL_LOTES_precio_unidad
+        CHECK (precio_unidad >= 0),
+
+    -- El precio del blister y el de la caja van con sus unidades, o faltan los dos (DEC-135).
+    -- Los IS NOT NULL son necesarios: un CHECK acepta una condicion desconocida.
+    CONSTRAINT CK_TBL_LOTES_blister
+        CHECK (
+            (precio_blister IS NULL AND unidades_blister IS NULL)
+            OR (precio_blister IS NOT NULL AND unidades_blister IS NOT NULL
+                AND precio_blister >= 0 AND unidades_blister > 1)
+        ),
+
+    CONSTRAINT CK_TBL_LOTES_caja
+        CHECK (
+            (precio_caja IS NULL AND unidades_caja IS NULL)
+            OR (precio_caja IS NOT NULL AND unidades_caja IS NOT NULL
+                AND precio_caja >= 0 AND unidades_caja > 1)
+        ),
+
+    -- NULL es un costo desconocido; 0, mercaderia que no se pago.
+    CONSTRAINT CK_TBL_LOTES_costo_unitario
+        CHECK (costo_unitario >= 0),
 
     -- NULL cuenta como un valor: dos remesas sin marca con el mismo lote se rechazan.
     CONSTRAINT UQ_TBL_LOTES_id_producto_numero_lote_marca
@@ -309,6 +334,9 @@ CREATE TABLE dbo.TBL_DETALLE_VENTAS
     id_lote INT NOT NULL,
     cantidad INT NOT NULL,
     precio_unitario DECIMAL(10,2) NOT NULL,
+    presentacion NVARCHAR(10) NOT NULL,
+    unidades_por_presentacion INT NOT NULL,
+    costo_unitario DECIMAL(10,4) NULL,
 
     CONSTRAINT PK_TBL_DETALLE_VENTAS
         PRIMARY KEY (id_detalle_venta),
@@ -331,8 +359,21 @@ CREATE TABLE dbo.TBL_DETALLE_VENTAS
     CONSTRAINT CK_TBL_DETALLE_VENTAS_precio_unitario
         CHECK (precio_unitario >= 0),
 
-    CONSTRAINT UQ_TBL_DETALLE_VENTAS_id_venta_id_lote
-        UNIQUE (id_venta, id_lote)
+    CONSTRAINT CK_TBL_DETALLE_VENTAS_presentacion
+        CHECK (presentacion IN ('Unidad', 'Blister', 'Caja')),
+
+    -- cantidad cuenta presentaciones: el stock baja cantidad por unidades_por_presentacion (DEC-135).
+    CONSTRAINT CK_TBL_DETALLE_VENTAS_unidades_por_presentacion
+        CHECK (
+            (presentacion = 'Unidad' AND unidades_por_presentacion = 1)
+            OR (presentacion <> 'Unidad' AND unidades_por_presentacion > 1)
+        ),
+
+    CONSTRAINT CK_TBL_DETALLE_VENTAS_costo_unitario
+        CHECK (costo_unitario >= 0),
+
+    CONSTRAINT UQ_TBL_DETALLE_VENTAS_id_venta_id_lote_presentacion
+        UNIQUE (id_venta, id_lote, presentacion)
 );
 GO
 

@@ -51,9 +51,10 @@ $Hoy = (Get-Date).Date
 # Columnas de cada hoja, en el orden de la plantilla.
 $Columnas = [ordered]@{
     "Proveedores"     = @("RUC", "Razón social", "Teléfono")
-    "Medicamentos"    = @("Nombre", "Acción terapéutica", "Precio de venta", "Stock mínimo", "Proveedor habitual")
+    "Medicamentos"    = @("Nombre", "Acción terapéutica", "Stock mínimo", "Proveedor habitual")
     "Remesas"         = @("Medicamento", "Número de lote", "Fecha de vencimiento", "Cantidad", "Proveedor que la entregó",
-        "Tipo", "Marca o laboratorio", "Código de barras")
+        "Tipo", "Marca o laboratorio", "Precio por unidad", "Precio por blíster", "Unidades por blíster",
+        "Precio por caja", "Unidades por caja", "Costo pagado", "Unidades compradas por ese costo", "Código de barras")
     "Métodos de pago" = @("Método de pago")
 }
 
@@ -333,8 +334,8 @@ function Get-TipoDeMedicamento([string]$Hoja, $Fila, [string]$Columna) {
     return $null
 }
 
-function Get-Numero([string]$Hoja, $Fila, [string]$Columna) {
-    $celda = Get-Celda $Hoja $Fila $Columna
+function Get-Numero([string]$Hoja, $Fila, [string]$Columna, [switch]$Opcional) {
+    $celda = Get-Celda $Hoja $Fila $Columna -Opcional:$Opcional
 
     if ($null -eq $celda) {
         return $null
@@ -351,8 +352,8 @@ function Get-Numero([string]$Hoja, $Fila, [string]$Columna) {
     return $numero
 }
 
-function Get-Entero([string]$Hoja, $Fila, [string]$Columna, [int]$Minimo, [string]$Mensaje) {
-    $numero = Get-Numero $Hoja $Fila $Columna
+function Get-Entero([string]$Hoja, $Fila, [string]$Columna, [int]$Minimo, [string]$Mensaje, [switch]$Opcional) {
+    $numero = Get-Numero $Hoja $Fila $Columna -Opcional:$Opcional
 
     if ($null -eq $numero) {
         return $null
@@ -366,8 +367,8 @@ function Get-Entero([string]$Hoja, $Fila, [string]$Columna, [int]$Minimo, [strin
     return [int]$numero
 }
 
-function Get-Precio([string]$Hoja, $Fila, [string]$Columna) {
-    $numero = Get-Numero $Hoja $Fila $Columna
+function Get-Precio([string]$Hoja, $Fila, [string]$Columna, [switch]$Opcional) {
+    $numero = Get-Numero $Hoja $Fila $Columna -Opcional:$Opcional
 
     if ($null -eq $numero) {
         return $null
@@ -388,6 +389,13 @@ function Get-Precio([string]$Hoja, $Fila, [string]$Columna) {
     }
 
     return $precio
+}
+
+# DEC-135: dos datos que van juntos o faltan los dos. Una celda con un valor no válido ya tiene su propio error.
+function Test-Pareja([string]$Hoja, $Fila, [string]$Primera, [string]$Segunda) {
+    if ($Fila.Celdas.ContainsKey($Primera) -ne $Fila.Celdas.ContainsKey($Segunda)) {
+        Add-ErrorDeFila $Hoja $Fila.Numero "«$Primera» y «$Segunda» van juntos: llene los dos o deje los dos vacíos."
+    }
 }
 
 function Get-Fecha([string]$Hoja, $Fila, [string]$Columna, [bool]$Desde1904) {
@@ -477,11 +485,9 @@ function Get-Medicamentos($Filas, [hashtable]$ProveedoresPorNombre) {
     $validos = New-Object System.Collections.Generic.List[object]
 
     foreach ($fila in $Filas) {
-        # ESP-0005: nombre y acción terapéutica obligatorios; precio y stock mínimo mayores o iguales a cero;
-        # proveedor registrado.
+        # ESP-0005: nombre y acción terapéutica obligatorios; stock mínimo mayor o igual a cero; proveedor registrado.
         $nombre = Get-Texto $hoja $fila "Nombre" 100
         $accion = Get-Texto $hoja $fila "Acción terapéutica" 150
-        $precio = Get-Precio $hoja $fila "Precio de venta"
         $stockMinimo = Get-Entero $hoja $fila "Stock mínimo" 0 "«Stock mínimo» debe ser un entero mayor o igual a cero."
         $proveedor = Get-Texto $hoja $fila "Proveedor habitual" 150
 
@@ -493,7 +499,7 @@ function Get-Medicamentos($Filas, [hashtable]$ProveedoresPorNombre) {
         if ($null -ne $nombre -and
             -not (Test-Repetido $nombres $nombre $hoja $fila.Numero "El medicamento «$nombre» ya está en la hoja; agregue lo que los distingue")) {
             $validos.Add([pscustomobject]@{
-                    Nombre = $nombre; Accion = $accion; Precio = $precio; StockMinimo = $stockMinimo; Proveedor = $proveedor
+                    Nombre = $nombre; Accion = $accion; StockMinimo = $stockMinimo; Proveedor = $proveedor
                 })
         }
     }
@@ -515,7 +521,28 @@ function Get-Remesas($Filas, [hashtable]$MedicamentosPorNombre, [hashtable]$Prov
         $proveedor = Get-Texto $hoja $fila "Proveedor que la entregó" 150 -Opcional
         $tipo = Get-TipoDeMedicamento $hoja $fila "Tipo"
         $marca = Get-Texto $hoja $fila "Marca o laboratorio" 60 -Opcional
+        $precioUnidad = Get-Precio $hoja $fila "Precio por unidad"
+        $precioBlister = Get-Precio $hoja $fila "Precio por blíster" -Opcional
+        $unidadesBlister = Get-Entero $hoja $fila "Unidades por blíster" 2 "«Unidades por blíster» debe ser un entero mayor que uno." -Opcional
+        $precioCaja = Get-Precio $hoja $fila "Precio por caja" -Opcional
+        $unidadesCaja = Get-Entero $hoja $fila "Unidades por caja" 2 "«Unidades por caja» debe ser un entero mayor que uno." -Opcional
+        $pagado = Get-Precio $hoja $fila "Costo pagado" -Opcional
+        $compradas = Get-Entero $hoja $fila "Unidades compradas por ese costo" 1 "«Unidades compradas por ese costo» debe ser un entero mayor que cero." -Opcional
         $codigo = Get-Texto $hoja $fila "Código de barras" 50 -Opcional
+
+        Test-Pareja $hoja $fila "Precio por blíster" "Unidades por blíster"
+        Test-Pareja $hoja $fila "Precio por caja" "Unidades por caja"
+        Test-Pareja $hoja $fila "Costo pagado" "Unidades compradas por ese costo"
+
+        # DEC-135: se guarda por unidad, como ReglaCostoRemesa.PorUnidad. Sin costo queda vacío, que no es lo mismo que cero.
+        $costo = $null
+        if ($null -ne $pagado -and $null -ne $compradas) {
+            $costo = [decimal]::Round($pagado / $compradas, 4, [MidpointRounding]::AwayFromZero)
+
+            if ($costo -gt 999999.9999) {
+                Add-ErrorDeFila $hoja $fila.Numero "El costo por unidad supera 999999.9999. Revise «Costo pagado» y «Unidades compradas por ese costo»."
+            }
+        }
 
         # DEC-137: la marca es obligatoria si el medicamento es comercial.
         if ($tipo -eq "Comercial" -and -not $fila.Celdas.ContainsKey("Marca o laboratorio")) {
@@ -556,6 +583,8 @@ function Get-Remesas($Filas, [hashtable]$MedicamentosPorNombre, [hashtable]$Prov
         $validas.Add([pscustomobject]@{
                 Medicamento = $medicamento; Lote = $lote; Vencimiento = $vencimiento; Cantidad = $cantidad; Proveedor = $proveedor
                 Tipo = $tipo; Marca = $marca; Codigo = $codigo
+                PrecioUnidad = $precioUnidad; PrecioBlister = $precioBlister; UnidadesBlister = $unidadesBlister
+                PrecioCaja = $precioCaja; UnidadesCaja = $unidadesCaja; Costo = $costo
             })
     }
 
@@ -816,11 +845,11 @@ VALUES (@nombre, N'Activo');
         $idProducto = @{}
         foreach ($m in $medicamentos) {
             $idProducto[$m.Nombre] = [int](Invoke-Escalar $conexion $transaccion @"
-INSERT INTO dbo.TBL_PRODUCTOS (nombre, accion_terapeutica, precio_venta, estado_producto, id_proveedor, stock_minimo)
+INSERT INTO dbo.TBL_PRODUCTOS (nombre, accion_terapeutica, estado_producto, id_proveedor, stock_minimo)
 OUTPUT INSERTED.id_producto
-VALUES (@nombre, @accion, @precio, N'Disponible', @id_proveedor, @stock_minimo);
+VALUES (@nombre, @accion, N'Disponible', @id_proveedor, @stock_minimo);
 "@ @{
-                    nombre = $m.Nombre; accion = $m.Accion; precio = $m.Precio
+                    nombre = $m.Nombre; accion = $m.Accion
                     id_proveedor = $idProveedor[$m.Proveedor]; stock_minimo = $m.StockMinimo
                 })
         }
@@ -832,12 +861,16 @@ VALUES (@nombre, @accion, @precio, N'Disponible', @id_proveedor, @stock_minimo);
             $entregadaPor = if ($null -ne $r.Proveedor) { $r.Proveedor } else { $medicamentosPorNombre[$r.Medicamento].Proveedor }
 
             [void](Invoke-Escalar $conexion $transaccion @"
-INSERT INTO dbo.TBL_LOTES (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor, tipo_medicamento, marca)
-VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @id_proveedor, @tipo, @marca);
+INSERT INTO dbo.TBL_LOTES (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor, tipo_medicamento, marca,
+    precio_unidad, precio_blister, unidades_blister, precio_caja, unidades_caja, costo_unitario)
+VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @id_proveedor, @tipo, @marca,
+    @precio_unidad, @precio_blister, @unidades_blister, @precio_caja, @unidades_caja, @costo);
 "@ @{
                     id_producto = $idProducto[$r.Medicamento]; lote = $r.Lote; vencimiento = $r.Vencimiento
                     cantidad = $r.Cantidad; ingreso = $Hoy; id_proveedor = $idProveedor[$entregadaPor]
                     tipo = $r.Tipo; marca = $r.Marca
+                    precio_unidad = $r.PrecioUnidad; precio_blister = $r.PrecioBlister; unidades_blister = $r.UnidadesBlister
+                    precio_caja = $r.PrecioCaja; unidades_caja = $r.UnidadesCaja; costo = $r.Costo
                 })
 
             if ($null -ne $r.Codigo -and -not $codigosRegistrados.ContainsKey($r.Codigo)) {
