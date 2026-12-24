@@ -1,6 +1,6 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 18.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 19.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
 filas a la hoja de cálculo. Cubre **las 52 ilaciones de los 13 módulos** más un bloque de **riesgos
@@ -28,6 +28,7 @@ generales (RG)**, según la observación del profesor.
 | 16.00 | 23/12/2026 | ILA-0045-R01 e ILA-0047-R01: la generación automática pone 'Urgente' a los medicamentos sin stock vendible y nunca baja una prioridad (issue #310, DEC-141). No cambia ningún estado ni el conteo de riesgos. |
 | 17.00 | 23/12/2026 | El módulo 3 genera notas de venta sin validez tributaria (issue #317, DEC-139). Se resuelven ILA-0011-R01 e ILA-0012-R02, porque una nota no se modifica ni se declara ante la autoridad tributaria. ILA-0009-R02 describe el número que asigna el sistema. |
 | 18.00 | 23/12/2026 | ILA-0005-R03 describe la unicidad de la remesa con la marca (issue #313, DEC-137). No cambia ningún estado ni el conteo de riesgos. |
+| 19.00 | 23/12/2026 | El precio pasa a la remesa (issue #314, DEC-135). Se resuelve ILA-0005-R02: los precios admiten 0 por decisión y se limitan a dos decimales. ILA-0007-R02 cita las operaciones de Lotes. |
 
 En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"**, **"v09 —"** o **"v17 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
@@ -93,14 +94,14 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | Clave | Riesgo identificado | Prob. | % | Impacto | Estado | Plan de mitigación | Artefactos |
 |---|---|---|---|---|---|---|---|
 | ILA-0005-R01 | No se define si idProducto es autogenerado o manual, con riesgo de duplicados. | Baja | 10% | 3 | Resuelto | v02 — ESP-0005 v03.00 lo genera automáticamente (`ULTIMO_ID_GENERADO`) y lo muestra en INV-LBL-ID-PRODUCTO. | ESP-0005 |
-| ILA-0005-R02 | La validación de precio admite 0 y no limita a dos decimales (contradice EDU-0003). | Media | 50% | 2 | En proceso | ESP-0005 ya valida `precio = DECIMAL >= 0`; falta exigir `> 0` y máximo dos decimales. | ESP-0005, ESP-0007 |
+| ILA-0005-R02 | La validación de precio admite 0 y no limita a dos decimales (contradice EDU-0003). | Baja | 10% | 2 | Resuelto | v19 — El precio se escribe en la remesa. Admite 0 por decisión (DEC-135) y ESP-0041 y ESP-0043 rechazan más de dos decimales. | ESP-0041, ESP-0043 |
 | ILA-0005-R03 | No se define qué ocurre si numeroLote ya existe para el mismo producto. | Baja | 10% | 2 | Resuelto | v02 — El lote se trasladó a ESP-0041, que valida que no exista otra remesa del mismo medicamento, número de lote y marca (v18, DEC-137). | ESP-0041 |
 | ILA-0005-R04 | Ambigüedad sobre si fechaVencimiento admite fechas pasadas al registrar. | Baja | 10% | 1 | Resuelto | v02 — Trasladado a ESP-0041, que valida `fechaVencimiento > FECHA_SISTEMA`. | ESP-0041 |
 | ILA-0006-R01 | Ambigüedad sobre si la búsqueda por nombre admite coincidencia parcial (ESP-0006 aplica `nombre = nombre`). | Alta | 90% | 2 | Pendiente | Especificar tipo de búsqueda por campo. | ESP-0006 |
 | ILA-0006-R02 | Riesgo de que la consulta no muestre alertas de vencimiento asociadas (dependencia con módulo 4). | Media | 50% | 2 | Pendiente | Indicador visual si alguna remesa del producto tiene alerta activa. | ESP-0006, ESP-0013 |
 | ILA-0006-R03 | No se especifica límite de registros mostrados (catálogos grandes). | Media-alta | 75% | 2 | Pendiente | Implementar paginación. | ART-MKP-INV-0001 |
 | ILA-0007-R01 | No se define si idProducto puede editarse tras su creación. | Baja | 10% | 3 | Resuelto | v02 — ESP-0007 lo muestra en solo lectura y la postcondición verifica `id_producto = SIN_MODIFICACION`. | ESP-0007 |
-| ILA-0007-R02 | Riesgo de que actualizar el precio afecte ventas ya confirmadas con el precio anterior. | Baja | 10% | 2 | Resuelto | v02 — `TBL_DETALLE_VENTAS.precio_unitario` congela el precio de cada línea al momento de la venta (ESP-0001). | ESP-0007, ESP-0001 |
+| ILA-0007-R02 | Riesgo de que actualizar el precio afecte ventas ya confirmadas con el precio anterior. | Baja | 10% | 2 | Resuelto | v02 — `TBL_DETALLE_VENTAS.precio_unitario` congela el precio de cada línea al momento de la venta (ESP-0001). Desde DEC-135 el precio se cambia en la remesa (ESP-0043). | ESP-0043, ESP-0001 |
 | ILA-0007-R03 | Inconsistencia entre numeroLote actualizado y alertas de vencimiento ya registradas. | Baja | 10% | 2 | Resuelto | v02 — No aplica: el producto ya no guarda lote; las remesas viven en `TBL_LOTES` (ESP-0041 a ESP-0044). | ESP-0007 |
 | ILA-0008-R01 | No se define si la eliminación es física o lógica. | Baja | 10% | 4 | Resuelto | v02 — ESP-0008 v02.00: física si no hay movimientos, baja lógica 'Descontinuado' en caso contrario. | ESP-0008 |
 | ILA-0008-R02 | Falta de validación de que el producto no tenga stock ni ventas históricas antes de eliminar. | Baja | 10% | 4 | Resuelto | v02 — ESP-0008 evalúa `tieneMovimientos` contra `TBL_LOTES` y `TBL_RESTRICCIONES_VENTA`; las ventas cuelgan de las remesas. | ESP-0008 |
@@ -292,6 +293,6 @@ No queda ningún riesgo en estado **Retrasado**.
 | Bloque | Filas | Resuelto | En proceso | Pendiente |
 |---|---|---|---|---|
 | RG | 11 | 1 | 4 | 6 |
-| Módulos 1-8 | 89 | 62 | 3 | 24 |
+| Módulos 1-8 | 89 | 63 | 2 | 24 |
 | Módulos 9-13 | 27 | 13 | 0 | 14 |
-| **Total** | **127** | **76** | **7** | **44** |
+| **Total** | **127** | **77** | **6** | **44** |

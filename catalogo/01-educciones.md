@@ -31,17 +31,17 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0001 |
 | --- | --- |
 | Nombre | Gestión de ventas |
-| Versión | 05.00 |
-| Fecha | 13/11/2026 |
+| Versión | 06.00 |
+| Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0002 |
-| Fuente | FUE-0001, Revisión de los mockups con la dueña (07/11/2026) |
+| Fuente | FUE-0001, Revisión de los mockups con la dueña (07/11/2026), Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
 | Código ilación | ILA-0001, ILA-0002, ILA-0003, ILA-0004 |
-| Descripción | La técnica farmacéutica manifiesta la necesidad de registrar digitalmente las ventas realizadas en la farmacia, almacenando información como:<br>• Fecha<br>• Productos vendidos<br>• Cantidades<br>• Método de pago<br>El módulo debe permitir crear, leer, actualizar y borrar registros de ventas.<br>En la revisión de los mockups, la dueña pidió que la pantalla de registro de venta se organice en tres secciones:<br>• Vista del inventario: el catálogo de los medicamentos que se pueden vender, con un buscador y un filtro.<br>• Detalle del medicamento: el medicamento elegido, con la remesa que corresponde vender primero según su vencimiento, la opción de elegir otra remesa y la cantidad. Muestra solo datos que ya existen: nombre, acción terapéutica, precio y stock vendible.<br>• Detalle de la venta: las líneas de la venta, la opción de quitar una línea, el monto total, el método de pago y el registro de la venta. |
+| Descripción | La técnica farmacéutica manifiesta la necesidad de registrar digitalmente las ventas realizadas en la farmacia, almacenando información como:<br>• Fecha<br>• Productos vendidos<br>• Cantidades, por unidad, blíster o caja<br>• Método de pago<br>El módulo debe permitir crear, leer, actualizar y borrar registros de ventas.<br>En la revisión de los mockups, la dueña pidió que la pantalla de registro de venta se organice en tres secciones:<br>• Vista del inventario: el catálogo de los medicamentos que se pueden vender, con un buscador y un filtro.<br>• Detalle del medicamento: el medicamento elegido, con la remesa que corresponde vender primero según su vencimiento, la opción de elegir otra remesa, la presentación (unidad, blíster o caja) con su precio y la cantidad. Muestra solo datos que ya existen: nombre, acción terapéutica y stock vendible.<br>• Detalle de la venta: las líneas de la venta, la opción de quitar una línea, el monto total, el método de pago y el registro de la venta. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | Actualmente las ventas se registran de manera manual mediante boletas físicas y apoyo parcial del sistema POS.<br>**Versión 05.00:** (issue #65; DEC-066) se incorpora el pedido que hizo la dueña en la revisión de los mockups: la pantalla de ventas se organiza en tres secciones. Es un pedido nuevo de la clienta, por eso se modifica la educción; DEC-042 solo impide modificar las educciones para interpretar un mockup. Siguen fuera de alcance el visor 3D, las sugerencias y la ubicación (PEN-027, PEN-030, PEN-029). |
+| Comentario | Actualmente las ventas se registran de manera manual mediante boletas físicas y apoyo parcial del sistema POS.<br>**Versión 05.00:** (issue #65; DEC-066) se incorpora el pedido que hizo la dueña en la revisión de los mockups: la pantalla de ventas se organiza en tres secciones. Es un pedido nuevo de la clienta, por eso se modifica la educción; DEC-042 solo impide modificar las educciones para interpretar un mockup. Siguen fuera de alcance el visor 3D, las sugerencias y la ubicación (PEN-027, PEN-030, PEN-029).<br>**Versión 06.00:** (issue #314, DEC-135) en la primera visita la dueña pidió vender por unidad, blíster y caja, cada uno con su precio (parte de PEN-010). |
 
 ---
 
@@ -50,17 +50,17 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0002 |
 | --- | --- |
 | Nombre | Gestión de inventario |
-| Versión | 06.00 |
+| Versión | 07.00 |
 | Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0001 |
 | Fuente | FUE-0004, FUE-0005, Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
 | Código ilación | ILA-0005, ILA-0006, ILA-0007, ILA-0008 |
-| Descripción | El módulo debe permitir al usuario la creación, lectura, actualización y eliminación de los medicamentos del catálogo de la farmacia, cuyos datos son:<br>• Código<br>• Nombre del producto<br>• Acción terapéutica<br>• Precio de venta<br>• Proveedor que lo abastece<br>• Códigos de barras, cada uno de un solo tipo y marca<br>El número de lote, la fecha de vencimiento y las existencias no son atributos del medicamento sino de cada remesa recibida, y se gestionan en EDU-0015. |
+| Descripción | El módulo debe permitir al usuario la creación, lectura, actualización y eliminación de los medicamentos del catálogo de la farmacia, cuyos datos son:<br>• Código<br>• Nombre del producto<br>• Acción terapéutica<br>• Proveedor que lo abastece<br>• Códigos de barras, cada uno de un solo tipo y marca<br>El número de lote, la fecha de vencimiento, las existencias y los precios no son atributos del medicamento sino de cada remesa recibida, y se gestionan en EDU-0015. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | La técnica farmacéutica manifiesta la necesidad de mantener información actualizada del stock y productos farmacéuticos en tiempo real para evitar pérdidas y desabastecimiento.<br>El actor pasó de ACT-0002 a ACT-0001: en la Sección 1 del Registro de Entrevista 1, a la pregunta "¿Quién autoriza el ingreso de nuevos productos al inventario?", se responde que la dueña autoriza personalmente. RNF-0006 reserva además la modificación de precios y la eliminación de productos al rol Administrador. La consulta de inventario permanece disponible para ambos roles, según la Matriz de Actores, Roles y Permisos.<br>En la versión 05.00 el lote, el vencimiento y el stock se trasladaron a EDU-0015: un mismo medicamento convive en el estante en remesas con vencimientos distintos, y tratarlos como atributos del producto obligaba a duplicar el medicamento en el catálogo.<br>**Versión 06.00:** (issue #313, DEC-137) el nombre lleva el medicamento, la concentración y la forma, sin la marca, que es de cada remesa. El medicamento conserva los códigos de barras de sus marcas, pedidos por la dueña en la primera visita. |
+| Comentario | La técnica farmacéutica manifiesta la necesidad de mantener información actualizada del stock y productos farmacéuticos en tiempo real para evitar pérdidas y desabastecimiento.<br>El actor pasó de ACT-0002 a ACT-0001: en la Sección 1 del Registro de Entrevista 1, a la pregunta "¿Quién autoriza el ingreso de nuevos productos al inventario?", se responde que la dueña autoriza personalmente. RNF-0006 reserva además la modificación de precios y la eliminación de productos al rol Administrador. La consulta de inventario permanece disponible para ambos roles, según la Matriz de Actores, Roles y Permisos.<br>En la versión 05.00 el lote, el vencimiento y el stock se trasladaron a EDU-0015: un mismo medicamento convive en el estante en remesas con vencimientos distintos, y tratarlos como atributos del producto obligaba a duplicar el medicamento en el catálogo.<br>**Versión 06.00:** (issue #313, DEC-137) el nombre lleva el medicamento, la concentración y la forma, sin la marca, que es de cada remesa. El medicamento conserva los códigos de barras de sus marcas, pedidos por la dueña en la primera visita.<br>**Versión 07.00:** (issue #314, DEC-135) el precio deja de ser del medicamento: cambia con la marca y con cada compra, según la dueña en la primera visita, y pasa a la remesa (EDU-0015). |
 
 ---
 
@@ -221,17 +221,17 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0015 |
 | --- | --- |
 | Nombre | Gestión de lotes |
-| Versión | 02.00 |
+| Versión | 03.00 |
 | Fecha | 23/12/2026 |
 | Autor de la plantilla | AUT-0001 |
 | Actor | ACT-0001 |
 | Fuente | Entrevista 1, Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
 | Código ilación | ILA-0041, ILA-0042, ILA-0043, ILA-0044 |
-| Descripción | La farmacia recibe un mismo medicamento en remesas sucesivas, con números de lote y fechas de vencimiento distintos, que conviven en el estante. El módulo debe permitir crear, consultar, actualizar y dar de baja las remesas de cada medicamento, gestionando:<br>• Medicamento del catálogo al que pertenece<br>• Tipo, genérico o comercial, y marca o laboratorio<br>• Número de lote<br>• Fecha de vencimiento<br>• Existencias de la remesa<br>• Fecha de ingreso al almacén<br>• Estado de la remesa<br>Las ventas descuentan de una remesa concreta, las alertas de vencimiento se levantan sobre una remesa, y las órdenes de devolución identifican la remesa que se retira. |
+| Descripción | La farmacia recibe un mismo medicamento en remesas sucesivas, con números de lote y fechas de vencimiento distintos, que conviven en el estante. El módulo debe permitir crear, consultar, actualizar y dar de baja las remesas de cada medicamento, gestionando:<br>• Medicamento del catálogo al que pertenece<br>• Tipo, genérico o comercial, y marca o laboratorio<br>• Número de lote<br>• Fecha de vencimiento<br>• Existencias de la remesa, en unidades<br>• Precio por unidad y, si se vende así, por blíster y por caja, con las unidades que trae cada uno<br>• Costo, si se conoce<br>• Fecha de ingreso al almacén<br>• Estado de la remesa<br>Las ventas descuentan de una remesa concreta, las alertas de vencimiento se levantan sobre una remesa, y las órdenes de devolución identifican la remesa que se retira. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | El presente requisito tuvo origen en la Sección 6 del Registro de Entrevista 1, en la pregunta sobre si el sistema debería permitir rastrear lotes específicos ante una alerta sanitaria o retiro de producto, respondida afirmativamente e indicando que la química farmacéutica recibe esas alertas de la DIGEMID. Sin una entidad de remesa, ese rastreo es imposible: el sistema no podría responder qué se vendió de un lote retirado.<br>Se constituye como educción propia y no como ampliación de EDU-0002 porque la remesa es una entidad distinta del medicamento, con su propio ciclo CRUD. Incorporarla al módulo de inventario habría dejado a esa educción con ocho operaciones, rompiendo la estructura de cuatro fases por educción que sigue todo el catálogo.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>**Versión 02.00:** (issue #313, DEC-137) en la primera visita la dueña pidió distinguir el medicamento genérico del comercial y registrar con lector. El mismo medicamento llega de distintas marcas, así que el tipo y la marca son de la remesa. |
+| Comentario | El presente requisito tuvo origen en la Sección 6 del Registro de Entrevista 1, en la pregunta sobre si el sistema debería permitir rastrear lotes específicos ante una alerta sanitaria o retiro de producto, respondida afirmativamente e indicando que la química farmacéutica recibe esas alertas de la DIGEMID. Sin una entidad de remesa, ese rastreo es imposible: el sistema no podría responder qué se vendió de un lote retirado.<br>Se constituye como educción propia y no como ampliación de EDU-0002 porque la remesa es una entidad distinta del medicamento, con su propio ciclo CRUD. Incorporarla al módulo de inventario habría dejado a esa educción con ocho operaciones, rompiendo la estructura de cuatro fases por educción que sigue todo el catálogo.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>**Versión 02.00:** (issue #313, DEC-137) en la primera visita la dueña pidió distinguir el medicamento genérico del comercial y registrar con lector. El mismo medicamento llega de distintas marcas, así que el tipo y la marca son de la remesa.<br>**Versión 03.00:** (issue #314, DEC-135) en la primera visita la dueña explicó que el precio y las presentaciones cambian con la marca y con cada compra, y pidió registrar el costo. Si una remesa llega en varias entregas, se anota en el mismo lote con las existencias sumadas. |
 
 ---
 

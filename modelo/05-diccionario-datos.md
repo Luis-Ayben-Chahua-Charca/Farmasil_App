@@ -37,16 +37,17 @@ Catálogo de medicamentos e insumos médicos disponibles en el inventario.
 | id_producto | INT | PK, IDENTITY(1,1) | Identificador único del medicamento. |
 | nombre | NVARCHAR(100) | NOT NULL | Medicamento, concentración y forma, sin la marca, que es de cada remesa (DEC-137). |
 | accion_terapeutica | NVARCHAR(150) | NOT NULL | Principio activo o categoría terapéutica; cuál de los dos guarda está por definir (PEN-010). |
-| precio_venta | DECIMAL(10,2) | NOT NULL, CHECK (precio_venta >= 0) | Precio al público por unidad o blíster. |
 | estado_producto | NVARCHAR(25) | NOT NULL, DEFAULT 'Disponible', CHECK (estado_producto IN ('Disponible', 'Descontinuado')) | Estados: 'Disponible', 'Descontinuado'. |
 | id_proveedor | INT | NOT NULL, FK (TBL_PROVEEDORES) | Enlace para saber quién abastece este producto (proveedor habitual del catálogo). |
-| stock_minimo | INT | NOT NULL, DEFAULT 0, CHECK (stock_minimo >= 0) | Umbral del stock vendible (ver la sección «Stock físico y stock vendible») por debajo del cual el medicamento se incorpora automáticamente a `TBL_LISTA_REABASTECIMIENTO`. |
+| stock_minimo | INT | NOT NULL, DEFAULT 0, CHECK (stock_minimo >= 0) | Umbral, en unidades, del stock vendible (ver la sección «Stock físico y stock vendible») por debajo del cual el medicamento se incorpora automáticamente a `TBL_LISTA_REABASTECIMIENTO`. |
 
 *Educción asociada: EDU-0002. El estado 'Descontinuado' lo asigna ILA-0008.*
 
 *Cambio en v04.00: `numero_lote`, `fecha_vencimiento` y `stock_actual` se trasladaron a `TBL_LOTES`. El valor `'Bloqueado por devolucion'` se retiró de este dominio y ahora vive en `estado_lote`: bloquear un medicamento completo porque una de sus remesas vence impedía vender las remesas sanas.*
 
 *Cambio en v05.00: se agrega `stock_minimo`, capturado al crear o actualizar el medicamento (ESP-0005/ESP-0007) y usado por el proceso periódico que alimenta la lista de reabastecimiento (EDU-0016).*
+
+*Cambio en v21.00: se elimina `precio_venta`. El precio es de cada remesa (`TBL_LOTES`), porque cambia con la marca y con cada compra (DEC-135).*
 
 ## 4. TBL_LOTES
 
@@ -60,22 +61,32 @@ Remesas físicas de cada medicamento. Un producto del catálogo puede tener vari
 | **marca** | **NVARCHAR(60)** | **Opcional, CHECK (tipo_medicamento = 'Generico' OR marca IS NOT NULL)** | **Marca o laboratorio. Obligatoria si es 'Comercial'.** |
 | numero_lote | NVARCHAR(30) | NOT NULL | Número de lote impreso por el laboratorio. |
 | fecha_vencimiento | DATE | NOT NULL | Fecha de caducidad de esta remesa. |
-| stock_actual | INT | NOT NULL, CHECK (stock_actual >= 0) | Unidades físicas de esta remesa. Nunca negativo: ESP-0027 valida el stock antes de completar una devolución. Sin valor por defecto: una remesa nueva se registra con stock mayor que cero (ESP-0041). |
+| stock_actual | INT | NOT NULL, CHECK (stock_actual >= 0) | Existencias de esta remesa, siempre en unidades: la pieza más pequeña que se vende, también si llegó en blísteres o cajas (DEC-135). Nunca negativo: ESP-0027 valida el stock antes de completar una devolución. Sin valor por defecto: una remesa nueva se registra con stock mayor que cero (ESP-0041). |
 | estado_lote | NVARCHAR(25) | NOT NULL, DEFAULT 'Disponible', CHECK (estado_lote IN ('Disponible', 'Bloqueado por devolucion', 'Agotado')) | Estados: 'Disponible', 'Bloqueado por devolucion', 'Agotado'. Se mantiene con una sola regla (DEC-034), no se edita a mano (DEC-010). |
 | fecha_ingreso | DATE | NOT NULL | Fecha en que la remesa ingresó al almacén. |
 | id_proveedor | INT | NOT NULL, FK (TBL_PROVEEDORES) | Proveedor que efectivamente entregó esta remesa. Puede diferir del proveedor habitual declarado en `TBL_PRODUCTOS.id_proveedor` cuando el medicamento se compra a más de un proveedor. |
+| **precio_unidad** | **DECIMAL(10,2)** | **NOT NULL, CHECK (precio_unidad >= 0)** | **Precio al público de una unidad de esta remesa.** |
+| **precio_blister** | **DECIMAL(10,2)** | **Opcional, CHECK con unidades_blister** | **Precio del blíster completo. Vacío si no se vende por blíster.** |
+| **unidades_blister** | **INT** | **Opcional, CHECK con precio_blister** | **Unidades que trae cada blíster de esta remesa. Cambia con el medicamento, la marca y el lote.** |
+| **precio_caja** | **DECIMAL(10,2)** | **Opcional, CHECK con unidades_caja** | **Precio de la caja completa. Vacío si no se vende por caja.** |
+| **unidades_caja** | **INT** | **Opcional, CHECK con precio_caja** | **Unidades que trae cada caja de esta remesa.** |
+| **costo_unitario** | **DECIMAL(10,4)** | **Opcional, CHECK (costo_unitario >= 0)** | **Costo de compra por unidad: lo pagado entre las unidades compradas, redondeado a 4 decimales solo al final. NULL es un costo desconocido; 0, mercadería que no se pagó.** |
 
 Restricción adicional: `CHECK (stock_actual >= 0)`, que impide en el motor un descuento que deje la remesa en negativo.
 
 Restricción adicional: `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)`. Una remesa 'Disponible' siempre tiene existencias; el motor rechaza la combinación 'Disponible' con cero unidades (DEC-030). La regla que mantiene el estado coherente con el stock es única y la invocan todas las operaciones que cambian existencias: 'Disponible' con stock 0 pasa a 'Agotado'; 'Agotado' con stock mayor que 0 y no vencida pasa a 'Disponible'; 'Bloqueado por devolucion' solo cambia por las operaciones de alertas y devoluciones (DEC-034).
 
-Restricción adicional: `UNIQUE (id_producto, numero_lote, marca)`. El mismo laboratorio no repite número de lote para un mismo medicamento, y admitir duplicados haría ambiguo el rastreo sanitario. Dos marcas sí pueden coincidir en el número. Para el motor dos remesas sin marca son iguales, así que tampoco se repiten (DEC-137).
+Restricción adicional: `UNIQUE (id_producto, numero_lote, marca)`. El mismo laboratorio no repite número de lote para un mismo medicamento, y admitir duplicados haría ambiguo el rastreo sanitario. Dos marcas sí pueden coincidir en el número. Para el motor dos remesas sin marca son iguales, así que tampoco se repiten (DEC-137). Si llega otra vez una remesa ya registrada, sus unidades se suman a la misma fila (DEC-135).
+
+Restricciones adicionales `CK_TBL_LOTES_blister` y `CK_TBL_LOTES_caja`: el precio de cada una va junto con sus unidades, o faltan los dos; el precio es mayor o igual a 0 y las unidades, mayores que 1 (DEC-135).
 
 *Educción asociada: EDU-0015. El estado 'Bloqueado por devolucion' lo asigna ILA-0014 y lo restituye ILA-0016, salvo que la remesa ya esté vencida (v06.00).*
 
 *Cambio en v05.00: se agrega `id_proveedor`, que resuelve la limitación del modelo para el caso de remesas de un mismo medicamento provenientes de proveedores distintos. Exige corregir ESP-0025 (que hasta v02.00 validaba el proveedor contra `TBL_PRODUCTOS` en vez de contra la remesa) y ampliar ESP-0041/ESP-0043 para capturarlo.*
 
 *Cambio en v20.00: se agregan `tipo_medicamento` y `marca`, que entra en la unicidad de la remesa. El código de barras no se guarda aquí: es del producto de una marca y no cambia con el lote (`TBL_CODIGOS_BARRAS`).*
+
+*Cambio en v21.00: se agregan el precio por unidad, el del blíster y el de la caja con sus unidades, y el costo por unidad (DEC-135).*
 
 ## 5. TBL_REGISTRO_VENTAS
 
@@ -100,14 +111,19 @@ Desglosa los productos vendidos dentro de cada transacción. Es la tabla que per
 | id_detalle_venta | INT | PK, IDENTITY(1,1) | Identificador único de la línea de detalle. |
 | id_venta | INT | NOT NULL, FK (TBL_REGISTRO_VENTAS) | Enlace a la cabecera de la venta. |
 | id_lote | INT | NOT NULL, FK (TBL_LOTES) | Remesa exacta de la que salió el producto vendido. |
-| cantidad | INT | NOT NULL, CHECK (cantidad > 0) | Cantidad de unidades vendidas. |
-| precio_unitario | DECIMAL(10,2) | NOT NULL, CHECK (precio_unitario >= 0) | Precio del producto al momento de la venta. |
+| **presentacion** | **NVARCHAR(10)** | **NOT NULL, CHECK (presentacion IN ('Unidad', 'Blister', 'Caja'))** | **Cómo se vendió: 'Unidad', 'Blister' o 'Caja'.** |
+| **unidades_por_presentacion** | **INT** | **NOT NULL, CHECK (1 si es 'Unidad'; mayor que 1 en otro caso)** | **Unidades que traía la presentación al vender, copiadas de la remesa.** |
+| cantidad | INT | NOT NULL, CHECK (cantidad > 0) | Cantidad de presentaciones vendidas. El stock de la remesa baja `cantidad × unidades_por_presentacion` (DEC-135). |
+| precio_unitario | DECIMAL(10,2) | NOT NULL, CHECK (precio_unitario >= 0) | Precio de una presentación al momento de la venta. |
+| **costo_unitario** | **DECIMAL(10,4)** | **Opcional, CHECK (costo_unitario >= 0)** | **Costo por unidad de la remesa al vender. NULL si la remesa no tenía costo. No se muestra en Ventas.** |
 
-Restricción adicional: `UNIQUE (id_venta, id_lote)`. Una remesa aparece una sola vez por venta; si se agrega de nuevo, se acumula la cantidad en su línea (DEC-036).
+Restricción adicional: `UNIQUE (id_venta, id_lote, presentacion)`. Una remesa aparece una sola vez por presentación en cada venta; si se agrega de nuevo, se acumula la cantidad en su línea (DEC-036, DEC-135).
 
 *Dependencia de existencia: el detalle no existe sin su cabecera. La eliminación de una venta elimina sus líneas por la operación (ESP-0004, ILA-0004), no por el motor: la clave foránea es `ON DELETE NO ACTION`. La relación es no identificadora porque el detalle tiene clave propia (`id_detalle_venta`).*
 
 *Cambio en v04.00: `id_producto` se sustituyó por `id_lote`. El medicamento se obtiene navegando `TBL_LOTES.id_producto`, y a cambio el sistema puede responder qué se vendió de una remesa concreta cuando DIGEMID retira un lote.*
+
+*Cambio en v21.00: se agregan `presentacion`, `unidades_por_presentacion` y `costo_unitario`, y la unicidad incluye la presentación (DEC-135).*
 
 ## 7. TBL_COMPROBANTES_TRIBUTARIOS
 
@@ -322,9 +338,9 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 | Contraseña | `NVARCHAR(255)` con el hash de la contraseña | `string` | PasswordBox | **PWD** |
 | Valor calculado por el sistema | No se persiste, o se persiste sin captura | según el cálculo | TextBlock | **LBL** |
 
-**Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`.
+**Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`. El costo por unidad usa `DECIMAL(10,4)`, porque sale de dividir lo pagado entre las unidades compradas (DEC-135).
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `presentacion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -372,7 +388,7 @@ Las tablas y las columnas no se renombran. Las restricciones se nombran explíci
 | --- | --- | --- |
 | Clave primaria | `PK_<tabla>` | `PK_TBL_LOTES` |
 | Clave foránea | `FK_<hija>_<padre>[_<columna>]` | `FK_TBL_LOTES_TBL_PRODUCTOS` |
-| Unicidad | `UQ_<tabla>_<columnas>` | `UQ_TBL_DETALLE_VENTAS_id_venta_id_lote` |
+| Unicidad | `UQ_<tabla>_<columnas>` | `UQ_TBL_DETALLE_VENTAS_id_venta_id_lote_presentacion` |
 | Único filtrado | `UX_<tabla>_<nombre>` | `UX_TBL_ALERTAS_VENCIMIENTO_Activa` |
 | Verificación | `CK_<tabla>_<columna>` | `CK_TBL_LOTES_estado_lote` |
 | Valor por defecto | `DF_<tabla>_<columna>` | `DF_TBL_PRODUCTOS_stock_minimo` |
@@ -399,7 +415,7 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 | `IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta` | `(id_venta)` INCLUDE `(estado_documento)` | Comprobantes de una venta, al corregirla o eliminarla: ESP-0003, ESP-0004 (DEC-126). |
 | `IX_TBL_COTIZACIONES_PROVEEDOR_Vigente` | `(id_producto, id_proveedor, fecha_cotizacion DESC, id_cotizacion DESC)` | Cotización vigente de ESP-0050 (DEC-039). |
 
-En las tablas de detalle, las búsquedas por `id_venta` y por `id_devolucion` las cubren las restricciones `UNIQUE (id_venta, id_lote)` y `UNIQUE (id_devolucion, id_lote)`. Los índices únicos filtrados de comprobantes y de alertas están en sus tablas.
+En las tablas de detalle, las búsquedas por `id_venta` y por `id_devolucion` las cubren las restricciones `UNIQUE (id_venta, id_lote, presentacion)` y `UNIQUE (id_devolucion, id_lote)`. Los índices únicos filtrados de comprobantes y de alertas están en sus tablas.
 
 ---
 
@@ -457,14 +473,16 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 1. ~~**Múltiples lotes por medicamento.**~~ **Resuelto en la versión 04.00** con la incorporación de `TBL_LOTES` y del módulo 11.
 2. **Clientes.** No existe `TBL_CLIENTES` ni relación desde la venta, pese a que en la Entrevista 1 la dueña confirmó que quiere registrar clientes, llevar historial de compras y manejar clientes frecuentes.
 3. ~~**Stock mínimo.**~~ **Resuelto en la versión 05.00** con `TBL_PRODUCTOS.stock_minimo` y la tabla `TBL_LISTA_REABASTECIMIENTO` (EDU-0016).
-4. **Presentación del producto.** El tipo quedó resuelto en la versión 20.00 con `tipo_medicamento` (DEC-137). No existe todavía un campo que permita un precio por unidad y otro por conjunto, solicitado en la entrevista (DEC-135, issue #314).
+4. ~~**Presentación del producto.**~~ **Resuelto en las versiones 20.00 y 21.00** con el tipo (`tipo_medicamento`, DEC-137) y con los precios por unidad, blíster y caja de cada remesa (DEC-135).
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 20.00
+**Versión:** 21.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v21.00 (23/12/2026, issue #314):** el precio sale de `TBL_PRODUCTOS` y pasa a `TBL_LOTES`, con las unidades del blíster y de la caja y el costo por unidad. `TBL_DETALLE_VENTAS` guarda la presentación, sus unidades y el costo, y su unicidad pasa a (`id_venta`, `id_lote`, `presentacion`) (DEC-135). El stock se cuenta siempre en unidades. No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v20.00 (23/12/2026, issue #313):** `TBL_LOTES` gana `tipo_medicamento` y `marca`, y su unicidad pasa a (`id_producto`, `numero_lote`, `marca`). Tabla 17, `TBL_CODIGOS_BARRAS`, de Inventario. `TBL_PRODUCTOS.nombre` va sin la marca (DEC-137). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
