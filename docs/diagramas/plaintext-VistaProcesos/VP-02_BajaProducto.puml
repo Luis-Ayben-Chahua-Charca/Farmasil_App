@@ -1,5 +1,6 @@
 @startuml VP-02_BajaProducto
-' Vista de procesos FARMASIL_APP — VP-02_BajaProducto (v01.01).
+' Vista de procesos FARMASIL_APP — VP-02_BajaProducto (v01.02).
+' v01.02 (23/12/2026, issue #315, DEC-136): acciones terapéuticas del medicamento.
 ' v01.01 (23/12/2026, issue #313, DEC-137): códigos de barras del medicamento.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
@@ -46,8 +47,8 @@ note right
   de reabastecimiento ni cotizaciones; si alguna
   de esas tablas lo referencia, el producto queda
   en estado 'Descontinuado' y conserva su historial (DEC-009).
-  Sus códigos de barras se borran con él y se
-  conservan si solo se descontinúa (DEC-137).
+  Sus códigos de barras y sus acciones se borran con él y se
+  conservan si solo se descontinúa (DEC-137, DEC-136).
 end note
 
 |Vista y Controlador (hilo de UI)|
@@ -58,6 +59,6 @@ legend right
   Trazabilidad: ESP-0008 · DEC-009, DEC-022 · RNF-0006 (cond. 3)
   VL-02: Producto · Tablas: TBL_PRODUCTOS (referenciada por TBL_LOTES,
   TBL_RESTRICCIONES_VENTA, TBL_LISTA_REABASTECIMIENTO, TBL_COTIZACIONES_PROVEEDOR,
-  y por TBL_CODIGOS_BARRAS con borrado en cascada)
+  y por TBL_CODIGOS_BARRAS y TBL_PRODUCTOS_ACCIONES con borrado en cascada)
 endlegend
 @enduml

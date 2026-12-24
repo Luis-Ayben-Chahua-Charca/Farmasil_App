@@ -127,6 +127,7 @@ public class CambioDeSesionPruebas
         servicios.AgregarModelo();
         servicios.AddSingleton<IProveedoresRepositorio, RepositorioDeProveedoresFalso>();
         servicios.AddSingleton<IAlertasRepositorio, AlertasRepositorioFalso>();
+        servicios.AddSingleton<IAccionesTerapeuticasRepositorio>(new RepositorioDeAccionesFalso());
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<ILotesRepositorio, RegistroDependenciasPruebas.RepositorioLotesFalso>();
         servicios.AddSingleton<IDevolucionesRepositorio, RegistroDependenciasPruebas.RepositorioDevolucionesFalso>();

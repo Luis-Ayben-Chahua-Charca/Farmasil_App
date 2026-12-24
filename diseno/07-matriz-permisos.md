@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 06.00
+**Versión:** 07.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 07.00** (issue #315; DEC-136): se agregan ILA-0053 a ILA-0056, las acciones terapéuticas, solo del Administrador. El técnico ve las acciones de cada medicamento y filtra por ellas en ILA-0001 e ILA-0006.
 
 **Cambios de la versión 06.00** (issue #314; DEC-135): el precio es de cada remesa. Lo escribe el Administrador al registrarla (ILA-0041) o al actualizarla (ILA-0043), junto con el costo, y ya no en ILA-0007. El técnico los consulta en ILA-0042. Los roles no cambian.
 
@@ -61,6 +63,7 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 2 Inventario | ILA-0006 | Consultar inventario y códigos de barras | Sí | Sí |
 | 2 Inventario | ILA-0007 | Actualizar producto; corregir y quitar sus códigos de barras | Sí | No |
 | 2 Inventario | ILA-0008 | Dar de baja producto | Sí | No |
+| 2 Inventario | ILA-0053 a ILA-0056 | Todas las de acciones terapéuticas | Sí | No |
 | 3 Notas de venta | ILA-0009 | Generar nota | Sí | Sí |
 | 3 Notas de venta | ILA-0010 | Consultar y descargar notas | Sí | Sí |
 | 3 Notas de venta | ILA-0012 | Anular nota | Sí | No |

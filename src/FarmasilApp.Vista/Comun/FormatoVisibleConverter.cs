@@ -5,7 +5,7 @@ using FarmasilApp.VistaModelo.Comun;
 namespace FarmasilApp.Vista.Comun;
 
 /// <summary>
-/// Muestra en un binding una fecha o un monto con el formato común de la interfaz (DEC-101). El parámetro elige qué se
+/// Muestra en un binding una fecha, un monto o una lista de textos con el formato común de la interfaz (DEC-101). El parámetro elige qué se
 /// muestra: <c>Fecha</c>, <c>FechaHora</c>, <c>Monto</c> o <c>Moneda</c>. Solo delega en <see cref="FormatoVisible"/>,
 /// que es el único lugar con los patrones; aquí no hay ninguno.
 /// </summary>
@@ -22,6 +22,7 @@ public sealed class FormatoVisibleConverter : IValueConverter
             DateTime fecha => FormatoVisible.Fecha(fecha),
             decimal monto when formato == "Moneda" => FormatoVisible.Moneda(monto),
             decimal monto => FormatoVisible.Monto(monto),
+            IEnumerable<string> textos => FormatoVisible.Lista(textos),
             _ => System.Convert.ToString(value, FormatoVisible.Cultura),
         };
     }

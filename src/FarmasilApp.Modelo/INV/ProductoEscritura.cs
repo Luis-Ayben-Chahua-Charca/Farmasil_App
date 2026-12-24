@@ -8,7 +8,8 @@ public sealed class ProductoEscritura
 {
     public string Nombre { get; init; } = string.Empty;
 
-    public string AccionTerapeutica { get; init; } = string.Empty;
+    /// <summary>Acciones terapéuticas del producto, al menos una y sin repetir (DEC-136).</summary>
+    public IReadOnlyCollection<int> IdsAcciones { get; init; } = Array.Empty<int>();
 
     public int IdProveedor { get; init; }
 

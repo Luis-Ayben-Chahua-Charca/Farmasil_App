@@ -1,10 +1,11 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.04)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.05)
+' v02.05 (23/12/2026, issue #315): AccionTerapeutica en Inventario, con varias por Producto (DEC-136).
 ' v02.04 (23/12/2026, issue #314): precio, presentaciones y costo en Lote, y presentación en DetalleVenta (DEC-135).
 ' v02.03 (23/12/2026, issue #313): tipo y marca en Lote, y CodigoBarras en Inventario (DEC-137).
 ' v02.02 (23/12/2026, issue #317): ComprobanteTributario es la nota de venta, con número calculado y sin tipo (DEC-139).
 ' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
-' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0052, RNF-0006, RNF-0010.
+' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0056, RNF-0006, RNF-0010.
 ' Tipos según la tabla de correspondencia del diccionario (C# / .NET 10 LTS, DEC-028).
 ' v02.00 (08/11/2026, auditorías de la base de datos, issue #63): stockActual sin valor inicial y
 ' CHECK de la remesa (DEC-034), reabastecimiento 0..1 por producto (DEC-020), fechaUltimaVerif
@@ -50,7 +51,6 @@ package "Inventario (INV)" {
   class Producto <<entity>> {
     - idProducto : int
     - nombre : string
-    - accionTerapeutica : string
     - estadoProducto : EstadoProducto = Disponible
     - stockMinimo : int = 0
     --
@@ -58,6 +58,10 @@ package "Inventario (INV)" {
     -- responsabilidades --
     Catálogo del medicamento; no
     conoce sus remesas ni su stock
+  }
+  class AccionTerapeutica <<entity, desactivable>> {
+    - idAccion : int
+    - nombre : string {unique}
   }
   class CodigoBarras <<entity>> {
     - codigo : string {unique}
@@ -240,6 +244,7 @@ DetalleVenta "0..*" --> "1" Lote : remesaVendida
 ComprobanteTributario "0..*" --> "1" Venta : documenta
 Lote "0..*" --> "1" Producto : medicamento
 CodigoBarras "0..*" --> "1" Producto : identifica
+Producto "0..*" --> "1..*" AccionTerapeutica : clasificadoPor
 Lote "0..*" --> "1" Proveedor : entregadoPor
 Producto "0..*" --> "1" Proveedor : proveedorHabitual
 RestriccionVenta "0..*" --> "1" Producto : aplicaA
@@ -280,6 +285,12 @@ note top of CodigoBarras
   Es del producto de una marca y no cambia
   con el lote: la remesa no lo referencia.
   Se registra con la remesa (ESP-0041, ESP-0043)
+end note
+
+note top of AccionTerapeutica
+  Única sin distinguir mayúsculas ni tildes.
+  Nunca se borra: inactiva, la conservan los
+  productos que ya la tienen (DEC-136)
 end note
 
 note right of Venta

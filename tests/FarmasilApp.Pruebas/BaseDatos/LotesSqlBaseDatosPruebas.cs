@@ -188,6 +188,23 @@ public sealed class LotesSqlBaseDatosPruebas
         Assert.DoesNotContain(Lectura.MedicamentosVendibles(), m => m.IdProducto == r.Surtido.IdProducto);
     }
 
+    /// <summary>DEC-136: unir las acciones no cuenta las existencias una vez por cada una.</summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0001")]
+    [Trait("Tecnica", "T-006")]
+    public void VariasAccionesNoMultiplicanElStockVendible()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        DatosIntegracion.AsignarAccion(surtido.IdProducto, "Antipiretico");
+        DatosIntegracion.CrearRemesa(surtido, 5);
+        DatosIntegracion.CrearRemesa(surtido, 3, DatosIntegracion.Hoy.AddMonths(8));
+
+        var medicamento = Assert.Single(Lectura.MedicamentosVendibles(), m => m.IdProducto == surtido.IdProducto);
+
+        Assert.Equal(8, medicamento.StockVendible);
+        Assert.Equal(["Analgesico", "Antipiretico"], medicamento.AccionesTerapeuticas);
+    }
+
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0014")]
     [Trait("Especificacion", "ESP-0025")]

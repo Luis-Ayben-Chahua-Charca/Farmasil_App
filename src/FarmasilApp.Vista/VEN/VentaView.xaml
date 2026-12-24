@@ -96,7 +96,8 @@
                         <TextBlock Text="Opciones de selección" Style="{StaticResource EstiloTituloFicha}"/>
 
                         <TextBlock Text="{Binding MedicamentoSeleccionado.Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding MedicamentoSeleccionado.AccionTerapeutica}" Style="{StaticResource EstiloTextoTenue}"/>
+                        <TextBlock Text="{Binding MedicamentoSeleccionado.AccionesTerapeuticas, Converter={StaticResource FormatoVisible}}"
+                                   Style="{StaticResource EstiloTextoTenue}" TextWrapping="Wrap"/>
                         <TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">

@@ -137,7 +137,7 @@ public class InventarioServicioPruebas
 
         servicio.Crear(
             "  Paracetamol 500 mg  ",
-            "  Analgesico  ",
+            [3, 5, 3],
             1,
             10);
 
@@ -149,9 +149,10 @@ public class InventarioServicioPruebas
             "Paracetamol 500 mg",
             producto.Nombre);
 
+        // Sin repetir (DEC-136).
         Assert.Equal(
-            "Analgesico",
-            producto.AccionTerapeutica);
+            [3, 5],
+            producto.IdsAcciones);
 
         Assert.Equal(
             1,
@@ -176,7 +177,7 @@ public class InventarioServicioPruebas
         var id = Servicio(repositorio)
             .Crear(
                 "Paracetamol",
-                "Analgesico",
+                [1],
                 1,
                 10);
 
@@ -194,7 +195,7 @@ public class InventarioServicioPruebas
                         new RepositorioDeInventarioFalso())
                     .Crear(
                         "   ",
-                        "Analgesico",
+                        [1],
                         1,
                         10));
 
@@ -202,6 +203,29 @@ public class InventarioServicioPruebas
             "nombre",
             excepcion.Message,
             StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>DEC-136: un producto tiene al menos una acción terapéutica.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-001")]
+    public void GuardarSinAccionesSeRechaza(bool nulas)
+    {
+        var repositorio = new RepositorioDeInventarioFalso();
+        int[]? acciones = nulas ? null : [];
+
+        var alCrear = Assert.Throws<ReglaDeNegocioException>(
+            () => Servicio(repositorio).Crear("Paracetamol", acciones, 1, 10));
+        var alActualizar = Assert.Throws<ReglaDeNegocioException>(
+            () => Servicio(repositorio).Actualizar(1, "Paracetamol", acciones, 1, 10));
+
+        Assert.Equal(MensajesAccionesTerapeuticas.SinAcciones, alCrear.Message);
+        Assert.Equal(MensajesAccionesTerapeuticas.SinAcciones, alActualizar.Message);
+        Assert.Null(repositorio.UltimoProductoCreado);
+        Assert.Null(repositorio.UltimaActualizacion);
     }
 
     [Fact]
@@ -214,7 +238,7 @@ public class InventarioServicioPruebas
                     new RepositorioDeInventarioFalso())
                 .Crear(
                     "Paracetamol",
-                    "Analgesico",
+                    [1],
                     1,
                     -1));
     }
@@ -229,7 +253,7 @@ public class InventarioServicioPruebas
                     new RepositorioDeInventarioFalso())
                 .Crear(
                     "Paracetamol",
-                    "Analgesico",
+                    [1],
                     4,
                     10));
     }
@@ -246,7 +270,7 @@ public class InventarioServicioPruebas
             .Actualizar(
                 7,
                 "  Omeprazol 40 mg ",
-                " Gastroprotector ",
+                [2],
                 2,
                 12);
 
@@ -265,8 +289,8 @@ public class InventarioServicioPruebas
             actualizacion.Producto.Nombre);
 
         Assert.Equal(
-            "Gastroprotector",
-            actualizacion.Producto.AccionTerapeutica);
+            [2],
+            actualizacion.Producto.IdsAcciones);
 
         Assert.Equal(
             2,
@@ -307,7 +331,7 @@ public class InventarioServicioPruebas
                     Rol.Tecnico)
                 .Crear(
                     "Paracetamol",
-                    "Analgesico",
+                    [1],
                     1,
                     10));
         Assert.Null(repositorio.UltimoProductoCreado);
@@ -327,7 +351,7 @@ public class InventarioServicioPruebas
                 .Actualizar(
                     1,
                     "Paracetamol",
-                    "Analgesico",
+                    [1],
                     1,
                     10));
         Assert.Null(repositorio.UltimaActualizacion);
@@ -355,17 +379,17 @@ public class InventarioServicioPruebas
     [InlineData("99999", null, null, "99999", null, null)]
     [InlineData("  para  ", null, null, "para", null, null)]
     [InlineData(null, 2, null, null, 2, null)]
-    [InlineData(null, null, "  Analgesico  ", null, null, "Analgesico")]
-    [InlineData("  ibu  ", 1, "  Antiinflamatorio  ", "ibu", 1, "Antiinflamatorio")]
-    [InlineData("   ", null, "  \t  ", null, null, null)]
+    [InlineData(null, null, 4, null, null, 4)]
+    [InlineData("  ibu  ", 1, 3, "ibu", 1, 3)]
+    [InlineData("  \t ", null, null, null, null, null)]
     [InlineData(null, null, null, null, null, null)]
     public void ConsultarParticionesDeCriteriosNormalizaYDelegaAlRepositorio(
     string? busquedaEntrada,
     int? proveedorEntrada,
-    string? accionEntrada,
+    int? accionEntrada,
     string? busquedaEsperada,
     int? proveedorEsperado,
-    string? accionEsperada)
+    int? accionEsperada)
     {
         var repositorio = new RepositorioDeInventarioFalso();
 
@@ -381,7 +405,7 @@ public class InventarioServicioPruebas
         var consulta = repositorio.UltimaConsulta.Value;
         Assert.Equal(busquedaEsperada, consulta.Busqueda);
         Assert.Equal(proveedorEsperado, consulta.IdProveedor);
-        Assert.Equal(accionEsperada, consulta.Accion);
+        Assert.Equal(accionEsperada, consulta.IdAccion);
     }
 
     [Fact]

@@ -13,6 +13,7 @@ namespace FarmasilApp.VistaModelo.INV;
 /// VistaModelo de Inventario:
 /// ESP-0005 creación, ESP-0006 consulta,
 /// ESP-0007 actualización y ESP-0008 baja.
+/// La pestaña de acciones terapéuticas la lleva <see cref="AccionesTerapeuticasViewModel"/> (DEC-136).
 /// </summary>
 /// <remarks>
 /// Ficha (DEC-098): con un producto seleccionado es de solo lectura hasta «Actualizar producto», «Crear producto» solo
@@ -21,23 +22,32 @@ namespace FarmasilApp.VistaModelo.INV;
 /// </remarks>
 public sealed class InventarioViewModel : ViewModelBase
 {
-    private const string Todos = "Todos";
+    /// <summary>Opción «Todos» del filtro de acción: no filtra.</summary>
+    private static readonly AccionTerapeuticaDto TodasLasAcciones = new() { Nombre = "Todos" };
 
     private readonly InventarioServicio _servicio;
+    private readonly AccionesTerapeuticasServicio _servicioAcciones;
     private readonly IMensajeServicio _mensajes;
     private readonly ISesion _sesion;
 
     private string? _busqueda;
     private ProveedorFiltro? _proveedorSeleccionado = ProveedorFiltro.Todos;
-    private string _accionTerapeuticaSeleccionada = Todos;
+    private AccionTerapeuticaDto? _accionTerapeuticaSeleccionada = TodasLasAcciones;
     private ProductoInventario? _productoSeleccionado;
 
     private int? _idProductoFicha;
     private string _nombreProducto = string.Empty;
-    private string _accionTerapeuticaFicha = string.Empty;
     private ProveedorDto? _proveedorFicha;
     private string _stockMinimoTexto = string.Empty;
     private string _mensaje = string.Empty;
+
+    // Todas las acciones, para armar las casillas de la ficha; el Técnico no las consulta. Y las que el producto de la
+    // ficha tiene guardadas, que se ofrecen aunque estén inactivas.
+    private IReadOnlyList<AccionTerapeuticaDto> _accionesRegistradas = [];
+    private IReadOnlyList<AccionTerapeuticaDto> _accionesDelProducto = [];
+
+    // La tabla se está recargando sin tocar la ficha: se ignora que la tabla pierda su selección.
+    private bool _recargandoProductos;
 
     private CodigoBarrasDto? _codigoSeleccionado;
     private string _codigoTexto = string.Empty;
@@ -46,11 +56,15 @@ public sealed class InventarioViewModel : ViewModelBase
 
     public InventarioViewModel(
         InventarioServicio servicio,
+        AccionesTerapeuticasServicio servicioAcciones,
         IMensajeServicio mensajes,
         ISesion sesion)
     {
         _servicio = servicio
             ?? throw new ArgumentNullException(nameof(servicio));
+
+        _servicioAcciones = servicioAcciones
+            ?? throw new ArgumentNullException(nameof(servicioAcciones));
 
         _mensajes = mensajes
             ?? throw new ArgumentNullException(nameof(mensajes));
@@ -62,6 +76,12 @@ public sealed class InventarioViewModel : ViewModelBase
             rolPuedeCrear: () => EsAdministrador,
             rolPuedeModificar: () => EsAdministrador);
         Ficha.Cambio += (_, _) => AlCambiarFicha();
+
+        Acciones = new AccionesTerapeuticasViewModel(
+            servicioAcciones,
+            mensajes,
+            sesion,
+            ActualizarPorCambioDeAccionesAsync);
 
         InicializarCommand =
             new AsyncRelayCommand(InicializarAsync);
@@ -103,7 +123,11 @@ public sealed class InventarioViewModel : ViewModelBase
                 () => PuedeCambiarCodigo);
     }
 
-    private bool EsAdministrador =>
+    /// <summary>Pestaña «Acciones terapéuticas», <c>INV-PNL-ACCIONES-TERAPEUTICAS</c> (DEC-136).</summary>
+    public AccionesTerapeuticasViewModel Acciones { get; }
+
+    /// <summary>Además de las escrituras, habilita la pestaña «Acciones terapéuticas».</summary>
+    public bool EsAdministrador =>
         _sesion.UsuarioActual.Rol == Rol.Administrador;
 
     /// <summary>
@@ -122,7 +146,14 @@ public sealed class InventarioViewModel : ViewModelBase
 
     public ObservableCollection<ProveedorFiltro> Proveedores { get; } = new();
 
-    public ObservableCollection<string> AccionesTerapeuticas { get; } = new();
+    /// <summary>Opciones del filtro: «Todos» y las acciones que tiene algún producto, también las inactivas.</summary>
+    public ObservableCollection<AccionTerapeuticaDto> AccionesTerapeuticas { get; } = new();
+
+    /// <summary>
+    /// Casillas de la ficha, <c>INV-PNL-ACCIONES-PRODUCTO</c>: las acciones activas y las inactivas que el producto ya
+    /// tiene (DEC-136). Las marcadas van primero, y ese orden no cambia al marcar.
+    /// </summary>
+    public ObservableCollection<AccionDeFicha> AccionesFicha { get; } = new();
 
     /// <summary>
     /// Proveedores que se pueden elegir en la ficha: los activos. Si el producto seleccionado es de un proveedor dado de
@@ -216,7 +247,7 @@ public sealed class InventarioViewModel : ViewModelBase
         set => Establecer(ref _proveedorSeleccionado, value);
     }
 
-    public string AccionTerapeuticaSeleccionada
+    public AccionTerapeuticaDto? AccionTerapeuticaSeleccionada
     {
         get => _accionTerapeuticaSeleccionada;
         set => Establecer(ref _accionTerapeuticaSeleccionada, value);
@@ -227,7 +258,7 @@ public sealed class InventarioViewModel : ViewModelBase
         get => _productoSeleccionado;
         set
         {
-            if (!Establecer(ref _productoSeleccionado, value))
+            if (_recargandoProductos || !Establecer(ref _productoSeleccionado, value))
             {
                 return;
             }
@@ -262,12 +293,6 @@ public sealed class InventarioViewModel : ViewModelBase
         set => Establecer(ref _nombreProducto, value);
     }
 
-    public string AccionTerapeuticaFicha
-    {
-        get => _accionTerapeuticaFicha;
-        set => Establecer(ref _accionTerapeuticaFicha, value);
-    }
-
     public ProveedorDto? ProveedorFicha
     {
         get => _proveedorFicha;
@@ -293,6 +318,7 @@ public sealed class InventarioViewModel : ViewModelBase
         var filtrosCargados = await CargarFiltrosYProveedoresAsync();
 
         await ConsultarAsync();
+        await Acciones.ConsultarAsync();
 
         if (!filtrosCargados)
         {
@@ -308,15 +334,13 @@ public sealed class InventarioViewModel : ViewModelBase
             var proveedoresFiltro = await Task.Run(
                 () => _servicio.ObtenerProveedores());
 
-            var acciones = await Task.Run(
-                () => _servicio.ObtenerAccionesTerapeuticas());
+            await CargarAccionesAsync();
 
             var proveedoresActivos = await Task.Run(
                 () => _servicio.ObtenerProveedoresActivos());
 
             // Se guardan antes de vaciar las listas: el combo pierde su selección al vaciarse (OBS-003).
             var proveedorElegido = ProveedorSeleccionado?.IdProveedor;
-            var accionElegida = AccionTerapeuticaSeleccionada;
 
             Proveedores.Clear();
             Proveedores.Add(ProveedorFiltro.Todos);
@@ -324,14 +348,6 @@ public sealed class InventarioViewModel : ViewModelBase
             foreach (var proveedor in proveedoresFiltro)
             {
                 Proveedores.Add(proveedor);
-            }
-
-            AccionesTerapeuticas.Clear();
-            AccionesTerapeuticas.Add(Todos);
-
-            foreach (var accion in acciones)
-            {
-                AccionesTerapeuticas.Add(accion);
             }
 
             _proveedorAgregado = null;
@@ -346,8 +362,6 @@ public sealed class InventarioViewModel : ViewModelBase
             ProveedorSeleccionado =
                 Proveedores.FirstOrDefault(p => p.IdProveedor == proveedorElegido)
                 ?? ProveedorFiltro.Todos;
-            AccionTerapeuticaSeleccionada =
-                AccionesTerapeuticas.Contains(accionElegida) ? accionElegida : Todos;
 
             return true;
         }
@@ -358,8 +372,8 @@ public sealed class InventarioViewModel : ViewModelBase
             Proveedores.Clear();
             Proveedores.Add(ProveedorFiltro.Todos);
 
-            AccionesTerapeuticas.Clear();
-            AccionesTerapeuticas.Add(Todos);
+            _accionesRegistradas = [];
+            MostrarAcciones([]);
 
             ProveedoresActivos.Clear();
 
@@ -367,37 +381,119 @@ public sealed class InventarioViewModel : ViewModelBase
         }
     }
 
+    private async Task CargarAccionesAsync()
+    {
+        var enUso = await Task.Run(
+            () => _servicio.ObtenerAccionesTerapeuticas());
+
+        _accionesRegistradas = EsAdministrador
+            ? await Task.Run(() => _servicioAcciones.Consultar())
+            : [];
+
+        MostrarAcciones(enUso);
+    }
+
+    // El filtro elegido se repone por su identificador, porque la acción pudo cambiar de nombre; si ya no está, vuelve a
+    // «Todos». Las casillas marcadas en la ficha se conservan.
+    private void MostrarAcciones(IReadOnlyList<AccionTerapeuticaDto> enUso)
+    {
+        var elegida = AccionTerapeuticaSeleccionada?.IdAccion;
+
+        AccionesTerapeuticas.Clear();
+        AccionesTerapeuticas.Add(TodasLasAcciones);
+
+        foreach (var accion in enUso)
+        {
+            AccionesTerapeuticas.Add(accion);
+        }
+
+        AccionTerapeuticaSeleccionada =
+            AccionesTerapeuticas.FirstOrDefault(accion => accion.IdAccion == elegida)
+            ?? TodasLasAcciones;
+
+        MostrarAccionesFicha(IdsMarcados());
+    }
+
+    private int[] IdsMarcados() =>
+        AccionesFicha.Where(accion => accion.Marcada).Select(accion => accion.IdAccion).ToArray();
+
+    private void MostrarAccionesFicha(IReadOnlyCollection<int> marcadas)
+    {
+        var delProducto = _accionesDelProducto.Select(accion => accion.IdAccion).ToHashSet();
+
+        // Una marcada que se desactivó desde la otra pestaña sigue a la vista, para que se note que hay que quitarla.
+        var ofrecidas = _accionesRegistradas
+            .Where(accion => accion.Estado == EstadoRegistro.Activo
+                || delProducto.Contains(accion.IdAccion)
+                || marcadas.Contains(accion.IdAccion))
+            .UnionBy(_accionesDelProducto, accion => accion.IdAccion)
+            .Select(accion => new AccionDeFicha(accion, marcadas.Contains(accion.IdAccion)))
+            .OrderByDescending(accion => accion.Marcada)
+            .ThenBy(accion => accion.Nombre, StringComparer.Create(FormatoVisible.Cultura, ignoreCase: true))
+            .ToArray();
+
+        AccionesFicha.Clear();
+
+        foreach (var accion in ofrecidas)
+        {
+            AccionesFicha.Add(accion);
+        }
+    }
+
+    /// <summary>
+    /// Crear, renombrar o desactivar una acción actualiza el filtro, la tabla y las casillas de «Productos» sin descartar
+    /// lo escrito en la ficha ni la edición en curso (DEC-136).
+    /// </summary>
+    private async Task ActualizarPorCambioDeAccionesAsync()
+    {
+        try
+        {
+            await CargarAccionesAsync();
+            var resultados = await LeerProductosAsync();
+
+            _recargandoProductos = true;
+
+            try
+            {
+                MostrarProductos(resultados);
+            }
+            finally
+            {
+                _recargandoProductos = false;
+            }
+
+            if (ProductoSeleccionado is not { } anterior)
+            {
+                return;
+            }
+
+            var actual = Productos.FirstOrDefault(producto => producto.IdProducto == anterior.IdProducto);
+
+            if (EnEdicion)
+            {
+                // Misma ficha, con el producto releído: solo cambia la fila que la tabla marca.
+                _productoSeleccionado = actual ?? anterior;
+                Notificar(nameof(ProductoSeleccionado));
+            }
+            else
+            {
+                ProductoSeleccionado = actual;
+            }
+        }
+        catch (Exception ex)
+        {
+            RegistrarError("Actualización por cambio de acciones", ex);
+            Mensaje = "No se pudo actualizar la lista de productos. Pulse «Buscar» para consultarla de nuevo.";
+        }
+    }
+
     private async Task ConsultarAsync()
     {
         try
         {
-            var proveedor =
-                ProveedorSeleccionado?.IdProveedor;
-
-            var accion =
-                string.IsNullOrWhiteSpace(AccionTerapeuticaSeleccionada)
-                || AccionTerapeuticaSeleccionada == Todos
-                    ? null
-                    : AccionTerapeuticaSeleccionada;
-
-            var resultados = await Task.Run(
-                () => _servicio.Consultar(
-                    Busqueda,
-                    proveedor,
-                    accion));
-
-            Productos.Clear();
-
-            foreach (var producto in resultados)
-            {
-                Productos.Add(producto);
-            }
+            MostrarProductos(await LeerProductosAsync());
 
             ProductoSeleccionado = null;
-
-            Mensaje = Productos.Count == 0
-                ? "No se encontraron productos."
-                : $"Productos encontrados: {Productos.Count}.";
         }
         catch (Exception ex)
         {
@@ -411,6 +507,29 @@ public sealed class InventarioViewModel : ViewModelBase
         }
     }
 
+    private Task<IReadOnlyList<ProductoInventario>> LeerProductosAsync()
+    {
+        var busqueda = Busqueda;
+        var proveedor = ProveedorSeleccionado?.IdProveedor;
+        var accion = AccionTerapeuticaSeleccionada is { IdAccion: > 0 } elegida ? elegida.IdAccion : (int?)null;
+
+        return Task.Run(() => _servicio.Consultar(busqueda, proveedor, accion));
+    }
+
+    private void MostrarProductos(IReadOnlyList<ProductoInventario> resultados)
+    {
+        Productos.Clear();
+
+        foreach (var producto in resultados)
+        {
+            Productos.Add(producto);
+        }
+
+        Mensaje = Productos.Count == 0
+            ? "No se encontraron productos."
+            : $"Productos encontrados: {Productos.Count}.";
+    }
+
     private Task CrearAsync() =>
         EjecutarAsync(
             "Creación",
@@ -420,13 +539,13 @@ public sealed class InventarioViewModel : ViewModelBase
                 var stockMinimo = ObtenerStockMinimo();
 
                 var nombre = NombreProducto;
-                var accion = AccionTerapeuticaFicha;
+                var acciones = IdsMarcados();
                 var proveedor = ProveedorFicha?.IdProveedor;
 
                 var idProducto = await Task.Run(
                     () => _servicio.Crear(
                         nombre,
-                        accion,
+                        acciones,
                         proveedor,
                         stockMinimo));
 
@@ -466,14 +585,14 @@ public sealed class InventarioViewModel : ViewModelBase
                 var stockMinimo = ObtenerStockMinimo();
 
                 var nombre = NombreProducto;
-                var accion = AccionTerapeuticaFicha;
+                var acciones = IdsMarcados();
                 var proveedor = ProveedorFicha?.IdProveedor;
 
                 await Task.Run(
                     () => _servicio.Actualizar(
                         producto.IdProducto,
                         nombre,
-                        accion,
+                        acciones,
                         proveedor,
                         stockMinimo));
 
@@ -533,7 +652,7 @@ public sealed class InventarioViewModel : ViewModelBase
 
         IdProductoFicha = producto.IdProducto;
         NombreProducto = producto.Nombre;
-        AccionTerapeuticaFicha = producto.AccionTerapeutica;
+        MostrarAccionesDelProducto(producto.AccionesTerapeuticas);
 
         StockMinimoTexto =
             producto.StockMinimo.ToString(
@@ -545,6 +664,12 @@ public sealed class InventarioViewModel : ViewModelBase
             ProveedoresActivos.FirstOrDefault(
                 p => p.IdProveedor == producto.IdProveedor)
             ?? AgregarProveedorDadoDeBaja(producto.IdProveedor);
+    }
+
+    private void MostrarAccionesDelProducto(IReadOnlyList<AccionTerapeuticaDto> acciones)
+    {
+        _accionesDelProducto = acciones;
+        MostrarAccionesFicha(acciones.Select(accion => accion.IdAccion).ToArray());
     }
 
     /// <summary>
@@ -591,7 +716,7 @@ public sealed class InventarioViewModel : ViewModelBase
         QuitarProveedorAgregado();
         IdProductoFicha = null;
         NombreProducto = string.Empty;
-        AccionTerapeuticaFicha = string.Empty;
+        MostrarAccionesDelProducto([]);
         StockMinimoTexto = string.Empty;
         ProveedorFicha = null;
     }

@@ -13,7 +13,8 @@ public class InventarioViewModelPruebas
 {
     private static InventarioViewModel Crear(
         RepositorioDeInventarioFalso repositorio,
-        Rol rol = Rol.Administrador)
+        Rol rol = Rol.Administrador,
+        RepositorioDeAccionesFalso? acciones = null)
     {
         var sesion = new SesionSimulada(rol);
 
@@ -22,6 +23,7 @@ public class InventarioViewModelPruebas
                 repositorio,
                 new ProveedoresSimulado(),
                 sesion),
+            new AccionesTerapeuticasServicio(acciones ?? new RepositorioDeAccionesFalso("Prueba"), sesion),
             new MensajeServicioFalso(),
             sesion);
     }
@@ -31,7 +33,8 @@ public class InventarioViewModelPruebas
         MensajeServicioFalso Mensajes)
         CrearConMensajes(
             RepositorioDeInventarioFalso repositorio,
-            Rol rol = Rol.Administrador)
+            Rol rol = Rol.Administrador,
+            RepositorioDeAccionesFalso? acciones = null)
     {
         var sesion = new SesionSimulada(rol);
         var mensajes = new MensajeServicioFalso();
@@ -41,6 +44,7 @@ public class InventarioViewModelPruebas
                 repositorio,
                 new ProveedoresSimulado(),
                 sesion),
+            new AccionesTerapeuticasServicio(acciones ?? new RepositorioDeAccionesFalso("Prueba"), sesion),
             mensajes,
             sesion);
 
@@ -92,7 +96,7 @@ public class InventarioViewModelPruebas
         {
             IdProducto = 9,
             Nombre = "Producto de un proveedor dado de baja",
-            AccionTerapeutica = "Prueba",
+            AccionesTerapeuticas = [Accion(1, "Prueba")],
             EstadoProducto = "Disponible",
             IdProveedor = 4,
             StockMinimo = 2,
@@ -202,21 +206,21 @@ public class InventarioViewModelPruebas
     {
         var repositorio = new RepositorioDeInventarioFalso();
         repositorio.IdsDeProveedor.AddRange(new[] { 1, 3 });
-        repositorio.Acciones.AddRange(new[] { "Analgésico", "Antibiótico" });
+        repositorio.Acciones.AddRange([Accion(1, "Analgésico"), Accion(2, "Antibiótico")]);
         var vistaModelo = Crear(repositorio);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         VaciarSeleccionAlRecargar(vistaModelo);
         vistaModelo.Busqueda = "para";
         vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores.Single(p => p.IdProveedor == 3);
-        vistaModelo.AccionTerapeuticaSeleccionada = "Antibiótico";
+        vistaModelo.AccionTerapeuticaSeleccionada = vistaModelo.AccionesTerapeuticas.Single(a => a.IdAccion == 2);
 
         await Guardar(vistaModelo, operacion);
 
         Assert.Equal("para", vistaModelo.Busqueda);
         Assert.Equal(3, vistaModelo.ProveedorSeleccionado?.IdProveedor);
         Assert.Contains(vistaModelo.ProveedorSeleccionado, vistaModelo.Proveedores);
-        Assert.Equal("Antibiótico", vistaModelo.AccionTerapeuticaSeleccionada);
-        Assert.Equal(("para", 3, "Antibiótico"), repositorio.UltimaConsulta);
+        Assert.Equal("Antibiótico", vistaModelo.AccionTerapeuticaSeleccionada?.Nombre);
+        Assert.Equal(("para", 3, 2), repositorio.UltimaConsulta);
     }
 
     [Fact]
@@ -226,22 +230,22 @@ public class InventarioViewModelPruebas
     {
         var repositorio = new RepositorioDeInventarioFalso();
         repositorio.IdsDeProveedor.AddRange(new[] { 1, 3 });
-        repositorio.Acciones.Add("Antibiótico");
+        repositorio.Acciones.Add(Accion(2, "Antibiótico"));
         var vistaModelo = Crear(repositorio);
         await vistaModelo.InicializarCommand.ExecuteAsync();
         VaciarSeleccionAlRecargar(vistaModelo);
         vistaModelo.ProveedorSeleccionado = vistaModelo.Proveedores.Single(p => p.IdProveedor == 3);
-        vistaModelo.AccionTerapeuticaSeleccionada = "Antibiótico";
+        vistaModelo.AccionTerapeuticaSeleccionada = vistaModelo.AccionesTerapeuticas.Single(a => a.IdAccion == 2);
         repositorio.IdsDeProveedor.Remove(3);
         repositorio.Acciones.Clear();
 
         await Guardar(vistaModelo, "baja");
 
         Assert.Same(ProveedorFiltro.Todos, vistaModelo.ProveedorSeleccionado);
-        Assert.Equal("Todos", vistaModelo.AccionTerapeuticaSeleccionada);
+        Assert.Equal("Todos", vistaModelo.AccionTerapeuticaSeleccionada?.Nombre);
     }
 
-    /// <summary>Imita al ComboBox de WPF, que pierde su selección cuando se vacía la lista enlazada.</summary>
+    /// <summary>Imita al ComboBox y al DataGrid de WPF, que pierden su selección cuando se vacía la lista enlazada.</summary>
     private static void VaciarSeleccionAlRecargar(InventarioViewModel vistaModelo)
     {
         vistaModelo.Proveedores.CollectionChanged += (_, e) =>
@@ -255,7 +259,14 @@ public class InventarioViewModelPruebas
         {
             if (e.Action == NotifyCollectionChangedAction.Reset)
             {
-                vistaModelo.AccionTerapeuticaSeleccionada = null!;
+                vistaModelo.AccionTerapeuticaSeleccionada = null;
+            }
+        };
+        vistaModelo.Productos.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                vistaModelo.ProductoSeleccionado = null;
             }
         };
     }
@@ -268,7 +279,7 @@ public class InventarioViewModelPruebas
             {
                 IdProducto = 8,
                 Nombre = "Producto de prueba",
-                AccionTerapeutica = "Prueba",
+                AccionesTerapeuticas = [Accion(1, "Prueba")],
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 2,
@@ -280,7 +291,7 @@ public class InventarioViewModelPruebas
         {
             case "crear":
                 vistaModelo.NombreProducto = "Producto de prueba";
-                vistaModelo.AccionTerapeuticaFicha = "Prueba";
+                vistaModelo.AccionesFicha[0].Marcada = true;
                 vistaModelo.ProveedorFicha = vistaModelo.ProveedoresActivos.First();
                 vistaModelo.StockMinimoTexto = "2";
                 await vistaModelo.CrearCommand.ExecuteAsync();
@@ -312,7 +323,7 @@ public class InventarioViewModelPruebas
             {
                 IdProducto = 8,
                 Nombre = "Producto de prueba",
-                AccionTerapeutica = "Prueba",
+                AccionesTerapeuticas = [Accion(1, "Prueba")],
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 2,
@@ -361,7 +372,7 @@ public class InventarioViewModelPruebas
             {
                 IdProducto = 3,
                 Nombre = "Amoxicilina 500 mg",
-                AccionTerapeutica = "Antibiotico",
+                AccionesTerapeuticas = [Accion(1, "Prueba")],
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 5,
@@ -401,7 +412,7 @@ public class InventarioViewModelPruebas
             {
                 IdProducto = 1,
                 Nombre = "Producto",
-                AccionTerapeutica = "Prueba",
+                AccionesTerapeuticas = [Accion(1, "Prueba")],
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 1,
@@ -524,7 +535,7 @@ public class InventarioViewModelPruebas
         Assert.Null(vistaModelo.ProductoSeleccionado);
         Assert.Null(vistaModelo.CodigoProductoFicha);
         Assert.Equal(string.Empty, vistaModelo.NombreProducto);
-        Assert.Equal(string.Empty, vistaModelo.AccionTerapeuticaFicha);
+        Assert.DoesNotContain(vistaModelo.AccionesFicha, accion => accion.Marcada);
         Assert.Equal(string.Empty, vistaModelo.StockMinimoTexto);
         Assert.Null(vistaModelo.ProveedorFicha);
         Assert.True(vistaModelo.CrearCommand.CanExecute(null));
@@ -633,6 +644,133 @@ public class InventarioViewModelPruebas
         }
     }
 
+    // =============================
+    // Acciones terapéuticas (DEC-136)
+    // =============================
+
+    /// <summary>
+    /// La ficha ofrece las activas y las inactivas que el producto ya tiene, con las suyas marcadas y primero; marcar no
+    /// cambia el orden.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaOfreceLasActivasYLasInactivasDelProducto()
+    {
+        var acciones = new RepositorioDeAccionesFalso("Antiácido", "Laxante", "Vitamina", "Antigripal");
+        acciones.Desactivar(3);
+        acciones.Desactivar(4);
+        var repositorio = new RepositorioDeInventarioFalso();
+        var vistaModelo = Crear(repositorio, acciones: acciones);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Equal(["Antiácido", "Laxante"], Rotulos(vistaModelo));
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba(acciones.Acciones[2]);
+        Assert.Equal(["Vitamina (inactiva)*", "Antiácido", "Laxante"], Rotulos(vistaModelo));
+
+        vistaModelo.ActualizarCommand.Execute(null);
+        Marcar(vistaModelo, "Laxante", true);
+        Marcar(vistaModelo, "Vitamina", false);
+        Assert.Equal(["Vitamina (inactiva)", "Antiácido", "Laxante*"], Rotulos(vistaModelo));
+
+        // Mientras no se guarde, la inactiva se puede volver a marcar.
+        Marcar(vistaModelo, "Vitamina", true);
+        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+        Assert.Equal([2, 3], repositorio.UltimaActualizacion?.Producto.IdsAcciones.Order());
+    }
+
+    /// <summary>Se está registrando un producto, falta la acción, se crea en la otra pestaña y se vuelve.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Especificacion", "ESP-0053")]
+    [Trait("Tecnica", "T-016")]
+    public async Task CrearUnaAccionLaOfreceSinPerderLoEscritoEnLaFicha()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso(), acciones: new("Laxante", "Vitamina"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        vistaModelo.NombreProducto = "Producto nuevo";
+        vistaModelo.StockMinimoTexto = "7";
+        vistaModelo.ProveedorFicha = vistaModelo.ProveedoresActivos.First();
+        Marcar(vistaModelo, "Vitamina", true);
+
+        vistaModelo.Acciones.NombreAccion = "Antiácido";
+        await vistaModelo.Acciones.CrearCommand.ExecuteAsync();
+
+        Assert.Equal(["Vitamina*", "Antiácido", "Laxante"], Rotulos(vistaModelo));
+        Assert.Equal(("Producto nuevo", "7"), (vistaModelo.NombreProducto, vistaModelo.StockMinimoTexto));
+        Assert.NotNull(vistaModelo.ProveedorFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+    }
+
+    /// <summary>Renombrar y desactivar actualizan la tabla y el filtro sin descartar la edición en curso.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0007")]
+    [Trait("Especificacion", "ESP-0055")]
+    [Trait("Especificacion", "ESP-0056")]
+    [Trait("Tecnica", "T-016")]
+    public async Task CambiarUnaAccionActualizaLaTablaSinDescartarLaEdicion()
+    {
+        var acciones = new RepositorioDeAccionesFalso("Laxante", "Vitamina");
+        var repositorio = new RepositorioDeInventarioFalso();
+        repositorio.Productos.Add(ProductoDePrueba(acciones.Acciones[0]));
+        repositorio.Acciones.Add(acciones.Acciones[0]);
+        var vistaModelo = Crear(repositorio, acciones: acciones);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        VaciarSeleccionAlRecargar(vistaModelo);
+        vistaModelo.AccionTerapeuticaSeleccionada = vistaModelo.AccionesTerapeuticas[1];
+        vistaModelo.ProductoSeleccionado = vistaModelo.Productos[0];
+        vistaModelo.ActualizarCommand.Execute(null);
+        vistaModelo.NombreProducto = "Sin guardar";
+        Marcar(vistaModelo, "Vitamina", true);
+
+        vistaModelo.Acciones.AccionSeleccionada = vistaModelo.Acciones.Acciones.Single(a => a.IdAccion == 1);
+        vistaModelo.Acciones.ActualizarCommand.Execute(null);
+        vistaModelo.Acciones.NombreAccion = "Laxante suave";
+        repositorio.Productos[0] = ProductoDePrueba(Accion(1, "Laxante suave"));
+        repositorio.Acciones[0] = Accion(1, "Laxante suave");
+        await vistaModelo.Acciones.ConfirmarActualizacionCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.Equal("Sin guardar", vistaModelo.NombreProducto);
+        Assert.Equal(["Laxante suave*", "Vitamina*"], Rotulos(vistaModelo));
+        Assert.Equal("Laxante suave", vistaModelo.AccionTerapeuticaSeleccionada?.Nombre);
+        Assert.Same(Assert.Single(vistaModelo.Productos), vistaModelo.ProductoSeleccionado);
+
+        // Una marcada que se desactiva sigue a la vista, rotulada: al guardar, el repositorio la rechaza.
+        vistaModelo.Acciones.AccionSeleccionada = vistaModelo.Acciones.Acciones.Single(a => a.IdAccion == 2);
+        await vistaModelo.Acciones.DesactivarCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.EnEdicion);
+        Assert.Equal(["Laxante suave*", "Vitamina (inactiva)*"], Rotulos(vistaModelo));
+    }
+
+    /// <summary>El Técnico no administra las acciones, pero ve en la ficha las del producto.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-012")]
+    public async Task ElTecnicoVeLasAccionesDelProductoSinAdministrarlas()
+    {
+        var vistaModelo = Crear(new RepositorioDeInventarioFalso(), Rol.Tecnico, new("Laxante", "Vitamina"));
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+
+        Assert.False(vistaModelo.EsAdministrador);
+        Assert.Empty(vistaModelo.Acciones.Acciones);
+        Assert.False(vistaModelo.Acciones.CrearCommand.CanExecute(null));
+        Assert.StartsWith("No se encontraron productos", vistaModelo.Mensaje, StringComparison.Ordinal);
+
+        vistaModelo.ProductoSeleccionado = ProductoDePrueba(Accion(2, "Vitamina"));
+        Assert.Equal(["Vitamina*"], Rotulos(vistaModelo));
+    }
+
+    /// <summary>Rótulos de las casillas de la ficha, con un asterisco en las marcadas.</summary>
+    private static string[] Rotulos(InventarioViewModel vistaModelo) =>
+        vistaModelo.AccionesFicha.Select(accion => accion.Rotulo + (accion.Marcada ? "*" : string.Empty)).ToArray();
+
+    private static void Marcar(InventarioViewModel vistaModelo, string nombre, bool marcada) =>
+        vistaModelo.AccionesFicha.Single(accion => accion.Nombre == nombre).Marcada = marcada;
+
+    private static AccionTerapeuticaDto Accion(int id, string nombre) => new() { IdAccion = id, Nombre = nombre };
+
     private static RepositorioDeInventarioFalso ConCodigo()
     {
         var repositorio = new RepositorioDeInventarioFalso();
@@ -640,12 +778,12 @@ public class InventarioViewModelPruebas
         return repositorio;
     }
 
-    private static ProductoInventario ProductoDePrueba() =>
+    private static ProductoInventario ProductoDePrueba(AccionTerapeuticaDto? accion = null) =>
         new()
         {
             IdProducto = 1,
             Nombre = "Producto",
-            AccionTerapeutica = "Prueba",
+            AccionesTerapeuticas = [accion ?? Accion(1, "Prueba")],
             EstadoProducto = "Disponible",
             IdProveedor = 1,
             StockMinimo = 1,

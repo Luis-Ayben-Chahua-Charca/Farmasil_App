@@ -51,6 +51,7 @@ public static class RegistroDependencias
         servicios.AddTransient<IAlertasRepositorio, AlertasRepositorio>();
         servicios.AddTransient<IComprobanteRepositorio, ComprobanteRepositorio>();
         servicios.AddTransient<IDevolucionesRepositorio, DevolucionesRepositorio>();
+        servicios.AddTransient<IAccionesTerapeuticasRepositorio, AccionesTerapeuticasRepositorio>();
         servicios.AddTransient<IInventarioRepositorio, InventarioRepositorio>();
         servicios.AddTransient<ILotesRepositorio, LotesRepositorio>();
         servicios.AddTransient<IMetodosPagoRepositorio, MetodosPagoRepositorio>();

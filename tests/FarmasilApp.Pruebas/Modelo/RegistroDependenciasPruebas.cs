@@ -59,6 +59,7 @@ public class RegistroDependenciasPruebas
     {
         var servicios = CrearServicios();
         // Los repositorios de prueba sustituyen a los reales: la última registración gana.
+        servicios.AddSingleton<IAccionesTerapeuticasRepositorio>(new RepositorioDeAccionesFalso());
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<IMetodosPagoRepositorio, RepositorioDeMetodosPagoFalso>();
         servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();

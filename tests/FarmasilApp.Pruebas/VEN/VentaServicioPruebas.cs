@@ -58,9 +58,18 @@ public class VentaServicioPruebas
     {
         var servicio = CrearServicio();
 
-        Assert.Equal(1, Assert.Single(servicio.MedicamentosVendibles(null, "Analgesico y antipiretico")).IdProducto);
-        Assert.Empty(servicio.MedicamentosVendibles("amoxi", "Analgesico y antipiretico"));
+        Assert.Equal(1, Assert.Single(servicio.MedicamentosVendibles(null, "Antipiretico")).IdProducto);
+        Assert.Empty(servicio.MedicamentosVendibles("amoxi", "Antipiretico"));
     }
+
+    /// <summary>DEC-136: un medicamento con varias acciones aparece al elegir cualquiera de ellas.</summary>
+    [Theory]
+    [InlineData("Analgesico")]
+    [InlineData(" antipiretico ")]
+    [Trait("Especificacion", "ESP-0001")]
+    [Trait("Tecnica", "T-001")]
+    public void ElFiltroEncuentraPorCualquieraDeSusAcciones(string accion) =>
+        Assert.Equal(1, Assert.Single(CrearServicio().MedicamentosVendibles(null, accion)).IdProducto);
 
     [Fact]
     public void SinCriteriosNoFiltra()

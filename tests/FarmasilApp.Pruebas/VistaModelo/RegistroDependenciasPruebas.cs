@@ -51,6 +51,7 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IProveedoresRepositorio, RepositorioDeProveedoresFalso>();
         servicios.AddSingleton<IUsuariosRepositorio, RepositorioDeUsuariosFalso>();
         servicios.AddSingleton<IAlertasRepositorio, AlertasRepositorioFalso>();
+        servicios.AddSingleton<IAccionesTerapeuticasRepositorio>(new RepositorioDeAccionesFalso());
         servicios.AddSingleton<IInventarioRepositorio, RepositorioDeInventarioFalso>();
         servicios.AddSingleton<ILotesRepositorio, RepositorioLotesFalso>();
         servicios.AddSingleton<IDevolucionesRepositorio, RepositorioDevolucionesFalso>();

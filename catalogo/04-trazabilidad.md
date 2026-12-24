@@ -12,6 +12,10 @@
 |  | ILA-0006 | ESP-0006 | ART-MKP-INV-0001 |
 |  | ILA-0007 | ESP-0007 | ART-MKP-INV-0001 |
 |  | ILA-0008 | ESP-0008 | ART-MKP-INV-0001 |
+| EDU-0018 | ILA-0053 | ESP-0053 | ART-MKP-INV-0001 |
+|  | ILA-0054 | ESP-0054 | ART-MKP-INV-0001 |
+|  | ILA-0055 | ESP-0055 | ART-MKP-INV-0001 |
+|  | ILA-0056 | ESP-0056 | ART-MKP-INV-0001 |
 | EDU-0003 | ILA-0009 | ESP-0009 | ART-MKP-DOC-0001, DOC-MDL-PREVISUALIZAR-COMPROBANTE |
 |  | ILA-0010 | ESP-0010 | ART-MKP-DOC-0001 |
 |  | ILA-0011 (retirada) | ESP-0011 (retirada) | Ninguno (DEC-139) |
@@ -73,6 +77,10 @@
 | 2 | EDU-0002 | ILA-0006 | Leer | ESP-0006 | A y T | Concluido | T-001, T-002, T-006, T-007, T-008 |
 | 2 | EDU-0002 | ILA-0007 | Actualizar | ESP-0007 | A | Concluido | T-001, T-002, T-005, T-006, T-007, T-015 |
 | 2 | EDU-0002 | ILA-0008 | Eliminar | ESP-0008 | A | Concluido | T-001, T-002, T-003, T-006, T-007 |
+| 2 | EDU-0018 | ILA-0053 | Crear | ESP-0053 | A | Concluido | T-001, T-002, T-004, T-006, T-007 |
+| 2 | EDU-0018 | ILA-0054 | Leer | ESP-0054 | A | Concluido | T-001, T-002 |
+| 2 | EDU-0018 | ILA-0055 | Actualizar | ESP-0055 | A | Concluido | T-001, T-002, T-006 |
+| 2 | EDU-0018 | ILA-0056 | Eliminar | ESP-0056 | A | Concluido | T-002, T-006 |
 | 3 | EDU-0003 | ILA-0009 | Crear | ESP-0009 | A y T | Concluido | T-001, T-002, T-004, T-005, T-006, T-012 |
 | 3 | EDU-0003 | ILA-0010 | Leer | ESP-0010 | A y T | Concluido | T-001, T-002, T-006 |
 | 3 | EDU-0003 | ILA-0011 | Actualizar | ESP-0011 | Ninguno | Retirada | Ninguna |
@@ -131,10 +139,10 @@
 | RNF-0003 Operación de un solo usuario por vez | Restricción de operación | Todos los módulos, RNF-0010 | Una sola sesión activa en el único equipo. La única ejecución concurrente es la de los procesos programados de RNF-0010 en segundo plano. Cubierto por T-006. |
 | RNF-0004 Tiempo de recuperación del servicio | Fiabilidad | `DB_FARMASIL` completa | Sin ilación asociada: es un procedimiento de operación, no una función de usuario. |
 | RNF-0005 Velocidad en el registro de ventas | Rendimiento | ESP-0001 | Fija el límite de 4 segundos para la transacción completa, incluido el descuento de stock de la remesa. Cubierto por T-017 y T-008. |
-| RNF-0006 Control de acceso, autorización y protección de credenciales | Seguridad | EDU-0013, ILA-0033 a ILA-0036, ESP-0033 a ESP-0036, y las 52 precondiciones | El módulo 9 hace implementable a este requisito. Sus seis condiciones se verifican en: autenticación e identificación en ESP-0001 y ESP-0025 mediante `id_usuario`; autorización en las 44 precondiciones según la Matriz de Permisos; cuenta inactiva en ESP-0036; credenciales en ESP-0033 y ESP-0034; continuidad de la administración en ESP-0035. |
+| RNF-0006 Control de acceso, autorización y protección de credenciales | Seguridad | EDU-0013, ILA-0033 a ILA-0036, ESP-0033 a ESP-0036, y las 56 precondiciones | El módulo 9 hace implementable a este requisito. Sus seis condiciones se verifican en: autenticación e identificación en ESP-0001 y ESP-0025 mediante `id_usuario`; autorización en las 44 precondiciones según la Matriz de Permisos; cuenta inactiva en ESP-0036; credenciales en ESP-0033 y ESP-0034; continuidad de la administración en ESP-0035. |
 | RNF-0007 Funcionamiento en el equipo objetivo | Compatibilidad | Todos los módulos | Verificado por las pruebas T-015 y T-011. |
 | RNF-0008 Stack tecnológico | Restricción de implementación | Todos los módulos | Determina la correspondencia de tipos de la sección de tipos del Diccionario de Datos v04.00. |
-| RNF-0009 Integridad y respaldo de DB_FARMASIL | Integridad | Las 17 tablas de `DB_FARMASIL` | Las 52 especificaciones operan sobre el esquema declarado en este requisito. Las transacciones declaradas en cada especificación son el mecanismo por el que se cumple la parte de integridad. |
+| RNF-0009 Integridad y respaldo de DB_FARMASIL | Integridad | Las 19 tablas de `DB_FARMASIL` | Las 56 especificaciones operan sobre el esquema declarado en este requisito. Las transacciones declaradas en cada especificación son el mecanismo por el que se cumple la parte de integridad. |
 | RNF-0010 Procesos programados del sistema | Adecuación funcional | ESP-0013, ESP-0045 a ESP-0048, `TBL_LOTES`, `TBL_LISTA_REABASTECIMIENTO` | Evaluación diaria de vencimientos y generación quincenal de la lista de reabastecimiento. Cubierto por T-001 y T-006. |
 
 **Educciones reclasificadas.** Los requisitos que ocupaban EDU-0005 a EDU-0008 se trasladaron al catálogo de requisitos no funcionales. Su trazabilidad se conserva por la nota de códigos reservados de `01-educciones.md` y por esta matriz.
@@ -149,6 +157,8 @@
 | TBL_PROVEEDORES | ESP-0037, ESP-0039, ESP-0040 | ESP-0038, ESP-0005, ESP-0007, ESP-0025, ESP-0026, ESP-0041, ESP-0043, ESP-0049, ESP-0050 |
 | TBL_PRODUCTOS | ESP-0005, ESP-0007, ESP-0008 | ESP-0006, ESP-0026, ESP-0029, ESP-0030, ESP-0041, ESP-0042 |
 | TBL_CODIGOS_BARRAS | ESP-0007, ESP-0008, ESP-0041, ESP-0043 | ESP-0006 |
+| TBL_ACCIONES_TERAPEUTICAS | ESP-0053, ESP-0055, ESP-0056 | ESP-0054, ESP-0001, ESP-0005, ESP-0006, ESP-0007 |
+| TBL_PRODUCTOS_ACCIONES | ESP-0005, ESP-0007, ESP-0008 | ESP-0006, ESP-0054, ESP-0001 |
 | TBL_LOTES | ESP-0041, ESP-0043, ESP-0044, ESP-0001, ESP-0003, ESP-0004, ESP-0014, ESP-0016, ESP-0027 | ESP-0042, ESP-0006, ESP-0013, ESP-0002, ESP-0025, ESP-0026 |
 | TBL_REGISTRO_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0009, ESP-0010, ESP-0020, ESP-0021, ESP-0023, ESP-0036 |
 | TBL_DETALLE_VENTAS | ESP-0001, ESP-0003, ESP-0004 | ESP-0002, ESP-0021, ESP-0023, ESP-0044 |
@@ -171,13 +181,13 @@
 
 | Verificación | Resultado |
 | --- | --- |
-| Educciones con sus cuatro ilaciones | 13 de 13 |
-| Ilaciones con especificación | 52 de 52 |
-| Especificaciones con ilación de origen | 52 de 52 |
+| Educciones con sus cuatro ilaciones | 14 de 14 |
+| Ilaciones con especificación | 56 de 56 |
+| Especificaciones con ilación de origen | 56 de 56 |
 | Correspondencia uno a uno EDU→ILA→ESP | Sin huecos ni duplicados |
-| Ilaciones con rol autorizado declarado | 51 de 51 vigentes (ILA-0011 está retirada) |
-| Estado coincidente entre ilación y especificación | 52 de 52 |
-| Especificaciones con pruebas definidas | 51 de 51 vigentes (ESP-0011 está retirada) |
+| Ilaciones con rol autorizado declarado | 55 de 55 vigentes (ILA-0011 está retirada) |
+| Estado coincidente entre ilación y especificación | 56 de 56 |
+| Especificaciones con pruebas definidas | 55 de 55 vigentes (ESP-0011 está retirada) |
 | Mockups referenciados que existen | **28 de 48** |
 
 ### Huecos abiertos
@@ -195,9 +205,11 @@
 9. ~~**Generación automática de la lista de reabastecimiento sin requisito no funcional formal.**~~ **Resuelto el 13/10/2026** con la condición 2 de RNF-0010. Texto original:, en la misma situación que el punto 7 (generación automática de alertas de vencimiento, a la que ILA-0013 remite sin que exista). Se recomienda resolver ambos en un mismo RNF de "procesos programados del sistema".
 
 
-**Versión:** 11.00
+**Versión:** 12.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 12.00** (issue #315; DEC-136): se agregan EDU-0018, ILA-0053 a ILA-0056 y ESP-0053 a ESP-0056, las acciones terapéuticas, dentro del módulo 2, y sus tablas `TBL_ACCIONES_TERAPEUTICAS` y `TBL_PRODUCTOS_ACCIONES`.
 
 **Cambios de la versión 11.00** (issue #313; DEC-137): se agrega `TBL_CODIGOS_BARRAS`, la tabla 17. La matriz de requisitos no cambia.
 

@@ -48,6 +48,9 @@ public static class FormatoVisible
     /// <summary>Costo por unidad en soles: <c>S/ 0.1567</c> (DEC-135).</summary>
     public static string Costo(decimal costo) => SimboloMoneda + " " + costo.ToString(PatronCosto, Cultura);
 
+    /// <summary>Varios textos en una línea, separados como en la plantilla de datos: <c>Analgésico; Antipirético</c> (DEC-136).</summary>
+    public static string Lista(IEnumerable<string> textos) => string.Join("; ", textos);
+
     /// <summary>
     /// Lee un monto escrito en una ficha. Acepta el punto o la coma como separador decimal, con un signo inicial
     /// opcional, y no acepta separador de miles ni los dos separadores a la vez. Si el texto no es un monto, devuelve

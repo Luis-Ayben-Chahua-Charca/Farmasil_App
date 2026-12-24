@@ -7,7 +7,7 @@ namespace FarmasilApp.Pruebas;
 internal sealed record ProductoDePrueba(
     int IdProducto,
     string Nombre,
-    string AccionTerapeutica,
+    IReadOnlyList<string> AccionesTerapeuticas,
     EstadoProducto Estado,
     int IdProveedor,
     int StockMinimo);
@@ -33,13 +33,13 @@ internal static class DatosDePrueba
 {
     public static IReadOnlyList<ProductoDePrueba> Productos { get; } = Array.AsReadOnly(new[]
     {
-        new ProductoDePrueba(1, "Paracetamol 500 mg", "Analgesico y antipiretico", EstadoProducto.Disponible, 1, 10),
-        new ProductoDePrueba(2, "Ibuprofeno 400 mg", "Antiinflamatorio", EstadoProducto.Disponible, 2, 8),
-        new ProductoDePrueba(3, "Amoxicilina 500 mg", "Antibiotico", EstadoProducto.Disponible, 3, 10),
-        new ProductoDePrueba(4, "Loratadina 10 mg", "Antihistaminico", EstadoProducto.Disponible, 1, 5),
-        new ProductoDePrueba(5, "Diclofenaco 50 mg", "Antiinflamatorio", EstadoProducto.Disponible, 3, 6),
-        new ProductoDePrueba(6, "Omeprazol 20 mg", "Gastroprotector", EstadoProducto.Disponible, 2, 8),
-        new ProductoDePrueba(7, "Producto Descontinuado", "Producto historico", EstadoProducto.Descontinuado, 1, 0),
+        new ProductoDePrueba(1, "Paracetamol 500 mg", ["Analgesico", "Antipiretico"], EstadoProducto.Disponible, 1, 10),
+        new ProductoDePrueba(2, "Ibuprofeno 400 mg", ["Analgesico", "Antiinflamatorio"], EstadoProducto.Disponible, 2, 8),
+        new ProductoDePrueba(3, "Amoxicilina 500 mg", ["Antibiotico"], EstadoProducto.Disponible, 3, 10),
+        new ProductoDePrueba(4, "Loratadina 10 mg", ["Antihistaminico"], EstadoProducto.Disponible, 1, 5),
+        new ProductoDePrueba(5, "Diclofenaco 50 mg", ["Antiinflamatorio"], EstadoProducto.Disponible, 3, 6),
+        new ProductoDePrueba(6, "Omeprazol 20 mg", ["Gastroprotector"], EstadoProducto.Disponible, 2, 8),
+        new ProductoDePrueba(7, "Producto Descontinuado", ["Producto historico"], EstadoProducto.Descontinuado, 1, 0),
     });
 
     /// <summary>

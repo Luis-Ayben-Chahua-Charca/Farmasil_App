@@ -1078,7 +1078,7 @@ public class LotesServicioPruebas
             {
                 IdProducto = 1,
                 Nombre = "Paracetamol 500 mg",
-                AccionTerapeutica = "Analgesico y antipiretico",
+                AccionesTerapeuticas = ["Analgesico", "Antipiretico"],
                 Estado = EstadoProducto.Disponible,
                 IdProveedor = idProveedorPrimero,
                 StockMinimo = 10,
@@ -1087,7 +1087,7 @@ public class LotesServicioPruebas
             {
                 IdProducto = 2,
                 Nombre = "Ibuprofeno 400 mg",
-                AccionTerapeutica = "Antiinflamatorio",
+                AccionesTerapeuticas = ["Antiinflamatorio"],
                 Estado = segundoDisponible
                     ? EstadoProducto.Disponible
                     : EstadoProducto.Descontinuado,

@@ -11,11 +11,15 @@ internal sealed class RepositorioDeInventarioFalso : IInventarioRepositorio
 {
     public List<int> IdsDeProveedor { get; } = new();
 
-    public List<string> Acciones { get; } = new();
+    /// <summary>Acciones que tiene algún producto, para el filtro.</summary>
+    public List<AccionTerapeuticaDto> Acciones { get; } = new();
+
+    /// <summary>Lo que devuelve la consulta, sin aplicar los criterios.</summary>
+    public List<ProductoInventario> Productos { get; } = new();
 
     public bool FallaAlObtenerProveedores { get; set; }
 
-    public (string? Busqueda, int? IdProveedor, string? Accion)?
+    public (string? Busqueda, int? IdProveedor, int? IdAccion)?
         UltimaConsulta { get; private set; }
 
     public ProductoEscritura? UltimoProductoCreado { get; private set; }
@@ -33,14 +37,14 @@ internal sealed class RepositorioDeInventarioFalso : IInventarioRepositorio
     public IReadOnlyList<ProductoInventario> Consultar(
         string? busqueda,
         int? idProveedor,
-        string? accionTerapeutica)
+        int? idAccion)
     {
         UltimaConsulta = (
             busqueda,
             idProveedor,
-            accionTerapeutica);
+            idAccion);
 
-        return Array.Empty<ProductoInventario>();
+        return Productos.ToArray();
     }
 
     public IReadOnlyList<int> ObtenerProveedores()
@@ -54,7 +58,7 @@ internal sealed class RepositorioDeInventarioFalso : IInventarioRepositorio
         return IdsDeProveedor;
     }
 
-    public IReadOnlyList<string> ObtenerAccionesTerapeuticas() =>
+    public IReadOnlyList<AccionTerapeuticaDto> ObtenerAccionesTerapeuticas() =>
         Acciones;
 
     public int Crear(ProductoEscritura producto)

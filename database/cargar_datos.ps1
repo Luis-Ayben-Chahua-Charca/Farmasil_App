@@ -60,6 +60,16 @@ $Columnas = [ordered]@{
 
 $Errores = New-Object System.Collections.Generic.List[string]
 
+# DEC-136: las acciones terapéuticas de la plantilla, con la primera escritura de cada una, y las que se unieron a ellas.
+$Acciones = New-Object System.Collections.Generic.List[string]
+$AccionesUnidas = New-Object System.Collections.Generic.List[string]
+$MaximoAccion = 150
+
+# Compara como la columna nombre de TBL_ACCIONES_TERAPEUTICAS (Modern_Spanish_CI_AI): no distingue mayúsculas ni tildes,
+# pero la ñ es otra letra.
+$ComparadorDeAcciones = [System.Globalization.CultureInfo]::GetCultureInfo("es-ES").CompareInfo
+$OpcionesDeAcciones = [System.Globalization.CompareOptions]"IgnoreCase, IgnoreNonSpace, IgnoreKanaType, IgnoreWidth"
+
 function Add-ErrorDeFila([string]$Hoja, [int]$Fila, [string]$Mensaje) {
     $Errores.Add("$Hoja, fila ${Fila}: $Mensaje")
 }
@@ -479,15 +489,66 @@ function Get-Proveedores($Filas) {
     return , $validos
 }
 
+# DEC-136: la acción ya anotada que solo difiere en mayúsculas o tildes. Si no hay ninguna, anota esta escritura.
+function Resolve-Accion([string]$Texto) {
+    foreach ($anotada in $Acciones) {
+        if ($ComparadorDeAcciones.Compare($anotada, $Texto, $OpcionesDeAcciones) -eq 0) {
+            if ($anotada -cne $Texto) {
+                $aviso = "«$Texto» se une a «$anotada»."
+
+                if (-not $AccionesUnidas.Contains($aviso)) {
+                    $AccionesUnidas.Add($aviso)
+                }
+            }
+
+            return $anotada
+        }
+    }
+
+    $Acciones.Add($Texto)
+    return $Texto
+}
+
+# DEC-136: una celda con una o más acciones, separadas por punto y coma. Los trozos vacíos se ignoran.
+function Get-Acciones([string]$Hoja, $Fila, [string]$Columna) {
+    $deLaFila = New-Object System.Collections.Generic.List[string]
+    $texto = Get-Texto $Hoja $Fila $Columna ([int]::MaxValue)
+
+    if ($null -eq $texto) {
+        return , $deLaFila
+    }
+
+    $trozos = @($texto.Split(";") | ForEach-Object { ($_ -replace "\s+", " ").Trim() } | Where-Object { $_ -ne "" })
+
+    if ($trozos.Count -eq 0) {
+        Add-ErrorDeFila $Hoja $Fila.Numero "«$Columna» no tiene ninguna acción."
+    }
+
+    foreach ($trozo in $trozos) {
+        if ($trozo.Length -gt $MaximoAccion) {
+            Add-ErrorDeFila $Hoja $Fila.Numero "«$Columna»: cada acción admite hasta $MaximoAccion caracteres."
+            continue
+        }
+
+        $accion = Resolve-Accion $trozo
+
+        if (-not $deLaFila.Contains($accion)) {
+            $deLaFila.Add($accion)
+        }
+    }
+
+    return , $deLaFila
+}
+
 function Get-Medicamentos($Filas, [hashtable]$ProveedoresPorNombre) {
     $hoja = "Medicamentos"
     $nombres = @{}
     $validos = New-Object System.Collections.Generic.List[object]
 
     foreach ($fila in $Filas) {
-        # ESP-0005: nombre y acción terapéutica obligatorios; stock mínimo mayor o igual a cero; proveedor registrado.
+        # ESP-0005: nombre y al menos una acción terapéutica; stock mínimo mayor o igual a cero; proveedor registrado.
         $nombre = Get-Texto $hoja $fila "Nombre" 100
-        $accion = Get-Texto $hoja $fila "Acción terapéutica" 150
+        $accionesDelMedicamento = Get-Acciones $hoja $fila "Acción terapéutica"
         $stockMinimo = Get-Entero $hoja $fila "Stock mínimo" 0 "«Stock mínimo» debe ser un entero mayor o igual a cero."
         $proveedor = Get-Texto $hoja $fila "Proveedor habitual" 150
 
@@ -499,7 +560,7 @@ function Get-Medicamentos($Filas, [hashtable]$ProveedoresPorNombre) {
         if ($null -ne $nombre -and
             -not (Test-Repetido $nombres $nombre $hoja $fila.Numero "El medicamento «$nombre» ya está en la hoja; agregue lo que los distingue")) {
             $validos.Add([pscustomobject]@{
-                    Nombre = $nombre; Accion = $accion; StockMinimo = $stockMinimo; Proveedor = $proveedor
+                    Nombre = $nombre; Acciones = $accionesDelMedicamento; StockMinimo = $stockMinimo; Proveedor = $proveedor
                 })
         }
     }
@@ -748,6 +809,23 @@ if ($sinRemesa.Count -gt 0) {
     $sinRemesa | ForEach-Object { Write-Host "  - $($_.Nombre)" }
 }
 
+# DEC-136: la lista final, también con -SoloValidar, para corregir en la plantilla dos nombres casi iguales.
+if ($Acciones.Count -gt 0) {
+    Write-Host ""
+    Write-Host "Acciones terapéuticas ($($Acciones.Count)). Revise que no haya dos que sean la misma:"
+
+    foreach ($accion in ($Acciones | Sort-Object)) {
+        $cuantos = @($medicamentos | Where-Object { $_.Acciones.Contains($accion) }).Count
+        Write-Host "  - ${accion}: $cuantos $(if ($cuantos -eq 1) { "medicamento" } else { "medicamentos" })"
+    }
+}
+
+if ($AccionesUnidas.Count -gt 0) {
+    Write-Host ""
+    Write-Host "Aviso: acciones que solo difieren en mayúsculas o tildes ($($AccionesUnidas.Count)):"
+    $AccionesUnidas | ForEach-Object { Write-Host "  - $_" }
+}
+
 Write-Host ""
 if ($Errores.Count -gt 0) {
     Write-Host "Errores en la plantilla ($($Errores.Count)). No se cargó nada:"
@@ -842,16 +920,32 @@ VALUES (@nombre, N'Activo');
 "@ @{ nombre = $m })
         }
 
+        $idAccion = New-Object "System.Collections.Generic.Dictionary[string,int]" ([System.StringComparer]::Ordinal)
+        foreach ($accion in $Acciones) {
+            $idAccion[$accion] = [int](Invoke-Escalar $conexion $transaccion @"
+INSERT INTO dbo.TBL_ACCIONES_TERAPEUTICAS (nombre, estado)
+OUTPUT INSERTED.id_accion
+VALUES (@nombre, N'Activo');
+"@ @{ nombre = $accion })
+        }
+
         $idProducto = @{}
         foreach ($m in $medicamentos) {
             $idProducto[$m.Nombre] = [int](Invoke-Escalar $conexion $transaccion @"
-INSERT INTO dbo.TBL_PRODUCTOS (nombre, accion_terapeutica, estado_producto, id_proveedor, stock_minimo)
+INSERT INTO dbo.TBL_PRODUCTOS (nombre, estado_producto, id_proveedor, stock_minimo)
 OUTPUT INSERTED.id_producto
-VALUES (@nombre, @accion, N'Disponible', @id_proveedor, @stock_minimo);
+VALUES (@nombre, N'Disponible', @id_proveedor, @stock_minimo);
 "@ @{
-                    nombre = $m.Nombre; accion = $m.Accion
+                    nombre = $m.Nombre
                     id_proveedor = $idProveedor[$m.Proveedor]; stock_minimo = $m.StockMinimo
                 })
+
+            foreach ($accion in $m.Acciones) {
+                [void](Invoke-Escalar $conexion $transaccion @"
+INSERT INTO dbo.TBL_PRODUCTOS_ACCIONES (id_producto, id_accion)
+VALUES (@id_producto, @id_accion);
+"@ @{ id_producto = $idProducto[$m.Nombre]; id_accion = $idAccion[$accion] })
+            }
         }
 
         # ESP-0041: la remesa entra 'Disponible', con la fecha de la carga como ingreso y, si no se indicó otro,

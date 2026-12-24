@@ -48,6 +48,7 @@
 | 23/12/2026 | 42.00 | Issue #317 (DEC-139): el módulo DOC se llama «Notas de venta». Se registra **DOC-BTN-ABRIR-CARPETA** y **DOC-BTN-DESCARGAR-PDF** pasa junto a la tabla. Se retiran **DOC-CMB-FILTRO-TIPO**, **DOC-CMB-TIPO-COMPROBANTE**, **DOC-TXT-NUMERO-COMPROBANTE**, **DOC-FEC-FECHA-EMISION**, **DOC-BTN-ACTUALIZAR-COMPROBANTE** y **DOC-BTN-CONFIRMAR-ACTUALIZACION**, que no se reutilizan. El mockup no se rehace (DEC-054). | AUT-0001 |
 | 23/12/2026 | 43.00 | Issue #313 (DEC-137): se registran en LOT **LOT-TXT-CODIGO-BARRAS**, **LOT-CMB-TIPO-MEDICAMENTO** y **LOT-CMB-MARCA**, y en INV **INV-TBL-CODIGOS-BARRAS**, **INV-TXT-CODIGO-BARRAS**, **INV-CMB-TIPO-CODIGO**, **INV-TXT-MARCA-CODIGO**, **INV-BTN-ACTUALIZAR-CODIGO** e **INV-BTN-ELIMINAR-CODIGO**. **LOT-TBL-LOTES** suma Tipo y Marca, y las dos tablas de detalle de Ventas, Marca. **VEN-CMB-LOTE-VENTA**, **ALV-CMB-LOTE-ALERTA** y **DEV-CMB-LOTE-DEVOLUCION** muestran la marca junto al lote. Los mockups no se rehacen (DEC-054). | AUT-0001 |
 | 23/12/2026 | 44.00 | Issue #314 (DEC-135): el precio pasa a la remesa. Se retira **INV-NUM-PRECIO-PRODUCTO**. Se registran en LOT **LOT-NUM-PRECIO-UNIDAD**, **LOT-NUM-PRECIO-BLISTER**, **LOT-NUM-UNIDADES-BLISTER**, **LOT-NUM-PRECIO-CAJA**, **LOT-NUM-UNIDADES-CAJA**, **LOT-NUM-COSTO-PAGADO**, **LOT-NUM-UNIDADES-COMPRADAS**, **LOT-LBL-COSTO-UNITARIO** y **LOT-MDL-CONFIRMAR-SUMA**, y en VEN **VEN-CMB-PRESENTACION-VENTA**. **LOT-TBL-LOTES** suma «Precio por unidad»; las dos tablas de detalle de Ventas, «Presentación», y **DOC-TBL-DETALLE-PREVISUALIZACION**, «Marca» y «Presentación». **VEN-BTN-REDUCIR-CANTIDAD** se rotula «Quitar uno». | AUT-0001 |
+| 23/12/2026 | 45.00 | Issue #315 (DEC-136): Inventario tiene dos pestañas, **INV-PNL-PRODUCTOS** e **INV-PNL-ACCIONES-TERAPEUTICAS**. Las acciones de un producto se marcan en **INV-PNL-ACCIONES-PRODUCTO** con **INV-CHK-ACCION-PRODUCTO**, y se retira **INV-TXT-ACCION-TERAPEUTICA**. La pestaña nueva registra **INV-CMB-FILTRO-ESTADO-ACCION**, **INV-SRH-ACCION**, **INV-BTN-LEER-ACCION**, **INV-TBL-ACCIONES-TERAPEUTICAS**, **INV-TXT-NOMBRE-ACCION**, **INV-CMB-ESTADO-ACCION**, **INV-BTN-CREAR-ACCION**, **INV-BTN-ACTUALIZAR-ACCION**, **INV-BTN-CONFIRMAR-ACTUALIZACION-ACCION**, **INV-BTN-ELIMINAR-ACCION** y **INV-BTN-LIMPIAR-ACCION**. **INV-CMB-FILTRO-ACCION-TERAPEUTICA** y **VEN-CMB-FILTRO-ACCION-TERAPEUTICA** encuentran el medicamento por cualquiera de sus acciones. El mockup no se rehace (DEC-054). | AUT-0001 |
 
 ---
 
@@ -85,7 +86,7 @@ En la interfaz WPF, cada componente lleva el identificador exacto de esta guía 
 | # | Nombre técnico del módulo | Nombre de nomenclatura | Prefijo oficial | Educción |
 | --- | --- | --- | --- | --- |
 | 1 | Gestión de Ventas | ventas | **VEN** | EDU-0001 |
-| 2 | Gestión de Inventario | inventario | **INV** | EDU-0002 |
+| 2 | Gestión de Inventario | inventario | **INV** | EDU-0002, EDU-0018 |
 | 3 | Gestión de Notas de Venta (antes Documentación Tributaria) | documentacion | **DOC** | EDU-0003 |
 | 4 | Gestión de Alertas de Productos Vencidos | alertas_vencimiento | **ALV** | EDU-0004 |
 | 5 | Gestión de Métodos de Pago | pagos | **PAG** | EDU-0009 |
@@ -248,7 +249,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 
 **Lista de tarjetas y tabla (DEC-062).** Cuando una pantalla muestra los registros en tarjetas además de la tabla, el contenedor de las tarjetas se nombra `<MOD>-PNL-<COLECCIÓN>`, cada tarjeta `<MOD>-CRD-<ENTIDAD>` y su botón de selección, si lo tiene, `<MOD>-BTN-SELECCIONAR-<ENTIDAD>`. Los textos dentro de la tarjeta no llevan identificador propio, y `<MOD>-TBL-…` identifica solo la tabla. Donde hay tarjetas, las especificaciones de consulta cargan ambas listas, y la selección, en tarjeta o en fila, carga la ficha. Desde DEC-096 solo VEN, DOC y DEV muestran tarjetas, porque en ellas cumplen una función distinta de la tabla; en USR, PRV, INV, LOT, PAG, RES y ALV la tabla es la única lista y la selección de una fila carga la ficha.
 
-**Limpiar la ficha (DEC-097, DEC-120).** Las pantallas de mantenimiento de USR, PRV, INV, LOT, PAG, RES, ALV, DEV, REA y COT tienen el botón `<MOD>-BTN-LIMPIAR-<ENTIDAD>`, con el rótulo «Limpiar» y la misma entidad que su botón de crear: `USR-BTN-LIMPIAR-USUARIO`, `PRV-BTN-LIMPIAR-PROVEEDOR`, `INV-BTN-LIMPIAR-PRODUCTO`, `LOT-BTN-LIMPIAR-LOTE`, `PAG-BTN-LIMPIAR-METODO`, `RES-BTN-LIMPIAR-RESTRICCION`, `ALV-BTN-LIMPIAR-ALERTA`, `DEV-BTN-LIMPIAR-DEVOLUCION`, `REA-BTN-LIMPIAR-ITEM` y `COT-BTN-LIMPIAR-COTIZACION`. Quita la selección, vacía la ficha, descarta los cambios no guardados y vuelve a habilitar la creación, sin confirmación y sin escribir en la base. Es un control de la pantalla, no una operación: las especificaciones no lo citan. DOC no lo tiene (DEC-077). En VEN, `VEN-BTN-LIMPIAR-VENTA` se ve solo mientras se actualiza una venta registrada: descarta los cambios y vuelve a una venta nueva; no vacía la venta en curso (DEC-118). En REP, `REP-BTN-LIMPIAR-REPORTE` se ve solo mientras se modifica un reporte guardado: sale de la edición sin guardar (DEC-124).
+**Limpiar la ficha (DEC-097, DEC-120).** Las pantallas de mantenimiento de USR, PRV, INV, LOT, PAG, RES, ALV, DEV, REA y COT tienen el botón `<MOD>-BTN-LIMPIAR-<ENTIDAD>`, con el rótulo «Limpiar» y la misma entidad que su botón de crear: `USR-BTN-LIMPIAR-USUARIO`, `PRV-BTN-LIMPIAR-PROVEEDOR`, `INV-BTN-LIMPIAR-PRODUCTO`, `LOT-BTN-LIMPIAR-LOTE`, `PAG-BTN-LIMPIAR-METODO`, `RES-BTN-LIMPIAR-RESTRICCION`, `ALV-BTN-LIMPIAR-ALERTA`, `DEV-BTN-LIMPIAR-DEVOLUCION`, `REA-BTN-LIMPIAR-ITEM` y `COT-BTN-LIMPIAR-COTIZACION`. INV tiene además `INV-BTN-LIMPIAR-ACCION`, para la ficha de la acción terapéutica (DEC-136). Quita la selección, vacía la ficha, descarta los cambios no guardados y vuelve a habilitar la creación, sin confirmación y sin escribir en la base. Es un control de la pantalla, no una operación: las especificaciones no lo citan. DOC no lo tiene (DEC-077). En VEN, `VEN-BTN-LIMPIAR-VENTA` se ve solo mientras se actualiza una venta registrada: descarta los cambios y vuelve a una venta nueva; no vacía la venta en curso (DEC-118). En REP, `REP-BTN-LIMPIAR-REPORTE` se ve solo mientras se modifica un reporte guardado: sale de la edición sin guardar (DEC-124).
 
 ---
 
@@ -316,6 +317,7 @@ Al contrastar cada componente contra el tipo de su campo aparecieron estas incoh
 | ALV-TXT-PRODUCTO-ALERTA | **ALV-CMB-PRODUCTO-ALERTA** | `id_producto` para el bloqueo | ILA-0014 debe bloquear el producto afectado, y para eso necesita su identificador, no un nombre escrito a mano. |
 | VEN-TXT-CANTIDAD-VENTA | **VEN-NUM-CANTIDAD-VENTA** | `cantidad INT` | Valor numérico. |
 | INV-TXT-PRECIO-PRODUCTO | **INV-NUM-PRECIO-PRODUCTO** (retirado) | `precio_venta DECIMAL(10,2)` | Importe monetario. Se retira con DEC-135: el precio es de la remesa (**LOT-NUM-PRECIO-UNIDAD**). |
+| INV-TXT-ACCION-TERAPEUTICA | **INV-PNL-ACCIONES-PRODUCTO** | `TBL_PRODUCTOS_ACCIONES` | Un medicamento tiene varias acciones, que se marcan de una lista (DEC-136). El anterior se retira y no se reutiliza. |
 | INV-TXT-STOCK-PRODUCTO | **INV-NUM-STOCK-PRODUCTO** | `stock_actual INT` | Valor numérico. |
 | INV-TXT-ID-PRODUCTO (en alta y actualización) | **INV-LBL-ID-PRODUCTO** | `id_producto` autoincremental | El identificador lo genera el motor; el usuario no lo escribe. En la consulta, el antiguo campo separado por identificador se sustituye por **INV-SRH-PRODUCTO**, que permite buscar por identificador o nombre (issue #72, DEC-042 C2-C3). |
 | INV-TXT-BUSQUEDA-PRODUCTO | **INV-SRH-PRODUCTO** | búsqueda por `id_producto` o `nombre` | El buscador de texto es del tipo SRH, no TXT (DEC-061). |
@@ -340,6 +342,28 @@ Al contrastar cada componente contra el tipo de su campo aparecieron estas incoh
 | INV-TXT-MARCA-CODIGO | Campo de texto | Marca o laboratorio del código elegido. Solo el Administrador. | Sin mockup |
 | INV-BTN-ACTUALIZAR-CODIGO | Botón | «Guardar código»: corrige el código, el tipo y la marca, no el medicamento. Solo el Administrador. | Sin mockup |
 | INV-BTN-ELIMINAR-CODIGO | Botón | «Quitar código»: lo borra después de confirmar. Las remesas no cambian. Solo el Administrador. | Sin mockup |
+
+### Módulo 2 — Inventario (INV) · acciones terapéuticas
+
+Inventario tiene dos pestañas (DEC-136, con el patrón de DEC-122). Cambiar de pestaña no descarta lo escrito en la otra.
+
+| Componente | Tipo | Función | Mockup |
+| --- | --- | --- | --- |
+| INV-PNL-PRODUCTOS | Pestaña | «Productos»: la consulta, la ficha y los códigos de barras. | Sin mockup |
+| INV-PNL-ACCIONES-TERAPEUTICAS | Pestaña | «Acciones terapéuticas». El Técnico la ve deshabilitada, con el motivo (DEC-075). | Sin mockup |
+| INV-PNL-ACCIONES-PRODUCTO | Lista de casillas | Acciones del producto en su ficha: las activas y las inactivas que ya tiene, con las elegidas primero al cargarla. Escribir una letra lleva a la acción que empieza por ella. Con la ficha de solo lectura muestra solo las que tiene. | Sin mockup |
+| INV-CHK-ACCION-PRODUCTO | CheckBox | Marca una acción. Se repite, una por acción de **INV-PNL-ACCIONES-PRODUCTO**. | Sin mockup |
+| INV-CMB-FILTRO-ESTADO-ACCION | ComboBox | Filtro opcional por estado: Todos, Activo o Inactivo. | Sin mockup |
+| INV-SRH-ACCION | Barra de búsqueda | Parte del nombre de la acción, sin distinguir mayúsculas ni tildes. | Sin mockup |
+| INV-BTN-LEER-ACCION | Botón | «Buscar»: ejecuta la consulta de ESP-0054. | Sin mockup |
+| INV-TBL-ACCIONES-TERAPEUTICAS | Tabla | Nombre, estado y número de medicamentos que tienen cada acción; seleccionar una fila carga la ficha. | Sin mockup |
+| INV-TXT-NOMBRE-ACCION | Campo de texto | Nombre de la acción. No admite punto y coma. | Sin mockup |
+| INV-CMB-ESTADO-ACCION | ComboBox | Estado de la acción: Activo o Inactivo. | Sin mockup |
+| INV-BTN-CREAR-ACCION | Botón | «Crear acción»: registra la acción de la ficha (ESP-0053). | Sin mockup |
+| INV-BTN-ACTUALIZAR-ACCION | Botón | «Actualizar acción»: habilita la ficha de la acción elegida (ESP-0055). | Sin mockup |
+| INV-BTN-CONFIRMAR-ACTUALIZACION-ACCION | Botón | «Guardar cambios». Lleva la entidad porque **INV-BTN-CONFIRMAR-ACTUALIZACION** es el de la ficha del producto, en la misma pantalla. | Sin mockup |
+| INV-BTN-ELIMINAR-ACCION | Botón | «Desactivar»: cambia el estado a Inactivo después de confirmar en **INV-MDL-CONFIRMAR-ELIMINACION** (ESP-0056). No borra. | Sin mockup |
+| INV-BTN-LIMPIAR-ACCION | Botón | «Limpiar»: vacía la ficha de la acción. | Sin mockup |
 
 ### Módulo 11 — Lotes (LOT) · nuevo
 
@@ -423,7 +447,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | VEN-CRD-PRODUCTO | Tarjeta | Tarjeta de un medicamento vendible: nombre y precio por unidad de la remesa que propone FEFO (DEC-135). Sus textos no llevan identificador propio; la imagen y el visor 3D quedan fuera del alcance (PEN-027). | ART-MKP-VEN-0001 |
 | VEN-BTN-SELECCIONAR-PRODUCTO | Botón | «Añadir» de la tarjeta: elige el medicamento y prepara la remesa FEFO con cantidad 1. No agrega la línea: eso lo hace **VEN-BTN-AGREGAR-PRODUCTO**, el único camino que valida (PEN-031). | ART-MKP-VEN-0001 |
 | VEN-SRH-PRODUCTO | Barra de búsqueda | Búsqueda de medicamentos del catálogo por nombre (DEC-061). Filtra la selección de ESP-0001, no la consulta de ventas. | ART-MKP-VEN-0001 |
-| VEN-CMB-FILTRO-ACCION-TERAPEUTICA | ComboBox | Filtro opcional del catálogo por categoría. Mientras PEN-010 permanezca abierto, se interpreta mediante `accion_terapeutica`. | ART-MKP-VEN-0001 |
+| VEN-CMB-FILTRO-ACCION-TERAPEUTICA | ComboBox | Filtro opcional del catálogo por acción terapéutica: muestra los medicamentos que la tienen entre las suyas (DEC-136). | ART-MKP-VEN-0001 |
 | VEN-PNL-DETALLE-MEDICAMENTO | Panel | Detalle del medicamento elegido: nombre, acción terapéutica, precio por unidad y stock vendible (PEN-028), la remesa FEFO propuesta, la opción de elegir otra, la presentación y la cantidad. | ART-MKP-VEN-0001 |
 | VEN-CMB-PRESENTACION-VENTA | ComboBox | Presentación en que se vende la remesa elegida: unidad, y blíster o caja si tienen precio, cada una con sus unidades. Empieza en la unidad. Debajo se ve el precio que se cobra (DEC-135). | Sin mockup |
 | VEN-LBL-FECHA-VENCIMIENTO | Etiqueta | Fecha de vencimiento de la remesa elegida, solo lectura. Sustituye al selector de fecha que el mockup rotulaba **VEN-FEC-FECHA-VENTA**, que queda solo como filtro de la consulta (ESP-0002). | ART-MKP-VEN-0001 |
@@ -453,7 +477,7 @@ Los identificadores nuevos se organizan por módulo. En PAG, el mockup y las esp
 | INV-CMB-PROVEEDOR | ComboBox | Proveedor que abastece el producto. Se alimenta del módulo 10. | ART-MKP-INV-0001 |
 | INV-SRH-PRODUCTO | Barra de búsqueda | Búsqueda única de productos por identificador o nombre. Sustituye los criterios separados de búsqueda. | ART-MKP-INV-0001 |
 | INV-CMB-FILTRO-PROVEEDOR | ComboBox | Filtro opcional de consulta por proveedor. Se mantiene separado de **INV-CMB-PROVEEDOR**, usado en captura y edición. | ART-MKP-INV-0001 |
-| INV-CMB-FILTRO-ACCION-TERAPEUTICA | ComboBox | Filtro opcional de categoría. Mientras PEN-010 permanezca abierto, se interpreta mediante `accion_terapeutica`. | ART-MKP-INV-0001 |
+| INV-CMB-FILTRO-ACCION-TERAPEUTICA | ComboBox | Filtro opcional por acción terapéutica: muestra los productos que la tienen entre las suyas. Ofrece las que tiene algún producto, también las inactivas (DEC-136). | ART-MKP-INV-0001 |
 | INV-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
 
 #### DEV
@@ -576,7 +600,7 @@ Los componentes ya definidos en las especificaciones se mantienen. El inventario
 | Módulo | Componentes |
 | --- | --- |
 | **VEN** | VEN-TBL-REGISTRO-VENTAS, VEN-PNL-CATALOGO, VEN-CRD-PRODUCTO, VEN-BTN-SELECCIONAR-PRODUCTO, VEN-SRH-PRODUCTO, VEN-CMB-FILTRO-ACCION-TERAPEUTICA, VEN-PNL-DETALLE-MEDICAMENTO, VEN-LBL-FECHA-VENCIMIENTO, VEN-PNL-DETALLE-VENTA, VEN-TBL-DETALLE-VENTA, VEN-LBL-ADVERTENCIAS, VEN-PNL-NUEVA-VENTA, VEN-PNL-VENTAS-REGISTRADAS, VEN-TBL-DETALLE-VENTA-REGISTRADA, VEN-CMB-PRODUCTO-VENTA (filtro de la consulta, ESP-0002), VEN-CMB-LOTE-VENTA, VEN-CMB-PRESENTACION-VENTA, VEN-CMB-METODO-PAGO, VEN-NUM-CANTIDAD-VENTA, VEN-LBL-FECHA-VENTA, VEN-FEC-FECHA-VENTA, VEN-LBL-MONTO-TOTAL, VEN-BTN-AGREGAR-PRODUCTO, VEN-BTN-REDUCIR-CANTIDAD, VEN-BTN-QUITAR-PRODUCTO, VEN-BTN-CREAR-VENTA, VEN-BTN-LEER-VENTA, VEN-BTN-ACTUALIZAR-VENTA, VEN-LBL-VENTA-EN-EDICION, VEN-BTN-CONFIRMAR-ACTUALIZACION, VEN-BTN-LIMPIAR-VENTA, VEN-BTN-ELIMINAR-VENTA, VEN-MDL-CONFIRMAR-ELIMINACION, VEN-MDL-CONFIRMAR-RESTRICCION, VEN-TXT-MSJ, VEN-BTN-CONFIRMAR-SI, VEN-BTN-CONFIRMAR-NO, VEN-MNU-MODULO |
-| **INV** | INV-TBL-PRODUCTOS, INV-LBL-ID-PRODUCTO, INV-SRH-PRODUCTO, INV-TXT-NOMBRE-PRODUCTO, INV-TXT-ACCION-TERAPEUTICA, INV-CMB-PROVEEDOR, INV-NUM-STOCK-MINIMO, INV-TBL-CODIGOS-BARRAS, INV-TXT-CODIGO-BARRAS, INV-CMB-TIPO-CODIGO, INV-TXT-MARCA-CODIGO, INV-BTN-ACTUALIZAR-CODIGO, INV-BTN-ELIMINAR-CODIGO, INV-CMB-FILTRO-PROVEEDOR, INV-CMB-FILTRO-ACCION-TERAPEUTICA, INV-BTN-CREAR-PRODUCTO, INV-BTN-LEER-PRODUCTO, INV-BTN-ACTUALIZAR-PRODUCTO, INV-BTN-CONFIRMAR-ACTUALIZACION, INV-BTN-ELIMINAR-PRODUCTO, INV-MDL-CONFIRMAR-ELIMINACION, INV-TXT-MSJ, INV-BTN-CONFIRMAR-SI, INV-BTN-CONFIRMAR-NO, INV-MNU-MODULO |
+| **INV** | INV-TBL-PRODUCTOS, INV-LBL-ID-PRODUCTO, INV-SRH-PRODUCTO, INV-TXT-NOMBRE-PRODUCTO, INV-PNL-ACCIONES-PRODUCTO, INV-CHK-ACCION-PRODUCTO, INV-CMB-PROVEEDOR, INV-NUM-STOCK-MINIMO, INV-TBL-CODIGOS-BARRAS, INV-TXT-CODIGO-BARRAS, INV-CMB-TIPO-CODIGO, INV-TXT-MARCA-CODIGO, INV-BTN-ACTUALIZAR-CODIGO, INV-BTN-ELIMINAR-CODIGO, INV-CMB-FILTRO-PROVEEDOR, INV-CMB-FILTRO-ACCION-TERAPEUTICA, INV-BTN-CREAR-PRODUCTO, INV-BTN-LEER-PRODUCTO, INV-BTN-ACTUALIZAR-PRODUCTO, INV-BTN-CONFIRMAR-ACTUALIZACION, INV-BTN-ELIMINAR-PRODUCTO, INV-MDL-CONFIRMAR-ELIMINACION, INV-TXT-MSJ, INV-BTN-CONFIRMAR-SI, INV-BTN-CONFIRMAR-NO, INV-MNU-MODULO, INV-PNL-PRODUCTOS, INV-PNL-ACCIONES-TERAPEUTICAS, INV-CMB-FILTRO-ESTADO-ACCION, INV-SRH-ACCION, INV-BTN-LEER-ACCION, INV-TBL-ACCIONES-TERAPEUTICAS, INV-TXT-NOMBRE-ACCION, INV-CMB-ESTADO-ACCION, INV-BTN-CREAR-ACCION, INV-BTN-ACTUALIZAR-ACCION, INV-BTN-CONFIRMAR-ACTUALIZACION-ACCION, INV-BTN-ELIMINAR-ACCION |
 | **DOC** | DOC-TBL-COMPROBANTES, DOC-SRH-NUMERO-COMPROBANTE, DOC-FEC-FILTRO-EMISION, DOC-SRH-VENTA, DOC-FEC-FILTRO-VENTA, DOC-BTN-LIMPIAR-FILTROS-VENTA, DOC-PNL-VENTAS, DOC-CRD-VENTA, DOC-BTN-SELECCIONAR-VENTA, DOC-CMB-CODIGO-VENTA, DOC-LBL-MONTO-TOTAL, DOC-BTN-CREAR-COMPROBANTE, DOC-BTN-LEER-COMPROBANTE, DOC-BTN-ELIMINAR-COMPROBANTE, DOC-BTN-CONFIRMAR-EMISION, DOC-BTN-CANCELAR-EMISION, DOC-BTN-DESCARGAR-PDF, DOC-BTN-ABRIR-CARPETA, DOC-MDL-PREVISUALIZAR-COMPROBANTE, DOC-TBL-DETALLE-PREVISUALIZACION, DOC-MDL-CONFIRMAR-ELIMINACION, DOC-TXT-MSJ, DOC-BTN-CONFIRMAR-SI, DOC-BTN-CONFIRMAR-NO, DOC-MNU-MODULO |
 | **ALV** | ALV-CMB-FILTRO-LOTE, ALV-CMB-FILTRO-ESTADO-VENCIMIENTO, ALV-TBL-ALERTAS-VENCIMIENTO, ALV-CMB-LOTE-ALERTA, ALV-LBL-FECHA-VENCIMIENTO, ALV-CHK-LOTE-DEFECTUOSO, ALV-TXT-ALERTA-DIGEMID, ALV-BTN-CREAR-ALERTA, ALV-BTN-LEER-ALERTA, ALV-BTN-ACTUALIZAR-ALERTA, ALV-BTN-CONFIRMAR-ACTUALIZACION, ALV-BTN-ELIMINAR-ALERTA, ALV-MDL-CONFIRMAR-ELIMINACION, ALV-TXT-MSJ, ALV-BTN-CONFIRMAR-SI, ALV-BTN-CONFIRMAR-NO, ALV-BTN-VER-ALERTAS, ALV-MNU-MODULO |
 | **PAG** | PAG-SRH-METODO, PAG-CMB-FILTRO-ESTADO, PAG-TBL-METODOS-PAGO, PAG-TXT-METODO-PAGO, PAG-CMB-ESTADO-METODO, PAG-BTN-CREAR-METODO, PAG-BTN-LEER-METODO, PAG-BTN-ACTUALIZAR-METODO, PAG-BTN-CONFIRMAR-ACTUALIZACION, PAG-BTN-ELIMINAR-METODO, PAG-MDL-CONFIRMAR-ELIMINACION, PAG-TXT-MSJ, PAG-BTN-CONFIRMAR-SI, PAG-BTN-CONFIRMAR-NO, PAG-MNU-MODULO |

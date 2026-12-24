@@ -41,6 +41,38 @@ public sealed class ValidacionDePlantillaPruebas
         Assert.Contains("Remesas: 5 filas", salida, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// DEC-136: une las acciones que solo difieren en mayúsculas, tildes o espacios, con la primera escritura, lo avisa sin
+    /// detener la carga y muestra la lista final. No une las parecidas, y la ñ es otra letra.
+    /// </summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0005")]
+    [Trait("Tecnica", "T-001")]
+    public void UneLasAccionesRepetidasYMuestraLaListaFinal()
+    {
+        using var plantilla = Valida();
+        plantilla.Llenar(
+            Medicamentos,
+            ["Paracetamol 500 mg", "Protector  gástrico; Analgésico; analgésico", 10, "Droguería Ñusta SAC"],
+            ["Jarabe 120 ml", " PROTECTOR GASTRICO ;;Analgesicos; Caña; Cana", 0, "Distribuidora Sur SAC"]);
+
+        var (codigo, salida) = Validar(plantilla.Ruta);
+
+        Assert.True(codigo == 0, salida);
+        Assert.Equal(
+            [
+                "Analgésico: 1 medicamento",
+                "Analgesicos: 1 medicamento",
+                "Cana: 1 medicamento",
+                "Caña: 1 medicamento",
+                "Protector gástrico: 2 medicamentos",
+            ],
+            Lista(salida, "Acciones terapéuticas (5)"));
+        Assert.Equal(
+            ["«analgésico» se une a «Analgésico».", "«PROTECTOR GASTRICO» se une a «Protector gástrico»."],
+            Lista(salida, "Aviso: acciones que solo difieren"));
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0005")]
     [Trait("Especificacion", "ESP-0017")]
@@ -66,7 +98,8 @@ public sealed class ValidacionDePlantillaPruebas
             ["Ibuprofeno", null, -1, "Otro SAC"],
             ["paracetamol", "Analgésico", new Numero("1.5"), "Uno SAC"],
             [],
-            [new ErrorDeExcel("#N/A"), new string('a', 151), null, null]);
+            [new ErrorDeExcel("#N/A"), "Analgésico;" + new string('a', 151), null, null],
+            ["Jarabe", " ; ; ", 0, "Uno SAC"]);
 
         plantilla.Llenar(
             Remesas,
@@ -98,9 +131,10 @@ public sealed class ValidacionDePlantillaPruebas
                 "Medicamentos, fila 4: «Stock mínimo» debe ser un entero mayor o igual a cero.",
                 "Medicamentos, fila 4: El medicamento «paracetamol» ya está en la hoja; agregue lo que los distingue (fila 2).",
                 "Medicamentos, fila 6: «Nombre» no tiene un valor válido (#N/A).",
-                "Medicamentos, fila 6: «Acción terapéutica» supera los 150 caracteres.",
+                "Medicamentos, fila 6: «Acción terapéutica»: cada acción admite hasta 150 caracteres.",
                 "Medicamentos, fila 6: Falta «Stock mínimo».",
                 "Medicamentos, fila 6: Falta «Proveedor habitual».",
+                "Medicamentos, fila 7: «Acción terapéutica» no tiene ninguna acción.",
                 "Remesas, fila 3: «Cantidad» debe ser un entero mayor que cero. No anote remesas sin unidades.",
                 "Remesas, fila 3: «Precio por unidad» debe estar entre 0 y 99999999.99.",
                 "Remesas, fila 3: El lote «a1» de «Paracetamol» ya está en la hoja (fila 2).",
@@ -142,11 +176,15 @@ public sealed class ValidacionDePlantillaPruebas
     private static (int Codigo, string Salida) Validar(string ruta) =>
         ScriptPowerShell.Ejecutar("cargar_datos.ps1", $"-Plantilla {ScriptPowerShell.Texto(ruta)} -SoloValidar");
 
-    private static string[] Errores(string salida) =>
-        salida[salida.IndexOf("Errores en la plantilla", StringComparison.Ordinal)..]
+    private static string[] Errores(string salida) => Lista(salida, "Errores en la plantilla");
+
+    // Las líneas con guion que siguen al título.
+    private static string[] Lista(string salida, string titulo) =>
+        salida[salida.IndexOf(titulo, StringComparison.Ordinal)..]
             .Split('\n')
+            .Skip(1)
             .Select(linea => linea.TrimEnd('\r'))
-            .Where(linea => linea.StartsWith("  - ", StringComparison.Ordinal))
+            .TakeWhile(linea => linea.StartsWith("  - ", StringComparison.Ordinal))
             .Select(linea => linea[4..])
             .ToArray();
 }

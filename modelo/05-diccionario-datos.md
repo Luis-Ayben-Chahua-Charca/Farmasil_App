@@ -36,7 +36,6 @@ Catálogo de medicamentos e insumos médicos disponibles en el inventario.
 | --- | --- | --- | --- |
 | id_producto | INT | PK, IDENTITY(1,1) | Identificador único del medicamento. |
 | nombre | NVARCHAR(100) | NOT NULL | Medicamento, concentración y forma, sin la marca, que es de cada remesa (DEC-137). |
-| accion_terapeutica | NVARCHAR(150) | NOT NULL | Principio activo o categoría terapéutica; cuál de los dos guarda está por definir (PEN-010). |
 | estado_producto | NVARCHAR(25) | NOT NULL, DEFAULT 'Disponible', CHECK (estado_producto IN ('Disponible', 'Descontinuado')) | Estados: 'Disponible', 'Descontinuado'. |
 | id_proveedor | INT | NOT NULL, FK (TBL_PROVEEDORES) | Enlace para saber quién abastece este producto (proveedor habitual del catálogo). |
 | stock_minimo | INT | NOT NULL, DEFAULT 0, CHECK (stock_minimo >= 0) | Umbral, en unidades, del stock vendible (ver la sección «Stock físico y stock vendible») por debajo del cual el medicamento se incorpora automáticamente a `TBL_LISTA_REABASTECIMIENTO`. |
@@ -48,6 +47,8 @@ Catálogo de medicamentos e insumos médicos disponibles en el inventario.
 *Cambio en v05.00: se agrega `stock_minimo`, capturado al crear o actualizar el medicamento (ESP-0005/ESP-0007) y usado por el proceso periódico que alimenta la lista de reabastecimiento (EDU-0016).*
 
 *Cambio en v21.00: se elimina `precio_venta`. El precio es de cada remesa (`TBL_LOTES`), porque cambia con la marca y con cada compra (DEC-135).*
+
+*Cambio en v22.00: se elimina `accion_terapeutica`. Un medicamento tiene una o más acciones, en `TBL_PRODUCTOS_ACCIONES` (DEC-136).*
 
 ## 4. TBL_LOTES
 
@@ -317,6 +318,31 @@ Un código pertenece a un solo medicamento, tipo y marca; una marca puede tener 
 
 *Educción asociada: EDU-0002. Es de Inventario. Los códigos se registran con la remesa (ESP-0041, ESP-0043), que los pide con `IInventario.RegistrarCodigo` en su transacción, y el Administrador los corrige o quita en Inventario (ESP-0007).*
 
+## 18. TBL_ACCIONES_TERAPEUTICAS
+
+Lista de acciones terapéuticas con las que se clasifican los medicamentos (DEC-136).
+
+| Campo | Tipo de dato | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| id_accion | INT | PK, IDENTITY(1,1) | Identificador único de la acción. |
+| nombre | NVARCHAR(150) COLLATE Modern_Spanish_CI_AI | NOT NULL, UNIQUE, CHECK (LTRIM(RTRIM(nombre)) <> '' AND CHARINDEX(';', nombre) = 0) | Nombre de la acción. La intercalación de esta columna no distingue mayúsculas ni tildes, así que «Analgésico» y «analgesico» son la misma. El punto y coma separa las acciones en la plantilla de datos y en pantalla, por eso no se admite. |
+| estado | NVARCHAR(10) | NOT NULL, DEFAULT 'Activo', CHECK (estado IN ('Activo', 'Inactivo')) | Una acción 'Inactivo' se conserva en los medicamentos que ya la tienen y no se ofrece a otros. |
+
+*Educción asociada: EDU-0018. Ilaciones: ILA-0053 a ILA-0056. Es de Inventario. Una acción nunca se borra: se desactiva (ESP-0056).*
+
+## 19. TBL_PRODUCTOS_ACCIONES
+
+Acciones terapéuticas de cada medicamento (DEC-136).
+
+| Campo | Tipo de dato | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| id_producto | INT | PK, FK (TBL_PRODUCTOS), ON DELETE CASCADE | Medicamento. |
+| id_accion | INT | PK, FK (TBL_ACCIONES_TERAPEUTICAS) | Acción que tiene. |
+
+La clave primaria son las dos columnas: un medicamento no repite una acción. Que tenga al menos una lo exige la aplicación (ESP-0005, ESP-0007), y también que una acción que no tenía esté activa.
+
+*Educción asociada: EDU-0002. Es de Inventario. Lotes la lee con H5 para devolver los nombres en `ILotes.MedicamentosVendibles` (DEC-087, DEC-136).*
+
 ---
 
 ## Correspondencia de tipos entre base de datos, código e interfaz
@@ -340,7 +366,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 **Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`. El costo por unidad usa `DECIMAL(10,4)`, porque sale de dividir lo pagado entre las unidades compradas (DEC-135).
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `presentacion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` y `accion_terapeutica` son texto libre. No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `presentacion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` es texto libre. Las acciones terapéuticas no son un dominio cerrado: las administra la dueña en `TBL_ACCIONES_TERAPEUTICAS` y se eligen de una lista (DEC-136). No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -366,6 +392,8 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 | `TBL_PRODUCTOS` → `TBL_LISTA_REABASTECIMIENTO` | No identificadora, 1:0..1 | Nueva en v05.00. En cada momento un medicamento figura a lo sumo una vez (UNIQUE, DEC-020); puede reaparecer después de eliminarse su ítem. Corregida en v10.00. |
 | `TBL_PRODUCTOS` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un medicamento acumula cotizaciones de varios proveedores y en varias fechas. |
 | `TBL_PRODUCTOS` → `TBL_CODIGOS_BARRAS` | No identificadora, 1:N | Nueva en v20.00. Un medicamento tiene varios códigos, de una o más marcas; un código es de un solo medicamento. |
+| `TBL_PRODUCTOS` → `TBL_PRODUCTOS_ACCIONES` | Identificadora, 1:N | Nueva en v22.00. Un medicamento tiene una o más acciones terapéuticas. |
+| `TBL_ACCIONES_TERAPEUTICAS` → `TBL_PRODUCTOS_ACCIONES` | Identificadora, 1:N | Nueva en v22.00. Una acción la tienen muchos medicamentos, o ninguno. |
 | `TBL_PROVEEDORES` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un proveedor ofrece muchas cotizaciones. |
 | `TBL_USUARIOS` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un usuario registra muchas cotizaciones. |
 | `TBL_LOTES` → `TBL_PRODUCTOS_RETIRADOS` | No identificadora, 1:N | Nueva en v06.00. Una remesa puede acumular varios retiros sanitarios a lo largo del tiempo. |
@@ -376,7 +404,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 ## Acciones referenciales
 
-Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_PRODUCTOS_RETIRADOS.id_lote`, que es `ON DELETE SET NULL ON UPDATE NO ACTION` (DEC-006), y `TBL_CODIGOS_BARRAS.id_producto`, que es `ON DELETE CASCADE` (DEC-137): al borrar un medicamento sin remesas se van sus códigos, y si solo se descontinúa, se conservan. Ninguna otra clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación.
+Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_PRODUCTOS_RETIRADOS.id_lote`, que es `ON DELETE SET NULL ON UPDATE NO ACTION` (DEC-006), y `TBL_CODIGOS_BARRAS.id_producto`, que es `ON DELETE CASCADE` (DEC-137): al borrar un medicamento sin remesas se van sus códigos, y si solo se descontinúa, se conservan. Lo mismo ocurre con sus acciones, en `TBL_PRODUCTOS_ACCIONES.id_producto` (DEC-136). Ninguna otra clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación.
 
 ---
 
@@ -405,9 +433,10 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 
 | Índice | Columnas | Consulta que lo justifica |
 | --- | --- | --- |
-| `IX_TBL_LOTES_FEFO` | `(id_producto, estado_lote, fecha_vencimiento)` INCLUDE `(stock_actual)` | Selección FEFO de ESP-0001 y ESP-0042. |
+| `IX_TBL_LOTES_FEFO` | `(id_producto, estado_lote, fecha_vencimiento)` INCLUDE `(stock_actual, precio_unidad)` | Selección FEFO de ESP-0001 y ESP-0042. Cubre además la lectura del catálogo de Ventas, `ILotes.MedicamentosVendibles`: sin `precio_unidad` se interbloquea con una venta que agota la remesa (DEC-119, OBS-064). |
 | `IX_TBL_LOTES_Proveedor` | `(id_proveedor, fecha_vencimiento)` | Combo de remesas de ESP-0025 (DEC-023). |
 | `IX_TBL_CODIGOS_BARRAS_Producto` | `(id_producto)` | Códigos de un medicamento: ESP-0006, y la baja del medicamento, ESP-0008 (DEC-137). |
+| `IX_TBL_PRODUCTOS_ACCIONES_Accion` | `(id_accion)` | Medicamentos de una acción: filtro de ESP-0006 y número de medicamentos de ESP-0054 (DEC-136). |
 | `IX_TBL_REGISTRO_VENTAS_FechaHora` | `(fecha_hora)` | Ventas de un día o de un rango: ESP-0002, ESP-0021, ESP-0023. |
 | `IX_TBL_DETALLE_VENTAS_Lote` | `(id_lote)` | Ventas de una remesa: ESP-0043, ESP-0044. |
 | `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` INCLUDE `(id_devolucion, cantidad_devolver)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
@@ -477,10 +506,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 21.00
+**Versión:** 22.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v22.00 (23/12/2026, issue #315):** tablas 18, `TBL_ACCIONES_TERAPEUTICAS`, y 19, `TBL_PRODUCTOS_ACCIONES`, de Inventario. Se elimina `TBL_PRODUCTOS.accion_terapeutica` (DEC-136). `IX_TBL_LOTES_FEFO` incluye `precio_unidad` (DEC-119, OBS-064). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v21.00 (23/12/2026, issue #314):** el precio sale de `TBL_PRODUCTOS` y pasa a `TBL_LOTES`, con las unidades del blíster y de la caja y el costo por unidad. `TBL_DETALLE_VENTAS` guarda la presentación, sus unidades y el costo, y su unicidad pasa a (`id_venta`, `id_lote`, `presentacion`) (DEC-135). El stock se cuenta siempre en unidades. No hay migración: la base se vuelve a crear con `recrear.ps1`.
 

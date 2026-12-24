@@ -10,22 +10,25 @@ public interface IInventarioRepositorio
     IReadOnlyList<ProductoInventario> Consultar(
         string? busqueda,
         int? idProveedor,
-        string? accionTerapeutica);
+        int? idAccion);
 
     IReadOnlyList<int> ObtenerProveedores();
 
-    IReadOnlyList<string> ObtenerAccionesTerapeuticas();
+    /// <summary>Acciones que tiene algún producto, por nombre, también las inactivas (DEC-136).</summary>
+    IReadOnlyList<AccionTerapeuticaDto> ObtenerAccionesTerapeuticas();
 
     /// <summary>
     /// ESP-0005. Registra el producto como Disponible y devuelve
     /// el identificador generado por SQL Server.
     /// </summary>
+    /// <exception cref="ReglaDeNegocioException">Una de las acciones está inactiva.</exception>
     int Crear(ProductoEscritura producto);
 
     /// <summary>
     /// ESP-0007. Actualiza los datos editables del producto.
     /// El identificador permanece intacto.
     /// </summary>
+    /// <exception cref="ReglaDeNegocioException">Una acción que el producto no tenía está inactiva.</exception>
     void Actualizar(
         int idProducto,
         ProductoEscritura producto);
