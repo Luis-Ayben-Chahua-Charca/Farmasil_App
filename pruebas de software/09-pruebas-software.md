@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 33.00 |
+| Versión | 34.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 34.00.** Issue #325 (HAL-078): en ESP-0041 se agrega el caso del proveedor que propone la remesa nueva. El número de casos pasa a 319.
 
 > **Versión 33.00.** Issue #313 (DEC-137): se agregan los casos del tipo, la marca y el código de barras en ESP-0001, ESP-0007, ESP-0008, ESP-0041 y ESP-0043, y la unicidad de la remesa incluye la marca. El número de casos pasa a 318.
 
@@ -407,6 +409,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar que el stock físico del medicamento se incremente en las unidades recibidas. | T-006 |
 |  |  | Partición sobre el tipo y la marca: sin tipo, comercial sin marca y marca de más de 60 caracteres se rechazan; genérico sin marca se admite. | T-001 |
 |  |  | Pasar por el lector un código conocido y verificar que proponga medicamento, tipo y marca; uno nuevo, que se avise y se registre con la remesa; y el de un descontinuado, que se avise sin proponer nada. El Enter del lector no registra la remesa. | T-002 |
+|  |  | En una remesa nueva, elegir otro medicamento, a mano o por código de barras, y verificar que proponga su proveedor habitual y que se pueda cambiar; con el proveedor habitual dado de baja, que quede vacío y no se registre sin elegir uno. Una remesa seleccionada conserva su proveedor. | T-002 |
 |  |  | Registrar una remesa con el código de otro medicamento, tipo o marca y verificar que no se guarde ni la remesa ni el código; repetir con dos equipos que registran a la vez el mismo código nuevo. | T-012 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
 | ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
@@ -510,7 +513,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 318 |
+| Pruebas definidas | 319 |
 | Especificaciones con al menos una prueba | 51 de 51 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 51 de 51 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

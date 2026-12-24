@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 35.00 |
+| Versión | 36.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -45,6 +45,7 @@
 | 33.00 | 23/12/2026 | Issue #310: se cierra como Corregido HAL-070 (DEC-141). |
 | 34.00 | 23/12/2026 | Issue #311: se cierra como Corregido HAL-077 (DEC-142). No quedan hallazgos abiertos. |
 | 35.00 | 23/12/2026 | Issue #313: se registra HAL-078. |
+| 36.00 | 23/12/2026 | Issue #325: se cierra como Corregido HAL-078. No quedan hallazgos abiertos. |
 
 ## 1. Para qué existe
 
@@ -88,7 +89,6 @@ No sustituye a otros documentos:
 
 | Código | Hallazgo | Módulo | Tipo | Gravedad | Estado | Registrado | Relacionado | Issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HAL-078 | En la ficha de una remesa nueva, elegir otro medicamento no cambia el proveedor: queda el del primer medicamento de la lista, y la remesa se puede registrar con un proveedor equivocado. ESP-0041 pide proponer el proveedor habitual del medicamento elegido. Pasa igual cuando el medicamento lo propone el código de barras (DEC-137). | LOT | Defecto | Media | Nuevo | 23/12/2026 | ESP-0041, ILA-0041, DEC-137 | Por crear |
 
 ## 5. Hallazgos cerrados
 
@@ -171,6 +171,7 @@ No sustituye a otros documentos:
 | HAL-076 | El aviso de una restricción 'Bloqueante' vuelve a salir cada vez que se agrega el mismo medicamento a la venta, aunque ya se haya confirmado. Cumple DEC-131, punto 1, que pide confirmar en cada línea. | Corregido | 23/12/2026 | PR del #309 (DEC-140): el aviso sale una sola vez por venta. Vuelve a salir en la venta siguiente, o si se quitan todas las líneas |
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | Corregido | 23/12/2026 | PR del #310 (DEC-141): la generación pone 'Urgente' al medicamento sin stock vendible y sube al que ya figura y se agota; nunca baja una prioridad |
 | HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | Corregido | 23/12/2026 | PR del #311 (DEC-142): la matriz reparte el ancho disponible y se desplaza si los proveedores no caben. |
+| HAL-078 | En la ficha de una remesa nueva, elegir otro medicamento no cambia el proveedor: queda el del primer medicamento de la lista, y la remesa se puede registrar con un proveedor equivocado. ESP-0041 pide proponer el proveedor habitual del medicamento elegido. Pasa igual cuando el medicamento lo propone el código de barras (DEC-137). | Corregido | 23/12/2026 | PR del #325: la remesa nueva propone el proveedor habitual del medicamento y, si está dado de baja, queda vacío para elegirlo. |
 
 ## 6. Origen de los hallazgos de esta versión
 
