@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 38.00 |
+| Versión | 39.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 39.00.** Issue #318 (DEC-144): ganancia por unidad y etiqueta «Mayor ganancia» en Lotes. Casos nuevos en ESP-0042 (3). El número de casos pasa a 362.
 
 > **Versión 38.00.** Issue #316 (DEC-138): permisos del técnico, baja con motivo, historial de remesas y cierre de alertas. Casos nuevos en ESP-0013 (1), ESP-0015 (1), ESP-0016 (2), ESP-0041 (1), ESP-0043 (2), ESP-0044 (3) y ESP-0057 (3). El número de casos pasa a 359.
 
@@ -453,6 +455,9 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Con una remesa seleccionada, también a media edición, presionar «Buscar» y verificar que la ficha quede como después de «Limpiar» y que se conserven los filtros; sin selección, que no se borre lo escrito en la ficha. | T-002 |
 |  |  | Verificar que el resultado se muestre ordenado por vencimiento ascendente, como contraparte visual del criterio FEFO. | T-004 |
 |  |  | Partición sobre el filtro de estado: 'Disponible', 'Bloqueado por devolucion', 'Agotado' y sin filtro. | T-001 |
+|  |  | Con los dos roles, consultar dos medicamentos con varias remesas con costo y verificar la ganancia de cada una y una «Mayor ganancia» por medicamento. Repetir con la de mayor ganancia vencida, bloqueada, agotada o de un medicamento descontinuado: muestra su ganancia, pero no compite. | T-002 |
+|  |  | Partición de la etiqueta: una sola remesa con costo, empate de todas y mayor ganancia igual a cero o negativa no marcan ninguna; un empate de algunas en el máximo las marca a todas. Con costos que solo difieren en el tercer decimal, verificar que se marque una sola. | T-001 |
+|  |  | Filtrar por un número de lote o un estado que oculte la remesa marcada y verificar que ninguna otra tome la etiqueta. | T-004 |
 | ESP-0043 | Actualización de remesa (Actualizar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, modificar lote, vencimiento, existencias o proveedor, y confirmar. | T-002 |
 |  |  | Verificar que el medicamento esté en solo lectura y que no exista ruta alguna para reasignar la remesa a otro. | T-012 |
 |  |  | Reducir las existencias por debajo de lo comprometido en una devolución pendiente y verificar que se cancele la operación. | T-006 |
@@ -561,7 +566,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 359 |
+| Pruebas definidas | 362 |
 | Especificaciones con al menos una prueba | 56 de 56 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |
