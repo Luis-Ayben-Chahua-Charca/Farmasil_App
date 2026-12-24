@@ -5,11 +5,12 @@ skinparam packageStyle rectangle
 actor "Técnica farmacéutica\n<<Tecnico>>" as Tecnica
 actor "Dueña de la farmacia\n<<Administrador>>" as Duena
 
-rectangle "Gestión de Inventario (EDU-0002)" {
+rectangle "Gestión de Inventario (EDU-0002, EDU-0018)" {
     usecase "Registrar producto\n(ILA-0005)" as UC_Registrar
     usecase "Consultar inventario\n(ILA-0006)" as UC_Consultar
     usecase "Actualizar producto\n(ILA-0007)" as UC_Actualizar
     usecase "Dar de baja producto\n(ILA-0008)" as UC_Baja
+    usecase "Administrar acciones terapéuticas\n(ILA-0053 a ILA-0056)" as UC_Acciones
 
     note "Las remesas, su vencimiento y sus existencias\nse gestionan en el módulo de Lotes (EDU-0015).\nLas alertas de vencimiento, en el módulo 4 (EDU-0004)." as N1
 }
@@ -22,6 +23,7 @@ Duena --> UC_Registrar
 Duena --> UC_Consultar
 Duena --> UC_Actualizar
 Duena --> UC_Baja
+Duena --> UC_Acciones
 
 UC_Actualizar ..> UC_Consultar : <<include>>
 UC_Baja ..> UC_Consultar : <<include>>
