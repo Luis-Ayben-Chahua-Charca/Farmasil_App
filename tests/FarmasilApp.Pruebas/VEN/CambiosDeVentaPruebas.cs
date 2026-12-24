@@ -301,6 +301,9 @@ public class CambiosDeVentaPruebas
 
         Assert.Equal((1, 3), Assert.Single(_lotes.Descuentos));
         Assert.Equal((3, 1), Assert.Single(_lotes.Restituciones));
+        Assert.Equal(
+            new[] { (TipoMovimientoLote.Restitucion, 1), (TipoMovimientoLote.Venta, 1) },
+            _lotes.Movimientos.OrderByDescending(movimiento => movimiento.Tipo));
         var venta = Guardada();
         Assert.Equal((FechaVenta, 2, 2), (venta.FechaHora, venta.IdUsuario, venta.IdMetodoPago));
         Assert.Equal(5 * PrecioParacetamol + PrecioAmoxicilina, venta.MontoTotal);
@@ -449,6 +452,7 @@ public class CambiosDeVentaPruebas
         servicio.EliminarVenta(venta);
 
         Assert.Equal(new[] { (1, 2), (3, 1), (4, 1) }, _lotes.Restituciones);
+        Assert.All(_lotes.Movimientos, movimiento => Assert.Equal((TipoMovimientoLote.Restitucion, 1), movimiento));
         Assert.Empty(_repositorio.Guardadas);
     }
 

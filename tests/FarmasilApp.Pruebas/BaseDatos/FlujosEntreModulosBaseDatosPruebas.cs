@@ -86,7 +86,9 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
             {
                 if (borrar)
                 {
-                    BaseDatosIntegracion.Escalar("DELETE FROM dbo.TBL_LOTES WHERE id_lote = @id;", ("@id", borrada));
+                    BaseDatosIntegracion.Escalar(
+                        "DELETE FROM dbo.TBL_MOVIMIENTOS_LOTE WHERE id_lote = @id; DELETE FROM dbo.TBL_LOTES WHERE id_lote = @id;",
+                        ("@id", borrada));
                 }
             },
         });
@@ -110,7 +112,7 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
     [Trait("Especificacion", "ESP-0014")]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Tecnica", "T-006")]
-    public void ElRetiroBloqueaLaRemesaYAlEliminarElUltimoSeLibera()
+    public void ElRetiroBloqueaLaRemesaYAlCerrarElUltimoSeLibera()
     {
         var remesa = CrearRemesa(CrearSurtido(), 5);
         using var puesto = new PuestoDeTrabajo();
@@ -119,14 +121,20 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
         var segundo = puesto.Alertas.Registrar(remesa, false, "DIGEMID-263");
 
         Assert.Equal((5, Bloqueada), Remesa(remesa));
-        Assert.Equal(2, RetirosDe(remesa));
+        Assert.Equal(2, RetirosAbiertosDe(remesa));
 
-        Assert.Equal(MensajesAlertas.EliminadaConOtrosRetiros, puesto.Alertas.Eliminar(primero));
+        Assert.Equal(MensajesAlertas.CerradaConOtrosRetiros, puesto.Alertas.Cerrar(primero));
         Assert.Equal((5, Bloqueada), Remesa(remesa));
 
-        Assert.Equal(MensajesAlertas.Eliminada, puesto.Alertas.Eliminar(segundo));
+        Assert.Equal(MensajesAlertas.Cerrada, puesto.Alertas.Cerrar(segundo));
         Assert.Equal((5, Disponible), Remesa(remesa));
-        Assert.Equal(0, RetirosDe(remesa));
+        Assert.Equal((0, 2), (RetirosAbiertosDe(remesa), RetirosCerradosDe(remesa)));
+
+        var cerradas = puesto.Alertas.Consultar(filtroEstado: EstadosAlerta.Cerrados).Alertas
+            .Where(alerta => alerta.IdLote == remesa)
+            .ToArray();
+        Assert.Equal(new int?[] { primero, segundo }, cerradas.Select(alerta => alerta.IdRetiro).Order());
+        Assert.All(cerradas, alerta => Assert.Equal(((DateOnly?)Hoy, "admin_prueba"), (alerta.FechaCierre, alerta.CerradaPor)));
     }
 
     [FactBaseDatos]
@@ -149,7 +157,7 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
 
         Assert.True(bloqueadaDentro);
         Assert.Equal((5, Disponible), Remesa(remesa));
-        Assert.Equal(0, RetirosDe(remesa));
+        Assert.Equal(0, RetirosAbiertosDe(remesa));
     }
 
     [FactBaseDatos]
@@ -169,11 +177,11 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
         });
         var idRetiro = puesto.Alertas.Registrar(remesa, true, null);
 
-        Assert.Throws<IOException>(() => puesto.Alertas.Eliminar(idRetiro));
+        Assert.Throws<IOException>(() => puesto.Alertas.Cerrar(idRetiro));
 
         Assert.True(liberadaDentro);
         Assert.Equal((5, Bloqueada), Remesa(remesa));
-        Assert.Equal(1, RetirosDe(remesa));
+        Assert.Equal(1, RetirosAbiertosDe(remesa));
     }
 
     // =============================

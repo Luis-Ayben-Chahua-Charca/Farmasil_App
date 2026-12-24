@@ -329,7 +329,11 @@ public sealed class DevolucionesServicio
                 {
                     try
                     {
-                        _lotes.Descontar(linea.IdLote, linea.CantidadDevolver);
+                        _lotes.Descontar(
+                            linea.IdLote,
+                            linea.CantidadDevolver,
+                            TipoMovimientoLote.Devolucion,
+                            _sesion.UsuarioActual.IdUsuario);
                     }
                     catch (InvalidOperationException)
                     {

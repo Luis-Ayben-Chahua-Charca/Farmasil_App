@@ -6,9 +6,14 @@ namespace FarmasilApp.Vista.Comun;
 public sealed class MensajeServicio : IMensajeServicio
 {
     public bool Confirmar(
-        string modulo, string? titulo, string mensaje, string accion = ConfirmacionDialogViewModel.AccionEliminacion)
+        string modulo, string? titulo, string mensaje, string accion = ConfirmacionDialogViewModel.AccionEliminacion) =>
+        MostrarModal(new ConfirmacionDialogViewModel(modulo, titulo, mensaje, accion));
+
+    public bool ConfirmarBaja(string modulo, string mensaje, MotivoBajaViewModel motivo) =>
+        MostrarModal(new ConfirmacionDialogViewModel(modulo, null, mensaje, motivo: motivo));
+
+    private static bool MostrarModal(ConfirmacionDialogViewModel vistaModelo)
     {
-        var vistaModelo = new ConfirmacionDialogViewModel(modulo, titulo, mensaje, accion);
         var dialogo = new ConfirmacionDialog(vistaModelo);
         var propietario = Application.Current?.MainWindow;
 

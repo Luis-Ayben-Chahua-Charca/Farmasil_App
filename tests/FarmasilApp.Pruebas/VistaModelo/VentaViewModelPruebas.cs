@@ -504,13 +504,13 @@ public class VentaViewModelPruebas
 
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => throw Falla();
 
-        public decimal? Descontar(int idLote, int cantidad) => throw Falla();
+        public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw Falla();
 
-        public void Restituir(int idLote, int cantidad) => throw Falla();
+        public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw Falla();
 
         public void Bloquear(int idLote) => throw Falla();
 
-        public DateOnly? Reservar(int idLote) => throw Falla();
+        public RemesaReservadaDto? Reservar(int idLote) => throw Falla();
         public void Liberar(int idLote) => throw Falla();
     }
 }

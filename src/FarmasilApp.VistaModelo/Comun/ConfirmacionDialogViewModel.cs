@@ -16,7 +16,7 @@ public sealed class ConfirmacionDialogViewModel
     public const string AccionSuma = "SUMA";
 
     public ConfirmacionDialogViewModel(
-        string modulo, string? titulo, string mensaje, string accion = AccionEliminacion)
+        string modulo, string? titulo, string mensaje, string accion = AccionEliminacion, MotivoBajaViewModel? motivo = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(modulo);
         ArgumentException.ThrowIfNullOrWhiteSpace(mensaje);
@@ -34,13 +34,26 @@ public sealed class ConfirmacionDialogViewModel
         AutomationIdConfirmar = $"{modulo}-BTN-CONFIRMAR-SI";
         AutomationIdCancelar = $"{modulo}-BTN-CONFIRMAR-NO";
 
-        ConfirmarCommand = new RelayCommand(() => ResultadoSolicitado?.Invoke(true));
+        Motivo = motivo;
+        ConfirmarCommand = new RelayCommand(
+            () => ResultadoSolicitado?.Invoke(true), () => Motivo?.EstaCompleto ?? true);
+
+        if (motivo is not null)
+        {
+            motivo.PropertyChanged += (_, _) => ConfirmarCommand.NotificarPuedeEjecutar();
+        }
+
         CancelarCommand = new RelayCommand(() => ResultadoSolicitado?.Invoke(false));
     }
 
     public string Titulo { get; }
 
     public string Mensaje { get; }
+
+    /// <summary>El motivo que se pide además de confirmar, solo en la baja de una remesa (DEC-138); nulo en los demás.</summary>
+    public MotivoBajaViewModel? Motivo { get; }
+
+    public bool PideMotivo => Motivo is not null;
 
     public string AutomationIdModal { get; }
 

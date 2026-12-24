@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.VEN;
@@ -62,7 +63,7 @@ internal static class DatosIntegracion
 
     /// <summary>
     /// Una remesa que vence en seis meses, si no se indica otra fecha, y que se vende solo por unidad al precio del
-    /// surtido, si no se indican otros precios.
+    /// surtido, si no se indican otros precios. Sus existencias entran con un movimiento, como en la aplicación (DEC-138).
     /// </summary>
     public static int CrearRemesa(
         Surtido surtido,
@@ -77,9 +78,12 @@ internal static class DatosIntegracion
                 (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor,
                  tipo_medicamento, marca, precio_unidad, precio_blister, unidades_blister, precio_caja, unidades_caja,
                  costo_unitario)
-            OUTPUT INSERTED.id_lote
             VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor, N'Generico', NULL,
                 @precio, @blister, @en_blister, @caja, @en_caja, @costo);
+            DECLARE @id INT = SCOPE_IDENTITY();
+            INSERT INTO dbo.TBL_MOVIMIENTOS_LOTE (id_lote, fecha_hora, tipo, unidades, stock_resultante, costo_unitario, id_usuario)
+            SELECT @id, @ingreso, N'Ingreso', @stock, @stock, @costo, 1 WHERE @stock > 0;
+            SELECT @id;
             """,
             ("@producto", surtido.IdProducto),
             ("@numero", BaseDatosIntegracion.Unico("INT")),
@@ -131,8 +135,18 @@ internal static class DatosIntegracion
     public static int LineasDeVentaDe(int idLote) =>
         Contar("TBL_DETALLE_VENTAS WHERE id_lote = @id", idLote);
 
-    public static int RetirosDe(int idLote) =>
-        Contar("TBL_PRODUCTOS_RETIRADOS WHERE id_lote = @id", idLote);
+    public static int RetirosAbiertosDe(int idLote) =>
+        Contar("TBL_PRODUCTOS_RETIRADOS WHERE fecha_cierre IS NULL AND id_lote = @id", idLote);
+
+    public static int RetirosCerradosDe(int idLote) =>
+        Contar("TBL_PRODUCTOS_RETIRADOS WHERE fecha_cierre IS NOT NULL AND id_lote = @id", idLote);
+
+    /// <summary>Tipo, unidades y lo que quedó en cada movimiento de la remesa, del primero al último.</summary>
+    public static (TipoMovimientoLote Tipo, int Unidades, int Quedan)[] MovimientosDe(PuestoDeTrabajo puesto, int idLote) =>
+        puesto.Servicio<ILotesRepositorio>().Movimientos(idLote)
+            .Reverse()
+            .Select(movimiento => (movimiento.Tipo, movimiento.Unidades, movimiento.StockResultante))
+            .ToArray();
 
     public static int OrdenesDe(int idProveedor) =>
         Contar("TBL_ORDENES_DEVOLUCION WHERE id_proveedor = @id", idProveedor);

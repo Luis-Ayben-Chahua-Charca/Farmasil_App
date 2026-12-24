@@ -7,6 +7,8 @@ public interface IAlertasRepositorio
 
     /// <summary>RNF-0010.1: marca la regla activa solo tras completar la evaluación con éxito.</summary>
     void ActualizarFechaUltimaVerificacion(DateTime fechaHoraLocal);
+
+    /// <summary>Los retiros abiertos y los cerrados. En los cerrados falta el nombre de quien los cerró.</summary>
     IReadOnlyList<AlertaConsulta> ConsultarRetiros();
 
     /// <summary>

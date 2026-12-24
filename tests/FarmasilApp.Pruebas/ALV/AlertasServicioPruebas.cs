@@ -98,7 +98,7 @@ public sealed class AlertasServicioPruebas
         var lotes = new LotesFalsos();
         lotes.Items.Add(Remesa(1, "UNO", Hoy.AddMonths(1)));
         lotes.Items.Add(Remesa(2, "DOS", Hoy.AddMonths(1)));
-        var resultado = Servicio(new AlertasRepositorioFalso(), lotes).Consultar(new FiltroLoteAlerta("UNO", "Amoxicilina 500 mg"), "Por vencer");
+        var resultado = Servicio(new AlertasRepositorioFalso(), lotes).Consultar(new FiltroLoteAlerta("UNO", null, "Amoxicilina 500 mg"), "Por vencer");
         Assert.Single(resultado.Alertas);
         Assert.Equal(1, resultado.Alertas[0].IdLote);
         Assert.Equal(2, resultado.TotalProximasAVencer);
@@ -123,11 +123,8 @@ public sealed class AlertasServicioPruebas
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
         // Valores del combo de estado: se aceptan.
-        var resultadoPorVencer = Record.Exception(() => servicio.Consultar(filtroEstado: "Por vencer"));
-        Assert.Null(resultadoPorVencer);
-
-        var resultadoRetirados = Record.Exception(() => servicio.Consultar(filtroEstado: "Retirados"));
-        Assert.Null(resultadoRetirados);
+        Assert.Equal(["Vigentes", "Por vencer", "Retirados", "Cerrados"], EstadosAlerta.Todos);
+        Assert.All(EstadosAlerta.Todos, estado => Assert.Null(Record.Exception(() => servicio.Consultar(filtroEstado: estado))));
 
         // Un estado fuera del combo cerrado es un error de programación (DEC-107, OBS-012).
         Assert.Throws<ArgumentException>(() => servicio.Consultar(filtroEstado: "Invalido"));
@@ -145,7 +142,7 @@ public sealed class AlertasServicioPruebas
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
         // Act: consulta de una remesa sin alertas ni retiros
-        var resultado = servicio.Consultar(filtroLote: new FiltroLoteAlerta("SIN-ALERTAS", "Ninguno"), filtroEstado: "Todos");
+        var resultado = servicio.Consultar(filtroLote: new FiltroLoteAlerta("SIN-ALERTAS", null, "Ninguno"), filtroEstado: "Vigentes");
 
         // Assert: Valida que el resultado maneje la ausencia de alertas de forma segura
         Assert.Equal(2, resultado.UmbralMeses);
@@ -176,7 +173,7 @@ public sealed class AlertasServicioPruebas
         var servicio = Servicio(repositorio, lotes, Rol.Administrador);
 
         var resultado = servicio.Consultar(
-            filtroLote: new FiltroLoteAlerta("L-2026-01", "Amoxicilina 500 mg"), filtroEstado: "Retirados");
+            filtroLote: new FiltroLoteAlerta("L-2026-01", null, "Amoxicilina 500 mg"), filtroEstado: "Retirados");
 
         var registro = Assert.Single(resultado.Alertas);
         Assert.Equal(5, registro.IdRetiro);
@@ -189,43 +186,61 @@ public sealed class AlertasServicioPruebas
     }
 
     /// <summary>
-    /// DEC-106: el filtro de lote compara el número de lote y el medicamento que se muestran. Encuentra un retiro sin
-    /// remesa (id_lote nulo), no mezcla dos lotes con el mismo número de distinto medicamento y, nulo, no filtra.
+    /// DEC-106 y DEC-138: el filtro de lote compara el número de lote, la marca y el medicamento que se muestran. No mezcla
+    /// dos lotes que difieren solo en uno de ellos y, nulo, no filtra.
     /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-001")]
-    public void ElFiltroDeLoteUsaElNumeroYElMedicamentoQueSeMuestran()
+    public void ElFiltroDeLoteUsaElNumeroLaMarcaYElMedicamentoQueSeMuestran()
     {
-        var repositorio = new AlertasRepositorioFalso { Umbral = 2 };
-        repositorio.Retiros.Add(new AlertaConsulta
-        {
-            IdRetiro = 1, IdLote = null, Medicamento = "Medicamento historico retirado", NumeroLote = "HIST-001",
-            FechaVencimiento = new DateOnly(2026, 8, 16), EsLoteDefectuoso = true, Origen = "Retirado"
-        });
-        repositorio.Retiros.Add(new AlertaConsulta
-        {
-            IdRetiro = 2, IdLote = 20, Medicamento = "Ibuprofeno 400 mg", NumeroLote = "L-01",
-            FechaVencimiento = new DateOnly(2027, 1, 1), EsLoteDefectuoso = false, Origen = "Retirado"
-        });
-        repositorio.Retiros.Add(new AlertaConsulta
-        {
-            IdRetiro = 3, IdLote = 21, Medicamento = "Paracetamol 500 mg", NumeroLote = "L-01",
-            FechaVencimiento = new DateOnly(2027, 1, 2), EsLoteDefectuoso = false, Origen = "Retirado"
-        });
-        var servicio = Servicio(repositorio, new LotesFalsos(), Rol.Administrador);
+        var repositorio = new AlertasRepositorioFalso();
+        repositorio.Retiros.Add(Retiro(1, "Ibuprofeno 400 mg", "Marca Sur"));
+        repositorio.Retiros.Add(Retiro(2, "Ibuprofeno 400 mg", null));
+        repositorio.Retiros.Add(Retiro(3, "Paracetamol 500 mg", null));
+        var servicio = Servicio(repositorio, new LotesFalsos());
 
-        var historico = Assert.Single(
-            servicio.Consultar(new FiltroLoteAlerta("HIST-001", "Medicamento historico retirado")).Alertas);
-        Assert.Null(historico.IdLote);
-        Assert.Equal(1, historico.IdRetiro);
-
-        var ibuprofeno = Assert.Single(servicio.Consultar(new FiltroLoteAlerta("L-01", "Ibuprofeno 400 mg")).Alertas);
-        Assert.Equal(2, ibuprofeno.IdRetiro);
-        Assert.Empty(servicio.Consultar(new FiltroLoteAlerta("L-0", "Ibuprofeno 400 mg")).Alertas);
-
-        Assert.Equal(3, servicio.Consultar(null).Alertas.Count);
+        Assert.Equal(1, Assert.Single(servicio.Consultar(new("L-01", "Marca Sur", "Ibuprofeno 400 mg")).Alertas).IdRetiro);
+        Assert.Equal(2, Assert.Single(servicio.Consultar(new("L-01", null, "Ibuprofeno 400 mg")).Alertas).IdRetiro);
+        Assert.Empty(servicio.Consultar(new("L-0", null, "Ibuprofeno 400 mg")).Alertas);
+        Assert.Equal(3, servicio.Consultar().Alertas.Count);
     }
+
+    /// <summary>
+    /// DEC-138: las cerradas solo se ven con su filtro, con quien las cerró; las vigentes son las remesas por vencer y los
+    /// retiros abiertos. El combo de lotes ofrece siempre todos (HAL-043).
+    /// </summary>
+    [Theory]
+    [InlineData(null, new[] { "Por vencer", "Retirado" })]
+    [InlineData("Vigentes", new[] { "Por vencer", "Retirado" })]
+    [InlineData("Por vencer", new[] { "Por vencer" })]
+    [InlineData("Retirados", new[] { "Retirado" })]
+    [InlineData("Cerrados", new[] { "Cerrado" })]
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Tecnica", "T-001")]
+    public void CadaEstadoMuestraSusAlertasYTodosLosLotes(string? estado, string[] origenes)
+    {
+        var lotes = new LotesFalsos();
+        lotes.Items.Add(Remesa(9, "PROXIMA", Hoy.AddMonths(1)));
+        var repositorio = new AlertasRepositorioFalso();
+        repositorio.Retiros.Add(Retiro(1, "Ibuprofeno 400 mg", "Marca Sur"));
+        repositorio.Retiros.Add(Retiro(2, "Paracetamol 500 mg", null) with
+        {
+            Origen = "Cerrado", FechaCierre = Hoy, IdUsuarioCierre = 1,
+        });
+
+        var resultado = Servicio(repositorio, lotes).Consultar(filtroEstado: estado);
+
+        Assert.Equal(origenes, resultado.Alertas.Select(a => a.Origen).Order());
+        Assert.All(resultado.Alertas, a => Assert.Equal(a.FechaCierre is null ? "" : "admin_prueba", a.CerradaPor));
+        Assert.Equal(3, resultado.Lotes.Count);
+    }
+
+    private static AlertaConsulta Retiro(int id, string medicamento, string? marca) => new()
+    {
+        IdRetiro = id, IdLote = id, Medicamento = medicamento, NumeroLote = "L-01", Marca = marca,
+        FechaVencimiento = new DateOnly(2027, 1, id), EsLoteDefectuoso = false, Origen = "Retirado",
+    };
 
     [Fact]
     [Trait("Especificacion", "ESP-0016")]
@@ -245,7 +260,7 @@ public sealed class AlertasServicioPruebas
     {
         var error = Assert.Throws<ArgumentNullException>(() => new AlertasServicio(
             new AlertasRepositorioFalso(), new LotesFalsos(), new SesionSimulada(Rol.Administrador),
-            new RelojFijo(), null!));
+            new RelojFijo(), null!, new UsuariosSimulado()));
 
         Assert.Equal("devoluciones", error.ParamName);
     }
@@ -254,7 +269,7 @@ public sealed class AlertasServicioPruebas
         Rol rol = Rol.Administrador)
     {
         var reloj = new RelojFijo();
-        return new(repositorio, lotes, new SesionSimulada(rol), reloj, new DevolucionesSimulado(reloj));
+        return new(repositorio, lotes, new SesionSimulada(rol), reloj, new DevolucionesSimulado(reloj), new UsuariosSimulado());
     }
 
     private static DatosRemesaDto Remesa(int id, string numero, DateOnly vencimiento,
@@ -285,10 +300,10 @@ public sealed class AlertasServicioPruebas
         public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote) => throw new NotSupportedException();
         public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => throw new NotSupportedException();
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => throw new NotSupportedException();
-        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
-        public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
+        public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
         public void Bloquear(int idLote) => throw new NotSupportedException();
-        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
+        public RemesaReservadaDto? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) => throw new NotSupportedException();
     }
 }

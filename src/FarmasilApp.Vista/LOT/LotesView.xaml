@@ -11,546 +11,609 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Encabezado -->
-        <StackPanel Grid.Row="0"
-                    Margin="0,0,0,16">
+        <TextBlock Text="Lotes"
+                   Style="{StaticResource EstiloTituloPantalla}"
+                   Margin="0,0,0,12"/>
 
-            <TextBlock Text="Lotes" Style="{StaticResource EstiloTituloPantalla}"/>
+        <!-- Dos pestañas (DEC-138): las remesas y el historial de la que está seleccionada. -->
+        <TabControl Grid.Row="1">
 
-            <TextBlock Text="{Binding Mensaje}"
-                       Style="{StaticResource EstiloTextoTenue}"
-                       Margin="0,4,0,0"/>
+            <TabItem Header="Remesas"
+                     AutomationProperties.AutomationId="LOT-PNL-REMESAS">
 
-        </StackPanel>
+                <Grid>
 
-        <!-- Franja de filtros ESP-0042 (DEC-095) -->
-        <Grid Grid.Row="1"
-              Margin="0,0,0,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0"
-                        Margin="0,0,10,0">
-
-                <TextBlock Text="Medicamento"/>
-
-                <ComboBox AutomationProperties.AutomationId="LOT-CMB-FILTRO-PRODUCTO"
-                          ItemsSource="{Binding MedicamentosFiltro}"
-                          SelectedItem="{Binding MedicamentoFiltro}"
-                          DisplayMemberPath="Nombre"
-                          Margin="0,5,0,0"/>
-
-            </StackPanel>
-
-            <StackPanel Grid.Column="1"
-                        Margin="0,0,10,0">
-
-                <TextBlock Text="Número de lote"/>
-
-                <TextBox AutomationProperties.AutomationId="LOT-SRH-NUMERO-LOTE"
-                         Text="{Binding NumeroLoteFiltro,
-                                        UpdateSourceTrigger=PropertyChanged}"
-                         Margin="0,5,0,0"/>
-
-            </StackPanel>
-
-            <StackPanel Grid.Column="2"
-                        Margin="0,0,10,0">
-
-                <TextBlock Text="Estado"/>
-
-                <ComboBox AutomationProperties.AutomationId="LOT-CMB-FILTRO-ESTADO-LOTE"
-                          ItemsSource="{Binding EstadosFiltro}"
-                          SelectedItem="{Binding EstadoFiltro}"
-                          Margin="0,5,0,0"/>
-
-            </StackPanel>
-
-            <Button Grid.Column="3"
-                    AutomationProperties.AutomationId="LOT-BTN-LEER-LOTE"
-                    Content="Buscar"
-                    Command="{Binding BuscarCommand}"
-                    VerticalAlignment="Bottom"/>
-
-        </Grid>
-
-
-        <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
-             botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
-             contenido, sin otra disposición. -->
-        <Grid Grid.Row="2">
-
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="2*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Ficha ESP-0041 / ESP-0043 / ESP-0044 -->
-            <Border Grid.Column="0"
-                    Style="{StaticResource EstiloFicha}"
-                    Margin="0,0,16,12">
-
-                <StackPanel>
-
-                    <TextBlock Text="Ficha de la remesa"
-                               Style="{StaticResource EstiloTituloFicha}"/>
-
-                    <TextBlock Margin="0,3,0,10"
+                    <TextBlock Text="{Binding Mensaje}"
                                Style="{StaticResource EstiloTextoTenue}"
-                               Text="Complete los datos para registrar una remesa o seleccione una existente para actualizarla."/>
+                               Margin="0,0,0,12"/>
 
-                    <!-- El identificador interno de la remesa no se muestra (HAL-032): la identifican el medicamento y el
-                         número de lote. -->
+                    <!-- Franja de filtros ESP-0042 (DEC-095) -->
+                    <Grid Grid.Row="1"
+                          Margin="0,0,0,16">
 
-                    <!-- Los campos son de solo lectura con una remesa seleccionada hasta «Actualizar», y siempre para
-                         la Técnica (DEC-098). -->
-                    <StackPanel IsEnabled="{Binding Ficha.Editable}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Código de barras (opcional)"/>
-
-                            <!-- El lector escribe el código y manda Enter: busca el código y no llega a ningún botón
-                                 (DEC-137). -->
-                            <TextBox AutomationProperties.AutomationId="LOT-TXT-CODIGO-BARRAS"
-                                     Text="{Binding CodigoBarras,
-                                                    UpdateSourceTrigger=PropertyChanged}"
-                                     MaxLength="50"
-                                     ToolTip="Páselo por el lector, o escríbalo y pulse Enter."
-                                     Margin="0,5,0,0">
-
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Enter"
-                                                Command="{Binding BuscarCodigoCommand}"/>
-                                </TextBox.InputBindings>
-
-                            </TextBox>
-
-                            <TextBlock Text="{Binding AvisoCodigo}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,3,0,0">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock"
-                                           BasedOn="{StaticResource EstiloTextoTenue}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding AvisoCodigo}"
-                                                         Value="">
-                                                <Setter Property="Visibility"
-                                                        Value="Collapsed"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,10,0">
 
                             <TextBlock Text="Medicamento"/>
 
-                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-PRODUCTO"
-                                      ItemsSource="{Binding Medicamentos}"
-                                      SelectedItem="{Binding MedicamentoFicha}"
+                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-FILTRO-PRODUCTO"
+                                      ItemsSource="{Binding MedicamentosFiltro}"
+                                      SelectedItem="{Binding MedicamentoFiltro}"
                                       DisplayMemberPath="Nombre"
-                                      Margin="0,5,0,0">
-
-                                <ComboBox.Style>
-                                    <Style TargetType="ComboBox"
-                                           BasedOn="{StaticResource {x:Type ComboBox}}">
-                                        <Setter Property="IsEnabled"
-                                                Value="True"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EnEdicion}"
-                                                         Value="True">
-                                                <Setter Property="IsEnabled"
-                                                        Value="False"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ComboBox.Style>
-
-                            </ComboBox>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Tipo"/>
-
-                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-TIPO-MEDICAMENTO"
-                                      ItemsSource="{Binding Tipos}"
-                                      SelectedItem="{Binding TipoFicha}"
                                       Margin="0,5,0,0"/>
 
                         </StackPanel>
 
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Marca o laboratorio"/>
-
-                            <!-- Se elige una ya usada en el medicamento o se escribe una nueva. Sin autocompletar: una marca
-                                 nueva puede empezar igual que otra. -->
-                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-MARCA"
-                                      IsEditable="True"
-                                      IsTextSearchEnabled="False"
-                                      ItemsSource="{Binding Marcas}"
-                                      Text="{Binding Marca,
-                                                     UpdateSourceTrigger=PropertyChanged}"
-                                      Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Proveedor"/>
-
-                            <!-- Fijo en la edición de una remesa que figura en una orden de devolución, con el motivo
-                                 de ESP-0043 (HAL-013). -->
-                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-PROVEEDOR-LOTE"
-                                      ItemsSource="{Binding Proveedores}"
-                                      SelectedItem="{Binding ProveedorFicha}"
-                                      DisplayMemberPath="RazonSocial"
-                                      IsEnabled="{Binding PuedeCambiarProveedor}"
-                                      ToolTip="{Binding MotivoProveedorFijo}"
-                                      ToolTipService.ShowOnDisabled="True"
-                                      Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,10,0">
 
                             <TextBlock Text="Número de lote"/>
 
-                            <TextBox AutomationProperties.AutomationId="LOT-TXT-NUMERO-LOTE"
-                                     Text="{Binding NumeroLote,
+                            <TextBox AutomationProperties.AutomationId="LOT-SRH-NUMERO-LOTE"
+                                     Text="{Binding NumeroLoteFiltro,
                                                     UpdateSourceTrigger=PropertyChanged}"
                                      Margin="0,5,0,0"/>
 
                         </StackPanel>
 
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Fecha de vencimiento"/>
-
-                            <DatePicker AutomationProperties.AutomationId="LOT-FEC-FECHA-VENCIMIENTO"
-                                        SelectedDate="{Binding FechaVencimiento}"
-                                        Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Stock en unidades"/>
-
-                            <TextBox AutomationProperties.AutomationId="LOT-NUM-STOCK-LOTE"
-                                     Text="{Binding Stock,
-                                                    UpdateSourceTrigger=PropertyChanged}"
-                                     Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <!-- Precio, presentaciones y costo de la remesa (DEC-135). El blíster y la caja se llenan solo si se
-                             vende así, cada uno con sus unidades, que cambian con el medicamento, la marca y el lote. -->
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Precio por unidad (S/)"/>
-
-                            <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-UNIDAD"
-                                     Text="{Binding PrecioUnidad,
-                                                    UpdateSourceTrigger=PropertyChanged}"
-                                     Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <Grid Margin="0,0,0,10">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0"
-                                        Margin="0,0,8,0"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Blíster (S/)"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-BLISTER"
-                                         Text="{Binding PrecioBlister,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Solo si se vende por blíster: el precio del blíster completo."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Unid. por blíster"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-BLISTER"
-                                         Text="{Binding UnidadesBlister,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Cuántas unidades trae cada blíster de este lote."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                        </Grid>
-
-                        <Grid Margin="0,0,0,10">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0"
-                                        Margin="0,0,8,0"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Caja (S/)"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-CAJA"
-                                         Text="{Binding PrecioCaja,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Solo si se vende por caja: el precio de la caja completa."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Unid. por caja"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-CAJA"
-                                         Text="{Binding UnidadesCaja,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Cuántas unidades trae cada caja de este lote."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                        </Grid>
-
-                        <Grid Margin="0,0,0,10">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0"
-                                        Margin="0,0,8,0"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Pagado (S/)"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-COSTO-PAGADO"
-                                         Text="{Binding CostoPagado,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Opcional: lo que se pagó al proveedor por la compra."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        VerticalAlignment="Bottom">
-
-                                <TextBlock Text="Unid. compradas"/>
-
-                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-COMPRADAS"
-                                         Text="{Binding UnidadesCompradas,
-                                                        UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Cuántas unidades trajo ese pago."
-                                         Margin="0,5,0,0"/>
-
-                            </StackPanel>
-
-                        </Grid>
-
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Costo actual"/>
-
-                            <TextBlock AutomationProperties.AutomationId="LOT-LBL-COSTO-UNITARIO"
-                                       Text="{Binding CostoUnitario}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-
-                            <TextBlock Text="Fecha de ingreso"/>
-
-                            <DatePicker AutomationProperties.AutomationId="LOT-FEC-FECHA-INGRESO"
-                                        SelectedDate="{Binding FechaIngreso}"
-                                        Margin="0,5,0,0">
-
-                                <DatePicker.Style>
-                                    <Style TargetType="DatePicker"
-                                           BasedOn="{StaticResource {x:Type DatePicker}}">
-                                        <Setter Property="IsEnabled"
-                                                Value="True"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding EnEdicion}"
-                                                         Value="True">
-                                                <Setter Property="IsEnabled"
-                                                        Value="False"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </DatePicker.Style>
-
-                            </DatePicker>
-
-                        </StackPanel>
-
-                        <StackPanel>
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,10,0">
 
                             <TextBlock Text="Estado"/>
 
-                            <!-- Solo lectura: el estado se deriva de las existencias (ESP-0043, DEC-034). -->
-                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-ESTADO-LOTE"
-                                      IsEditable="True"
-                                      IsReadOnly="True"
-                                      IsEnabled="False"
-                                      Text="{Binding EstadoFicha,
-                                                     Mode=OneWay}"
+                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-FILTRO-ESTADO-LOTE"
+                                      ItemsSource="{Binding EstadosFiltro}"
+                                      SelectedItem="{Binding EstadoFiltro}"
                                       Margin="0,5,0,0"/>
 
                         </StackPanel>
 
-                    </StackPanel>
+                        <Button Grid.Column="3"
+                                AutomationProperties.AutomationId="LOT-BTN-LEER-LOTE"
+                                Content="Buscar"
+                                Command="{Binding BuscarCommand}"
+                                VerticalAlignment="Bottom"/>
+
+                    </Grid>
+
+
+                    <!-- Dos columnas de proporción fija (DEC-095): la ficha a la izquierda y la tabla a la derecha, con los
+                         botones de la operación bajo la tabla. Al tamaño mínimo se llega al resto con el desplazamiento del
+                         contenido, sin otra disposición. -->
+                    <Grid Grid.Row="2">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Ficha ESP-0041 / ESP-0043 / ESP-0044 -->
+                        <Border Grid.Column="0"
+                                Style="{StaticResource EstiloFicha}"
+                                Margin="0,0,16,12">
+
+                            <StackPanel>
+
+                                <TextBlock Text="Ficha de la remesa"
+                                           Style="{StaticResource EstiloTituloFicha}"/>
+
+                                <TextBlock Margin="0,3,0,10"
+                                           Style="{StaticResource EstiloTextoTenue}"
+                                           Text="Complete los datos para registrar una remesa o seleccione una existente para actualizarla."/>
+
+                                <!-- El identificador interno de la remesa no se muestra (HAL-032): la identifican el medicamento y el
+                                     número de lote. -->
+
+                                <!-- Los campos son de solo lectura con una remesa seleccionada hasta «Actualizar» (DEC-098).
+                                     -->
+                                <StackPanel IsEnabled="{Binding Ficha.Editable}">
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Código de barras (opcional)"/>
+
+                                        <!-- El lector escribe el código y manda Enter: busca el código y no llega a ningún botón
+                                             (DEC-137). -->
+                                        <TextBox AutomationProperties.AutomationId="LOT-TXT-CODIGO-BARRAS"
+                                                 Text="{Binding CodigoBarras,
+                                                                UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="50"
+                                                 ToolTip="Páselo por el lector, o escríbalo y pulse Enter."
+                                                 Margin="0,5,0,0">
+
+                                            <TextBox.InputBindings>
+                                                <KeyBinding Key="Enter"
+                                                            Command="{Binding BuscarCodigoCommand}"/>
+                                            </TextBox.InputBindings>
+
+                                        </TextBox>
+
+                                        <TextBlock Text="{Binding AvisoCodigo}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,3,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock"
+                                                       BasedOn="{StaticResource EstiloTextoTenue}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding AvisoCodigo}"
+                                                                     Value="">
+                                                            <Setter Property="Visibility"
+                                                                    Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Medicamento"/>
+
+                                        <ComboBox AutomationProperties.AutomationId="LOT-CMB-PRODUCTO"
+                                                  ItemsSource="{Binding Medicamentos}"
+                                                  SelectedItem="{Binding MedicamentoFicha}"
+                                                  DisplayMemberPath="Nombre"
+                                                  Margin="0,5,0,0">
+
+                                            <ComboBox.Style>
+                                                <Style TargetType="ComboBox"
+                                                       BasedOn="{StaticResource {x:Type ComboBox}}">
+                                                    <Setter Property="IsEnabled"
+                                                            Value="True"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EnEdicion}"
+                                                                     Value="True">
+                                                            <Setter Property="IsEnabled"
+                                                                    Value="False"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ComboBox.Style>
+
+                                        </ComboBox>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Tipo"/>
+
+                                        <ComboBox AutomationProperties.AutomationId="LOT-CMB-TIPO-MEDICAMENTO"
+                                                  ItemsSource="{Binding Tipos}"
+                                                  SelectedItem="{Binding TipoFicha}"
+                                                  Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Marca o laboratorio"/>
+
+                                        <!-- Se elige una ya usada en el medicamento o se escribe una nueva. Sin autocompletar: una marca
+                                             nueva puede empezar igual que otra. -->
+                                        <ComboBox AutomationProperties.AutomationId="LOT-CMB-MARCA"
+                                                  IsEditable="True"
+                                                  IsTextSearchEnabled="False"
+                                                  ItemsSource="{Binding Marcas}"
+                                                  Text="{Binding Marca,
+                                                                 UpdateSourceTrigger=PropertyChanged}"
+                                                  Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Proveedor"/>
+
+                                        <!-- Fijo en la edición de una remesa que figura en una orden de devolución, con el motivo
+                                             de ESP-0043 (HAL-013). -->
+                                        <ComboBox AutomationProperties.AutomationId="LOT-CMB-PROVEEDOR-LOTE"
+                                                  ItemsSource="{Binding Proveedores}"
+                                                  SelectedItem="{Binding ProveedorFicha}"
+                                                  DisplayMemberPath="RazonSocial"
+                                                  IsEnabled="{Binding PuedeCambiarProveedor}"
+                                                  ToolTip="{Binding MotivoProveedorFijo}"
+                                                  ToolTipService.ShowOnDisabled="True"
+                                                  Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Número de lote"/>
+
+                                        <TextBox AutomationProperties.AutomationId="LOT-TXT-NUMERO-LOTE"
+                                                 Text="{Binding NumeroLote,
+                                                                UpdateSourceTrigger=PropertyChanged}"
+                                                 Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Fecha de vencimiento"/>
+
+                                        <DatePicker AutomationProperties.AutomationId="LOT-FEC-FECHA-VENCIMIENTO"
+                                                    SelectedDate="{Binding FechaVencimiento}"
+                                                    Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Stock en unidades"/>
+
+                                        <TextBox AutomationProperties.AutomationId="LOT-NUM-STOCK-LOTE"
+                                                 Text="{Binding Stock,
+                                                                UpdateSourceTrigger=PropertyChanged}"
+                                                 Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <!-- Precio, presentaciones y costo de la remesa (DEC-135). El blíster y la caja se llenan solo si se
+                                         vende así, cada uno con sus unidades, que cambian con el medicamento, la marca y el lote. -->
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Precio por unidad (S/)"/>
+
+                                        <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-UNIDAD"
+                                                 Text="{Binding PrecioUnidad,
+                                                                UpdateSourceTrigger=PropertyChanged}"
+                                                 Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <Grid Margin="0,0,0,10">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Blíster (S/)"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-BLISTER"
+                                                     Text="{Binding PrecioBlister,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Solo si se vende por blíster: el precio del blíster completo."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Unid. por blíster"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-BLISTER"
+                                                     Text="{Binding UnidadesBlister,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Cuántas unidades trae cada blíster de este lote."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Caja (S/)"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-CAJA"
+                                                     Text="{Binding PrecioCaja,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Solo si se vende por caja: el precio de la caja completa."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Unid. por caja"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-CAJA"
+                                                     Text="{Binding UnidadesCaja,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Cuántas unidades trae cada caja de este lote."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Pagado (S/)"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-COSTO-PAGADO"
+                                                     Text="{Binding CostoPagado,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Opcional: lo que se pagó al proveedor por la compra."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1"
+                                                    VerticalAlignment="Bottom">
+
+                                            <TextBlock Text="Unid. compradas"/>
+
+                                            <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-COMPRADAS"
+                                                     Text="{Binding UnidadesCompradas,
+                                                                    UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="Cuántas unidades trajo ese pago."
+                                                     Margin="0,5,0,0"/>
+
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Costo actual"/>
+
+                                        <TextBlock AutomationProperties.AutomationId="LOT-LBL-COSTO-UNITARIO"
+                                                   Text="{Binding CostoUnitario}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,0,10">
+
+                                        <TextBlock Text="Fecha de ingreso"/>
+
+                                        <DatePicker AutomationProperties.AutomationId="LOT-FEC-FECHA-INGRESO"
+                                                    SelectedDate="{Binding FechaIngreso}"
+                                                    Margin="0,5,0,0">
+
+                                            <DatePicker.Style>
+                                                <Style TargetType="DatePicker"
+                                                       BasedOn="{StaticResource {x:Type DatePicker}}">
+                                                    <Setter Property="IsEnabled"
+                                                            Value="True"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EnEdicion}"
+                                                                     Value="True">
+                                                            <Setter Property="IsEnabled"
+                                                                    Value="False"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </DatePicker.Style>
+
+                                        </DatePicker>
+
+                                    </StackPanel>
+
+                                    <StackPanel>
+
+                                        <TextBlock Text="Estado"/>
+
+                                        <!-- Solo lectura: el estado se deriva de las existencias (ESP-0043, DEC-034). -->
+                                        <ComboBox AutomationProperties.AutomationId="LOT-CMB-ESTADO-LOTE"
+                                                  IsEditable="True"
+                                                  IsReadOnly="True"
+                                                  IsEnabled="False"
+                                                  Text="{Binding EstadoFicha,
+                                                                 Mode=OneWay}"
+                                                  Margin="0,5,0,0"/>
+
+                                    </StackPanel>
+
+                                </StackPanel>
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!-- Tabla ESP-0042 y acciones ESP-0041 / ESP-0043 / ESP-0044 -->
+                        <StackPanel Grid.Column="1">
+
+                            <DataGrid AutomationProperties.AutomationId="LOT-TBL-LOTES"
+                                      ItemsSource="{Binding Remesas}"
+                                      SelectedItem="{Binding RemesaSeleccionada}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      SelectionMode="Single"
+                                      MinHeight="150" MaxHeight="420">
+
+                                <DataGrid.Columns>
+
+                                    <DataGridTextColumn Header="Medicamento"
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                                        Binding="{Binding NombreMedicamento}"
+                                                        Width="*" MinWidth="86"/>
+
+                                    <DataGridTextColumn Header="Lote"
+                                                        Binding="{Binding NumeroLote}"
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="78"/>
+
+                                    <DataGridTextColumn Header="Tipo"
+                                                        Binding="{Binding Tipo, Converter={StaticResource EtiquetaDominio}}"
+                                                        Width="80" MinWidth="80"/>
+
+                                    <DataGridTextColumn Header="Marca"
+                                                        Binding="{Binding Marca}"
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="84"/>
+
+                                    <DataGridTextColumn Header="Vencimiento"
+                                                        Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
+                                                        Width="88" MinWidth="88"/>
+
+                                    <DataGridTextColumn Header="Stock"
+                                                        HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                        ElementStyle="{StaticResource EstiloTextoNumero}"
+                                                        Binding="{Binding StockActual}"
+                                                        Width="48" MinWidth="48"/>
+
+                                    <DataGridTextColumn Header="Estado"
+                                                        Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
+                                                        CellStyle="{StaticResource EstiloTextoEstado}"
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                                        Width="90" MinWidth="90"/>
+
+                                    <DataGridTextColumn Header="Precio por unidad"
+                                                        HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                        ElementStyle="{StaticResource EstiloTextoNumero}"
+                                                        Binding="{Binding Precios.PrecioUnidad, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
+                                                        Width="64" MinWidth="64"/>
+
+                                </DataGrid.Columns>
+
+                            </DataGrid>
+
+                            <TextBlock Margin="0,10,0,0"
+                                       Style="{StaticResource EstiloTextoTenue}"
+                                       VerticalAlignment="Center">
+
+                                <Run Text="Estado actual: "/>
+
+                                <Run Text="{Binding EstadoFicha,
+                                                   Mode=OneWay}"
+                                     FontWeight="SemiBold"/>
+
+                            </TextBlock>
+
+                            <!-- Acciones -->
+                            <WrapPanel Style="{StaticResource EstiloFilaBotones}">
+
+                                <Button AutomationProperties.AutomationId="LOT-BTN-CREAR-LOTE"
+                                        Style="{StaticResource EstiloBotonPrincipal}"
+                                        Content="Crear remesa"
+                                        Command="{Binding CrearCommand}"
+                                        Margin="0,0,8,8"/>
+
+                                <Button AutomationProperties.AutomationId="LOT-BTN-ACTUALIZAR-LOTE"
+                                        Content="Actualizar"
+                                        Command="{Binding ActualizarCommand}"
+                                        Margin="0,0,8,8"/>
+
+                                <Button AutomationProperties.AutomationId="LOT-BTN-CONFIRMAR-ACTUALIZACION"
+                                        Style="{StaticResource EstiloBotonConfirmarActualizacion}"
+                                        Command="{Binding ConfirmarActualizacionCommand}"
+                                        Margin="0,0,8,8"/>
+
+                                <Button AutomationProperties.AutomationId="LOT-BTN-ELIMINAR-LOTE"
+                                        Style="{StaticResource EstiloBotonBaja}"
+                                        ToolTip="{Binding MotivoAccionesAdministrador}"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        Content="Dar de baja"
+                                        Command="{Binding EliminarCommand}"
+                                        Margin="0,0,8,8"/>
+
+                                <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
+                                <Button AutomationProperties.AutomationId="LOT-BTN-LIMPIAR-LOTE"
+                                        Style="{StaticResource EstiloBotonLimpiar}"
+                                        Command="{Binding LimpiarCommand}"
+                                        Margin="0,0,8,8"/>
+
+                            </WrapPanel>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                </Grid>
+
+            </TabItem>
+
+            <!-- El Técnico la ve deshabilitada, con el motivo (DEC-075). -->
+            <TabItem Header="Historial"
+                     AutomationProperties.AutomationId="LOT-PNL-HISTORIAL"
+                     IsEnabled="{Binding EsAdministrador}"
+                     IsSelected="{Binding Historial.Abierto, Mode=TwoWay}"
+                     ToolTip="{Binding MotivoAccionesAdministrador}"
+                     ToolTipService.ShowOnDisabled="True">
+
+                <StackPanel DataContext="{Binding Historial}">
+
+                    <TextBlock AutomationProperties.AutomationId="LOT-LBL-REMESA-HISTORIAL"
+                               Text="{Binding Titulo}"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12"/>
+
+                    <DataGrid AutomationProperties.AutomationId="LOT-TBL-MOVIMIENTOS"
+                              ItemsSource="{Binding Movimientos}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserSortColumns="False"
+                              SelectionMode="Single"
+                              MinHeight="150" MaxHeight="480">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha y hora" Binding="{Binding Fecha}" Width="130"/>
+                            <DataGridTextColumn Header="Movimiento" Binding="{Binding Movimiento}" Width="110"/>
+                            <DataGridTextColumn Header="Unidades"
+                                                HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                ElementStyle="{StaticResource EstiloTextoNumero}"
+                                                Binding="{Binding Unidades}" Width="80"/>
+                            <DataGridTextColumn Header="Quedan"
+                                                HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                ElementStyle="{StaticResource EstiloTextoNumero}"
+                                                Binding="{Binding Quedan}" Width="76"/>
+                            <DataGridTextColumn Header="Costo por unidad"
+                                                HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                                ElementStyle="{StaticResource EstiloTextoNumero}"
+                                                Binding="{Binding Costo}" Width="90"/>
+                            <DataGridTextColumn Header="Motivo"
+                                                ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                                Binding="{Binding Motivo}" Width="*" MinWidth="120"/>
+                            <DataGridTextColumn Header="Usuario"
+                                                ElementStyle="{StaticResource EstiloTextoCompleto}"
+                                                Binding="{Binding Usuario}" Width="0.6*" MinWidth="100"/>
+                        </DataGrid.Columns>
+
+                    </DataGrid>
 
                 </StackPanel>
 
-            </Border>
+            </TabItem>
 
-            <!-- Tabla ESP-0042 y acciones ESP-0041 / ESP-0043 / ESP-0044 -->
-            <StackPanel Grid.Column="1">
-
-                <DataGrid AutomationProperties.AutomationId="LOT-TBL-LOTES"
-                          ItemsSource="{Binding Remesas}"
-                          SelectedItem="{Binding RemesaSeleccionada}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserAddRows="False"
-                          SelectionMode="Single"
-                          MinHeight="150" MaxHeight="420">
-
-                    <DataGrid.Columns>
-
-                        <DataGridTextColumn Header="Medicamento"
-                                            ElementStyle="{StaticResource EstiloTextoCompleto}"
-                                            Binding="{Binding NombreMedicamento}"
-                                            Width="*" MinWidth="86"/>
-
-                        <DataGridTextColumn Header="Lote"
-                                            Binding="{Binding NumeroLote}"
-                                            ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="78"/>
-
-                        <DataGridTextColumn Header="Tipo"
-                                            Binding="{Binding Tipo, Converter={StaticResource EtiquetaDominio}}"
-                                            Width="80" MinWidth="80"/>
-
-                        <DataGridTextColumn Header="Marca"
-                                            Binding="{Binding Marca}"
-                                            ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="84"/>
-
-                        <DataGridTextColumn Header="Vencimiento"
-                                            Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                            Width="88" MinWidth="88"/>
-
-                        <DataGridTextColumn Header="Stock"
-                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
-                                            ElementStyle="{StaticResource EstiloTextoNumero}"
-                                            Binding="{Binding StockActual}"
-                                            Width="48" MinWidth="48"/>
-
-                        <DataGridTextColumn Header="Estado"
-                                            Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
-                                            CellStyle="{StaticResource EstiloTextoEstado}"
-                                            ElementStyle="{StaticResource EstiloTextoCompleto}"
-                                            Width="90" MinWidth="90"/>
-
-                        <DataGridTextColumn Header="Precio por unidad"
-                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
-                                            ElementStyle="{StaticResource EstiloTextoNumero}"
-                                            Binding="{Binding Precios.PrecioUnidad, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
-                                            Width="64" MinWidth="64"/>
-
-                    </DataGrid.Columns>
-
-                </DataGrid>
-
-                <TextBlock Margin="0,10,0,0"
-                           Style="{StaticResource EstiloTextoTenue}"
-                           VerticalAlignment="Center">
-
-                    <Run Text="Estado actual: "/>
-
-                    <Run Text="{Binding EstadoFicha,
-                                       Mode=OneWay}"
-                         FontWeight="SemiBold"/>
-
-                </TextBlock>
-
-                <!-- Acciones -->
-                <WrapPanel Style="{StaticResource EstiloFilaBotones}">
-
-                    <Button AutomationProperties.AutomationId="LOT-BTN-CREAR-LOTE"
-                            Style="{StaticResource EstiloBotonPrincipal}"
-                            ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            Content="Crear remesa"
-                            Command="{Binding CrearCommand}"
-                            Margin="0,0,8,8"/>
-
-                    <Button AutomationProperties.AutomationId="LOT-BTN-ACTUALIZAR-LOTE"
-                            ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            Content="Actualizar"
-                            Command="{Binding ActualizarCommand}"
-                            Margin="0,0,8,8"/>
-
-                    <Button AutomationProperties.AutomationId="LOT-BTN-CONFIRMAR-ACTUALIZACION"
-                            Style="{StaticResource EstiloBotonConfirmarActualizacion}"
-                            ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            Command="{Binding ConfirmarActualizacionCommand}"
-                            Margin="0,0,8,8"/>
-
-                    <Button AutomationProperties.AutomationId="LOT-BTN-ELIMINAR-LOTE"
-                            Style="{StaticResource EstiloBotonBaja}"
-                            ToolTip="{Binding MotivoAccionesAdministrador}"
-                            ToolTipService.ShowOnDisabled="True"
-                            Content="Dar de baja"
-                            Command="{Binding EliminarCommand}"
-                            Margin="0,0,8,8"/>
-
-                    <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->
-                    <Button AutomationProperties.AutomationId="LOT-BTN-LIMPIAR-LOTE"
-                            Style="{StaticResource EstiloBotonLimpiar}"
-                            Command="{Binding LimpiarCommand}"
-                            Margin="0,0,8,8"/>
-
-                </WrapPanel>
-
-            </StackPanel>
-
-        </Grid>
+        </TabControl>
 
     </Grid>
 </UserControl>

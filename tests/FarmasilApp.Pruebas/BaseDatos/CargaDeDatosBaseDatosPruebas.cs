@@ -92,6 +92,22 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
                 INNER JOIN dbo.TBL_PRODUCTOS AS p ON p.id_producto = c.id_producto
                 ORDER BY c.codigo;
                 """));
+
+        // DEC-138: cada remesa entra con su movimiento, a nombre de la administradora.
+        Assert.Equal(
+            [$"Ingreso|6|0.0000|{Administradora}", $"Ingreso|40|1.2346|{Administradora}"],
+            Filas("""
+                SELECT CONCAT_WS('|', m.tipo, m.unidades, m.costo_unitario, u.nombre_usuario)
+                FROM dbo.TBL_MOVIMIENTOS_LOTE AS m
+                INNER JOIN dbo.TBL_USUARIOS AS u ON u.id_usuario = m.id_usuario
+                WHERE m.costo_unitario IS NOT NULL
+                ORDER BY m.unidades;
+                """));
+        Assert.Equal(["5|0"], Filas("""
+            SELECT CONCAT_WS('|', COUNT(*), SUM(IIF(m.unidades = l.stock_actual AND m.stock_resultante = l.stock_actual, 0, 1)))
+            FROM dbo.TBL_LOTES AS l
+            LEFT JOIN dbo.TBL_MOVIMIENTOS_LOTE AS m ON m.id_lote = l.id_lote;
+            """));
         Assert.Equal(["0"], Filas("SELECT CAST(MAX(ABS(DATEDIFF(DAY, fecha_ingreso, GETDATE()))) AS NVARCHAR(9)) FROM dbo.TBL_LOTES;"));
         Assert.Equal(
             ["Efectivo|Activo", "Yape|Activo"],

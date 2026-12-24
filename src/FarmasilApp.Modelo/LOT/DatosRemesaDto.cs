@@ -36,5 +36,5 @@ public sealed class DatosRemesaDto
     public IReadOnlyList<PresentacionDto> Presentaciones { get; init; } = Array.Empty<PresentacionDto>();
 
     /// <summary>Número de lote y marca, para elegirla entre remesas que pueden diferir solo en la marca (DEC-137).</summary>
-    public string LoteYMarca => Marca is null ? NumeroLote : $"{NumeroLote} · {Marca}";
+    public string LoteYMarca => ReglaTipoYMarca.LoteYMarca(NumeroLote, Marca);
 }

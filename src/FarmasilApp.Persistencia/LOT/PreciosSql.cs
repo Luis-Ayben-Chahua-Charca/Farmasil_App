@@ -38,7 +38,7 @@ internal static class PreciosSql
     private static int? LeerEntero(SqlDataReader lector, int columna) =>
         lector.IsDBNull(columna) ? null : lector.GetInt32(columna);
 
-    private static void AgregarDecimal(SqlCommand comando, string nombre, decimal? valor, byte escala)
+    public static void AgregarDecimal(SqlCommand comando, string nombre, decimal? valor, byte escala)
     {
         var parametro = comando.Parameters.Add(nombre, SqlDbType.Decimal);
         parametro.Precision = 10;

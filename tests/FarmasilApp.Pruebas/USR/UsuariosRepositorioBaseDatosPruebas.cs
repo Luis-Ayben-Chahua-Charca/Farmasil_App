@@ -69,6 +69,8 @@ public sealed class UsuariosRepositorioBaseDatosPruebas
     [InlineData("venta")]
     [InlineData("orden")]
     [InlineData("cotizacion")]
+    [InlineData("movimiento")]
+    [InlineData("cierre")]
     [Trait("Especificacion", "ESP-0036")]
     [Trait("Tecnica", "T-007")]
     public void UnaCuentaReferenciadaSeDesactiva(string referencia)
@@ -82,6 +84,25 @@ public sealed class UsuariosRepositorioBaseDatosPruebas
                 break;
             case "orden":
                 DatosDeRestricciones.CrearOrdenDeDevolucion(surtido.IdProveedor, id);
+                break;
+            case "movimiento":
+                BaseDatosIntegracion.Escalar(
+                    """
+                    INSERT INTO dbo.TBL_MOVIMIENTOS_LOTE (id_lote, fecha_hora, tipo, unidades, stock_resultante, id_usuario)
+                    VALUES (@lote, SYSDATETIME(), N'Ajuste', 1, 1, @id);
+                    """,
+                    ("@lote", DatosIntegracion.CrearRemesa(surtido, 0, estado: DatosIntegracion.Agotado)),
+                    ("@id", id));
+                break;
+            case "cierre":
+                BaseDatosIntegracion.Escalar(
+                    """
+                    INSERT INTO dbo.TBL_PRODUCTOS_RETIRADOS
+                        (id_lote, nombre_producto, numero_lote, fecha_vencimiento, fecha_registro, fecha_cierre, id_usuario_cierre)
+                    VALUES (@lote, N'Prueba', N'RET', GETDATE(), GETDATE(), GETDATE(), @id);
+                    """,
+                    ("@lote", DatosIntegracion.CrearRemesa(surtido, 5)),
+                    ("@id", id));
                 break;
             default:
                 DatosDeRestricciones.CrearCotizacion(surtido, id);

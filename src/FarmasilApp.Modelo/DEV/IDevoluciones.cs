@@ -1,7 +1,7 @@
 namespace FarmasilApp.Modelo.DEV;
 
 /// <summary>
-/// Interfaz provista por Devoluciones. La usa Alertas de Vencimiento (ESP-0016) para no eliminar una alerta
+/// Interfaz provista por Devoluciones. La usa Alertas de Vencimiento (ESP-0016) para no cerrar una alerta
 /// cuya remesa está en una orden pendiente. Firma formal: matriz de interfaces, sección 5 bis (DEC-069).
 /// </summary>
 public interface IDevoluciones

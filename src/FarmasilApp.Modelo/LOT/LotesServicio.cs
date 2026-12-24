@@ -2,18 +2,24 @@ using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.INV;
 using FarmasilApp.Modelo.PRV;
 using FarmasilApp.Modelo.Seguridad;
+using FarmasilApp.Modelo.USR;
 
 namespace FarmasilApp.Modelo.LOT;
 
 /// <summary>
 /// Servicio de aplicación del módulo LOT.
-/// Implementa ESP-0041, ESP-0042, ESP-0043 y ESP-0044.
+/// Implementa ESP-0041, ESP-0042, ESP-0043, ESP-0044 y ESP-0057.
 /// </summary>
+/// <remarks>
+/// Los dos roles registran, consultan y actualizan remesas, también sus precios y su costo. La baja y el historial son del
+/// Administrador (DEC-138).
+/// </remarks>
 public sealed class LotesServicio
 {
     private readonly ILotesRepositorio _repositorio;
     private readonly IInventario _inventario;
     private readonly IProveedores _proveedores;
+    private readonly IUsuarios _usuarios;
     private readonly ISesion _sesion;
     private readonly TimeProvider _reloj;
 
@@ -21,6 +27,7 @@ public sealed class LotesServicio
         ILotesRepositorio repositorio,
         IInventario inventario,
         IProveedores proveedores,
+        IUsuarios usuarios,
         ISesion sesion,
         TimeProvider reloj)
     {
@@ -32,6 +39,9 @@ public sealed class LotesServicio
 
         _proveedores = proveedores
             ?? throw new ArgumentNullException(nameof(proveedores));
+
+        _usuarios = usuarios
+            ?? throw new ArgumentNullException(nameof(usuarios));
 
         _sesion = sesion
             ?? throw new ArgumentNullException(nameof(sesion));
@@ -45,7 +55,7 @@ public sealed class LotesServicio
     /// </summary>
     public IReadOnlyList<MedicamentoDto> MedicamentosDisponibles()
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
 
         return _inventario.Medicamentos()
             .Where(x => x.Estado == EstadoProducto.Disponible)
@@ -60,7 +70,7 @@ public sealed class LotesServicio
     /// </summary>
     public IReadOnlyList<MedicamentoDto> MedicamentosParaConsulta()
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
 
         return _inventario.Medicamentos()
             .OrderBy(x => x.Nombre)
@@ -74,7 +84,7 @@ public sealed class LotesServicio
     /// </summary>
     public ProveedorDto? ObtenerProveedor(int idProveedor)
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
         return _proveedores.ObtenerProveedor(idProveedor);
     }
 
@@ -83,7 +93,7 @@ public sealed class LotesServicio
     /// </summary>
     public IReadOnlyList<ProveedorDto> ProveedoresActivos()
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
         return _proveedores.ProveedoresActivos();
     }
 
@@ -95,7 +105,7 @@ public sealed class LotesServicio
         string? numeroLote,
         EstadoLote? estado)
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
 
         if (idProducto is <= 0)
         {
@@ -113,7 +123,7 @@ public sealed class LotesServicio
     /// </summary>
     public RemesaConsulta Obtener(int idLote)
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
 
         if (idLote <= 0)
         {
@@ -129,7 +139,7 @@ public sealed class LotesServicio
     /// <summary>Marcas ya usadas en las remesas de cada medicamento, para <c>LOT-CMB-MARCA</c> (DEC-137).</summary>
     public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento()
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
         return _repositorio.MarcasPorMedicamento();
     }
 
@@ -142,7 +152,7 @@ public sealed class LotesServicio
     /// </exception>
     public PropuestaDeCodigo? BuscarCodigo(string? codigo)
     {
-        ExigirRolConsulta();
+        ExigirAcceso();
 
         if (_inventario.BuscarCodigo(codigo ?? string.Empty) is not { } registrado)
         {
@@ -183,7 +193,7 @@ public sealed class LotesServicio
         SumaRemesa? confirmada = null)
     {
         ArgumentNullException.ThrowIfNull(precios);
-        _sesion.ExigirRol(Rol.Administrador);
+        ExigirAcceso();
 
         var producto = ValidarProductoDisponible(idProducto);
         var proveedor = ValidarProveedor(idProveedor);
@@ -243,7 +253,7 @@ public sealed class LotesServicio
             }
             else
             {
-                idLote = unidad.Crear(remesa);
+                idLote = unidad.Crear(remesa, Movimiento(TipoMovimientoLote.Ingreso, 0, stockInicial, costo));
             }
 
             RegistrarCodigo(codigoBarras, producto.IdProducto, tipoValido, marcaValida);
@@ -278,22 +288,26 @@ public sealed class LotesServicio
     {
         var stock = checked(registrada.StockActual + entrada.StockInicial);
 
+        // El costo de la entrada queda en su movimiento aunque la remesa siga sin costo (DEC-135, DEC-138).
         unidad.Sumar(
             registrada.IdLote,
-            stock,
             ReglaEstadoRemesa.Derivar(registrada.Estado, stock, registrada.FechaVencimiento, Hoy),
             suma.PreciosNuevos,
             ReglaCostoRemesa.AlSumar(
-                registrada.CostoUnitario, registrada.StockActual, entrada.CostoUnitario, entrada.StockInicial));
+                registrada.CostoUnitario, registrada.StockActual, entrada.CostoUnitario, entrada.StockInicial),
+            Movimiento(TipoMovimientoLote.Ingreso, registrada.StockActual, stock, entrada.CostoUnitario));
     }
 
     /// <summary>
     /// ESP-0043. Actualización de remesa. Cambiar el tipo o la marca no cambia los códigos ya registrados; si se indica un
     /// código, se registra como en <see cref="Crear"/> (DEC-137). Los precios se guardan como se escriben: una presentación
-    /// vacía se quita. El costo se reemplaza si se escribe, sin promediar, y se conserva si se deja vacío (DEC-135).
+    /// vacía se quita. El costo se reemplaza si se escribe, sin promediar, y se conserva si se deja vacío (DEC-135). Si
+    /// cambian las existencias, queda un ajuste en el historial (DEC-138).
     /// </summary>
+    /// <param name="stockMostrado">El que la ficha mostraba al abrirla. Si ya no es el de la remesa, no se guarda nada.</param>
     public void Actualizar(
         int idLote,
+        int stockMostrado,
         int? idProveedor,
         string? numeroLote,
         DateOnly fechaVencimiento,
@@ -306,7 +320,7 @@ public sealed class LotesServicio
         int? unidadesCompradas = null)
     {
         ArgumentNullException.ThrowIfNull(precios);
-        _sesion.ExigirRol(Rol.Administrador);
+        ExigirAcceso();
 
         if (idLote <= 0)
         {
@@ -362,33 +376,66 @@ public sealed class LotesServicio
         }
 
         precios.Validar();
-        var costo = ReglaCostoRemesa.PorUnidad(costoPagado, unidadesCompradas) ?? actual.CostoUnitario;
-
-        var estadoNuevo = ReglaEstadoRemesa.Derivar(
-            actual.Estado,
-            stockActual,
-            fechaVencimiento,
-            Hoy);
-
-        var remesa = new ActualizacionRemesa
-        {
-            IdProveedor = proveedor.IdProveedor,
-            NumeroLote = numero,
-            FechaVencimiento = fechaVencimiento,
-            StockActual = stockActual,
-            Tipo = tipoValido,
-            Marca = marcaValida,
-            Precios = precios,
-            CostoUnitario = costo,
-        };
+        var costoEscrito = ReglaCostoRemesa.PorUnidad(costoPagado, unidadesCompradas);
 
         _repositorio.EjecutarTransaccion(unidad =>
         {
-            unidad.Actualizar(idLote, remesa, estadoNuevo);
+            var reservada = ReservarSinCambios(unidad, idLote, stockMostrado);
+
+            var remesa = new ActualizacionRemesa
+            {
+                IdProveedor = proveedor.IdProveedor,
+                NumeroLote = numero,
+                FechaVencimiento = fechaVencimiento,
+                StockActual = stockActual,
+                Tipo = tipoValido,
+                Marca = marcaValida,
+                Precios = precios,
+                CostoUnitario = costoEscrito ?? reservada.CostoUnitario,
+            };
+
+            unidad.Actualizar(
+                idLote,
+                remesa,
+                ReglaEstadoRemesa.Derivar(reservada.Estado, stockActual, fechaVencimiento, Hoy),
+                stockActual == reservada.StockActual
+                    ? null
+                    : Movimiento(
+                        TipoMovimientoLote.Ajuste, reservada.StockActual, stockActual, remesa.CostoUnitario));
+
             RegistrarCodigo(codigoBarras, actual.IdProducto, tipoValido, marcaValida);
             return true;
         });
     }
+
+    // DEC-138: lo que se guarda parte del stock que se vio en pantalla. Con la remesa reservada no se lee por otra conexión
+    // (DEC-125): las órdenes de devolución se consultan antes.
+    private static RemesaConsulta ReservarSinCambios(ILotesUnidadTrabajo unidad, int idLote, int stockMostrado)
+    {
+        var reservada = unidad.Reservar(idLote)
+            ?? throw new ReglaDeNegocioException(MensajesLotes.RemesaObligatoria);
+
+        return reservada.StockActual == stockMostrado
+            ? reservada
+            : throw new ReglaDeNegocioException(MensajesLotes.RemesaCambiada);
+    }
+
+    private MovimientoRemesa Movimiento(
+        TipoMovimientoLote tipo,
+        int stockAnterior,
+        int stockNuevo,
+        decimal? costoUnitario,
+        MotivoBaja? motivo = null,
+        string? detalle = null) =>
+        new(
+            tipo,
+            stockNuevo - stockAnterior,
+            stockNuevo,
+            costoUnitario,
+            _reloj.GetLocalNow().DateTime,
+            _sesion.UsuarioActual.IdUsuario,
+            motivo,
+            detalle);
 
     private void RegistrarCodigo(string? codigo, int idProducto, TipoMedicamento tipo, string? marca)
     {
@@ -405,7 +452,7 @@ public sealed class LotesServicio
     /// </summary>
     public bool ProveedorFijoPorDevolucion(int idLote)
     {
-        _sesion.ExigirRol(Rol.Administrador);
+        ExigirAcceso();
 
         return _repositorio.TieneDetalleDevolucion(idLote);
     }
@@ -417,42 +464,73 @@ public sealed class LotesServicio
     {
         _sesion.ExigirRol(Rol.Administrador);
 
-        if (idLote <= 0
-            || _repositorio.ObtenerPorId(idLote) is null)
-        {
-            throw new ReglaDeNegocioException(
-                MensajesLotes.RemesaObligatoria);
-        }
+        var remesa = (idLote > 0 ? _repositorio.ObtenerPorId(idLote) : null)
+            ?? throw new ReglaDeNegocioException(MensajesLotes.RemesaObligatoria);
 
         if (_repositorio.TieneDevolucionPendiente(idLote))
         {
             throw new ReglaDeNegocioException(
                 MensajesLotes.DevolucionPendiente);
         }
+
+        ExigirExistencias(remesa);
     }
 
     /// <summary>
-    /// ESP-0044. Baja condicional de la remesa.
-    /// La comprobación se repite antes de escribir.
+    /// ESP-0044. Baja de la remesa: la deja sin existencias, con el motivo en su historial, y no la borra. Si estaba
+    /// bloqueada por una alerta sigue bloqueada, para que corregir después su stock no la devuelva a la venta (DEC-138).
+    /// Las comprobaciones de <see cref="VerificarBaja"/> se repiten antes de escribir.
     /// </summary>
-    public ResultadoBajaRemesa DarDeBaja(int idLote)
+    /// <param name="stockMostrado">Las unidades que se confirmaron en el modal. Si ya no son las de la remesa, no se da de
+    /// baja.</param>
+    public void DarDeBaja(int idLote, int stockMostrado, MotivoBaja? motivo, string? detalle)
+    {
+        VerificarBaja(idLote);
+        var (motivoValido, detalleValido) = ReglaBajaRemesa.Validar(motivo, detalle);
+
+        _repositorio.EjecutarTransaccion(unidad =>
+        {
+            var reservada = ReservarSinCambios(unidad, idLote, stockMostrado);
+            ExigirExistencias(reservada);
+
+            unidad.DarDeBaja(
+                idLote,
+                ReglaEstadoRemesa.Derivar(reservada.Estado, 0, reservada.FechaVencimiento, Hoy),
+                Movimiento(
+                    TipoMovimientoLote.Baja,
+                    reservada.StockActual,
+                    0,
+                    reservada.CostoUnitario,
+                    motivoValido,
+                    detalleValido));
+            return true;
+        });
+    }
+
+    /// <summary>ESP-0057. Historial de la remesa, del cambio más reciente al más antiguo.</summary>
+    public IReadOnlyList<MovimientoConsulta> Historial(int idLote)
     {
         _sesion.ExigirRol(Rol.Administrador);
 
-        if (idLote <= 0
-            || _repositorio.ObtenerPorId(idLote) is null)
+        if (idLote <= 0)
         {
-            throw new ReglaDeNegocioException(
-                MensajesLotes.RemesaObligatoria);
+            throw new ReglaDeNegocioException(MensajesLotes.RemesaObligatoria);
         }
 
-        if (_repositorio.TieneDevolucionPendiente(idLote))
-        {
-            throw new ReglaDeNegocioException(
-                MensajesLotes.DevolucionPendiente);
-        }
+        var movimientos = _repositorio.Movimientos(idLote);
+        var nombres = _usuarios.NombresDeUsuario(movimientos.Select(m => m.IdUsuario).Distinct().ToArray());
 
-        return _repositorio.DarDeBaja(idLote);
+        return movimientos
+            .Select(m => new MovimientoConsulta(m, nombres.GetValueOrDefault(m.IdUsuario, string.Empty)))
+            .ToArray();
+    }
+
+    private static void ExigirExistencias(RemesaConsulta remesa)
+    {
+        if (remesa.StockActual == 0)
+        {
+            throw new ReglaDeNegocioException(MensajesLotes.SinExistencias);
+        }
     }
 
     private MedicamentoDto ValidarProductoDisponible(
@@ -491,7 +569,7 @@ public sealed class LotesServicio
                 MensajesLotes.ProveedorNoExiste);
     }
 
-    private void ExigirRolConsulta() =>
+    private void ExigirAcceso() =>
         _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private DateOnly Hoy =>

@@ -53,7 +53,7 @@ public sealed class ProcesoDiarioVencimientosPruebas
         lotes.Items.Add(Remesa(3, Hoy.AddDays(1), EstadoLote.BloqueadoPorDevolucion));
         var reloj = new RelojFijo();
         var servicioConsulta = new AlertasServicio(repositorio, lotes,
-            new SesionSimulada(Rol.Tecnico), reloj, new DevolucionesSimulado(reloj));
+            new SesionSimulada(Rol.Tecnico), reloj, new DevolucionesSimulado(reloj), new UsuariosSimulado());
         var conteo = new EvaluacionVencimientosServicio(repositorio, lotes, reloj,
             new CanalAvisosVencimientos()).Evaluar().CantidadRemesas;
 
@@ -240,9 +240,9 @@ public sealed class ProcesoDiarioVencimientosPruebas
         public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => throw new NotSupportedException();
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => throw new NotSupportedException();
         public void Bloquear(int idLote) => throw new NotSupportedException();
-        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
+        public RemesaReservadaDto? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) => throw new NotSupportedException();
-        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
-        public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
+        public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
     }
 }

@@ -234,8 +234,8 @@ public class RegistroDependenciasPruebas
         public bool TieneDevolucionPendiente(int idLote)
             => false;
 
-        public ResultadoBajaRemesa DarDeBaja(int idLote)
-            => ResultadoBajaRemesa.Eliminada;
+        public IReadOnlyList<MovimientoRemesa> Movimientos(int idLote)
+            => Array.Empty<MovimientoRemesa>();
     }
 
     internal sealed class RepositorioDevolucionesFalso : IDevolucionesRepositorio

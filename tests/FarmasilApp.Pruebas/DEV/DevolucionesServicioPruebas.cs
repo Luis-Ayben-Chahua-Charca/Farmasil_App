@@ -862,6 +862,7 @@ public sealed class DevolucionesServicioPruebas
         Assert.Equal(
             new[] { (IdLote: 1, Cantidad: 4), (IdLote: 2, Cantidad: 3) },
             lotes.Descuentos.ToArray());
+        Assert.All(lotes.Movimientos, movimiento => Assert.Equal((TipoMovimientoLote.Devolucion, 1), movimiento));
     }
 
     [Fact]
@@ -1082,6 +1083,9 @@ public sealed class DevolucionesServicioPruebas
 
         public List<(int IdLote, int Cantidad)> Descuentos { get; } = new();
 
+        /// <summary>Tipo y usuario de cada descuento (DEC-138).</summary>
+        public List<(TipoMovimientoLote Tipo, int IdUsuario)> Movimientos { get; } = new();
+
         public Action<int>? AntesDeConsultarRemesas { get; set; }
 
         public Action? AntesDeObtenerDatosRemesas { get; set; }
@@ -1114,7 +1118,7 @@ public sealed class DevolucionesServicioPruebas
         /// <summary>Remesa cuyo stock se lleva otra operación después de validarla: <see cref="Descontar"/> falla.</summary>
         public int? SinStockAlDescontar { get; init; }
 
-        public decimal? Descontar(int idLote, int cantidad)
+        public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario)
         {
             if (idLote == SinStockAlDescontar)
             {
@@ -1122,14 +1126,15 @@ public sealed class DevolucionesServicioPruebas
             }
 
             Descuentos.Add((idLote, cantidad));
+            Movimientos.Add((tipo, idUsuario));
             return null;
         }
 
-        public void Restituir(int idLote, int cantidad) { }
+        public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) { }
 
         public void Bloquear(int idLote) { }
 
-        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
+        public RemesaReservadaDto? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) { }
     }
 }

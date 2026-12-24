@@ -196,14 +196,11 @@ public sealed class ConcurrenciaBaseDatosPruebas
     // Alertas contra la baja de la remesa (DEC-125)
     // =============================
 
-    /// <summary>
-    /// La baja ya tiene la remesa y todavía no llegó al retiro. Si Alertas reservara antes el retiro, cada una esperaría a
-    /// la otra. Al terminar la baja, el retiro quedó sin remesa y se elimina igual.
-    /// </summary>
+    /// <summary>La baja ya tiene la remesa: el cierre la espera y libera lo que la baja dejó, sin existencias.</summary>
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Especificacion", "ESP-0044")]
-    public void EliminarUnaAlertaDuranteLaBajaDeSuRemesaEsperaYTermina()
+    public void CerrarUnaAlertaDuranteLaBajaDeSuRemesaEsperaYTermina()
     {
         var remesa = CrearRemesa(CrearSurtido(), 5);
         using var puesto = new PuestoDeTrabajo();
@@ -211,20 +208,21 @@ public sealed class ConcurrenciaBaseDatosPruebas
         string? mensaje = null;
 
         bool espero;
-        Task<Exception?> eliminacion;
+        Task<Exception?> cierre;
 
         using (var baja = new BajaEnCurso(remesa))
         {
-            eliminacion = EnOtroHilo(() => mensaje = puesto.Alertas.Eliminar(idRetiro));
-            espero = !eliminacion.Wait(Pausa);
+            cierre = EnOtroHilo(() => mensaje = puesto.Alertas.Cerrar(idRetiro));
+            espero = !cierre.Wait(Pausa);
             baja.Terminar();
         }
 
-        Assert.True(eliminacion.Wait(Limite), "La eliminación no terminó.");
-        Assert.Null(eliminacion.Result);
-        Assert.True(espero, "La eliminación no esperó a la baja en curso.");
-        Assert.Equal(MensajesAlertas.Eliminada, mensaje);
-        Assert.False(ExisteRetiro(idRetiro));
+        Assert.True(cierre.Wait(Limite), "El cierre no terminó.");
+        Assert.Null(cierre.Result);
+        Assert.True(espero, "El cierre no esperó a la baja en curso.");
+        Assert.Equal(MensajesAlertas.Cerrada, mensaje);
+        Assert.Equal((0, 1), (RetirosAbiertosDe(remesa), RetirosCerradosDe(remesa)));
+        Assert.Equal((0, Agotado), Remesa(remesa));
     }
 
     /// <summary>
@@ -234,10 +232,9 @@ public sealed class ConcurrenciaBaseDatosPruebas
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0014")]
     [Trait("Especificacion", "ESP-0044")]
-    public void RegistrarUnaAlertaDuranteLaBajaDeSuRemesaNoDejaNada()
+    public void RegistrarUnaAlertaDuranteLaBajaDeSuRemesaEsperaYTermina()
     {
         var remesa = CrearRemesa(CrearSurtido(), 5);
-        var numero = NumeroLote(remesa);
         BajaEnCurso? baja = null;
         using var puesto = new PuestoDeTrabajo(new LotesObservados
         {
@@ -253,23 +250,23 @@ public sealed class ConcurrenciaBaseDatosPruebas
         }
 
         Assert.True(registro.Wait(Limite), "El registro no terminó.");
-        Assert.Equal("La remesa indicada no existe.", Assert.IsType<InvalidOperationException>(registro.Result).Message);
+        Assert.Null(registro.Result);
         Assert.True(espero, "El registro no esperó a la baja en curso.");
-        Assert.Equal(0, RetirosConNumero(numero));
+        Assert.Equal(1, RetirosAbiertosDe(remesa));
+        Assert.Equal((0, Bloqueada), Remesa(remesa));
     }
 
     /// <summary>
-    /// Alertas ya contó los retiros de su remesa y no confirmó. Sin índice por remesa, la baja de otra recorrería toda la
-    /// tabla y esperaría aquí. Entre las dos remesas hay una tercera con retiro: la baja reserva también la clave siguiente.
+    /// Alertas ya contó los retiros de su remesa y no confirmó: la baja de otra remesa no espera, aunque también tenga una
+    /// alerta.
     /// </summary>
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Especificacion", "ESP-0044")]
-    public void LaBajaDeOtraRemesaNoEsperaALaAlertaQueSeElimina()
+    public void LaBajaDeOtraRemesaNoEsperaALaAlertaQueSeCierra()
     {
         var surtido = CrearSurtido();
         var otra = CrearRemesa(surtido, 5);
-        var intermedia = CrearRemesa(surtido, 5);
         var remesa = CrearRemesa(surtido, 5);
         using var almacen = new PuestoDeTrabajo();
         Task<Exception?>? baja = null;
@@ -278,69 +275,19 @@ public sealed class ConcurrenciaBaseDatosPruebas
         {
             DespuesDeLiberar = _ =>
             {
-                baja = EnOtroHilo(() => almacen.Servicio<LotesServicio>().DarDeBaja(otra));
+                baja = EnOtroHilo(() => almacen.Servicio<LotesServicio>().DarDeBaja(otra, 5, MotivoBaja.Deterioro, null));
                 termino = baja.Wait(Limite / 4);
             },
         });
         mostrador.Alertas.Registrar(otra, true, null);
-        mostrador.Alertas.Registrar(intermedia, true, null);
         var idRetiro = mostrador.Alertas.Registrar(remesa, true, null);
 
-        mostrador.Alertas.Eliminar(idRetiro);
+        mostrador.Alertas.Cerrar(idRetiro);
 
         Assert.NotNull(baja);
         Assert.True(baja.Wait(Limite), "La baja no terminó.");
         Assert.Null(baja.Result);
         Assert.True(termino, "La baja esperó a una alerta de otra remesa.");
-    }
-
-    /// <summary>
-    /// La baja ya reservó los retiros de su remesa y la clave siguiente del índice, y se detiene en una fila ocupada. Si
-    /// Alertas contara reservando el rango, esperaría a la baja de la remesa siguiente, y la baja a Alertas (1205).
-    /// </summary>
-    [TheoryBaseDatos]
-    [InlineData(true)]
-    [InlineData(false)]
-    [Trait("Especificacion", "ESP-0016")]
-    [Trait("Especificacion", "ESP-0044")]
-    public void EliminarUnaAlertaJuntoALaRemesaQueSeDaDeBajaNoCancelaNinguna(bool bajaDeLaSiguiente)
-    {
-        var surtido = CrearSurtido();
-        var primera = CrearRemesa(surtido, 5);
-        var segunda = CrearRemesa(surtido, 5);
-        var (remesa, vecina) = bajaDeLaSiguiente ? (primera, segunda) : (segunda, primera);
-        using var mostrador = new PuestoDeTrabajo();
-        using var almacen = new PuestoDeTrabajo();
-        var idRetiro = mostrador.Alertas.Registrar(remesa, true, null);
-        var retiroDeLaVecina = mostrador.Alertas.Registrar(vecina, true, null);
-        Task<Exception?> baja;
-        Task<Exception?> eliminacion;
-        bool bajaDetenida;
-        bool termino;
-
-        using (var conexion = BaseDatosIntegracion.Abrir())
-        using (var ocupada = conexion.BeginTransaction())
-        {
-            // Reserva la fila, no su entrada en el índice por remesa.
-            BaseDatosIntegracion.Escalar(
-                conexion,
-                ocupada,
-                "SELECT nombre_producto FROM dbo.TBL_PRODUCTOS_RETIRADOS WITH (UPDLOCK, ROWLOCK) WHERE id_retiro = @id;",
-                ("@id", retiroDeLaVecina));
-            baja = EnOtroHilo(() => almacen.Servicio<LotesServicio>().DarDeBaja(vecina));
-            bajaDetenida = !baja.Wait(Pausa);
-            eliminacion = EnOtroHilo(() => mostrador.Alertas.Eliminar(idRetiro));
-            termino = eliminacion.Wait(Pausa);
-        }
-
-        Assert.True(Task.WaitAll(new Task[] { baja, eliminacion }, Limite), "Las operaciones no terminaron.");
-        Assert.Null(baja.Result);
-        Assert.Null(eliminacion.Result);
-        Assert.True(bajaDetenida, "La baja no llegó al retiro de su remesa.");
-
-        // En el otro sentido, la clave siguiente que reserva la baja es la de esta alerta: espera, pero no se cancela.
-        Assert.True(termino || !bajaDeLaSiguiente, "La eliminación esperó a la baja de la remesa siguiente.");
-        Assert.False(ExisteRetiro(idRetiro));
     }
 
     /// <summary>
@@ -350,20 +297,20 @@ public sealed class ConcurrenciaBaseDatosPruebas
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Especificacion", "ESP-0027")]
-    public void EliminarUnaAlertaMientrasSeCompletaLaOrdenDeSuRemesaEsperaYTermina()
+    public void CerrarUnaAlertaMientrasSeCompletaLaOrdenDeSuRemesaEsperaYTermina()
     {
         var surtido = CrearSurtido();
         var remesa = CrearRemesa(surtido, 5);
         using var mostrador = new PuestoDeTrabajo();
-        Task<Exception?>? eliminacion = null;
+        Task<Exception?>? cierre = null;
         var espero = false;
         var idRetiro = 0;
         using var oficina = new PuestoDeTrabajo(new LotesObservados
         {
             AntesDeDescontar = _ =>
             {
-                eliminacion = EnOtroHilo(() => mostrador.Alertas.Eliminar(idRetiro));
-                espero = !eliminacion.Wait(Pausa);
+                cierre = EnOtroHilo(() => mostrador.Alertas.Cerrar(idRetiro));
+                espero = !cierre.Wait(Pausa);
             },
         });
         idRetiro = mostrador.Alertas.Registrar(remesa, true, null);
@@ -371,13 +318,13 @@ public sealed class ConcurrenciaBaseDatosPruebas
 
         Completar(oficina, idOrden, (remesa, 2));
 
-        Assert.NotNull(eliminacion);
-        Assert.True(eliminacion.Wait(Limite), "La eliminación no terminó.");
-        Assert.Null(eliminacion.Result);
-        Assert.True(espero, "La eliminación no esperó a la orden sin confirmar.");
+        Assert.NotNull(cierre);
+        Assert.True(cierre.Wait(Limite), "El cierre no terminó.");
+        Assert.Null(cierre.Result);
+        Assert.True(espero, "El cierre no esperó a la orden sin confirmar.");
         Assert.Equal("Completada", EstadoOrden(idOrden));
         Assert.Equal((3, Disponible), Remesa(remesa));
-        Assert.False(ExisteRetiro(idRetiro));
+        Assert.Equal(1, RetirosCerradosDe(remesa));
     }
 
     /// <summary>Sin forzar el cruce, con la baja real: las dos terminan, con la misma remesa y con remesas distintas.</summary>
@@ -386,7 +333,7 @@ public sealed class ConcurrenciaBaseDatosPruebas
     [InlineData(false)]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Especificacion", "ESP-0044")]
-    public void AlCompetirLaEliminacionDeUnaAlertaYUnaBajaTerminanLasDos(bool mismaRemesa)
+    public void AlCompetirElCierreDeUnaAlertaYUnaBajaTerminanLasDos(bool mismaRemesa)
     {
         using var mostrador = new PuestoDeTrabajo();
         using var almacen = new PuestoDeTrabajo();
@@ -399,18 +346,19 @@ public sealed class ConcurrenciaBaseDatosPruebas
             mostrador.Alertas.Registrar(otra, true, null);
             var idRetiro = mostrador.Alertas.Registrar(remesa, true, null);
 
-            var (eliminacion, baja) = ALaVez(
-                () => mostrador.Alertas.Eliminar(idRetiro),
-                () => almacen.Servicio<LotesServicio>().DarDeBaja(mismaRemesa ? remesa : otra));
+            var (cierre, baja) = ALaVez(
+                () => mostrador.Alertas.Cerrar(idRetiro),
+                () => almacen.Servicio<LotesServicio>().DarDeBaja(mismaRemesa ? remesa : otra, 5, MotivoBaja.Deterioro, null));
 
-            Assert.Null(eliminacion);
+            Assert.Null(cierre);
             Assert.Null(baja);
-            Assert.False(ExisteRetiro(idRetiro));
-            Assert.Equal(mismaRemesa ? 1 : 0, RetirosDe(otra));
+            Assert.Equal((0, 1), (RetirosAbiertosDe(remesa), RetirosAbiertosDe(otra)));
+            Assert.Equal(mismaRemesa ? (0, Agotado) : (5, Disponible), Remesa(remesa));
+            Assert.Equal((mismaRemesa ? 5 : 0, Bloqueada), Remesa(otra));
         }
     }
 
-    /// <summary>Gane quien gane, la baja termina y no queda ninguna alerta que señale la remesa.</summary>
+    /// <summary>Gane quien gane, la baja termina y la remesa queda sin existencias; bloqueada, si la alerta se registró.</summary>
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0014")]
     [Trait("Especificacion", "ESP-0044")]
@@ -422,27 +370,17 @@ public sealed class ConcurrenciaBaseDatosPruebas
         for (var intento = 0; intento < 20; intento++)
         {
             var remesa = CrearRemesa(CrearSurtido(), 5);
-            var numero = NumeroLote(remesa);
 
             var (registro, baja) = ALaVez(
                 () => mostrador.Alertas.Registrar(remesa, true, null),
-                () => almacen.Servicio<LotesServicio>().DarDeBaja(remesa));
+                () => almacen.Servicio<LotesServicio>().DarDeBaja(remesa, 5, MotivoBaja.Deterioro, null));
 
             Assert.Null(baja);
-            Assert.True(registro is null or InvalidOperationException or ReglaDeNegocioException, $"{registro}");
-            Assert.Equal(registro is null ? 1 : 0, RetirosConNumero(numero));
-            Assert.Equal(0, RetirosDe(remesa));
+            Assert.True(registro is null or ReglaDeNegocioException, $"{registro}");
+            Assert.Equal(registro is null ? 1 : 0, RetirosAbiertosDe(remesa));
+            Assert.Equal((0, registro is null ? Bloqueada : Agotado), Remesa(remesa));
         }
     }
-
-    private static bool ExisteRetiro(int idRetiro) =>
-        BaseDatosIntegracion.Escalar(
-            "SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WHERE id_retiro = @id;", ("@id", idRetiro)) is 1;
-
-    /// <summary>También cuenta los retiros que se quedaron sin remesa: conservan su número de lote.</summary>
-    private static int RetirosConNumero(string numeroLote) =>
-        (int)BaseDatosIntegracion.Escalar(
-            "SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WHERE numero_lote = @numero;", ("@numero", numeroLote))!;
 
     // =============================
     // Comprobante de una venta contra el cambio de otra (DEC-126)
@@ -567,7 +505,14 @@ public sealed class ConcurrenciaBaseDatosPruebas
         public void Terminar()
         {
             BaseDatosIntegracion.Escalar(
-                _conexion, _transaccion, "DELETE FROM dbo.TBL_LOTES WHERE id_lote = @id;", ("@id", _remesa));
+                _conexion,
+                _transaccion,
+                """
+                UPDATE dbo.TBL_LOTES
+                SET stock_actual = 0, estado_lote = IIF(estado_lote = N'Disponible', N'Agotado', estado_lote)
+                WHERE id_lote = @id;
+                """,
+                ("@id", _remesa));
             _transaccion.Commit();
         }
 

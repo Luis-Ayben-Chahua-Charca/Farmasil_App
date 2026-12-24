@@ -131,10 +131,18 @@ public sealed class CodigosDeBarrasBaseDatosPruebas
     {
         using var puesto = new PuestoDeTrabajo();
         var surtido = CrearSurtido();
-        var id = Registrar(puesto, surtido, BaseDatosIntegracion.Unico("COD"));
-        if (!conRemesa)
+        if (conRemesa)
         {
-            puesto.Servicio<LotesServicio>().DarDeBaja(id);
+            // Ni dada de baja: la remesa se conserva con su historial (DEC-138).
+            var id = Registrar(puesto, surtido, BaseDatosIntegracion.Unico("COD"));
+            puesto.Servicio<LotesServicio>().DarDeBaja(id, 5, MotivoBaja.ErrorDeRegistro, null);
+        }
+        else
+        {
+            BaseDatosIntegracion.Escalar(
+                "INSERT INTO dbo.TBL_CODIGOS_BARRAS (codigo, id_producto, tipo_medicamento) VALUES (@codigo, @producto, N'Generico');",
+                ("@codigo", BaseDatosIntegracion.Unico("COD")),
+                ("@producto", surtido.IdProducto));
         }
 
         Assert.Equal(resultado, puesto.Servicio<InventarioServicio>().DarDeBaja(surtido.IdProducto));
@@ -199,6 +207,7 @@ public sealed class CodigosDeBarrasBaseDatosPruebas
     private static void Actualizar(PuestoDeTrabajo puesto, Surtido surtido, int id, int stock, string codigo) =>
         puesto.Servicio<LotesServicio>().Actualizar(
             id,
+            Remesa(id).Stock,
             surtido.IdProveedor,
             BaseDatosIntegracion.Unico("LOT"),
             Hoy.AddMonths(6),

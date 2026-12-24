@@ -21,6 +21,7 @@ public class LotesServicioPruebas
             repositorio,
             inventario ?? new InventarioFalso(),
             proveedores ?? new ProveedoresFalso(),
+            new UsuariosSimulado(),
             new SesionSimulada(rol),
             new RelojFijo(Hoy));
 
@@ -181,6 +182,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-CORREGIDO",
             fechaVencimiento: Hoy.AddDays(-10),
@@ -219,6 +221,7 @@ public class LotesServicioPruebas
         var ex = Assert.Throws<ReglaDeNegocioException>(() =>
             Servicio(repositorio).Actualizar(
                 idLote: 10,
+                stockMostrado: repositorio.RemesaActual!.StockActual,
                 idProveedor: 1,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddDays(-1),
@@ -249,6 +252,7 @@ public class LotesServicioPruebas
         var ex = Assert.Throws<ReglaDeNegocioException>(() =>
             Servicio(repositorio).Actualizar(
                 idLote: 10,
+                stockMostrado: repositorio.RemesaActual!.StockActual,
                 idProveedor: 2,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
@@ -285,12 +289,11 @@ public class LotesServicioPruebas
     [Fact]
     [Trait("Especificacion", "ESP-0043")]
     [Trait("Tecnica", "T-012")]
-    public void ProveedorFijoPorDevolucionExigeAlAdministrador()
+    public void ElTecnicoTambienSabeSiElProveedorQuedaFijo()
     {
-        var repositorio = new RepositorioLotesFalso { RemesaActual = Remesa() };
+        var repositorio = new RepositorioLotesFalso { RemesaActual = Remesa(), TieneDetalle = true };
 
-        Assert.Throws<AccesoDenegadoException>(() =>
-            Servicio(repositorio, Rol.Tecnico).ProveedorFijoPorDevolucion(10));
+        Assert.True(Servicio(repositorio, Rol.Tecnico).ProveedorFijoPorDevolucion(10));
     }
 
     [Fact]
@@ -307,6 +310,7 @@ public class LotesServicioPruebas
         var ex = Assert.Throws<ReglaDeNegocioException>(() =>
             Servicio(repositorio).Actualizar(
                 idLote: 10,
+                stockMostrado: repositorio.RemesaActual!.StockActual,
                 idProveedor: 1,
                 numeroLote: "PAR-001",
                 fechaVencimiento: Hoy.AddMonths(6),
@@ -338,6 +342,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
@@ -371,6 +376,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: vencida,
@@ -401,6 +407,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
@@ -432,6 +439,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
@@ -467,76 +475,34 @@ public class LotesServicioPruebas
             ex.Message);
     }
 
-    [Theory]
-    [InlineData(ResultadoBajaRemesa.Agotada)]
-    [InlineData(ResultadoBajaRemesa.Eliminada)]
-    [Trait("Especificacion", "ESP-0044")]
-    [Trait("Tecnica", "T-002")]
-    public void DarDeBajaCaminoBasicoDelegaAlRepositorioYDevuelveResultado(ResultadoBajaRemesa esperado)
-    {
-        var repositorio = new RepositorioLotesFalso
-        {
-            RemesaActual = Remesa(),
-            ResultadoBaja = esperado
-        };
-
-        var resultado =
-            Servicio(repositorio).DarDeBaja(10);
-
-        Assert.Equal(esperado, resultado);
-
-        Assert.Equal(10, repositorio.UltimaBaja);
-    }
-
     [Fact]
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
     [Trait("Especificacion", "ESP-0041")]
     [Trait("Especificacion", "ESP-0042")]
-    public void TecnicoPuedeConsultarPeroNoPuedeCrearActualizarNiDarDeBaja()
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Especificacion", "ESP-0044")]
+    [Trait("Especificacion", "ESP-0057")]
+    public void ElTecnicoRegistraYActualizaPeroNoDaDeBajaNiVeElHistorial()
     {
-        var repositorio = new RepositorioLotesFalso
-        {
-            RemesaActual = Remesa()
-        };
+        var repositorio = new RepositorioLotesFalso { RemesaActual = Remesa() };
+        var servicio = Servicio(repositorio, Rol.Tecnico);
 
-        var servicio =
-            Servicio(repositorio, Rol.Tecnico);
-
-        var consulta =
-            servicio.Consultar(null, null, null);
-
-        Assert.NotNull(consulta);
+        Assert.Single(servicio.Consultar(null, null, null));
         Assert.Equal(10, servicio.Obtener(10).IdLote);
 
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.Crear(
-                1,
-                1,
-                "PAR-001",
-                Hoy.AddMonths(6),
-                10,
-                Hoy,
-                TipoMedicamento.Generico,
-                null,
-                null, Precios));
+        servicio.Crear(
+            1, 1, "PAR-002", Hoy.AddMonths(6), 10, Hoy, TipoMedicamento.Generico, null, null, Precios, 12m, 10);
+        Assert.Equal(1.2m, repositorio.UltimaCreacion?.CostoUnitario);
 
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.Actualizar(
-                10,
-                1,
-                "PAR-001",
-                Hoy.AddMonths(6),
-                10,
-                TipoMedicamento.Generico,
-                null,
-                null, Precios));
+        servicio.Actualizar(
+            10, 10, 1, "PAR-001", Hoy.AddMonths(6), 0, TipoMedicamento.Generico, null, null, Precios, 5m, 10);
+        Assert.Equal(0.5m, repositorio.UltimaActualizacion?.Remesa.CostoUnitario);
+        Assert.Equal(TipoMovimientoLote.Ajuste, repositorio.UltimoMovimiento?.Tipo);
 
-        Assert.Throws<AccesoDenegadoException>(() =>
-            servicio.DarDeBaja(10));
-
-        Assert.Null(repositorio.UltimaCreacion);
-        Assert.Null(repositorio.UltimaActualizacion);
+        Assert.Throws<AccesoDenegadoException>(() => servicio.VerificarBaja(10));
+        Assert.Throws<AccesoDenegadoException>(() => servicio.DarDeBaja(10, 10, MotivoBaja.Deterioro, null));
+        Assert.Throws<AccesoDenegadoException>(() => servicio.Historial(10));
         Assert.Null(repositorio.UltimaBaja);
     }
 
@@ -676,6 +642,7 @@ public class LotesServicioPruebas
 
         servicio.Actualizar(
             idLote: 1,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 2,
             numeroLote: "  LOT-2026-MOD  ",
             fechaVencimiento: nuevoVencimiento,
@@ -723,6 +690,7 @@ public class LotesServicioPruebas
         var excepcion = Assert.Throws<ReglaDeNegocioException>(() =>
             servicio.Actualizar(
                 idLote: 1,
+                stockMostrado: repositorio.RemesaActual!.StockActual,
                 idProveedor: 2,
                 numeroLote: "LOT-2026-EXISTENTE",
                 fechaVencimiento: vencimientoValido,
@@ -765,6 +733,7 @@ public class LotesServicioPruebas
 
         servicio.Actualizar(
             idLote: 1,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 2,
             numeroLote: "LOT-2026-030",
             fechaVencimiento: vencimientoValido,
@@ -795,7 +764,7 @@ public class LotesServicioPruebas
         };
         var servicio = Servicio(repositorio, rol: Rol.Administrador);
 
-        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.DarDeBaja(10));
+        var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.DarDeBaja(10, 10, MotivoBaja.Deterioro, null));
 
         Assert.Equal(MensajesLotes.DevolucionPendiente, excepcion.Message);
         Assert.Null(repositorio.UltimaBaja);
@@ -864,6 +833,7 @@ public class LotesServicioPruebas
 
         Servicio(repositorio, inventario: inventario).Actualizar(
             idLote: 10,
+            stockMostrado: repositorio.RemesaActual!.StockActual,
             idProveedor: 1,
             numeroLote: "PAR-001",
             fechaVencimiento: Hoy.AddMonths(6),
@@ -947,9 +917,6 @@ public class LotesServicioPruebas
 
         public bool TienePendiente { get; set; }
 
-        public ResultadoBajaRemesa ResultadoBaja { get; set; } =
-            ResultadoBajaRemesa.Eliminada;
-
         public RemesaConsulta? RemesaActual { get; set; }
 
         public NuevaRemesa? UltimaCreacion { get; private set; }
@@ -968,7 +935,19 @@ public class LotesServicioPruebas
         )? UltimaActualizacion
         { get; private set; }
 
-        public int? UltimaBaja { get; private set; }
+        public (int IdLote, EstadoLote Estado)? UltimaBaja { get; private set; }
+
+        /// <summary>Lo que encuentra la reserva, si otra persona cambió la remesa después de leerla (DEC-138).</summary>
+        public RemesaConsulta? RemesaAlReservar { get; set; }
+
+        /// <summary>El movimiento que acompañó a la última escritura; nulo si no cambió el stock.</summary>
+        public MovimientoRemesa? UltimoMovimiento { get; private set; }
+
+        public List<MovimientoRemesa> Historial { get; } = new();
+
+        public IReadOnlyList<MovimientoRemesa> Movimientos(int idLote) => Historial;
+
+        public RemesaConsulta? Reservar(int idLote) => RemesaAlReservar ?? RemesaActual;
 
         /// <summary>Veces que se consultó: permite comprobar que la pantalla se refrescó.</summary>
         public int Consultas { get; private set; }
@@ -1024,8 +1003,12 @@ public class LotesServicioPruebas
             return Repetida;
         }
 
-        public void Sumar(int idLote, int stockNuevo, EstadoLote estadoNuevo, PreciosRemesa precios, decimal? costoUnitario) =>
-            UltimaSuma = (idLote, stockNuevo, estadoNuevo, precios, costoUnitario);
+        public void Sumar(
+            int idLote, EstadoLote estadoNuevo, PreciosRemesa precios, decimal? costoUnitario, MovimientoRemesa ingreso)
+        {
+            UltimaSuma = (idLote, ingreso.StockResultante, estadoNuevo, precios, costoUnitario);
+            UltimoMovimiento = ingreso;
+        }
 
         public Dictionary<int, IReadOnlyList<string>> Marcas { get; } = new();
 
@@ -1034,9 +1017,10 @@ public class LotesServicioPruebas
         /// <summary>Sin base no hay qué revertir: la atomicidad se prueba en LotesRepositorioBaseDatosPruebas.</summary>
         public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion) => operacion(this);
 
-        public int Crear(NuevaRemesa remesa)
+        public int Crear(NuevaRemesa remesa, MovimientoRemesa ingreso)
         {
             UltimaCreacion = remesa;
+            UltimoMovimiento = ingreso;
             return IdCreado;
         }
 
@@ -1049,19 +1033,21 @@ public class LotesServicioPruebas
         public void Actualizar(
             int idLote,
             ActualizacionRemesa remesa,
-            EstadoLote estadoNuevo)
+            EstadoLote estadoNuevo,
+            MovimientoRemesa? ajuste)
         {
             UltimaActualizacion =
                 (idLote, remesa, estadoNuevo);
+            UltimoMovimiento = ajuste;
         }
 
         public bool TieneDevolucionPendiente(int idLote) =>
             TienePendiente;
 
-        public ResultadoBajaRemesa DarDeBaja(int idLote)
+        public void DarDeBaja(int idLote, EstadoLote estadoNuevo, MovimientoRemesa baja)
         {
-            UltimaBaja = idLote;
-            return ResultadoBaja;
+            UltimaBaja = (idLote, estadoNuevo);
+            UltimoMovimiento = baja;
         }
     }
 

@@ -53,7 +53,7 @@ public sealed class AlertasViewModelPruebas
         Assert.False(vistaModelo.CrearCommand.CanExecute(null));
         Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
         Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
-        Assert.True(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.True(vistaModelo.CerrarCommand.CanExecute(null));
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
@@ -72,12 +72,12 @@ public sealed class AlertasViewModelPruebas
         Assert.False(vistaModelo.CrearCommand.CanExecute(null));
         Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
         Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
-        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.CerrarCommand.CanExecute(null));
         Assert.True(vistaModelo.Ficha.Editable);
         Assert.False(vistaModelo.PuedeElegirRemesa);
     }
 
-    /// <summary>La Técnica registra alertas (ILA-0014) y no las modifica ni elimina (ILA-0015, ILA-0016).</summary>
+    /// <summary>La Técnica registra alertas (ILA-0014) y no las modifica ni cierra (ILA-0015, ILA-0016).</summary>
     [Fact]
     [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-012")]
@@ -92,7 +92,7 @@ public sealed class AlertasViewModelPruebas
 
         Assert.False(vistaModelo.CrearCommand.CanExecute(null));
         Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
-        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.CerrarCommand.CanExecute(null));
         Assert.False(vistaModelo.Ficha.Editable);
     }
 
@@ -110,50 +110,57 @@ public sealed class AlertasViewModelPruebas
     }
 
     /// <summary>
-    /// HAL-043: el filtro de lote ofrece todos los lotes con alertas, también el retiro sin remesa (DEC-106), los conserva
-    /// después de filtrar y sigue mostrando el lote elegido.
+    /// HAL-043: el filtro de lote ofrece todos los lotes con alertas, también los de las cerradas, con su marca (DEC-138),
+    /// los conserva después de filtrar y sigue mostrando el lote elegido.
     /// </summary>
     [Fact]
     [Trait("Especificacion", "ESP-0013")]
     [Trait("Tecnica", "T-002")]
     public async Task ElFiltroDeLoteOfreceTodosLosLotesYConservaElElegido()
     {
-        var vistaModelo = await CrearConUnRetiroAsync(conRetiroSinRemesa: true);
+        var vistaModelo = await CrearConUnRetiroAsync(conCerrado: true);
 
         Assert.Same(AlertaFiltroLote.Todos, vistaModelo.LoteSeleccionado);
         Assert.Equal(
-            new[] { "Todos los lotes", "HIST-001 — Medicamento historico retirado", "PAR-003 — Paracetamol" },
+            new[] { "Todos los lotes", "LOR-001 · Marca Andina — Loratadina", "PAR-003 — Paracetamol" },
             vistaModelo.Lotes.Select(l => l.Descripcion));
+        Assert.Equal("PAR-003", Assert.Single(vistaModelo.Alertas).NumeroLote);
 
         vistaModelo.LoteSeleccionado = vistaModelo.Lotes[1];
         await vistaModelo.ConsultarCommand.ExecuteAsync();
 
-        Assert.Equal("HIST-001", Assert.Single(vistaModelo.Alertas).NumeroLote);
+        Assert.Empty(vistaModelo.Alertas);
         Assert.Equal(3, vistaModelo.Lotes.Count);
-        Assert.Equal("HIST-001 — Medicamento historico retirado", vistaModelo.LoteSeleccionado?.Descripcion);
-
-        vistaModelo.LoteSeleccionado = AlertaFiltroLote.Todos;
-        await vistaModelo.ConsultarCommand.ExecuteAsync();
-
-        Assert.Equal(2, vistaModelo.Alertas.Count);
+        Assert.Equal("LOR-001 · Marca Andina — Loratadina", vistaModelo.LoteSeleccionado?.Descripcion);
     }
 
-    /// <summary>HAL-043: la ficha de un retiro cuya remesa se eliminó muestra el lote que guardó el retiro.</summary>
+    /// <summary>DEC-138: las cerradas se consultan con su filtro, dicen quién las cerró y son de solo lectura.</summary>
     [Fact]
-    [Trait("Especificacion", "ESP-0015")]
-    [Trait("Tecnica", "T-002")]
-    public async Task LaFichaDeUnRetiroSinRemesaMuestraSuLote()
+    [Trait("Especificacion", "ESP-0013")]
+    [Trait("Especificacion", "ESP-0016")]
+    [Trait("Tecnica", "T-016")]
+    public async Task LasCerradasSeVenConSuFiltroYSonDeSoloLectura()
     {
-        var vistaModelo = await CrearConUnRetiroAsync(conRetiroSinRemesa: true);
+        var vistaModelo = await CrearConUnRetiroAsync(conCerrado: true);
+        Assert.Equal("Vigentes", vistaModelo.EstadoSeleccionado);
+        Assert.False(vistaModelo.MuestraCerradas);
 
-        vistaModelo.AlertaSeleccionada = vistaModelo.Alertas.Single(a => a.NumeroLote == "HIST-001");
+        vistaModelo.EstadoSeleccionado = "Cerrados";
+        await vistaModelo.ConsultarCommand.ExecuteAsync();
 
-        Assert.Equal("HIST-001 — Medicamento historico retirado", vistaModelo.LoteFichaSeleccionado?.Descripcion);
-        Assert.Contains(vistaModelo.LoteFichaSeleccionado, vistaModelo.LotesFicha);
+        Assert.True(vistaModelo.MuestraCerradas);
+        var cerrada = Assert.Single(vistaModelo.Alertas);
+        Assert.Equal(("LOR-001", "Marca Andina", "admin_prueba"), (cerrada.NumeroLote, cerrada.Marca, cerrada.CerradaPor));
+
+        vistaModelo.AlertaSeleccionada = cerrada;
+
+        Assert.Equal("LOR-001 · Marca Andina — Loratadina", vistaModelo.LoteFichaSeleccionado?.Descripcion);
+        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
+        Assert.False(vistaModelo.CerrarCommand.CanExecute(null));
+        Assert.False(vistaModelo.Ficha.Editable);
 
         vistaModelo.AlertaSeleccionada = null;
-
-        Assert.DoesNotContain(vistaModelo.LotesFicha, l => l.Descripcion.StartsWith("HIST-001", StringComparison.Ordinal));
+        Assert.DoesNotContain(vistaModelo.LotesFicha, l => l.IdLote == 5);
     }
 
     /// <summary>
@@ -193,7 +200,7 @@ public sealed class AlertasViewModelPruebas
         Assert.Equal(string.Empty, vistaModelo.CodigoDigemid);
         Assert.True(vistaModelo.CrearCommand.CanExecute(null));
         Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
-        Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
+        Assert.False(vistaModelo.CerrarCommand.CanExecute(null));
         Assert.True(vistaModelo.Ficha.Editable);
         Assert.True(vistaModelo.PuedeElegirRemesa);
     }
@@ -243,12 +250,12 @@ public sealed class AlertasViewModelPruebas
     }
 
     private static async Task<AlertasViewModel> CrearConUnRetiroAsync(
-        Rol rol = Rol.Administrador, bool conRetiroSinRemesa = false, MensajeServicioFalso? mensajes = null)
+        Rol rol = Rol.Administrador, bool conCerrado = false, MensajeServicioFalso? mensajes = null)
     {
         var sesion = new SesionSimulada(rol);
         var servicio = new AlertasServicio(
-            new RepositorioConUnRetiro(conRetiroSinRemesa), new LotesSinRemesas(), sesion, new RelojFijo(),
-            new DevolucionesSinPendientes());
+            new RepositorioConUnRetiro(conCerrado), new LotesSinRemesas(), sesion, new RelojFijo(),
+            new DevolucionesSinPendientes(), new UsuariosSimulado());
         var vistaModelo = new AlertasViewModel(servicio, mensajes ?? new MensajeServicioFalso(), sesion);
 
         await vistaModelo.InicializarCommand.ExecuteAsync();
@@ -283,19 +290,19 @@ public sealed class AlertasViewModelPruebas
 
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => throw new NotSupportedException();
 
-        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
 
-        public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
+        public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario) => throw new NotSupportedException();
 
         public void Bloquear(int idLote) => throw new NotSupportedException();
 
-        public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
+        public RemesaReservadaDto? Reservar(int idLote) => throw new NotSupportedException();
 
         public void Liberar(int idLote) => throw new NotSupportedException();
     }
 
-    /// <summary>Un retiro de PAR-003; con <c>conRetiroSinRemesa</c>, también el de HIST-001, cuya remesa se eliminó.</summary>
-    private sealed class RepositorioConUnRetiro(bool conRetiroSinRemesa = false) : IAlertasRepositorio
+    /// <summary>Un retiro de PAR-003; con <c>conCerrado</c>, también el de LOR-001, ya cerrado.</summary>
+    private sealed class RepositorioConUnRetiro(bool conCerrado = false) : IAlertasRepositorio
     {
         public int ObtenerUmbralMesesActivo() => 2;
         public void ActualizarFechaUltimaVerificacion(DateTime fechaHoraLocal) { }
@@ -305,12 +312,15 @@ public sealed class AlertasViewModelPruebas
             new AlertaConsulta
             {
                 IdRetiro = 8,
-                IdLote = null,
-                Medicamento = "Medicamento historico retirado",
-                NumeroLote = "HIST-001",
+                IdLote = 5,
+                Medicamento = "Loratadina",
+                NumeroLote = "LOR-001",
+                Marca = "Marca Andina",
                 FechaVencimiento = new DateOnly(2026, 8, 23),
                 EsLoteDefectuoso = true,
-                Origen = "Retirado"
+                FechaCierre = new DateOnly(2026, 9, 1),
+                IdUsuarioCierre = 1,
+                Origen = "Cerrado"
             },
             new AlertaConsulta
             {
@@ -322,7 +332,7 @@ public sealed class AlertasViewModelPruebas
                 EsLoteDefectuoso = false,
                 Origen = "Retirado"
             }
-        }.Where(a => conRetiroSinRemesa || a.IdLote is not null).ToArray();
+        }.Where(a => conCerrado || a.FechaCierre is null).ToArray();
 
         public AlertaRetiro? ObtenerRetiro(int idRetiro) => throw new NotSupportedException();
 

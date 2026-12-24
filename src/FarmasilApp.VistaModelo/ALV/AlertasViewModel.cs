@@ -12,8 +12,8 @@ namespace FarmasilApp.VistaModelo.ALV;
 /// <remarks>
 /// Ficha (DEC-098): con una alerta seleccionada es de solo lectura hasta «Actualizar», «Registrar alerta» solo se
 /// habilita sin selección y en edición solo queda «Guardar cambios» (HAL-042). La Técnica registra alertas y no las
-/// modifica ni elimina (ILA-0014 sí; ILA-0015 e ILA-0016 no). Propio de ALV: «Actualizar» y «Eliminar» piden además que
-/// la alerta seleccionada sea un retiro, y en edición la remesa queda fija.
+/// modifica ni cierra (ILA-0014 sí; ILA-0015 e ILA-0016 no). Propio de ALV: «Actualizar» y «Cerrar alerta» piden además
+/// que la alerta seleccionada sea un retiro abierto (DEC-138), y en edición la remesa queda fija.
 /// </remarks>
 public sealed class AlertasViewModel : ViewModelBase
 {
@@ -24,7 +24,8 @@ public sealed class AlertasViewModel : ViewModelBase
     private AlertaFiltroLote? _loteSeleccionado;
     private AlertaFiltroLote? _loteFichaSeleccionado;
     private AlertaConsulta? _alertaSeleccionada;
-    private string _estadoSeleccionado = "Todos";
+    private string _estadoSeleccionado = EstadosAlerta.Vigentes;
+    private bool _muestraCerradas;
     private string _codigoDigemid = string.Empty;
     private string _mensaje = string.Empty;
     private string _fechaFicha = string.Empty;
@@ -48,7 +49,6 @@ public sealed class AlertasViewModel : ViewModelBase
             Notificar(nameof(PuedeElegirRemesa));
             ActualizarBotones();
         };
-        Estados.Add("Todos"); Estados.Add("Por vencer"); Estados.Add("Retirados");
         LoteSeleccionado = AlertaFiltroLote.Todos;
         Lotes.Add(AlertaFiltroLote.Todos);
         InicializarCommand = new AsyncRelayCommand(ConsultarAsync);
@@ -56,20 +56,21 @@ public sealed class AlertasViewModel : ViewModelBase
         CrearCommand = new AsyncRelayCommand(CrearAsync, () => PuedeCrear);
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => PuedeModificar);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(GuardarAsync, () => Ficha.PuedeGuardarCambios);
-        EliminarCommand = new AsyncRelayCommand(EliminarAsync, () => PuedeEliminar);
+        CerrarCommand = new AsyncRelayCommand(CerrarAsync, () => PuedeCerrar);
         LimpiarCommand = new RelayCommand(Limpiar);
     }
 
     public ObservableCollection<AlertaConsulta> Alertas { get; } = new();
     public ObservableCollection<AlertaFiltroLote> Lotes { get; } = new();
     public ObservableCollection<AlertaFiltroLote> LotesFicha { get; } = new();
-    public ObservableCollection<string> Estados { get; } = new();
+    public IReadOnlyList<string> Estados => EstadosAlerta.Todos;
     public AsyncRelayCommand InicializarCommand { get; }
     public AsyncRelayCommand ConsultarCommand { get; }
     public AsyncRelayCommand CrearCommand { get; }
     public RelayCommand ActualizarCommand { get; }
     public AsyncRelayCommand ConfirmarActualizacionCommand { get; }
-    public AsyncRelayCommand EliminarCommand { get; }
+    /// <summary>ALV-BTN-ELIMINAR-ALERTA, que dice «Cerrar alerta» (DEC-138).</summary>
+    public AsyncRelayCommand CerrarCommand { get; }
     /// <summary>ALV-BTN-LIMPIAR-ALERTA: vuelve a la ficha en blanco (DEC-097).</summary>
     public RelayCommand LimpiarCommand { get; }
 
@@ -78,11 +79,11 @@ public sealed class AlertasViewModel : ViewModelBase
 
     public bool EsAdministrador => _sesion.UsuarioActual.Rol == Rol.Administrador;
     public bool PuedeCrear => Ficha.PuedeCrear;
-    public bool PuedeModificar => Ficha.PuedeIniciarEdicion && EsRetiroSeleccionado;
-    public bool PuedeEliminar => Ficha.PuedeDarDeBaja && EsRetiroSeleccionado;
+    public bool PuedeModificar => Ficha.PuedeIniciarEdicion && EsRetiroAbierto;
+    public bool PuedeCerrar => Ficha.PuedeDarDeBaja && EsRetiroAbierto;
     public bool PuedeElegirRemesa => !EnEdicion;
     /// <summary>
-    /// Por qué «Actualizar», «Guardar cambios» y «Eliminar alerta» están deshabilitados para la Técnica (DEC-075).
+    /// Por qué «Actualizar», «Guardar cambios» y «Cerrar alerta» están deshabilitados para la Técnica (DEC-075).
     /// Al Administrador no se le muestra (HAL-041): si los ve deshabilitados es por la selección, no por el rol.
     /// </summary>
     public string? MotivoSinPermiso => EsAdministrador ? null : MensajesAlertas.SoloAdministrador;
@@ -97,6 +98,17 @@ public sealed class AlertasViewModel : ViewModelBase
         get => _estadoSeleccionado;
         set => Establecer(ref _estadoSeleccionado, value);
     }
+    /// <summary>La tabla muestra las cerradas: dice cuándo se cerró cada una y quién lo hizo, en lugar de su origen.</summary>
+    public bool MuestraCerradas
+    {
+        get => _muestraCerradas;
+        private set
+        {
+            if (Establecer(ref _muestraCerradas, value)) Notificar(nameof(MuestraVigentes));
+        }
+    }
+
+    public bool MuestraVigentes => !MuestraCerradas;
     public AlertaFiltroLote? LoteFichaSeleccionado
     {
         get => _loteFichaSeleccionado;
@@ -169,22 +181,19 @@ public sealed class AlertasViewModel : ViewModelBase
         var filtro = LoteSeleccionado?.Filtro;
         var estado = EstadoSeleccionado;
         var resultado = await Task.Run(() => _servicio.Consultar(filtro, estado));
-        // El filtro de lote ofrece todos los lotes con alertas, no solo los del resultado filtrado (HAL-043).
-        var sinFiltros = filtro is null && estado == "Todos"
-            ? resultado
-            : await Task.Run(() => _servicio.Consultar());
-        MostrarResultado(resultado, sinFiltros.Alertas);
+        MostrarResultado(resultado);
+        MuestraCerradas = estado == EstadosAlerta.Cerrados;
         // Remesas disponibles para nueva alerta: contrato de LOT, independiente del filtro de consulta.
         var remesas = await Task.Run(_servicio.RemesasParaRegistrar);
         _remesas = remesas;
         LotesFicha.Clear();
         foreach (var r in remesas)
-            LotesFicha.Add(new AlertaFiltroLote { IdLote = r.IdLote, Descripcion = $"{r.LoteYMarca} — {r.NombreMedicamento}" });
+            LotesFicha.Add(new AlertaFiltroLote { IdLote = r.IdLote, Descripcion = Describir(r.NumeroLote, r.Marca, r.NombreMedicamento) });
         Notificar(nameof(EsAdministrador));
         ActualizarBotones();
     });
 
-    private void MostrarResultado(ResultadoAlertas resultado, IReadOnlyList<AlertaConsulta> todasLasAlertas)
+    private void MostrarResultado(ResultadoAlertas resultado)
     {
         Alertas.Clear();
         foreach (var alerta in resultado.Alertas) { Alertas.Add(alerta); }
@@ -195,14 +204,13 @@ public sealed class AlertasViewModel : ViewModelBase
         var filtroPrevio = LoteSeleccionado?.Filtro;
         Lotes.Clear();
         Lotes.Add(AlertaFiltroLote.Todos);
-        // Por número de lote y medicamento, también los retiros sin remesa (DEC-106).
-        foreach (var filtro in todasLasAlertas
-            .Select(a => new FiltroLoteAlerta(a.NumeroLote, a.Medicamento))
-            .Distinct()
+        // Todos los lotes con alertas, no solo los del resultado filtrado (HAL-043), por número, marca y medicamento (DEC-106).
+        foreach (var filtro in resultado.Lotes
             .OrderBy(f => f.NumeroLote, StringComparer.CurrentCulture)
+            .ThenBy(f => f.Marca, StringComparer.CurrentCulture)
             .ThenBy(f => f.Medicamento, StringComparer.CurrentCulture))
         {
-            Lotes.Add(new AlertaFiltroLote { Filtro = filtro, Descripcion = $"{filtro.NumeroLote} — {filtro.Medicamento}" });
+            Lotes.Add(new AlertaFiltroLote { Filtro = filtro, Descripcion = Describir(filtro.NumeroLote, filtro.Marca, filtro.Medicamento) });
         }
         LoteSeleccionado = Lotes.FirstOrDefault(x => x.Filtro is not null && x.Filtro == filtroPrevio)
             ?? AlertaFiltroLote.Todos;
@@ -239,13 +247,13 @@ public sealed class AlertasViewModel : ViewModelBase
         await ConsultarAsync();
     });
 
-    private Task EliminarAsync() => EjecutarAsync("Eliminación", async () =>
+    private Task CerrarAsync() => EjecutarAsync("Cierre", async () =>
     {
         if (AlertaSeleccionada?.IdRetiro is not int id) return;
         // Mismo patrón de Usuarios: comprobar antes de abrir el modal, repetir dentro de la transacción.
-        await Task.Run(() => _servicio.VerificarEliminacion(id));
-        if (!_mensajes.Confirmar("ALV", null, MensajesAlertas.ConfirmarEliminacion)) return;
-        var mensaje = await Task.Run(() => _servicio.Eliminar(id));
+        await Task.Run(() => _servicio.VerificarCierre(id));
+        if (!_mensajes.Confirmar("ALV", null, MensajesAlertas.ConfirmarCierre)) return;
+        var mensaje = await Task.Run(() => _servicio.Cerrar(id));
         _mensajes.MostrarExito(MensajesAlertas.Titulo, mensaje);
         await ConsultarAsync();
     });
@@ -256,22 +264,21 @@ public sealed class AlertasViewModel : ViewModelBase
     /// </summary>
     private AlertaFiltroLote? BuscarOAgregarLoteDelRetiro(AlertaConsulta alerta)
     {
-        // Un retiro cuya remesa se eliminó no tiene id_lote: se muestra con las copias que guardó (HAL-043).
-        if (alerta.IdLote is int idLote)
-        {
-            var existente = LotesFicha.FirstOrDefault(l => l.IdLote == idLote);
-            if (existente is not null) return existente;
-        }
+        var existente = LotesFicha.FirstOrDefault(l => l.IdLote == alerta.IdLote);
+        if (existente is not null) return existente;
         _loteDelRetiro = new AlertaFiltroLote
         {
             IdLote = alerta.IdLote,
-            Descripcion = $"{alerta.NumeroLote} — {alerta.Medicamento}"
+            Descripcion = Describir(alerta.NumeroLote, alerta.Marca, alerta.Medicamento)
         };
         LotesFicha.Add(_loteDelRetiro);
         return _loteDelRetiro;
     }
 
-    private bool EsRetiroSeleccionado => AlertaSeleccionada?.IdRetiro is > 0;
+    private static string Describir(string numeroLote, string? marca, string medicamento) =>
+        $"{ReglaTipoYMarca.LoteYMarca(numeroLote, marca)} — {medicamento}";
+
+    private bool EsRetiroAbierto => AlertaSeleccionada is { IdRetiro: > 0, FechaCierre: null };
 
     private void QuitarLoteDelRetiro()
     {
@@ -299,11 +306,11 @@ public sealed class AlertasViewModel : ViewModelBase
     {
         Notificar(nameof(PuedeCrear));
         Notificar(nameof(PuedeModificar));
-        Notificar(nameof(PuedeEliminar));
+        Notificar(nameof(PuedeCerrar));
         CrearCommand.NotificarPuedeEjecutar();
         ActualizarCommand.NotificarPuedeEjecutar();
         ConfirmarActualizacionCommand.NotificarPuedeEjecutar();
-        EliminarCommand.NotificarPuedeEjecutar();
+        CerrarCommand.NotificarPuedeEjecutar();
     }
 
     private async Task EjecutarAsync(string operacion, Func<Task> accion)

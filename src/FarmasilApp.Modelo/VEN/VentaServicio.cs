@@ -469,7 +469,8 @@ public sealed class VentaServicio
                 }
                 else if (diferencia < 0)
                 {
-                    _lotes.Restituir(remesa.IdLote, -diferencia);
+                    _lotes.Restituir(
+                        remesa.IdLote, -diferencia, TipoMovimientoLote.Restitucion, _sesion.UsuarioActual.IdUsuario);
                 }
             }
 
@@ -514,7 +515,11 @@ public sealed class VentaServicio
 
             foreach (var remesa in actual.Lineas.GroupBy(linea => linea.IdLote).OrderBy(remesa => remesa.Key))
             {
-                _lotes.Restituir(remesa.Key, remesa.Sum(linea => linea.Unidades));
+                _lotes.Restituir(
+                    remesa.Key,
+                    remesa.Sum(linea => linea.Unidades),
+                    TipoMovimientoLote.Restitucion,
+                    _sesion.UsuarioActual.IdUsuario);
             }
 
             unidad.Eliminar(venta.IdVenta);
@@ -595,7 +600,8 @@ public sealed class VentaServicio
     {
         try
         {
-            return _lotes.Descontar(linea.IdLote, unidades);
+            return _lotes.Descontar(
+                linea.IdLote, unidades, TipoMovimientoLote.Venta, _sesion.UsuarioActual.IdUsuario);
         }
         catch (InvalidOperationException)
         {
