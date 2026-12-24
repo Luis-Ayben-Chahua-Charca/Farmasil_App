@@ -1,5 +1,6 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.03)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.04)
+' v02.04 (23/12/2026, issue #314): precio, presentaciones y costo en Lote, y presentación en DetalleVenta (DEC-135).
 ' v02.03 (23/12/2026, issue #313): tipo y marca en Lote, y CodigoBarras en Inventario (DEC-137).
 ' v02.02 (23/12/2026, issue #317): ComprobanteTributario es la nota de venta, con número calculado y sin tipo (DEC-139).
 ' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
@@ -50,7 +51,6 @@ package "Inventario (INV)" {
     - idProducto : int
     - nombre : string
     - accionTerapeutica : string
-    - precioVenta : decimal
     - estadoProducto : EstadoProducto = Disponible
     - stockMinimo : int = 0
     --
@@ -76,9 +76,15 @@ package "Lotes (LOT)" {
     - stockActual : int
     - estadoLote : EstadoLote = Disponible
     - fechaIngreso : DateOnly
+    - precioUnidad : decimal
+    - precioBlister : decimal [0..1]
+    - unidadesBlister : int [0..1]
+    - precioCaja : decimal [0..1]
+    - unidadesCaja : int [0..1]
+    - costoUnitario : decimal [0..1]
     --
-    + descontar(cantidad : int) : void
-    + restituir(cantidad : int) : void
+    + descontar(unidades : int) : decimal [0..1]
+    + restituir(unidades : int) : void
     + bloquear() : void
     + desbloquear(hoy : DateOnly) : void
     + darDeBajaLogica() : void
@@ -97,7 +103,7 @@ package "Ventas (VEN)" {
     - fechaHora : DateTime
     - montoTotal : decimal
     --
-    + agregarLinea(lote : Lote, cantidad : int, precio : decimal) : void
+    + agregarLinea(lote : Lote, p : Presentacion, cantidad : int) : void
     + calcularMontoTotal() : decimal
     -- responsabilidades --
     Registrar la venta de varias líneas
@@ -105,9 +111,13 @@ package "Ventas (VEN)" {
   }
   class DetalleVenta <<entity>> {
     - idDetalleVenta : int
+    - presentacion : Presentacion
+    - unidadesPorPresentacion : int
     - cantidad : int
     - precioUnitario : decimal
+    - costoUnitario : decimal [0..1]
     --
+    + unidades() : int
     + subtotal() : decimal
   }
 }
@@ -249,7 +259,9 @@ note as NLegend
 end note
 
 note top of Lote
-  {stockActual >= 0}
+  {stockActual >= 0, siempre en unidades}
+  {blíster y caja: el precio va con sus unidades
+   (> 1) o faltan los dos (DEC-135)}
   {unique (medicamento, numeroLote, marca)}
   {tipo = Comercial implica marca, también
    en CodigoBarras (DEC-137)}
@@ -274,9 +286,11 @@ note right of Venta
   {montoTotal = líneas->sum(cantidad * precioUnitario)}
   {cada línea: remesaVendida.esVendible(hoy)
    (medicamento y remesa Disponible, stock > 0,
-   no vencida) y cantidad <= remesaVendida.stockActual}
-  {una remesa aparece una sola vez por venta;
-   si se repite, se acumula la cantidad}
+   no vencida) y, por remesa, la suma de
+   unidades() <= remesaVendida.stockActual}
+  {una remesa aparece una sola vez por venta y
+   presentación; si se repite, se acumula}
+  {unidades() = cantidad * unidadesPorPresentacion}
   {se evalúan todas las restricciones activas
    del medicamento (ESP-0001)}
 end note

@@ -1,7 +1,8 @@
 @startuml VP-01_Venta
-' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.02).
+' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.03).
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 ' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
+' v01.03 (23/12/2026, issue #314, DEC-135): venta por unidad, blíster o caja; el stock se descuenta antes de registrar las líneas.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 ' Vista y Controlador (VistaModelo) comparten partición porque se ejecutan en el mismo hilo de UI de WPF.
 skinparam shadowing false
@@ -60,7 +61,7 @@ repeat
   con su precio;
 
   |Actor|
-  :Confirmar la remesa y la cantidad
+  :Confirmar la remesa, la presentación y la cantidad
   (VEN-BTN-AGREGAR-PRODUCTO);
 
   |Modelo|
@@ -111,28 +112,28 @@ fork again
 
   |Persistencia|
   :Iniciar la transacción;
-  :Registrar la cabecera de la venta
-  con el usuario de la sesión;
-  note right
-    Región transaccional: todo lo que
-    se registra desde aquí se confirma
-    o se revierte como una unidad.
-    Sin esperas del usuario dentro.
-  end note
   repeat
-    :Registrar la línea de detalle;
-    :Descontar el stock de la remesa;
+    :Descontar el stock de la remesa, en unidades,
+    una vez por todas sus líneas, y obtener su costo;
     if (¿La remesa quedó en cero?) then (sí)
       :Marcar la remesa como agotada;
     else (no)
     endif
-  repeat while (¿Quedan líneas?) is (sí) not (no)
+  repeat while (¿Quedan remesas?) is (sí) not (no)
   note right
     Las remesas se actualizan en orden de
     identificador; los procesos programados
     solo leen remesas: no hay espera circular.
   end note
-
+  :Registrar la cabecera de la venta con el usuario
+  de la sesión y cada línea del detalle, con su
+  presentación, su precio y su costo;
+  note right
+    Región transaccional: todo lo que
+    se registra desde que se inicia se
+    confirma o se revierte como una unidad.
+    Sin esperas del usuario dentro.
+  end note
   if (¿Todo se registró sin error?) then (sí)
     :Confirmar la transacción;
   else (no)

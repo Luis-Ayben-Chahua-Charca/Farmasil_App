@@ -28,12 +28,17 @@ rectangle "FARMASIL\nSistema de Gestión de Farmacia" {
     }
 
     rectangle "Gestión de Inventario" {
-        usecase "Modificar precio\nde producto" as INV1
         usecase "Eliminar producto" as INV2
         usecase "Consultar\nproducto" as INV3
 
-        INV1 ..> INV3 : <<include>>
         INV2 ..> INV3 : <<include>>
+    }
+
+    rectangle "Gestión de Lotes" {
+        usecase "Modificar precios\nde una remesa" as LOT1
+        usecase "Consultar\nremesa" as LOT2
+
+        LOT1 ..> LOT2 : <<include>>
     }
 }
 
@@ -45,7 +50,8 @@ Duena -- MP4
 Duena -- RV1
 Duena -- RV2
 
-Duena -- INV1
 Duena -- INV2
+
+Duena -- LOT1
 
 @enduml
