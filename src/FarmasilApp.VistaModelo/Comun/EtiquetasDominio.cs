@@ -22,6 +22,9 @@ public static class EtiquetasDominio
         [EstadoLote.Agotado] = "Agotado",
         [TipoMedicamento.Generico] = "Genérico",
         [TipoMedicamento.Comercial] = "Comercial",
+        [Presentacion.Unidad] = "Unidad",
+        [Presentacion.Blister] = "Blíster",
+        [Presentacion.Caja] = "Caja",
         [OrigenReabastecimiento.Automatico] = "Automático",
         [OrigenReabastecimiento.Manual] = "Manual",
     };
@@ -34,8 +37,8 @@ public static class EtiquetasDominio
     }
 
     /// <summary>
-    /// Rótulo de cualquier valor enlazado: los <c>enum</c> con su rótulo, el resto con su texto y <c>null</c> como
-    /// texto vacío. Lo usa el convertidor de la Vista.
+    /// Rótulo de cualquier valor enlazado: los <c>enum</c> con su rótulo, una línea vendida con su presentación, el resto
+    /// con su texto y <c>null</c> como texto vacío. Lo usa el convertidor de la Vista.
     /// </summary>
     public static string Rotulo(object? valor)
     {
@@ -43,9 +46,17 @@ public static class EtiquetasDominio
         {
             null => string.Empty,
             Enum enumerado => Rotulo(enumerado),
+            IVendidoPorPresentacion linea => PresentacionVendida(linea.Presentacion, linea.UnidadesPorPresentacion),
             _ => valor.ToString() ?? string.Empty,
         };
     }
+
+    /// <summary>
+    /// Presentación con las unidades que trae: «Unidad», «Blíster de 10», «Caja de 100» (DEC-135). Las unidades se dicen
+    /// siempre porque cambian entre remesas.
+    /// </summary>
+    public static string PresentacionVendida(Presentacion presentacion, int unidades) =>
+        presentacion == Presentacion.Unidad ? Rotulo(presentacion) : $"{Rotulo(presentacion)} de {unidades}";
 
     /// <summary>Rótulos de todos los valores del dominio, en el orden en que los declara el <c>enum</c>.</summary>
     public static IReadOnlyList<string> Rotulos<TEnum>()

@@ -193,7 +193,8 @@ public sealed class CodigosDeBarrasBaseDatosPruebas
             Hoy,
             TipoMedicamento.Comercial,
             Marca,
-            codigo);
+            codigo,
+            new PreciosRemesa(surtido.Precio)).IdLote;
 
     private static void Actualizar(PuestoDeTrabajo puesto, Surtido surtido, int id, int stock, string codigo) =>
         puesto.Servicio<LotesServicio>().Actualizar(
@@ -204,5 +205,6 @@ public sealed class CodigosDeBarrasBaseDatosPruebas
             stock,
             TipoMedicamento.Comercial,
             Marca,
-            codigo);
+            codigo,
+            new PreciosRemesa(surtido.Precio));
 }

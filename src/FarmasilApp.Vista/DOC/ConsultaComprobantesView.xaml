@@ -420,6 +420,12 @@
                                 <DataGridTextColumn Header="N° de lote"
                                     Binding="{Binding NumeroLote}"
                                     ElementStyle="{StaticResource EstiloTextoCompleto}" Width="1.2*" MinWidth="84" />
+                                <DataGridTextColumn Header="Marca"
+                                    Binding="{Binding Marca}"
+                                    ElementStyle="{StaticResource EstiloTextoCompleto}" Width="1.2*" MinWidth="84" />
+                                <DataGridTextColumn Header="Presentación"
+                                    Binding="{Binding Converter={StaticResource EtiquetaDominio}}"
+                                    ElementStyle="{StaticResource EstiloTextoCompleto}" Width="1.2*" MinWidth="96" />
                                 <DataGridTextColumn Header="Cantidad"
                                     HeaderStyle="{StaticResource EstiloCabeceraNumero}"
                                     ElementStyle="{StaticResource EstiloTextoNumero}"

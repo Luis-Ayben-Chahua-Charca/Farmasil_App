@@ -13,27 +13,25 @@ public sealed class InventarioRepositorioBaseDatosPruebas
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0005")]
     [Trait("Tecnica", "T-001")]
-    public void AdmiteElPrecioYElStockMinimoEnCero()
+    public void AdmiteElStockMinimoEnCero()
     {
         var surtido = DatosIntegracion.CrearSurtido();
 
-        var id = Repositorio.Crear(Producto(surtido.IdProveedor, precio: 0m, stockMinimo: 0));
+        var id = Repositorio.Crear(Producto(surtido.IdProveedor, stockMinimo: 0));
 
         Assert.Equal(1, DatosDeRestricciones.Filas("TBL_PRODUCTOS", "id_producto", id));
     }
 
-    [TheoryBaseDatos]
-    [InlineData(-0.01, 0, "CK_TBL_PRODUCTOS_precio_venta")]
-    [InlineData(1, -1, "CK_TBL_PRODUCTOS_stock_minimo")]
+    [FactBaseDatos]
     [Trait("Especificacion", "ESP-0005")]
     [Trait("Tecnica", "T-001")]
-    public void LaBaseRechazaUnPrecioOUnStockMinimoNegativo(double precio, int stockMinimo, string restriccion)
+    public void LaBaseRechazaUnStockMinimoNegativo()
     {
         var surtido = DatosIntegracion.CrearSurtido();
 
         DatosDeRestricciones.Rechaza(
-            restriccion,
-            () => Repositorio.Crear(Producto(surtido.IdProveedor, (decimal)precio, stockMinimo)));
+            "CK_TBL_PRODUCTOS_stock_minimo",
+            () => Repositorio.Crear(Producto(surtido.IdProveedor, stockMinimo: -1)));
     }
 
     [FactBaseDatos]
@@ -121,7 +119,6 @@ public sealed class InventarioRepositorioBaseDatosPruebas
         var producto = Assert.Single(Repositorio.Consultar(null, surtido.IdProveedor, null));
 
         Assert.Equal(surtido.IdProducto, producto.IdProducto);
-        Assert.Equal(surtido.Precio, producto.PrecioVenta);
         Assert.Equal("Disponible", producto.EstadoProducto);
         // El stock físico cuenta también la remesa vencida (DEC-056).
         Assert.Equal(8, producto.StockFisico);
@@ -188,7 +185,7 @@ public sealed class InventarioRepositorioBaseDatosPruebas
     {
         var surtido = DatosIntegracion.CrearSurtido();
         var otroProveedor = DatosIntegracion.CrearSurtido().IdProveedor;
-        var cambios = Producto(otroProveedor, precio: 7.25m, stockMinimo: 4);
+        var cambios = Producto(otroProveedor, stockMinimo: 4);
 
         Repositorio.Actualizar(surtido.IdProducto, cambios);
 
@@ -196,7 +193,6 @@ public sealed class InventarioRepositorioBaseDatosPruebas
             Repositorio.Consultar(null, otroProveedor, null), p => p.IdProducto == surtido.IdProducto);
         Assert.Equal(cambios.Nombre, producto.Nombre);
         Assert.Equal(cambios.AccionTerapeutica, producto.AccionTerapeutica);
-        Assert.Equal(7.25m, producto.PrecioVenta);
         Assert.Equal(4, producto.StockMinimo);
         Assert.Equal("Disponible", producto.EstadoProducto);
     }
@@ -216,14 +212,12 @@ public sealed class InventarioRepositorioBaseDatosPruebas
 
     private static ProductoEscritura Producto(
         int idProveedor,
-        decimal precio = 1m,
         int stockMinimo = 0,
         string? nombre = null,
         string accion = "Prueba") => new()
     {
         Nombre = nombre ?? BaseDatosIntegracion.Unico("Producto"),
         AccionTerapeutica = accion,
-        PrecioVenta = precio,
         IdProveedor = idProveedor,
         StockMinimo = stockMinimo,
     };

@@ -165,7 +165,7 @@ public sealed class ComprobantesSubsanacionPruebas
             {
                 new DetalleVentaDto
                 {
-                    NombreProducto = "Producto de prueba", NumeroLote = "L-2026-01", Cantidad = 2, PrecioUnitario = 12m
+                    NombreProducto = "Producto de prueba", NumeroLote = "L-2026-01", Cantidad = 2, Unidades = 2, PrecioUnitario = 12m
                 }
             }
         });

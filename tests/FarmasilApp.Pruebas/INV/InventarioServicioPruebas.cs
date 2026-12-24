@@ -138,7 +138,6 @@ public class InventarioServicioPruebas
         servicio.Crear(
             "  Paracetamol 500 mg  ",
             "  Analgesico  ",
-            2.50m,
             1,
             10);
 
@@ -153,10 +152,6 @@ public class InventarioServicioPruebas
         Assert.Equal(
             "Analgesico",
             producto.AccionTerapeutica);
-
-        Assert.Equal(
-            2.50m,
-            producto.PrecioVenta);
 
         Assert.Equal(
             1,
@@ -182,7 +177,6 @@ public class InventarioServicioPruebas
             .Crear(
                 "Paracetamol",
                 "Analgesico",
-                2.50m,
                 1,
                 10);
 
@@ -201,7 +195,6 @@ public class InventarioServicioPruebas
                     .Crear(
                         "   ",
                         "Analgesico",
-                        2.50m,
                         1,
                         10));
 
@@ -209,42 +202,6 @@ public class InventarioServicioPruebas
             "nombre",
             excepcion.Message,
             StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-001")]
-    public void CrearRechazaPrecioNegativo()
-    {
-        Assert.Throws<ReglaDeNegocioException>(
-            () => Servicio(
-                    new RepositorioDeInventarioFalso())
-                .Crear(
-                    "Paracetamol",
-                    "Analgesico",
-                    -0.01m,
-                    1,
-                    10));
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-001")]
-    public void CrearAceptaPrecioCero()
-    {
-        var repositorio =
-            new RepositorioDeInventarioFalso();
-
-        Servicio(repositorio)
-            .Crear(
-                "Producto muestra",
-                "Prueba",
-                0m,
-                1,
-                0);
-
-        Assert.NotNull(
-            repositorio.UltimoProductoCreado);
     }
 
     [Fact]
@@ -258,7 +215,6 @@ public class InventarioServicioPruebas
                 .Crear(
                     "Paracetamol",
                     "Analgesico",
-                    2.50m,
                     1,
                     -1));
     }
@@ -274,7 +230,6 @@ public class InventarioServicioPruebas
                 .Crear(
                     "Paracetamol",
                     "Analgesico",
-                    2.50m,
                     4,
                     10));
     }
@@ -292,7 +247,6 @@ public class InventarioServicioPruebas
                 7,
                 "  Omeprazol 40 mg ",
                 " Gastroprotector ",
-                8.50m,
                 2,
                 12);
 
@@ -313,10 +267,6 @@ public class InventarioServicioPruebas
         Assert.Equal(
             "Gastroprotector",
             actualizacion.Producto.AccionTerapeutica);
-
-        Assert.Equal(
-            8.50m,
-            actualizacion.Producto.PrecioVenta);
 
         Assert.Equal(
             2,
@@ -358,7 +308,6 @@ public class InventarioServicioPruebas
                 .Crear(
                     "Paracetamol",
                     "Analgesico",
-                    2.50m,
                     1,
                     10));
         Assert.Null(repositorio.UltimoProductoCreado);
@@ -379,7 +328,6 @@ public class InventarioServicioPruebas
                     1,
                     "Paracetamol",
                     "Analgesico",
-                    2.50m,
                     1,
                     10));
         Assert.Null(repositorio.UltimaActualizacion);

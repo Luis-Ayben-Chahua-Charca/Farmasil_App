@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.VEN;
 using FarmasilApp.VistaModelo.Comun;
 
 namespace FarmasilApp.Pruebas.VistaModelo;
@@ -65,6 +66,10 @@ public class EtiquetasDominioPruebas
     {
         Assert.Equal("Técnico", EtiquetasDominio.Rotulo((object)Rol.Tecnico));
         Assert.Equal("ORD-2026-001", EtiquetasDominio.Rotulo((object)"ORD-2026-001"));
+        Assert.Equal("Unidad", EtiquetasDominio.Rotulo((object)new LineaVenta { Cantidad = 3 }));
+        Assert.Equal(
+            "Blíster de 14",
+            EtiquetasDominio.Rotulo((object)new DetalleVentaDto { Presentacion = Presentacion.Blister, Cantidad = 2, Unidades = 28 }));
         Assert.Equal(string.Empty, EtiquetasDominio.Rotulo((object?)null));
     }
 

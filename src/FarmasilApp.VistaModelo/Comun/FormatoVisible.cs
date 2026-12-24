@@ -22,6 +22,9 @@ public static class FormatoVisible
     /// <summary>Monto sin símbolo, con dos decimales y punto decimal (<c>6.50</c>).</summary>
     public const string PatronMonto = "0.00";
 
+    /// <summary>Costo por unidad, que se guarda con cuatro decimales: se ven los que hagan falta (<c>1.40</c>, <c>0.1567</c>).</summary>
+    public const string PatronCosto = "0.00##";
+
     /// <summary>Símbolo de los soles que antecede a un monto con moneda (<c>S/ 6.50</c>).</summary>
     public const string SimboloMoneda = "S/";
 
@@ -41,6 +44,9 @@ public static class FormatoVisible
 
     /// <summary>Monto en soles: <c>S/ 6.50</c>.</summary>
     public static string Moneda(decimal monto) => SimboloMoneda + " " + Monto(monto);
+
+    /// <summary>Costo por unidad en soles: <c>S/ 0.1567</c> (DEC-135).</summary>
+    public static string Costo(decimal costo) => SimboloMoneda + " " + costo.ToString(PatronCosto, Cultura);
 
     /// <summary>
     /// Lee un monto escrito en una ficha. Acepta el punto o la coma como separador decimal, con un signo inicial

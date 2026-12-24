@@ -35,8 +35,8 @@ internal static class DatosDeRestricciones
             OUTPUT INSERTED.id_venta INTO @venta
             VALUES (SYSDATETIME(), 1.00, @metodo, @usuario);
 
-            INSERT INTO dbo.TBL_DETALLE_VENTAS (id_venta, id_lote, cantidad, precio_unitario)
-            SELECT id, @lote, 1, 1.00 FROM @venta;
+            INSERT INTO dbo.TBL_DETALLE_VENTAS (id_venta, id_lote, cantidad, precio_unitario, presentacion, unidades_por_presentacion)
+            SELECT id, @lote, 1, 1.00, N'Unidad', 1 FROM @venta;
 
             SELECT id FROM @venta;
             """,

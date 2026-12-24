@@ -69,7 +69,9 @@ public class VentaCompletaFlujoPruebas
                     IdLote = l.IdLote,
                     NombreProducto = l.NombreMedicamento,
                     NumeroLote = l.NumeroLote,
+                    Presentacion = l.Presentacion,
                     Cantidad = l.Cantidad,
+                    Unidades = l.Unidades,
                     PrecioUnitario = l.PrecioUnitario
                 })
                 .ToArray()

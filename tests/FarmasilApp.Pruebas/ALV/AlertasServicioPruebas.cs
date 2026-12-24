@@ -285,7 +285,7 @@ public sealed class AlertasServicioPruebas
         public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote) => throw new NotSupportedException();
         public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => throw new NotSupportedException();
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => throw new NotSupportedException();
-        public void Descontar(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
         public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
         public void Bloquear(int idLote) => throw new NotSupportedException();
         public DateOnly? Reservar(int idLote) => throw new NotSupportedException();

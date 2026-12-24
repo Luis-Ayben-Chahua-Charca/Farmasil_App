@@ -10,8 +10,6 @@ public sealed class ProductoEscritura
 
     public string AccionTerapeutica { get; init; } = string.Empty;
 
-    public decimal PrecioVenta { get; init; }
-
     public int IdProveedor { get; init; }
 
     public int StockMinimo { get; init; }

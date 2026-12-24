@@ -74,11 +74,13 @@ public sealed class PdfServicio : IPdfServicio
 
         var tabla = seccion.AddTable();
         tabla.Borders.Width = 0.5;
-        tabla.AddColumn(Unit.FromCentimeter(6.1));
-        tabla.AddColumn(Unit.FromCentimeter(2.5));
+        tabla.AddColumn(Unit.FromCentimeter(4.0));
+        tabla.AddColumn(Unit.FromCentimeter(2.3));
+        tabla.AddColumn(Unit.FromCentimeter(2.4));
+        tabla.AddColumn(Unit.FromCentimeter(2.3));
+        tabla.AddColumn(Unit.FromCentimeter(1.6)).Format.Alignment = ParagraphAlignment.Right;
         tabla.AddColumn(Unit.FromCentimeter(1.8)).Format.Alignment = ParagraphAlignment.Right;
-        tabla.AddColumn(Unit.FromCentimeter(2.8)).Format.Alignment = ParagraphAlignment.Right;
-        tabla.AddColumn(Unit.FromCentimeter(3.0)).Format.Alignment = ParagraphAlignment.Right;
+        tabla.AddColumn(Unit.FromCentimeter(1.8)).Format.Alignment = ParagraphAlignment.Right;
 
         var encabezado = tabla.AddRow();
         encabezado.HeadingFormat = true;
@@ -86,19 +88,23 @@ public sealed class PdfServicio : IPdfServicio
         encabezado.Shading.Color = Colors.LightGray;
         encabezado.Cells[0].AddParagraph("Producto");
         encabezado.Cells[1].AddParagraph("Lote");
-        encabezado.Cells[2].AddParagraph("Cantidad");
-        encabezado.Cells[3].AddParagraph("Precio unitario");
-        encabezado.Cells[4].AddParagraph("Subtotal");
+        encabezado.Cells[2].AddParagraph("Marca");
+        encabezado.Cells[3].AddParagraph("Presentación");
+        encabezado.Cells[4].AddParagraph("Cantidad");
+        encabezado.Cells[5].AddParagraph("Precio unitario");
+        encabezado.Cells[6].AddParagraph("Subtotal");
 
         foreach (var linea in datos.Detalle)
         {
             var fila = tabla.AddRow();
             fila.Cells[0].AddParagraph(linea.NombreProducto);
             fila.Cells[1].AddParagraph(linea.NumeroLote);
-            fila.Cells[2].AddParagraph(linea.Cantidad.ToString());
+            fila.Cells[2].AddParagraph(linea.Marca ?? string.Empty);
+            fila.Cells[3].AddParagraph(EtiquetasDominio.Rotulo((object)linea));
+            fila.Cells[4].AddParagraph(linea.Cantidad.ToString());
             var cultura = CultureInfo.GetCultureInfo("es-PE");
-            fila.Cells[3].AddParagraph(linea.PrecioUnitario.ToString("C2", cultura));
-            fila.Cells[4].AddParagraph(linea.Subtotal.ToString("C2", cultura));
+            fila.Cells[5].AddParagraph(linea.PrecioUnitario.ToString("C2", cultura));
+            fila.Cells[6].AddParagraph(linea.Subtotal.ToString("C2", cultura));
         }
 
         seccion.AddParagraph().Format.SpaceAfter = Unit.FromCentimeter(0.25);

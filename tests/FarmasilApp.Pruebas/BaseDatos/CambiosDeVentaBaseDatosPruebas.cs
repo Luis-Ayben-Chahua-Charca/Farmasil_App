@@ -38,7 +38,7 @@ public sealed class CambiosDeVentaBaseDatosPruebas
         var antes = Cabecera(idVenta);
         var idDetalle = IdDetalle(idVenta, aumenta);
         BaseDatosIntegracion.Escalar(
-            "UPDATE dbo.TBL_PRODUCTOS SET precio_venta = precio_venta + 1 WHERE id_producto = @id;", ("@id", surtido.IdProducto));
+            "UPDATE dbo.TBL_LOTES SET precio_unidad = precio_unidad + 1 WHERE id_producto = @id;", ("@id", surtido.IdProducto));
 
         var (edicion, carrito) = Editar(puesto, idVenta);
         carrito.Quitar(quitada);
@@ -49,7 +49,7 @@ public sealed class CambiosDeVentaBaseDatosPruebas
         Assert.Equal((0, Agotado), Remesa(aumenta));
         Assert.Equal((2, Disponible), Remesa(quitada));
         Assert.Equal((4, Disponible), Remesa(nueva));
-        // El precio del medicamento subió después de la venta: la corrección no lo cobra.
+        // Los precios de las remesas subieron después de la venta: la corrección no los cobra.
         Assert.Equal(
             new[] { (aumenta, 10, surtido.Precio), (nueva, 1, surtido.Precio) }, Detalle(idVenta));
         Assert.Equal(idDetalle, IdDetalle(idVenta, aumenta));

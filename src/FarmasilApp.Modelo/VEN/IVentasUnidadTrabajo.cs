@@ -22,8 +22,8 @@ public interface IVentasUnidadTrabajo
     ComprobantesDeVenta Comprobantes(int idVenta);
 
     /// <summary>
-    /// Guarda el monto y el método de pago, y deja en el detalle exactamente estas líneas. La línea de una remesa que
-    /// sigue en la venta conserva su precio. La fecha y el usuario de la venta no cambian.
+    /// Guarda el monto y el método de pago, y deja en el detalle exactamente estas líneas. La línea de una remesa y
+    /// presentación que sigue en la venta conserva su precio, sus unidades por presentación y su costo. La fecha y el usuario de la venta no cambian.
     /// </summary>
     void Actualizar(int idVenta, decimal montoTotal, int idMetodoPago, IReadOnlyList<LineaVenta> lineas);
 

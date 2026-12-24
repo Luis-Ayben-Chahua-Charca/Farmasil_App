@@ -228,6 +228,55 @@ public sealed class LotesRepositorioBaseDatosPruebas
             ("@id", id)));
     }
 
+    /// <summary>DEC-135: cada precio va con sus unidades, que son más de una; un costo no es negativo.</summary>
+    [TheoryBaseDatos]
+    [InlineData("precio_unidad = -0.01", "CK_TBL_LOTES_precio_unidad")]
+    [InlineData("precio_blister = 5", "CK_TBL_LOTES_blister")]
+    [InlineData("unidades_blister = 10", "CK_TBL_LOTES_blister")]
+    [InlineData("precio_blister = 5, unidades_blister = 1", "CK_TBL_LOTES_blister")]
+    [InlineData("precio_blister = -1, unidades_blister = 10", "CK_TBL_LOTES_blister")]
+    [InlineData("precio_caja = 5", "CK_TBL_LOTES_caja")]
+    [InlineData("precio_caja = 5, unidades_caja = 0", "CK_TBL_LOTES_caja")]
+    [InlineData("costo_unitario = -0.0001", "CK_TBL_LOTES_costo_unitario")]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public void LaBaseRechazaPreciosYCostosQueNoCorresponden(string cambio, string restriccion)
+    {
+        var id = DatosIntegracion.CrearRemesa(DatosIntegracion.CrearSurtido(), 5);
+
+        DatosDeRestricciones.Rechaza(
+            restriccion, () => BaseDatosIntegracion.Escalar($"UPDATE dbo.TBL_LOTES SET {cambio} WHERE id_lote = @id;", ("@id", id)));
+    }
+
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public void LosPreciosYElCostoSeGuardanYSeProponenLosDeLaUltimaRemesaDeEsaMarca()
+    {
+        var surtido = DatosIntegracion.CrearSurtido();
+        var completos = new PreciosRemesa(0.30m, 2.50m, 14, 4.50m, 28);
+        var primera = Crear(Remesa(
+            surtido, "A", tipo: TipoMedicamento.Comercial, marca: "Marca Sur", precios: completos, costo: 0.1567m));
+        var segunda = Crear(Remesa(surtido, "B", precios: new PreciosRemesa(0.20m)));
+
+        var leida = Repositorio.ObtenerPorId(primera)!;
+        Assert.Equal((completos, 0.1567m), (leida.Precios, leida.CostoUnitario));
+        var otra = Repositorio.Consultar(surtido.IdProducto, "B", null).Single();
+        Assert.Equal((segunda, new PreciosRemesa(0.20m), null), (otra.IdLote, otra.Precios, otra.CostoUnitario));
+
+        // También si ya está agotada.
+        Repositorio.EjecutarTransaccion(unidad =>
+        {
+            unidad.Sumar(primera, 0, EstadoLote.Agotado, completos with { PrecioUnidad = 0.35m }, null);
+            return true;
+        });
+        Assert.Equal(0.35m, Repositorio.UltimosPrecios(surtido.IdProducto, TipoMedicamento.Comercial, "Marca Sur")?.PrecioUnidad);
+        Assert.Equal(0.20m, Repositorio.UltimosPrecios(surtido.IdProducto, TipoMedicamento.Generico, null)?.PrecioUnidad);
+        Assert.Null(Repositorio.UltimosPrecios(surtido.IdProducto, TipoMedicamento.Comercial, "Otra marca"));
+        Assert.Null(Repositorio.ObtenerPorId(primera)!.CostoUnitario);
+    }
+
     private static LotesRepositorio Repositorio =>
         new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql());
 
@@ -245,7 +294,9 @@ public sealed class LotesRepositorioBaseDatosPruebas
         string numero,
         int stock = 5,
         TipoMedicamento tipo = TipoMedicamento.Generico,
-        string? marca = null) => new()
+        string? marca = null,
+        PreciosRemesa? precios = null,
+        decimal? costo = null) => new()
     {
         IdProducto = surtido.IdProducto,
         IdProveedor = surtido.IdProveedor,
@@ -255,5 +306,7 @@ public sealed class LotesRepositorioBaseDatosPruebas
         FechaIngreso = DatosIntegracion.Hoy,
         Tipo = tipo,
         Marca = marca,
+        Precios = precios ?? new PreciosRemesa(surtido.Precio),
+        CostoUnitario = costo,
     };
 }

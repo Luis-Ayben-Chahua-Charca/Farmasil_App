@@ -79,8 +79,8 @@ public sealed class VentasRepositorioBaseDatosPruebas
             VALUES (SYSDATETIME(), 1, 1, @usuario);
             """;
         const string sqlLinea = """
-            INSERT INTO dbo.TBL_DETALLE_VENTAS (id_venta, id_lote, cantidad, precio_unitario)
-            VALUES (@venta, @lote, 1, 1);
+            INSERT INTO dbo.TBL_DETALLE_VENTAS (id_venta, id_lote, cantidad, precio_unitario, presentacion, unidades_por_presentacion)
+            VALUES (@venta, @lote, 1, 1, N'Unidad', 1);
             """;
 
         var idVenta = (int)BaseDatosIntegracion.Escalar(sqlVenta, ("@usuario", BaseDatosIntegracion.IdUsuarioSemilla))!;

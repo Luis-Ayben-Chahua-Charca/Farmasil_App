@@ -1,3 +1,5 @@
+using FarmasilApp.Modelo.Comun;
+
 namespace FarmasilApp.Modelo.VEN;
 
 /// <summary>
@@ -12,14 +14,29 @@ public sealed record VentaGuardada(
     int IdUsuario,
     IReadOnlyList<LineaGuardada> Lineas)
 {
-    /// <summary>Si sigue teniendo ese método de pago y esas mismas líneas, en cualquier orden (DEC-118).</summary>
+    /// <summary>
+    /// Si sigue teniendo ese método de pago y esas mismas líneas, en cualquier orden (DEC-118). No compara el costo, que
+    /// Ventas no muestra.
+    /// </summary>
     public bool Coincide(int idMetodoPago, IEnumerable<LineaGuardada> lineas) =>
         IdMetodoPago == idMetodoPago
-        && Lineas.OrderBy(linea => linea.IdLote).SequenceEqual(lineas.OrderBy(linea => linea.IdLote));
+        && EnOrden(Lineas).SequenceEqual(EnOrden(lineas));
+
+    private static IEnumerable<LineaGuardada> EnOrden(IEnumerable<LineaGuardada> lineas) =>
+        lineas
+            .OrderBy(linea => linea.IdLote)
+            .ThenBy(linea => linea.Presentacion)
+            .Select(linea => linea with { CostoUnitario = null });
 }
 
-/// <summary>Línea guardada de una venta: una por remesa (DEC-036).</summary>
+/// <summary>Línea guardada de una venta: una por remesa y presentación (DEC-036, DEC-135).</summary>
 public sealed record LineaGuardada(
     int IdLote,
+    Presentacion Presentacion,
+    int UnidadesPorPresentacion,
     int Cantidad,
-    decimal PrecioUnitario);
+    decimal PrecioUnitario,
+    decimal? CostoUnitario = null)
+{
+    public int Unidades => Cantidad * UnidadesPorPresentacion;
+}

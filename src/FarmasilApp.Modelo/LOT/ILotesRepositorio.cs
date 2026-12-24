@@ -35,6 +35,12 @@ public interface ILotesRepositorio
     IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento();
 
     /// <summary>
+    /// Precios de la última remesa registrada de ese medicamento, tipo y marca, en cualquier estado, o <c>null</c> si no
+    /// hay ninguna (DEC-135).
+    /// </summary>
+    PreciosRemesa? UltimosPrecios(int idProducto, TipoMedicamento tipo, string? marca);
+
+    /// <summary>
     /// Ejecuta la operación en una transacción SQL compartida con el <c>ContextoTransaccionSql</c> (DEC-094). Se confirma
     /// al terminar y se revierte si la operación falla.
     /// </summary>

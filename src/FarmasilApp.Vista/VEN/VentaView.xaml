@@ -71,8 +71,9 @@
                                                                  Style="{StaticResource EstiloTarjeta}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                                                <TextBlock Margin="0,5,0,0">
-                                                    <Run Text="{Binding PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
+                                                <TextBlock Margin="0,5,0,0" TextWrapping="Wrap">
+                                                    <Run Text="{Binding PrecioUnidad, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
+                                                    <Run Text="por unidad"/>
                                                 </TextBlock>
                                                 <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
                                                         Content="Añadir"
@@ -107,8 +108,8 @@
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
-                            <Run Text="Precio: S/ "/><Run Text="{Binding MedicamentoSeleccionado.PrecioVenta, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"/>
-                            <Run Text="  ·  Stock vendible: "/><Run Text="{Binding MedicamentoSeleccionado.StockVendible, Mode=OneWay}"/>
+                            <!-- El precio está en la presentación: cambia con el lote (DEC-135). -->
+                            <Run Text="Stock vendible en unidades: "/><Run Text="{Binding MedicamentoSeleccionado.StockVendible, Mode=OneWay}"/>
                         </TextBlock>
 
                         <TextBlock Text="Lote" Margin="0,12,0,0"/>
@@ -124,6 +125,19 @@
                                    Text="{Binding FechaVencimientoRemesa}"
                                    MinHeight="20"
                                    Margin="0,5,0,0"/>
+
+                        <TextBlock Text="Presentación" Margin="0,10,0,0"/>
+                        <ComboBox AutomationProperties.AutomationId="VEN-CMB-PRESENTACION-VENTA"
+                                  ItemsSource="{Binding Presentaciones}"
+                                  SelectedItem="{Binding PresentacionSeleccionada}"
+                                  DisplayMemberPath="Texto"
+                                  ToolTip="{Binding PresentacionSeleccionada.Texto}"
+                                  Margin="0,5,0,0"/>
+                        <!-- El combo recorta su texto en una ventana angosta; el precio se ve siempre. -->
+                        <TextBlock Margin="0,5,0,0">
+                            <Run Text="Precio:"/>
+                            <Run Text="{Binding PresentacionSeleccionada.Presentacion.Precio, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
+                        </TextBlock>
 
                         <TextBlock Text="Cantidad" Margin="0,10,0,0"/>
                         <TextBox AutomationProperties.AutomationId="VEN-NUM-CANTIDAD-VENTA"
@@ -216,7 +230,7 @@
 
                         <WrapPanel DockPanel.Dock="Bottom">
                             <Button AutomationProperties.AutomationId="VEN-BTN-REDUCIR-CANTIDAD"
-                                    Content="Quitar una unidad"
+                                    Content="Quitar uno"
                                     Command="{Binding ReducirCantidadCommand}"
                                     Margin="0,8,8,0"/>
                             <Button AutomationProperties.AutomationId="VEN-BTN-QUITAR-PRODUCTO"
@@ -236,10 +250,12 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding NombreMedicamento}" Width="1.1*" MinWidth="88"/>
                                 <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="74"/>
-                                <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
                                 <DataGridTextColumn Header="Cant." HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Cantidad}" Width="46" MinWidth="46"/>
+                                <DataGridTextColumn Header="Presentación" Binding="{Binding Converter={StaticResource EtiquetaDominio}}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="86" MinWidth="86"/>
                                 <DataGridTextColumn Header="Precio" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="58" MinWidth="58"/>
                                 <DataGridTextColumn Header="Subtotal" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="68" MinWidth="68"/>
+                                <!-- La marca va al final: en una ventana angosta se desplaza ella, no el precio ni el subtotal. -->
+                                <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
@@ -323,6 +339,7 @@
                             <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
                             <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="*" MinWidth="84"/>
                             <DataGridTextColumn Header="Cantidad" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Cantidad}" Width="80"/>
+                            <DataGridTextColumn Header="Presentación" Binding="{Binding Converter={StaticResource EtiquetaDominio}}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="110"/>
                             <DataGridTextColumn Header="Precio unitario" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding PrecioUnitario, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="110"/>
                             <DataGridTextColumn Header="Subtotal" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Subtotal, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}" Width="90"/>
                         </DataGrid.Columns>

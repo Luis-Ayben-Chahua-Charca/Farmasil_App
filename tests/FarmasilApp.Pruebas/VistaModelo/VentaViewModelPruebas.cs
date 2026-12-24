@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.PAG;
 using FarmasilApp.Modelo.RES;
@@ -407,6 +408,59 @@ public class VentaViewModelPruebas
         Assert.Equal(1, repositorio.Revertidas);
     }
 
+    /// <summary>DEC-135: se elige cómo se vende, con las unidades y el precio de ese lote; se empieza por unidad.</summary>
+    [Fact]
+    public async Task ElMedicamentoSeVendeEnLaPresentacionElegida()
+    {
+        var repositorio = new RepositorioVentasFalso();
+        var vm = await CrearAsync(repositorio);
+        Assert.Equal(2.50m, Tarjeta(vm, "Paracetamol").PrecioUnidad);
+
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        Assert.Equal(
+            new[] { "Unidad · S/ 2.50", "Blíster de 10 · S/ 20.00", "Caja de 100 · S/ 180.00" }, vm.Presentaciones.Select(p => p.Texto));
+        Assert.Equal("Unidad · S/ 2.50", vm.PresentacionSeleccionada?.ToString());
+
+        vm.PresentacionSeleccionada = vm.Presentaciones[1];
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        vm.PresentacionSeleccionada = vm.Presentaciones[0];
+        vm.Cantidad = "2";
+        await vm.AgregarProductoCommand.ExecuteAsync();
+        Assert.Equal(new[] { (10, 20.00m), (2, 2.50m) }, vm.Lineas.Select(l => (l.Unidades, l.PrecioUnitario)));
+
+        // «Quitar uno» resta una presentación de la línea elegida y la deja elegida.
+        vm.LineaSeleccionada = vm.Lineas[1];
+        vm.ReducirCantidadCommand.Execute(null);
+        Assert.Equal((Presentacion.Unidad, 1), (vm.LineaSeleccionada!.Presentacion, vm.LineaSeleccionada.Cantidad));
+        Assert.False(vm.ReducirCantidadCommand.CanExecute(null));
+
+        await vm.CrearVentaCommand.ExecuteAsync();
+        Assert.Equal(22.50m, Assert.Single(repositorio.Guardadas).MontoTotal);
+        Assert.Empty(vm.Presentaciones);
+        Assert.Null(vm.PresentacionSeleccionada);
+        Assert.False(vm.AgregarProductoCommand.CanExecute(null));
+    }
+
+    /// <summary>Al cambiar de lote se conserva la presentación si también la tiene; otro medicamento empieza por unidad.</summary>
+    [Fact]
+    public async Task AlCambiarDeLoteSeConservaLaPresentacionSiLaTiene()
+    {
+        var vm = await CrearAsync();
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        vm.PresentacionSeleccionada = vm.Presentaciones[1];
+
+        vm.RemesaSeleccionada = new RemesaVendibleDto { Presentaciones = new PreciosRemesa(3m, 28m, 14).Presentaciones() };
+        Assert.Equal("Blíster de 14 · S/ 28.00", vm.PresentacionSeleccionada?.Texto);
+
+        vm.RemesaSeleccionada = new RemesaVendibleDto { Presentaciones = new PreciosRemesa(3m).Presentaciones() };
+        Assert.Equal("Unidad · S/ 3.00", vm.PresentacionSeleccionada?.Texto);
+
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Paracetamol"));
+        vm.PresentacionSeleccionada = vm.Presentaciones[2];
+        vm.SeleccionarProductoCommand.Execute(Tarjeta(vm, "Amoxicilina"));
+        Assert.Equal("Unidad · S/ 6.50", vm.PresentacionSeleccionada?.Texto);
+    }
+
     [Fact]
     public async Task UnErrorTecnicoMuestraUnMensajeGenericoSinElTextoTecnico()
     {
@@ -450,7 +504,7 @@ public class VentaViewModelPruebas
 
         public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => throw Falla();
 
-        public void Descontar(int idLote, int cantidad) => throw Falla();
+        public decimal? Descontar(int idLote, int cantidad) => throw Falla();
 
         public void Restituir(int idLote, int cantidad) => throw Falla();
 

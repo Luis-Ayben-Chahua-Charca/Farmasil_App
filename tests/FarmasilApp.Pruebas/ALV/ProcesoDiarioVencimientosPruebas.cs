@@ -242,7 +242,7 @@ public sealed class ProcesoDiarioVencimientosPruebas
         public void Bloquear(int idLote) => throw new NotSupportedException();
         public DateOnly? Reservar(int idLote) => throw new NotSupportedException();
         public void Liberar(int idLote) => throw new NotSupportedException();
-        public void Descontar(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
         public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
     }
 }

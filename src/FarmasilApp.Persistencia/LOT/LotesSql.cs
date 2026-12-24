@@ -40,24 +40,34 @@ public sealed class LotesSql : ILotes
 
     public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles()
     {
+        // El precio es el de la remesa que propone SugerirFefo: la primera en el mismo orden (DEC-135).
         const string sql = """
-            SELECT p.id_producto,
-                   p.nombre,
-                   p.accion_terapeutica,
-                   p.precio_venta,
-                   SUM(l.stock_actual) AS stock_vendible
-            FROM dbo.TBL_PRODUCTOS AS p
-            INNER JOIN dbo.TBL_LOTES AS l
-                ON l.id_producto = p.id_producto
-            WHERE p.estado_producto = N'Disponible'
-              AND l.estado_lote = N'Disponible'
-              AND l.stock_actual > 0
-              AND l.fecha_vencimiento > @hoy
-            GROUP BY p.id_producto,
-                     p.nombre,
-                     p.accion_terapeutica,
-                     p.precio_venta
-            ORDER BY p.id_producto;
+            WITH vendibles AS
+            (
+                SELECT p.id_producto,
+                       p.nombre,
+                       p.accion_terapeutica,
+                       l.precio_unidad,
+                       SUM(l.stock_actual) OVER (PARTITION BY p.id_producto) AS stock_vendible,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY p.id_producto
+                           ORDER BY l.fecha_vencimiento, l.id_lote) AS orden
+                FROM dbo.TBL_PRODUCTOS AS p
+                INNER JOIN dbo.TBL_LOTES AS l
+                    ON l.id_producto = p.id_producto
+                WHERE p.estado_producto = N'Disponible'
+                  AND l.estado_lote = N'Disponible'
+                  AND l.stock_actual > 0
+                  AND l.fecha_vencimiento > @hoy
+            )
+            SELECT id_producto,
+                   nombre,
+                   accion_terapeutica,
+                   precio_unidad,
+                   stock_vendible
+            FROM vendibles
+            WHERE orden = 1
+            ORDER BY id_producto;
             """;
 
         using var conexion =
@@ -97,7 +107,7 @@ public sealed class LotesSql : ILotes
                     AccionTerapeutica =
                         lector.GetString(2),
 
-                    PrecioVenta =
+                    PrecioUnidad =
                         lector.GetDecimal(3),
 
                     StockVendible =
@@ -115,16 +125,16 @@ public sealed class LotesSql : ILotes
             .ThrowIfNegativeOrZero(
                 idProducto);
 
-        const string sql = """
+        const string sql = $"""
             SELECT l.id_lote,
                    p.id_producto,
                    p.nombre,
-                   p.precio_venta,
                    l.numero_lote,
                    l.fecha_vencimiento,
                    l.stock_actual,
                    l.tipo_medicamento,
-                   l.marca
+                   l.marca,
+                   {PreciosSql.Columnas}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -179,24 +189,24 @@ public sealed class LotesSql : ILotes
                     NombreMedicamento =
                         lector.GetString(2),
 
-                    PrecioVenta =
-                        lector.GetDecimal(3),
-
                     NumeroLote =
-                        lector.GetString(4),
+                        lector.GetString(3),
 
                     FechaVencimiento =
                         DateOnly.FromDateTime(
-                            lector.GetDateTime(5)),
+                            lector.GetDateTime(4)),
 
                     StockActual =
-                        lector.GetInt32(6),
+                        lector.GetInt32(5),
 
                     Tipo =
-                        TipoYMarcaSql.LeerTipo(lector, 7),
+                        TipoYMarcaSql.LeerTipo(lector, 6),
 
                     Marca =
-                        TipoYMarcaSql.LeerMarca(lector, 8),
+                        TipoYMarcaSql.LeerMarca(lector, 7),
+
+                    Presentaciones =
+                        PreciosSql.Leer(lector, 8).Presentaciones(),
                 });
         }
 
@@ -237,7 +247,8 @@ public sealed class LotesSql : ILotes
                    l.stock_actual,
                    l.id_producto,
                    l.tipo_medicamento,
-                   l.marca
+                   l.marca,
+                   {PreciosSql.Columnas}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -301,7 +312,7 @@ public sealed class LotesSql : ILotes
             .ThrowIfNegativeOrZero(
                 idProveedor);
 
-        const string sql = """
+        const string sql = $"""
             SELECT l.id_lote,
                    l.numero_lote,
                    l.fecha_vencimiento,
@@ -311,7 +322,8 @@ public sealed class LotesSql : ILotes
                    l.stock_actual,
                    l.id_producto,
                    l.tipo_medicamento,
-                   l.marca
+                   l.marca,
+                   {PreciosSql.Columnas}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -347,7 +359,7 @@ public sealed class LotesSql : ILotes
     public IReadOnlyList<DatosRemesaDto> RemesasPorVencer(
         DateOnly fechaLimite)
     {
-        const string sql = """
+        const string sql = $"""
             SELECT l.id_lote,
                    l.numero_lote,
                    l.fecha_vencimiento,
@@ -357,7 +369,8 @@ public sealed class LotesSql : ILotes
                    l.stock_actual,
                    l.id_producto,
                    l.tipo_medicamento,
-                   l.marca
+                   l.marca,
+                   {PreciosSql.Columnas}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -391,7 +404,7 @@ public sealed class LotesSql : ILotes
 
     public IReadOnlyList<DatosRemesaDto> RemesasDisponibles()
     {
-        const string sql = """
+        const string sql = $"""
             SELECT l.id_lote,
                    l.numero_lote,
                    l.fecha_vencimiento,
@@ -401,7 +414,8 @@ public sealed class LotesSql : ILotes
                    l.stock_actual,
                    l.id_producto,
                    l.tipo_medicamento,
-                   l.marca
+                   l.marca,
+                   {PreciosSql.Columnas}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -428,7 +442,7 @@ public sealed class LotesSql : ILotes
             comando);
     }
 
-    public void Descontar(
+    public decimal? Descontar(
         int idLote,
         int cantidad)
     {
@@ -466,6 +480,8 @@ public sealed class LotesSql : ILotes
                 stock,
                 fila.FechaVencimiento,
                 Hoy));
+
+        return fila.CostoUnitario;
     }
 
     public void Restituir(
@@ -580,7 +596,8 @@ public sealed class LotesSql : ILotes
         const string sql = """
             SELECT stock_actual,
                    estado_lote,
-                   fecha_vencimiento
+                   fecha_vencimiento,
+                   costo_unitario
             FROM dbo.TBL_LOTES WITH (UPDLOCK, ROWLOCK)
             WHERE id_lote = @id;
             """;
@@ -609,7 +626,8 @@ public sealed class LotesSql : ILotes
             EstadoDesdeBase(
                 lector.GetString(1)),
             DateOnly.FromDateTime(
-                lector.GetDateTime(2)));
+                lector.GetDateTime(2)),
+            PreciosSql.LeerDecimal(lector, 3));
     }
 
     /// <summary>
@@ -661,7 +679,8 @@ public sealed class LotesSql : ILotes
     private sealed record FilaRemesa(
         int Stock,
         EstadoLote Estado,
-        DateOnly FechaVencimiento);
+        DateOnly FechaVencimiento,
+        decimal? CostoUnitario);
 
     private static IReadOnlyList<DatosRemesaDto> LeerDatosRemesas(
         SqlCommand comando)
@@ -718,6 +737,9 @@ public sealed class LotesSql : ILotes
 
             Marca =
                 TipoYMarcaSql.LeerMarca(lector, 9),
+
+            Presentaciones =
+                PreciosSql.Leer(lector, 10).Presentaciones(),
         };
     }
 

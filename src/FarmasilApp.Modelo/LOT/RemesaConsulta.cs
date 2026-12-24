@@ -30,4 +30,10 @@ public sealed class RemesaConsulta
 
     /// <summary>Marca o laboratorio; nula si es un genérico sin marca.</summary>
     public string? Marca { get; init; }
+
+    /// <summary>Precio de la unidad, el blíster y la caja (DEC-135).</summary>
+    public PreciosRemesa Precios { get; init; } = new(0);
+
+    /// <summary>Lo pagado por unidad; nulo si no se conoce. No sale de Lotes en ningún DTO (DEC-135).</summary>
+    public decimal? CostoUnitario { get; init; }
 }

@@ -79,8 +79,8 @@ public sealed class VentaServicio
 
     /// <summary>
     /// Catálogo mientras se actualiza una venta (DEC-118): los medicamentos vendibles y los que la venta ya tenía, aunque
-    /// hoy no tengan remesas vendibles. Los de la venta llevan el precio con que se vendieron y cuentan sus unidades como
-    /// disponibles. Uno que ya no es vendible viene sin acción terapéutica, que <see cref="ILotes"/> no da por remesa.
+    /// hoy no tengan remesas vendibles. Los de la venta cuentan sus unidades como disponibles. El precio es el vigente por
+    /// unidad (DEC-135): lo que se cobra al corregir se ve en las presentaciones de <see cref="RemesasParaActualizar"/>. Uno que ya no es vendible viene sin acción terapéutica, que <see cref="ILotes"/> no da por remesa.
     /// </summary>
     public IReadOnlyList<MedicamentoVendibleDto> MedicamentosParaActualizar(VentaEnEdicion edicion)
     {
@@ -88,28 +88,30 @@ public sealed class VentaServicio
         ExigirAcceso();
 
         var vendibles = _lotes.MedicamentosVendibles();
-        var soloDeLaVenta = edicion.Lineas
+        var lotesNoVendibles = edicion.Lineas
             .DistinctBy(linea => linea.IdProducto)
             .Where(linea => vendibles.All(m => m.IdProducto != linea.IdProducto))
-            .Select(linea => new MedicamentoVendibleDto
+            .Select(linea => linea.IdLote)
+            .ToArray();
+        var soloDeLaVenta = _lotes.DatosRemesas(lotesNoVendibles)
+            .Select(remesa => new MedicamentoVendibleDto
             {
-                IdProducto = linea.IdProducto,
-                Nombre = linea.NombreMedicamento,
+                IdProducto = remesa.IdProducto,
+                Nombre = remesa.NombreMedicamento,
+                PrecioUnidad = remesa.Presentaciones.FirstOrDefault()?.Precio ?? 0,
             });
 
         return vendibles
             .Concat(soloDeLaVenta)
             .OrderBy(m => m.IdProducto)
-            .Select(m => edicion.Lineas.FirstOrDefault(linea => linea.IdProducto == m.IdProducto) is not { } original
-                ? m
-                : new MedicamentoVendibleDto
-                {
-                    IdProducto = m.IdProducto,
-                    Nombre = m.Nombre,
-                    AccionTerapeutica = m.AccionTerapeutica,
-                    PrecioVenta = original.PrecioUnitario,
-                    StockVendible = m.StockVendible + edicion.CantidadDeProducto(m.IdProducto),
-                })
+            .Select(m => new MedicamentoVendibleDto
+            {
+                IdProducto = m.IdProducto,
+                Nombre = m.Nombre,
+                AccionTerapeutica = m.AccionTerapeutica,
+                PrecioUnidad = m.PrecioUnidad,
+                StockVendible = m.StockVendible + edicion.UnidadesDeProducto(m.IdProducto),
+            })
             .ToArray();
     }
 
@@ -143,8 +145,8 @@ public sealed class VentaServicio
 
     /// <summary>
     /// Remesas que se ofrecen al actualizar una venta (DEC-118): las vendibles y las que la venta ya tenía, por
-    /// vencimiento. Cada una lleva el precio con que entraría en la venta, y las de la venta cuentan sus unidades como
-    /// disponibles; si ya no es vendible, solo esas.
+    /// vencimiento. Cada una lleva las presentaciones y los precios con que entraría en la venta (DEC-135), y las de la
+    /// venta cuentan sus unidades como disponibles; si ya no es vendible, solo esas.
     /// </summary>
     public IReadOnlyList<RemesaVendibleDto> RemesasParaActualizar(int idProducto, VentaEnEdicion edicion)
     {
@@ -155,6 +157,7 @@ public sealed class VentaServicio
         var soloDeLaVenta = edicion.Lineas
             .Where(linea => linea.IdProducto == idProducto && vendibles.All(r => r.IdLote != linea.IdLote))
             .Select(linea => linea.IdLote)
+            .Distinct()
             .ToArray();
 
         return vendibles
@@ -167,13 +170,22 @@ public sealed class VentaServicio
                 FechaVencimiento = datos.FechaVencimiento,
                 Tipo = datos.Tipo,
                 Marca = datos.Marca,
+                Presentaciones = datos.Presentaciones,
             }))
             .OrderBy(remesa => remesa.FechaVencimiento)
             .ThenBy(remesa => remesa.IdLote)
-            .Select(remesa => Copiar(
-                remesa,
-                edicion.PrecioDe(remesa.IdProducto, remesa.IdLote, remesa.PrecioVenta),
-                remesa.StockActual + edicion.CantidadDe(remesa.IdLote)))
+            .Select(remesa => new RemesaVendibleDto
+            {
+                IdLote = remesa.IdLote,
+                IdProducto = remesa.IdProducto,
+                NombreMedicamento = remesa.NombreMedicamento,
+                NumeroLote = remesa.NumeroLote,
+                FechaVencimiento = remesa.FechaVencimiento,
+                StockActual = remesa.StockActual + edicion.UnidadesDe(remesa.IdLote),
+                Tipo = remesa.Tipo,
+                Marca = remesa.Marca,
+                Presentaciones = edicion.Presentaciones(remesa),
+            })
             .ToArray();
     }
 
@@ -214,15 +226,17 @@ public sealed class VentaServicio
     public IReadOnlyList<RestriccionDto> RestriccionesPorConfirmar(
         CarritoVenta carrito,
         RemesaVendibleDto? remesa,
+        PresentacionDto? presentacion,
         int cantidad,
         VentaEnEdicion? edicion = null) =>
-        ValidarLinea(carrito, remesa, cantidad, edicion).PorConfirmar;
+        ValidarLinea(carrito, remesa, presentacion, cantidad, edicion).PorConfirmar;
 
     /// <summary>
     /// ESP-0001, agregar producto. Valida en el orden de la especificación y agrega la línea al carrito, acumulando la
-    /// cantidad si la remesa ya figura (DEC-036). Devuelve los avisos informativos de las restricciones, que no impiden la
-    /// venta.
+    /// cantidad si la remesa ya figura en esa presentación (DEC-036, DEC-135). Devuelve los avisos informativos de las
+    /// restricciones, que no impiden la venta.
     /// </summary>
+    /// <param name="cantidad">Cuántas presentaciones; el stock y las restricciones se comparan en unidades.</param>
     /// <param name="confirmadas">
     /// Los <c>id_restriccion</c> 'Bloqueante' que el usuario confirmó para esta línea (DEC-131). El carrito los recuerda
     /// hasta que la venta se guarde.
@@ -237,22 +251,19 @@ public sealed class VentaServicio
     public IReadOnlyList<string> AgregarLinea(
         CarritoVenta carrito,
         RemesaVendibleDto? remesa,
+        PresentacionDto? presentacion,
         int cantidad,
         VentaEnEdicion? edicion = null,
         IReadOnlyCollection<int>? confirmadas = null)
     {
-        var (valida, activas, porConfirmar) = ValidarLinea(carrito, remesa, cantidad, edicion);
+        var (valida, elegida, activas, porConfirmar) = ValidarLinea(carrito, remesa, presentacion, cantidad, edicion);
 
         if (porConfirmar.Any(r => confirmadas?.Contains(r.IdRestriccion) != true))
         {
             throw new ReglaDeNegocioException(MensajesVentas.RestriccionNueva(valida.NombreMedicamento));
         }
 
-        carrito.Agregar(
-            edicion is null
-                ? valida
-                : Copiar(valida, edicion.PrecioDe(valida.IdProducto, valida.IdLote, valida.PrecioVenta), valida.StockActual),
-            cantidad);
+        carrito.Agregar(valida, elegida, cantidad);
         carrito.Confirmar(porConfirmar.Select(r => r.IdRestriccion));
 
         return activas
@@ -261,9 +272,10 @@ public sealed class VentaServicio
             .ToArray();
     }
 
-    private (RemesaVendibleDto Remesa, IReadOnlyList<RestriccionDto> Activas, IReadOnlyList<RestriccionDto> PorConfirmar) ValidarLinea(
+    private LineaValidada ValidarLinea(
         CarritoVenta carrito,
         RemesaVendibleDto? remesa,
+        PresentacionDto? presentacion,
         int cantidad,
         VentaEnEdicion? edicion)
     {
@@ -273,6 +285,11 @@ public sealed class VentaServicio
         if (remesa is null)
         {
             throw new ReglaDeNegocioException(MensajesVentas.SinRemesa);
+        }
+
+        if (presentacion is null)
+        {
+            throw new ReglaDeNegocioException(MensajesVentas.SinPresentacion);
         }
 
         if (cantidad <= 0)
@@ -285,8 +302,12 @@ public sealed class VentaServicio
             ?? throw new ReglaDeNegocioException(MensajesVentas.RemesaNoDisponible);
 
         // Lo que la venta que se actualiza ya tenía de esta remesa está descontado de su stock.
-        var original = edicion?.CantidadDe(remesa.IdLote) ?? 0;
-        var adicional = cantidad + carrito.CantidadDe(remesa.IdLote) - original;
+        var elegida = edicion?.Ajustar(remesa, presentacion) ?? presentacion;
+        var original = edicion?.UnidadesDe(remesa.IdLote) ?? 0;
+
+        // En long: una cantidad de nueve cifras por una caja no cabe en int, y tiene que rechazarse por stock.
+        var pedidas = carrito.UnidadesAlAgregar(remesa.IdLote, elegida, cantidad);
+        var adicional = pedidas + carrito.UnidadesDe(remesa.IdLote) - original;
         if (adicional > datos.StockActual)
         {
             throw new ReglaDeNegocioException(string.Format(MensajesVentas.StockInsuficiente, datos.StockActual + original));
@@ -298,24 +319,31 @@ public sealed class VentaServicio
         }
 
         var activas = _restricciones.RestriccionesActivas(remesa.IdProducto);
-        var totalProducto = cantidad
-            + carrito.Lineas.Where(linea => linea.IdProducto == remesa.IdProducto).Sum(linea => linea.Cantidad);
-        var seConfirma = edicion is null || totalProducto > edicion.CantidadDeProducto(remesa.IdProducto);
+        var totalProducto = pedidas
+            + carrito.Lineas.Where(linea => linea.IdProducto == remesa.IdProducto).Sum(linea => linea.Unidades);
+        var seConfirma = edicion is null || totalProducto > edicion.UnidadesDeProducto(remesa.IdProducto);
 
         // DEC-140: cada restricción se confirma una sola vez por venta.
-        return (
+        return new LineaValidada(
             remesa,
+            elegida,
             activas,
             seConfirma
                 ? Bloqueantes(activas).Where(r => !carrito.EstaConfirmada(r.IdRestriccion)).ToArray()
                 : Array.Empty<RestriccionDto>());
     }
 
+    private sealed record LineaValidada(
+        RemesaVendibleDto Remesa,
+        PresentacionDto Presentacion,
+        IReadOnlyList<RestriccionDto> Activas,
+        IReadOnlyList<RestriccionDto> PorConfirmar);
+
     /// <summary>
     /// ESP-0001, registrar la venta (VP-01). Valida el detalle y el método de pago, vuelve a verificar que cada remesa siga
     /// vendible (DEC-108) y que no haya una restricción 'Bloqueante' sin confirmar (DEC-131). En una sola transacción
-    /// graba la cabecera con el usuario de la sesión, las líneas y el descuento de stock de cada remesa, en orden de
-    /// <c>id_lote</c>. Devuelve el <c>id_venta</c> generado.
+    /// descuenta las unidades de cada remesa, una sola vez cada una y en orden de <c>id_lote</c>, y graba la cabecera con el
+    /// usuario de la sesión y las líneas con el costo que da el descuento (DEC-135). Devuelve el <c>id_venta</c> generado.
     /// </summary>
     /// <remarks>
     /// La fecha y hora es la del sistema al confirmar. Si algo falla, no se guarda nada y el carrito queda igual: vaciarlo
@@ -348,26 +376,27 @@ public sealed class VentaServicio
         VerificarVendibilidad(lineas);
         ExigirConfirmadas(carrito, lineas);
 
-        var venta = new NuevaVenta
-        {
-            FechaHora = FechaHoraSistema(),
-            MontoTotal = lineas.Sum(linea => linea.Subtotal),
-            IdMetodoPago = metodoPago.IdMetodoPago,
-            IdUsuario = _sesion.UsuarioActual.IdUsuario,
-            Lineas = lineas,
-        };
+        var fechaHora = FechaHoraSistema();
+        var idUsuario = _sesion.UsuarioActual.IdUsuario;
 
         return _repositorio.EjecutarTransaccion(unidad =>
         {
-            var idVenta = unidad.Registrar(venta);
-
             // Las remesas se actualizan en orden de identificador (VP-01).
-            foreach (var linea in lineas.OrderBy(linea => linea.IdLote))
-            {
-                Descontar(linea, linea.Cantidad);
-            }
+            var costos = lineas
+                .GroupBy(linea => linea.IdLote)
+                .OrderBy(remesa => remesa.Key)
+                .ToDictionary(
+                    remesa => remesa.Key,
+                    remesa => Descontar(remesa.First(), remesa.Sum(linea => linea.Unidades)));
 
-            return idVenta;
+            return unidad.Registrar(new NuevaVenta
+            {
+                FechaHora = fechaHora,
+                MontoTotal = lineas.Sum(linea => linea.Subtotal),
+                IdMetodoPago = metodoPago.IdMetodoPago,
+                IdUsuario = idUsuario,
+                Lineas = ConCosto(lineas, costos),
+            });
         });
     }
 
@@ -386,8 +415,8 @@ public sealed class VentaServicio
 
     /// <summary>
     /// ESP-0003, guardar los cambios (DEC-118). Vuelve a validar lo que supera a la venta original y, en una sola
-    /// transacción, guarda el monto, el método de pago y las líneas, y ajusta cada remesa por la diferencia. La venta
-    /// conserva su fecha y su usuario.
+    /// transacción, ajusta cada remesa por la diferencia de unidades y guarda el monto, el método de pago y las líneas. La
+    /// venta conserva su fecha y su usuario, y las remesas que ya tenía, su costo (DEC-135).
     /// </summary>
     /// <exception cref="ReglaDeNegocioException">El detalle está vacío, falta el método de pago o el nuevo no está activo,
     /// una remesa ya no se puede vender en esa cantidad, falta confirmar una restricción 'Bloqueante', la venta tiene un
@@ -423,23 +452,31 @@ public sealed class VentaServicio
             LeerSinCambios(unidad, edicion.IdVenta, edicion.IdMetodoPago, edicion.Cargada.Lineas);
             ExigirSinComprobanteEmitido(unidad.Comprobantes(edicion.IdVenta));
 
-            unidad.Actualizar(
-                edicion.IdVenta, lineas.Sum(linea => linea.Subtotal), metodoPago.IdMetodoPago, lineas);
+            var costos = edicion.Lineas
+                .DistinctBy(linea => linea.IdLote)
+                .ToDictionary(linea => linea.IdLote, linea => linea.CostoUnitario);
 
             // Las remesas de los dos detalles, una sola vez cada una y en orden de identificador (VP-01, DEC-118).
             foreach (var remesa in edicion.Lineas.Concat(lineas).DistinctBy(linea => linea.IdLote).OrderBy(linea => linea.IdLote))
             {
-                var nueva = lineas.FirstOrDefault(linea => linea.IdLote == remesa.IdLote)?.Cantidad ?? 0;
-                var diferencia = nueva - edicion.CantidadDe(remesa.IdLote);
+                var nuevas = lineas.Where(linea => linea.IdLote == remesa.IdLote).Sum(linea => linea.Unidades);
+                var diferencia = nuevas - edicion.UnidadesDe(remesa.IdLote);
                 if (diferencia > 0)
                 {
-                    Descontar(remesa, diferencia);
+                    // Una remesa que ya estaba en la venta conserva su costo, también si no se conocía.
+                    costos.TryAdd(remesa.IdLote, Descontar(remesa, diferencia));
                 }
                 else if (diferencia < 0)
                 {
                     _lotes.Restituir(remesa.IdLote, -diferencia);
                 }
             }
+
+            unidad.Actualizar(
+                edicion.IdVenta,
+                lineas.Sum(linea => linea.Subtotal),
+                metodoPago.IdMetodoPago,
+                ConCosto(lineas, costos));
 
             return edicion.IdVenta;
         });
@@ -454,7 +491,7 @@ public sealed class VentaServicio
     }
 
     /// <summary>
-    /// ESP-0004, ya confirmada: en una sola transacción, restituye el stock de cada remesa y elimina el detalle y la
+    /// ESP-0004, ya confirmada: en una sola transacción, restituye las unidades de cada remesa y elimina el detalle y la
     /// cabecera. <paramref name="venta"/> es la venta tal como se mostró.
     /// </summary>
     /// <exception cref="ReglaDeNegocioException">La venta tiene algún comprobante o cambió desde que se mostró. No se
@@ -470,12 +507,13 @@ public sealed class VentaServicio
                 unidad,
                 venta.IdVenta,
                 venta.IdMetodoPago,
-                venta.Detalle.Select(linea => new LineaGuardada(linea.IdLote, linea.Cantidad, linea.PrecioUnitario)));
+                venta.Detalle.Select(linea => new LineaGuardada(
+                    linea.IdLote, linea.Presentacion, linea.UnidadesPorPresentacion, linea.Cantidad, linea.PrecioUnitario)));
             ExigirSinComprobantes(unidad.Comprobantes(venta.IdVenta));
 
-            foreach (var linea in actual.Lineas.OrderBy(linea => linea.IdLote))
+            foreach (var remesa in actual.Lineas.GroupBy(linea => linea.IdLote).OrderBy(remesa => remesa.Key))
             {
-                _lotes.Restituir(linea.IdLote, linea.Cantidad);
+                _lotes.Restituir(remesa.Key, remesa.Sum(linea => linea.Unidades));
             }
 
             unidad.Eliminar(venta.IdVenta);
@@ -538,7 +576,7 @@ public sealed class VentaServicio
     {
         foreach (var producto in lineas.GroupBy(linea => linea.IdProducto))
         {
-            if (producto.Sum(linea => linea.Cantidad) > (edicion?.CantidadDeProducto(producto.Key) ?? 0)
+            if (producto.Sum(linea => linea.Unidades) > (edicion?.UnidadesDeProducto(producto.Key) ?? 0)
                 && Bloqueantes(_restricciones.RestriccionesActivas(producto.Key)).Any(r => !carrito.EstaConfirmada(r.IdRestriccion)))
             {
                 throw new ReglaDeNegocioException(MensajesVentas.RestriccionSinConfirmar(producto.First().NombreMedicamento));
@@ -549,11 +587,14 @@ public sealed class VentaServicio
     private static RestriccionDto[] Bloqueantes(IEnumerable<RestriccionDto> activas) =>
         activas.Where(r => r.Tipo == TipoRestriccion.Bloqueante).ToArray();
 
-    private void Descontar(LineaVenta linea, int cantidad)
+    private static LineaVenta[] ConCosto(IEnumerable<LineaVenta> lineas, IReadOnlyDictionary<int, decimal?> costos) =>
+        lineas.Select(linea => linea with { CostoUnitario = costos[linea.IdLote] }).ToArray();
+
+    private decimal? Descontar(LineaVenta linea, int unidades)
     {
         try
         {
-            _lotes.Descontar(linea.IdLote, cantidad);
+            return _lotes.Descontar(linea.IdLote, unidades);
         }
         catch (InvalidOperationException)
         {
@@ -562,29 +603,16 @@ public sealed class VentaServicio
         }
     }
 
-    private static RemesaVendibleDto Copiar(RemesaVendibleDto remesa, decimal precio, int stock) => new()
-    {
-        IdLote = remesa.IdLote,
-        IdProducto = remesa.IdProducto,
-        NombreMedicamento = remesa.NombreMedicamento,
-        PrecioVenta = precio,
-        NumeroLote = remesa.NumeroLote,
-        FechaVencimiento = remesa.FechaVencimiento,
-        StockActual = stock,
-        Tipo = remesa.Tipo,
-        Marca = remesa.Marca,
-    };
-
     // DEC-108: una línea es vendible si su remesa sigue en SugerirFefo, que aplica el predicado de DEC-033, con stock
-    // suficiente para la suma de lo pedido de esa remesa. Se consulta una vez por medicamento. Al actualizar una venta solo
-    // se verifica lo que supera a la cantidad original de la remesa (DEC-118).
+    // suficiente para la suma en unidades de lo pedido de esa remesa. Se consulta una vez por medicamento. Al actualizar una
+    // venta solo se verifica lo que supera a las unidades originales de la remesa (DEC-118, DEC-135).
     private void VerificarVendibilidad(IReadOnlyList<LineaVenta> detalle, VentaEnEdicion? edicion = null)
     {
         var pedidoPorRemesa = detalle
             .GroupBy(linea => linea.IdLote)
             .ToDictionary(
                 grupo => grupo.Key,
-                grupo => grupo.Sum(linea => linea.Cantidad) - (edicion?.CantidadDe(grupo.Key) ?? 0));
+                grupo => grupo.Sum(linea => linea.Unidades) - (edicion?.UnidadesDe(grupo.Key) ?? 0));
 
         var lineas = detalle.Where(linea => pedidoPorRemesa[linea.IdLote] > 0).ToArray();
 

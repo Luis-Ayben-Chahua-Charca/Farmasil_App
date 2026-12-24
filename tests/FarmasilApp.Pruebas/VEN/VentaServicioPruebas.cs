@@ -31,7 +31,7 @@ public class VentaServicioPruebas
         IdProducto = idProducto,
         NombreMedicamento = $"Medicamento {idProducto}",
         NumeroLote = $"LOTE-{idLote}",
-        PrecioVenta = precio,
+        Presentaciones = new PreciosRemesa(precio).Presentaciones(),
         FechaVencimiento = Hoy.AddMonths(6),
         StockActual = 20,
     };
@@ -117,7 +117,7 @@ public class VentaServicioPruebas
         var excepcion = Assert.Throws<ReglaDeNegocioException>(() => servicio.AgregarLinea(carrito, remesa, 6));
 
         Assert.Equal(string.Format(MensajesVentas.StockInsuficiente, 20), excepcion.Message);
-        Assert.Equal(15, carrito.CantidadDe(1));
+        Assert.Equal(15, carrito.UnidadesDe(1));
 
         servicio.AgregarLinea(carrito, remesa, 5);
         Assert.Equal(20, Assert.Single(carrito.Lineas).Cantidad);
@@ -502,8 +502,8 @@ public class VentaServicioPruebas
         Assert.Throws<InvalidOperationException>(() => servicio.RegistrarVenta(CarritoConDosRemesas(lotes), Efectivo));
 
         Assert.Empty(repositorio.Confirmadas);
+        // El stock se descuenta antes de grabar, en la misma transacción (VP-01): también se revierte.
         Assert.Equal(1, repositorio.Revertidas);
-        Assert.Empty(lotes.Descuentos);
     }
 
     [Fact]

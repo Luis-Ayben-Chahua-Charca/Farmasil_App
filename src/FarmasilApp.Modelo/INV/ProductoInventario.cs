@@ -12,8 +12,6 @@ public sealed class ProductoInventario
 
     public string AccionTerapeutica { get; init; } = string.Empty;
 
-    public decimal PrecioVenta { get; init; }
-
     public string EstadoProducto { get; init; } = string.Empty;
 
     public int IdProveedor { get; init; }

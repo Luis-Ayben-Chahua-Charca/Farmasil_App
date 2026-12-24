@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.VEN;
 
 namespace FarmasilApp.Modelo.DOC;
@@ -23,11 +24,18 @@ public sealed class DatosComprobantePdf
 }
 
 /// <summary>Una línea del detalle, en la vista previa y en el PDF.</summary>
-public sealed class DetalleComprobantePdf
+public sealed class DetalleComprobantePdf : IVendidoPorPresentacion
 {
     public string NombreProducto { get; init; } = string.Empty;
 
     public string NumeroLote { get; init; } = string.Empty;
+
+    /// <summary>Marca o laboratorio de la remesa; nula si es un genérico sin marca (DEC-137).</summary>
+    public string? Marca { get; init; }
+
+    public Presentacion Presentacion { get; init; }
+
+    public int UnidadesPorPresentacion { get; init; } = 1;
 
     public int Cantidad { get; init; }
 
@@ -42,6 +50,9 @@ public sealed class DetalleComprobantePdf
         {
             NombreProducto = linea.NombreProducto,
             NumeroLote = linea.NumeroLote,
+            Marca = linea.Marca,
+            Presentacion = linea.Presentacion,
+            UnidadesPorPresentacion = linea.UnidadesPorPresentacion,
             Cantidad = linea.Cantidad,
             PrecioUnitario = linea.PrecioUnitario
         };

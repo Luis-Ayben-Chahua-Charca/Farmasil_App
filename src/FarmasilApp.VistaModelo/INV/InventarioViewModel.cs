@@ -35,7 +35,6 @@ public sealed class InventarioViewModel : ViewModelBase
     private int? _idProductoFicha;
     private string _nombreProducto = string.Empty;
     private string _accionTerapeuticaFicha = string.Empty;
-    private string _precioVentaTexto = string.Empty;
     private ProveedorDto? _proveedorFicha;
     private string _stockMinimoTexto = string.Empty;
     private string _mensaje = string.Empty;
@@ -269,12 +268,6 @@ public sealed class InventarioViewModel : ViewModelBase
         set => Establecer(ref _accionTerapeuticaFicha, value);
     }
 
-    public string PrecioVentaTexto
-    {
-        get => _precioVentaTexto;
-        set => Establecer(ref _precioVentaTexto, value);
-    }
-
     public ProveedorDto? ProveedorFicha
     {
         get => _proveedorFicha;
@@ -424,7 +417,6 @@ public sealed class InventarioViewModel : ViewModelBase
             "No se pudo registrar el producto.",
             async () =>
             {
-                var precio = ObtenerPrecio();
                 var stockMinimo = ObtenerStockMinimo();
 
                 var nombre = NombreProducto;
@@ -435,7 +427,6 @@ public sealed class InventarioViewModel : ViewModelBase
                     () => _servicio.Crear(
                         nombre,
                         accion,
-                        precio,
                         proveedor,
                         stockMinimo));
 
@@ -472,7 +463,6 @@ public sealed class InventarioViewModel : ViewModelBase
                     return;
                 }
 
-                var precio = ObtenerPrecio();
                 var stockMinimo = ObtenerStockMinimo();
 
                 var nombre = NombreProducto;
@@ -484,7 +474,6 @@ public sealed class InventarioViewModel : ViewModelBase
                         producto.IdProducto,
                         nombre,
                         accion,
-                        precio,
                         proveedor,
                         stockMinimo));
 
@@ -545,7 +534,6 @@ public sealed class InventarioViewModel : ViewModelBase
         IdProductoFicha = producto.IdProducto;
         NombreProducto = producto.Nombre;
         AccionTerapeuticaFicha = producto.AccionTerapeutica;
-        PrecioVentaTexto = FormatoVisible.Monto(producto.PrecioVenta);
 
         StockMinimoTexto =
             producto.StockMinimo.ToString(
@@ -604,7 +592,6 @@ public sealed class InventarioViewModel : ViewModelBase
         IdProductoFicha = null;
         NombreProducto = string.Empty;
         AccionTerapeuticaFicha = string.Empty;
-        PrecioVentaTexto = string.Empty;
         StockMinimoTexto = string.Empty;
         ProveedorFicha = null;
     }
@@ -729,18 +716,6 @@ public sealed class InventarioViewModel : ViewModelBase
 
     private Task RecargarCodigosAsync() =>
         CargaDeCodigos = CargarCodigosAsync(ProductoSeleccionado);
-
-    private decimal ObtenerPrecio()
-    {
-        // DEC-101: acepta punto o coma decimal, sin separador de miles, con cualquier cultura del equipo.
-        if (!FormatoVisible.TryLeerMonto(PrecioVentaTexto, out var precio))
-        {
-            throw new ReglaDeNegocioException(
-                "El precio de venta debe ser un número válido.");
-        }
-
-        return precio;
-    }
 
     private int ObtenerStockMinimo()
     {

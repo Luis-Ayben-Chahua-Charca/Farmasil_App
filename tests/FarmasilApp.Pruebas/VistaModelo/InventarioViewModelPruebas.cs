@@ -93,7 +93,6 @@ public class InventarioViewModelPruebas
             IdProducto = 9,
             Nombre = "Producto de un proveedor dado de baja",
             AccionTerapeutica = "Prueba",
-            PrecioVenta = 4.00m,
             EstadoProducto = "Disponible",
             IdProveedor = 4,
             StockMinimo = 2,
@@ -270,7 +269,6 @@ public class InventarioViewModelPruebas
                 IdProducto = 8,
                 Nombre = "Producto de prueba",
                 AccionTerapeutica = "Prueba",
-                PrecioVenta = 5.50m,
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 2,
@@ -283,7 +281,6 @@ public class InventarioViewModelPruebas
             case "crear":
                 vistaModelo.NombreProducto = "Producto de prueba";
                 vistaModelo.AccionTerapeuticaFicha = "Prueba";
-                vistaModelo.PrecioVentaTexto = "5.50";
                 vistaModelo.ProveedorFicha = vistaModelo.ProveedoresActivos.First();
                 vistaModelo.StockMinimoTexto = "2";
                 await vistaModelo.CrearCommand.ExecuteAsync();
@@ -296,49 +293,6 @@ public class InventarioViewModelPruebas
                 await vistaModelo.EliminarCommand.ExecuteAsync();
                 break;
         }
-    }
-
-    [Fact]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-001")]
-    public async Task PrecioNoNumericoMuestraUnAvisoYNoRegistraProducto()
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-        var (vistaModelo, mensajes) =
-            CrearConMensajes(repositorio);
-
-        vistaModelo.NombreProducto =
-            "Producto de prueba";
-
-        vistaModelo.AccionTerapeuticaFicha =
-            "Prueba";
-
-        vistaModelo.PrecioVentaTexto =
-            "abc";
-
-        vistaModelo.ProveedorFicha =
-            new ProveedoresSimulado()
-                .ProveedoresActivos()
-                .First();
-
-        vistaModelo.StockMinimoTexto =
-            "2";
-
-        await vistaModelo.CrearCommand.ExecuteAsync();
-
-        Assert.Null(
-            repositorio.UltimoProductoCreado);
-
-        var error =
-            Assert.Single(mensajes.Advertencias);
-
-        Assert.Equal(
-            "Inventario",
-            error.Titulo);
-
-        Assert.Equal(
-            "El precio de venta debe ser un número válido.",
-            error.Mensaje);
     }
 
     [Fact]
@@ -359,7 +313,6 @@ public class InventarioViewModelPruebas
                 IdProducto = 8,
                 Nombre = "Producto de prueba",
                 AccionTerapeutica = "Prueba",
-                PrecioVenta = 5.50m,
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 2,
@@ -409,7 +362,6 @@ public class InventarioViewModelPruebas
                 IdProducto = 3,
                 Nombre = "Amoxicilina 500 mg",
                 AccionTerapeutica = "Antibiotico",
-                PrecioVenta = 6.50m,
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 5,
@@ -450,7 +402,6 @@ public class InventarioViewModelPruebas
                 IdProducto = 1,
                 Nombre = "Producto",
                 AccionTerapeutica = "Prueba",
-                PrecioVenta = 1m,
                 EstadoProducto = "Disponible",
                 IdProveedor = 1,
                 StockMinimo = 1,
@@ -520,63 +471,6 @@ public class InventarioViewModelPruebas
         Assert.Null(vistaModelo.CodigoProductoFicha);
     }
 
-    /// <summary>HAL-051: la ficha muestra el precio con punto decimal, sea cual sea la cultura del equipo (DEC-101).</summary>
-    [Theory]
-    [InlineData("es-ES")]
-    [InlineData("en-US")]
-    [Trait("Especificacion", "ESP-0006")]
-    [Trait("Tecnica", "T-002")]
-    public void LaFichaMuestraElPrecioConPuntoDecimal(string culturaEquipo)
-    {
-        var anterior = CultureInfo.CurrentCulture;
-        try
-        {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culturaEquipo);
-            var vistaModelo = Crear(new RepositorioDeInventarioFalso());
-
-            vistaModelo.ProductoSeleccionado = new ProductoInventario
-            {
-                IdProducto = 1,
-                Nombre = "Producto",
-                AccionTerapeutica = "Prueba",
-                PrecioVenta = 5m,
-                EstadoProducto = "Disponible",
-                IdProveedor = 1,
-                StockMinimo = 1,
-                StockFisico = 0
-            };
-
-            Assert.Equal("5.00", vistaModelo.PrecioVentaTexto);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = anterior;
-        }
-    }
-
-    /// <summary>HAL-051: el precio escrito se lee con punto o con coma decimal (DEC-101).</summary>
-    [Theory]
-    [InlineData("5.50")]
-    [InlineData("5,50")]
-    [Trait("Especificacion", "ESP-0005")]
-    [Trait("Tecnica", "T-001")]
-    public async Task ElPrecioEscritoSeLeeConPuntoOComa(string precio)
-    {
-        var repositorio = new RepositorioDeInventarioFalso();
-        var (vistaModelo, mensajes) = CrearConMensajes(repositorio);
-        vistaModelo.NombreProducto = "Producto de prueba";
-        vistaModelo.AccionTerapeuticaFicha = "Prueba";
-        vistaModelo.PrecioVentaTexto = precio;
-        vistaModelo.ProveedorFicha = new ProveedoresSimulado().ProveedoresActivos().First();
-        vistaModelo.StockMinimoTexto = "2";
-
-        await vistaModelo.CrearCommand.ExecuteAsync();
-
-        Assert.Empty(mensajes.Advertencias);
-        Assert.Empty(mensajes.Errores);
-        Assert.Equal(5.5m, repositorio.UltimoProductoCreado?.PrecioVenta);
-    }
-
     /// <summary>HAL-020: durante la edición solo queda habilitado «Guardar cambios» (DEC-046).</summary>
     [Fact]
     [Trait("Especificacion", "ESP-0007")]
@@ -631,7 +525,6 @@ public class InventarioViewModelPruebas
         Assert.Null(vistaModelo.CodigoProductoFicha);
         Assert.Equal(string.Empty, vistaModelo.NombreProducto);
         Assert.Equal(string.Empty, vistaModelo.AccionTerapeuticaFicha);
-        Assert.Equal(string.Empty, vistaModelo.PrecioVentaTexto);
         Assert.Equal(string.Empty, vistaModelo.StockMinimoTexto);
         Assert.Null(vistaModelo.ProveedorFicha);
         Assert.True(vistaModelo.CrearCommand.CanExecute(null));
@@ -753,7 +646,6 @@ public class InventarioViewModelPruebas
             IdProducto = 1,
             Nombre = "Producto",
             AccionTerapeutica = "Prueba",
-            PrecioVenta = 1m,
             EstadoProducto = "Disponible",
             IdProveedor = 1,
             StockMinimo = 1,

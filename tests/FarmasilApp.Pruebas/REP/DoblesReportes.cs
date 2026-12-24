@@ -67,6 +67,7 @@ internal sealed class EscenarioReportes : IVentas, IUsuarios, IReportesRepositor
                     IdProducto = linea.IdProducto,
                     NombreProducto = linea.Nombre,
                     Cantidad = linea.Cantidad,
+                    Unidades = linea.Cantidad,
                     PrecioUnitario = linea.Precio,
                 })
                 .ToArray(),

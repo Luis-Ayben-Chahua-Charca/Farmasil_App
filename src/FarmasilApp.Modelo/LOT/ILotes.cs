@@ -47,10 +47,13 @@ public interface ILotes
     /// </summary>
     IReadOnlyList<DatosRemesaDto> RemesasDisponibles();
 
-    /// <summary>Resta existencias y aplica la regla única del estado de la remesa (DEC-034).</summary>
-    void Descontar(int idLote, int cantidad);
+    /// <summary>
+    /// Resta existencias, en unidades, y aplica la regla única del estado de la remesa (DEC-034). Devuelve el costo por
+    /// unidad de la remesa, o <c>null</c> si no se conoce, para que Ventas lo guarde en su detalle (DEC-135).
+    /// </summary>
+    decimal? Descontar(int idLote, int cantidad);
 
-    /// <summary>Suma existencias y aplica la regla única del estado de la remesa (DEC-034).</summary>
+    /// <summary>Suma existencias, en unidades, y aplica la regla única del estado de la remesa (DEC-034). No cambia el costo.</summary>
     void Restituir(int idLote, int cantidad);
 
     /// <summary>

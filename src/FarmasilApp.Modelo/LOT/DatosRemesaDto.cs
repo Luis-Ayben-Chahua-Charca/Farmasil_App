@@ -32,6 +32,9 @@ public sealed class DatosRemesaDto
     /// <summary>Marca o laboratorio; nula si es un genérico sin marca.</summary>
     public string? Marca { get; init; }
 
+    /// <summary>Cómo se vende, con la unidad primero (DEC-135). Ventas las ofrece al corregir una venta.</summary>
+    public IReadOnlyList<PresentacionDto> Presentaciones { get; init; } = Array.Empty<PresentacionDto>();
+
     /// <summary>Número de lote y marca, para elegirla entre remesas que pueden diferir solo en la marca (DEC-137).</summary>
     public string LoteYMarca => Marca is null ? NumeroLote : $"{NumeroLote} · {Marca}";
 }

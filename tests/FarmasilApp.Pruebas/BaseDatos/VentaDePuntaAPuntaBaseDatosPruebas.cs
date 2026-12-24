@@ -45,7 +45,7 @@ public sealed class VentaDePuntaAPuntaBaseDatosPruebas
         // El stock vendible no cuenta la remesa vencida, y las remesas van de la primera en vencer a la última.
         var medicamento = Assert.Single(
             puesto.Ventas.MedicamentosVendibles(), m => m.IdProducto == surtido.IdProducto);
-        Assert.Equal((13, surtido.Precio), (medicamento.StockVendible, medicamento.PrecioVenta));
+        Assert.Equal((13, surtido.Precio), (medicamento.StockVendible, medicamento.PrecioUnidad));
         var remesas = puesto.Ventas.RemesasSugeridas(surtido.IdProducto);
         Assert.Equal(new[] { proxima, lejana }, remesas.Select(remesa => remesa.IdLote));
 

@@ -89,7 +89,6 @@ public sealed class InventarioContrato : IInventario
             IdProducto = producto.IdProducto,
             Nombre = producto.Nombre,
             AccionTerapeutica = producto.AccionTerapeutica,
-            PrecioVenta = producto.PrecioVenta,
             Estado = estado,
             IdProveedor = producto.IdProveedor,
             StockMinimo = producto.StockMinimo,

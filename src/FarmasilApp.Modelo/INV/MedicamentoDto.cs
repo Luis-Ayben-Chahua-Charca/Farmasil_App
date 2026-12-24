@@ -14,8 +14,6 @@ public sealed class MedicamentoDto
 
     public string AccionTerapeutica { get; init; } = string.Empty;
 
-    public decimal PrecioVenta { get; init; }
-
     public EstadoProducto Estado { get; init; }
 
     /// <summary>Proveedor habitual del medicamento; el de cada remesa puede ser otro (contexto de arquitectura, §5).</summary>

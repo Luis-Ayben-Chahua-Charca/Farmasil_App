@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Modelo.VEN;
 
@@ -71,19 +72,29 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
         return Guardadas.SelectMany(venta => venta.Lineas).Select(linea => linea.IdLote).Distinct().Order().ToArray();
     }
 
-    /// <summary>Agrega una venta guardada con una línea por remesa: (id_lote, cantidad, precio).</summary>
-    public VentaGuardada Guardar(int idVenta, DateTime fechaHora, params (int IdLote, int Cantidad, decimal Precio)[] lineas)
+    /// <summary>Agrega una venta guardada con una línea por remesa, vendida por unidad: (id_lote, cantidad, precio).</summary>
+    public VentaGuardada Guardar(int idVenta, DateTime fechaHora, params (int IdLote, int Cantidad, decimal Precio)[] lineas) =>
+        Guardar(
+            idVenta,
+            fechaHora,
+            lineas.Select(l => new LineaGuardada(l.IdLote, Presentacion.Unidad, 1, l.Cantidad, l.Precio)).ToArray());
+
+    /// <summary>Agrega una venta guardada con esas líneas.</summary>
+    public VentaGuardada Guardar(int idVenta, DateTime fechaHora, params LineaGuardada[] lineas)
     {
         var venta = new VentaGuardada(
             idVenta,
             fechaHora,
-            lineas.Sum(linea => linea.Cantidad * linea.Precio),
+            lineas.Sum(linea => linea.Cantidad * linea.PrecioUnitario),
             1,
             2,
-            lineas.Select(linea => new LineaGuardada(linea.IdLote, linea.Cantidad, linea.Precio)).ToArray());
+            lineas);
         Guardadas.Add(venta);
         return venta;
     }
+
+    private static LineaGuardada Guardada(LineaVenta l) =>
+        new(l.IdLote, l.Presentacion, l.UnidadesPorPresentacion, l.Cantidad, l.PrecioUnitario, l.CostoUnitario);
 
     private void ExigirLectura()
     {
@@ -113,7 +124,7 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
                     registrada.Item2.MontoTotal,
                     registrada.Item2.IdMetodoPago,
                     registrada.Item2.IdUsuario,
-                    registrada.Item2.Lineas.Select(l => new LineaGuardada(l.IdLote, l.Cantidad, l.PrecioUnitario)).ToArray()));
+                    registrada.Item2.Lineas.Select(Guardada).ToArray()));
             }
 
             return resultado;
@@ -148,7 +159,7 @@ internal sealed class RepositorioVentasFalso : IVentasRepositorio
                 {
                     MontoTotal = montoTotal,
                     IdMetodoPago = idMetodoPago,
-                    Lineas = lineas.Select(l => new LineaGuardada(l.IdLote, l.Cantidad, l.PrecioUnitario)).ToArray(),
+                    Lineas = lineas.Select(Guardada).ToArray(),
                 };
             };
 
@@ -187,6 +198,12 @@ internal sealed class LotesVentaFalso : ILotes
     /// <summary>Remesa cuyo <see cref="Descontar"/> falla por stock, como LotesSql cuando no actualiza ninguna fila.</summary>
     public int? FallaStockEn { get; set; }
 
+    /// <summary>Precios y presentaciones de esas remesas, en lugar de los de los datos de prueba (DEC-135).</summary>
+    public Dictionary<int, PreciosRemesa> Precios { get; } = new();
+
+    /// <summary>Costo por unidad que devuelve <see cref="Descontar"/>; sin dato, <c>null</c>.</summary>
+    public Dictionary<int, decimal> Costos { get; } = new();
+
     public List<int> ProductosConsultados { get; } = new();
 
     public List<(int IdLote, int Cantidad)> Descuentos { get; } = new();
@@ -200,18 +217,18 @@ internal sealed class LotesVentaFalso : ILotes
         ProductosConsultados.Add(idProducto);
         return _base.SugerirFefo(idProducto)
             .Where(r => !NoVendibles.Contains(r.IdLote))
-            .Select(r => StockVigente.TryGetValue(r.IdLote, out var stock)
-                ? new RemesaVendibleDto
-                {
-                    IdLote = r.IdLote,
-                    IdProducto = r.IdProducto,
-                    NombreMedicamento = r.NombreMedicamento,
-                    PrecioVenta = r.PrecioVenta,
-                    NumeroLote = r.NumeroLote,
-                    FechaVencimiento = r.FechaVencimiento,
-                    StockActual = stock,
-                }
-                : r)
+            .Select(r => new RemesaVendibleDto
+            {
+                IdLote = r.IdLote,
+                IdProducto = r.IdProducto,
+                NombreMedicamento = r.NombreMedicamento,
+                Presentaciones = Presentaciones(r.IdLote, r.Presentaciones),
+                NumeroLote = r.NumeroLote,
+                FechaVencimiento = r.FechaVencimiento,
+                StockActual = StockVigente.GetValueOrDefault(r.IdLote, r.StockActual),
+                Tipo = r.Tipo,
+                Marca = r.Marca,
+            })
             .ToArray();
     }
 
@@ -224,8 +241,27 @@ internal sealed class LotesVentaFalso : ILotes
     public IReadOnlyList<DatosRemesaDto> DatosRemesas(IReadOnlyCollection<int> idsLote)
     {
         ConsultasDatosRemesas.Add(idsLote.ToArray());
-        return _base.DatosRemesas(idsLote).Where(r => !SinDatos.Contains(r.IdLote)).ToArray();
+        return _base.DatosRemesas(idsLote)
+            .Where(r => !SinDatos.Contains(r.IdLote))
+            .Select(r => new DatosRemesaDto
+            {
+                IdLote = r.IdLote,
+                NumeroLote = r.NumeroLote,
+                FechaVencimiento = r.FechaVencimiento,
+                NombreMedicamento = r.NombreMedicamento,
+                IdProveedor = r.IdProveedor,
+                EstadoLote = r.EstadoLote,
+                StockActual = r.StockActual,
+                IdProducto = r.IdProducto,
+                Tipo = r.Tipo,
+                Marca = r.Marca,
+                Presentaciones = Presentaciones(r.IdLote, r.Presentaciones),
+            })
+            .ToArray();
     }
+
+    private IReadOnlyList<PresentacionDto> Presentaciones(int idLote, IReadOnlyList<PresentacionDto> propias) =>
+        Precios.TryGetValue(idLote, out var precios) ? precios.Presentaciones() : propias;
 
     public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => _base.RemesasDevolvibles(idProveedor);
 
@@ -233,7 +269,7 @@ internal sealed class LotesVentaFalso : ILotes
 
     public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => _base.RemesasDisponibles();
 
-    public void Descontar(int idLote, int cantidad)
+    public decimal? Descontar(int idLote, int cantidad)
     {
         if (FallaStockEn == idLote)
         {
@@ -241,6 +277,7 @@ internal sealed class LotesVentaFalso : ILotes
         }
 
         Descuentos.Add((idLote, cantidad));
+        return Costos.TryGetValue(idLote, out var costo) ? costo : null;
     }
 
     public void Restituir(int idLote, int cantidad) => Restituciones.Add((idLote, cantidad));

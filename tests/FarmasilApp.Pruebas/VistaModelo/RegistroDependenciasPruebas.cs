@@ -218,6 +218,9 @@ public class RegistroDependenciasPruebas
         public IReadOnlyDictionary<int, IReadOnlyList<string>> MarcasPorMedicamento()
             => new Dictionary<int, IReadOnlyList<string>>();
 
+        public PreciosRemesa? UltimosPrecios(int idProducto, TipoMedicamento tipo, string? marca)
+            => null;
+
         public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion)
             => throw new NotSupportedException();
 

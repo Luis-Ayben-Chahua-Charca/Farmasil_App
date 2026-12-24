@@ -73,7 +73,7 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0001")]
     [Trait("Tecnica", "T-012")]
-    public void SiElDetalleFallaNoQuedaLaCabecera()
+    public void SiUnaRemesaYaNoExisteNoQuedaNadaDeLaVenta()
     {
         var surtido = CrearSurtido();
         var primera = CrearRemesa(surtido, 10);
@@ -91,10 +91,13 @@ public sealed class FlujosEntreModulosBaseDatosPruebas
             },
         });
         var carrito = Carrito(puesto, surtido, (primera, 3), (borrada, 4));
+        var numero = NumeroLote(borrada);
         borrar = true;
 
-        Assert.Throws<SqlException>(() => puesto.Ventas.RegistrarVenta(carrito, Efectivo));
+        // La primera ya está descontada en la transacción cuando falta la segunda.
+        var error = Assert.Throws<ReglaDeNegocioException>(() => puesto.Ventas.RegistrarVenta(carrito, Efectivo));
 
+        Assert.Equal(MensajesVentas.RemesaYaNoDisponible(numero), error.Message);
         Assert.Equal((10, Disponible), Remesa(primera));
         SinVenta(surtido.Precio * 7, primera);
     }

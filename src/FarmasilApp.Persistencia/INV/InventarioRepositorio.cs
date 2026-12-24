@@ -43,7 +43,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 p.id_producto,
                 p.nombre,
                 p.accion_terapeutica,
-                p.precio_venta,
                 p.estado_producto,
                 p.id_proveedor,
                 p.stock_minimo,
@@ -116,8 +115,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 AccionTerapeutica = lector.GetString(
                     lector.GetOrdinal("accion_terapeutica")),
 
-                PrecioVenta = lector.GetDecimal(
-                    lector.GetOrdinal("precio_venta")),
 
                 EstadoProducto = lector.GetString(
                     lector.GetOrdinal("estado_producto")),
@@ -194,7 +191,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 (
                     nombre,
                     accion_terapeutica,
-                    precio_venta,
                     estado_producto,
                     id_proveedor,
                     stock_minimo
@@ -204,7 +200,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 (
                     @nombre,
                     @accionTerapeutica,
-                    @precioVenta,
                     N'Disponible',
                     @idProveedor,
                     @stockMinimo
@@ -248,7 +243,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             UPDATE dbo.TBL_PRODUCTOS
             SET nombre = @nombre,
                 accion_terapeutica = @accionTerapeutica,
-                precio_venta = @precioVenta,
                 id_proveedor = @idProveedor,
                 stock_minimo = @stockMinimo
             WHERE id_producto = @idProducto;
@@ -515,18 +509,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             {
                 Value = producto.AccionTerapeutica
             });
-
-        var precio =
-            new SqlParameter(
-                "@precioVenta",
-                SqlDbType.Decimal)
-            {
-                Precision = 10,
-                Scale = 2,
-                Value = producto.PrecioVenta
-            };
-
-        comando.Parameters.Add(precio);
 
         comando.Parameters.Add(
             new SqlParameter(

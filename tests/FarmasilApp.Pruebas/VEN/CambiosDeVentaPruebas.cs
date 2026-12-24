@@ -117,13 +117,13 @@ public class CambiosDeVentaPruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0003")]
-    public void ElCatalogoIncluyeLosMedicamentosDeLaVentaConSuPrecioYSusUnidades()
+    public void ElCatalogoIncluyeLosMedicamentosDeLaVentaConElPrecioVigenteYSusUnidades()
     {
         var (servicio, edicion, _) = Editar();
 
         Assert.Equal(
-            new[] { (1, PrecioParacetamol, 22), (2, PrecioIbuprofeno, 1), (3, PrecioAmoxicilina, 13) },
-            servicio.MedicamentosParaActualizar(edicion).Select(m => (m.IdProducto, m.PrecioVenta, m.StockVendible)));
+            new[] { (1, 2.50m, 22), (2, 4.00m, 1), (3, 6.50m, 13) },
+            servicio.MedicamentosParaActualizar(edicion).Select(m => (m.IdProducto, m.PrecioUnidad, m.StockVendible)));
     }
 
     [Fact]
@@ -135,9 +135,9 @@ public class CambiosDeVentaPruebas
         var vendible = Assert.Single(servicio.RemesasParaActualizar(1, edicion));
         var vencida = Assert.Single(servicio.RemesasParaActualizar(2, edicion));
 
-        Assert.Equal((1, 22, PrecioParacetamol), (vendible.IdLote, vendible.StockActual, vendible.PrecioVenta));
+        Assert.Equal((1, 22, PrecioParacetamol), (vendible.IdLote, vendible.StockActual, vendible.Unidad().Precio));
         // La vencida tiene 8 unidades en el almacén, pero solo se ofrece la que ya se había vendido.
-        Assert.Equal((3, 1, PrecioIbuprofeno), (vencida.IdLote, vencida.StockActual, vencida.PrecioVenta));
+        Assert.Equal((3, 1, PrecioIbuprofeno), (vencida.IdLote, vencida.StockActual, vencida.Unidad().Precio));
         Assert.Equal("IBU-VENC-001", vencida.NumeroLote);
     }
 
@@ -182,7 +182,7 @@ public class CambiosDeVentaPruebas
         servicio.AgregarLinea(carrito, Remesa(servicio, edicion, 1, 1), 3, edicion);
 
         Assert.Equal(3, carrito.Lineas.Count);
-        Assert.Equal(5, carrito.CantidadDe(1));
+        Assert.Equal(5, carrito.UnidadesDe(1));
     }
 
     [Fact]
@@ -223,10 +223,10 @@ public class CambiosDeVentaPruebas
         var remesa = Remesa(servicio, edicion, idProducto, idLote);
 
         servicio.AgregarLinea(carrito, remesa, 3, edicion);
-        Assert.Equal(3, carrito.CantidadDe(idLote));
+        Assert.Equal(3, carrito.UnidadesDe(idLote));
 
         Assert.Equal(motivo, Rechazo(() => servicio.AgregarLinea(carrito, remesa, 1, edicion)));
-        Assert.Equal(3, carrito.CantidadDe(idLote));
+        Assert.Equal(3, carrito.UnidadesDe(idLote));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public class CambiosDeVentaPruebas
         var remesa = Remesa(servicio, edicion, 1, 1);
 
         servicio.AgregarLinea(carrito, remesa, 20, edicion);
-        Assert.Equal(22, carrito.CantidadDe(1));
+        Assert.Equal(22, carrito.UnidadesDe(1));
 
         Assert.Equal(
             string.Format(MensajesVentas.StockInsuficiente, 22),
@@ -278,7 +278,7 @@ public class CambiosDeVentaPruebas
         Assert.Equal(
             MensajesVentas.RestriccionNueva("Amoxicilina 500 mg"),
             Rechazo(() => servicio.AgregarLinea(carrito, remesa, 1, edicion)));
-        Assert.Equal(1, carrito.CantidadDe(4));
+        Assert.Equal(1, carrito.UnidadesDe(4));
 
         servicio.AgregarLinea(carrito, remesa, 1, edicion, new[] { 2 });
         servicio.ActualizarVenta(edicion, carrito, Efectivo);
@@ -305,7 +305,7 @@ public class CambiosDeVentaPruebas
         Assert.Equal((FechaVenta, 2, 2), (venta.FechaHora, venta.IdUsuario, venta.IdMetodoPago));
         Assert.Equal(5 * PrecioParacetamol + PrecioAmoxicilina, venta.MontoTotal);
         Assert.Equal(
-            new[] { new LineaGuardada(1, 5, PrecioParacetamol), new LineaGuardada(4, 1, PrecioAmoxicilina) }, venta.Lineas);
+            new[] { new LineaGuardada(1, Presentacion.Unidad, 1, 5, PrecioParacetamol), new LineaGuardada(4, Presentacion.Unidad, 1, 1, PrecioAmoxicilina) }, venta.Lineas);
     }
 
     [Fact]

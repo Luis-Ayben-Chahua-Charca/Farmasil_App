@@ -342,7 +342,11 @@ public class ComprobanteServicioPruebas
             MontoTotal = 24.00m,
             Detalle = new[]
             {
-                new DetalleVentaDto { NombreProducto = "Paracetamol", NumeroLote = "L-01", Cantidad = 2, PrecioUnitario = 12m }
+                new DetalleVentaDto
+                {
+                    NombreProducto = "Paracetamol", NumeroLote = "L-01", Marca = "Marca Andina",
+                    Presentacion = Presentacion.Blister, Cantidad = 2, Unidades = 20, PrecioUnitario = 12m,
+                }
             }
         });
 
@@ -354,6 +358,7 @@ public class ComprobanteServicioPruebas
         var linea = Assert.Single(datos.Detalle);
         Assert.Equal(("Paracetamol", "L-01", 2, 12m, 24m),
             (linea.NombreProducto, linea.NumeroLote, linea.Cantidad, linea.PrecioUnitario, linea.Subtotal));
+        Assert.Equal(("Marca Andina", Presentacion.Blister, 10), (linea.Marca, linea.Presentacion, linea.UnidadesPorPresentacion));
     }
 
     [Fact]
