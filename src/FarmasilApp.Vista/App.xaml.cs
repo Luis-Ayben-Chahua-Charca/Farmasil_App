@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
@@ -31,6 +32,9 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // DEC-145: antes que nada, para que un fallo al arrancar también se registre y se avise. Todavía no hay contenedor.
+        var errores = AtenderErrores();
+
         // DEC-101: red de seguridad para que ningún enlace sin convertidor quede en en-US. El formato oficial de las
         // fechas y los montos es el de FormatoVisible; la cultura del proceso no se cambia.
         FrameworkElement.LanguageProperty.OverrideMetadata(
@@ -58,6 +62,7 @@ public partial class App : Application
         _proveedor = servicios.BuildServiceProvider();
 
         _proveedor.GetRequiredService<MainWindow>().Show();
+        errores.Iniciada = true;
         _proveedor.GetRequiredService<MainViewModel>()
             .ConfigurarContextoAvisos(new DispatcherSynchronizationContext(Dispatcher));
 
@@ -66,6 +71,29 @@ public partial class App : Application
         _cancelacionProcesos = new CancellationTokenSource();
         _ = _proveedor.GetRequiredService<ProcesoDiarioVencimientos>().EjecutarAsync(_cancelacionProcesos.Token);
         _ = _proveedor.GetRequiredService<GeneracionListaReabastecimiento>().EjecutarAsync(_cancelacionProcesos.Token);
+    }
+
+    private AtencionErrores AtenderErrores()
+    {
+        Trace.Listeners.Add(new RegistroEnArchivo(RegistroEnArchivo.CarpetaPredeterminada, TimeProvider.System));
+
+        var mensajes = new MensajeServicio();
+        var errores = new AtencionErrores(
+            TimeProvider.System, aviso => mensajes.MostrarError(AtencionErrores.Titulo, aviso), Shutdown);
+
+        DispatcherUnhandledException += (_, evento) =>
+        {
+            evento.Handled = true;
+            errores.Atender(evento.Exception);
+        };
+
+        // Los errores de otros hilos solo se registran.
+        AppDomain.CurrentDomain.UnhandledException += (_, evento) =>
+            Trace.TraceError("[Error no controlado en otro hilo] {0}", evento.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, evento) =>
+            Trace.TraceError("[Tarea con error sin atender] {0}", evento.Exception);
+
+        return errores;
     }
 
     protected override void OnExit(ExitEventArgs e)
