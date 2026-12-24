@@ -1050,7 +1050,8 @@ public class LotesServicioPruebas
     {
         private readonly MedicamentoDto[] _medicamentos;
 
-        public InventarioFalso(bool segundoDisponible = false)
+        public InventarioFalso(
+            bool segundoDisponible = false, int idProveedorPrimero = 1, int idProveedorSegundo = 1)
         {
             _medicamentos =
             [
@@ -1061,7 +1062,7 @@ public class LotesServicioPruebas
                 AccionTerapeutica = "Analgesico y antipiretico",
                 PrecioVenta = 2.50m,
                 Estado = EstadoProducto.Disponible,
-                IdProveedor = 1,
+                IdProveedor = idProveedorPrimero,
                 StockMinimo = 10,
             },
             new()
@@ -1073,7 +1074,7 @@ public class LotesServicioPruebas
                 Estado = segundoDisponible
                     ? EstadoProducto.Disponible
                     : EstadoProducto.Descontinuado,
-                IdProveedor = 1,
+                IdProveedor = idProveedorSegundo,
                 StockMinimo = 10,
             },
         ];

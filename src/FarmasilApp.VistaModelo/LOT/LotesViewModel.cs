@@ -235,6 +235,12 @@ public sealed class LotesViewModel : ViewModelBase
             if (Establecer(ref _medicamentoFicha, value))
             {
                 CargarMarcas();
+
+                // Con una remesa seleccionada la ficha muestra el proveedor de la remesa, no el habitual.
+                if (RemesaSeleccionada is null)
+                {
+                    ProponerProveedor();
+                }
             }
         }
     }
@@ -681,19 +687,8 @@ public sealed class LotesViewModel : ViewModelBase
         MedicamentoFicha =
             Medicamentos.FirstOrDefault();
 
-        if (MedicamentoFicha is not null)
-        {
-            ProveedorFicha =
-                Proveedores.FirstOrDefault(
-                    x => x.IdProveedor
-                        == MedicamentoFicha.IdProveedor)
-                ?? Proveedores.FirstOrDefault();
-        }
-        else
-        {
-            ProveedorFicha =
-                Proveedores.FirstOrDefault();
-        }
+        // También si el medicamento no cambió: el proveedor elegido antes no se arrastra a la remesa nueva.
+        ProponerProveedor();
 
         NumeroLote = string.Empty;
         FechaVencimiento = null;
@@ -704,6 +699,13 @@ public sealed class LotesViewModel : ViewModelBase
         TipoFicha = null;
         Marca = string.Empty;
     }
+
+    // ESP-0041: el valor inicial es el proveedor habitual del medicamento (HAL-078). Si está dado de baja no se propone
+    // otro: el combo queda vacío y hay que elegirlo.
+    private void ProponerProveedor() =>
+        ProveedorFicha =
+            Proveedores.FirstOrDefault(
+                x => x.IdProveedor == MedicamentoFicha?.IdProveedor);
 
     /// <summary>
     /// «Limpiar» (DEC-097, HAL-006): quita la selección de la tabla, vacía la ficha y descarta la edición en curso sin
