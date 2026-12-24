@@ -17,6 +17,8 @@ public sealed class RegistroEnArchivoPruebas : IDisposable
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-018")]
     public void CadaAnotacionQuedaEnElArchivoDelMesConFechaYHora()
     {
         using var registro = new RegistroEnArchivo(_carpeta, new RelojDelMes(2026, 12));
@@ -36,6 +38,8 @@ public sealed class RegistroEnArchivoPruebas : IDisposable
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-018")]
     public void ConservaTresMesesYNoTocaOtrosArchivos()
     {
         Directory.CreateDirectory(_carpeta);
@@ -54,6 +58,8 @@ public sealed class RegistroEnArchivoPruebas : IDisposable
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-018")]
     public void SiNoPuedeEscribirNoFalla()
     {
         // La carpeta no se puede crear porque ya hay un archivo con ese nombre.

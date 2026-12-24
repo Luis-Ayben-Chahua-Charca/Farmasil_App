@@ -164,7 +164,7 @@ public sealed class PresentacionesBaseDatosPruebas
     /// </summary>
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0043")]
-    [Trait("Tecnica", "T-012")]
+    [Trait("Tecnica", "T-006")]
     public async Task DosCorreccionesALaVezAlMismoNumeroAvisanQueLaRemesaYaExiste()
     {
         for (var vuelta = 0; vuelta < 5; vuelta++)

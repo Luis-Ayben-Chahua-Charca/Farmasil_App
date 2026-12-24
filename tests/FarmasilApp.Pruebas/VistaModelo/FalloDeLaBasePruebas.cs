@@ -26,7 +26,8 @@ public sealed class FalloDeLaBasePruebas
         "Connect Timeout=1;ConnectRetryCount=0;Pooling=false";
 
     [Fact]
-    [Trait("Tecnica", "T-012")]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-006")]
     public async Task NingunaPantallaDejaEscaparElErrorAlAbrirseNiAlUsarSusBotones()
     {
         using var proveedor = CrearProveedor();
@@ -40,7 +41,7 @@ public sealed class FalloDeLaBasePruebas
 
     [Fact]
     [Trait("Especificacion", "ESP-0042")]
-    [Trait("Tecnica", "T-012")]
+    [Trait("Tecnica", "T-006")]
     public async Task LotesSigueAbiertoYAvisaSiNoPuedeLeerSusListas()
     {
         using var proveedor = CrearProveedor();

@@ -25,6 +25,8 @@ public sealed class AtencionErroresPruebas
         };
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-012")]
     public void UnErrorSeAvisaSinSuTextoYNoCierra()
     {
         Fallar();
@@ -35,6 +37,8 @@ public sealed class AtencionErroresPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-012")]
     public void SinVentanaPrincipalAvisaQueNoPudoIniciarseYCierra()
     {
         _atencion.Iniciada = false;
@@ -46,6 +50,8 @@ public sealed class AtencionErroresPruebas
     }
 
     [Theory]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-012")]
     [InlineData(30, 1)]
     [InlineData(31, 0)]
     public void ElTerceroEnUnMinutoCierra(int segundosEntreErrores, int cierres)
@@ -61,6 +67,8 @@ public sealed class AtencionErroresPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-012")]
     public void ConElAvisoAbiertoLosDemasNoAvisanPeroCuentan()
     {
         _duranteElAviso = () =>
@@ -78,6 +86,8 @@ public sealed class AtencionErroresPruebas
     }
 
     [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-012")]
     public void UnaVezCerrandoNoVuelveAAvisar()
     {
         _atencion.Iniciada = false;
