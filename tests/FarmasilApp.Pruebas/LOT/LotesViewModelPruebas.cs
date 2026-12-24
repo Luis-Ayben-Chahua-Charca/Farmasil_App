@@ -212,8 +212,10 @@ public class LotesViewModelPruebas
 
         Assert.DoesNotContain(vistaModelo.Medicamentos, x => x.IdProducto == 2);
         Assert.DoesNotContain(vistaModelo.Proveedores, x => x.IdProveedor == 3);
-        Assert.Null(vistaModelo.MedicamentoFicha);
-        Assert.Null(vistaModelo.ProveedorFicha);
+        // La ficha queda en blanco: el primer medicamento disponible y su proveedor habitual.
+        Assert.Equal(1, vistaModelo.MedicamentoFicha?.IdProducto);
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+        Assert.Null(vistaModelo.IdLoteFicha);
     }
 
     /// <summary>OBS-038: si la dueña responde «No» en la confirmación, la remesa no se da de baja.</summary>
@@ -558,9 +560,71 @@ public class LotesViewModelPruebas
         await vistaModelo.ActualizarCommand.ExecuteAsync();
         Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
 
-        // «Buscar» quita la selección y deja los datos en la ficha, que vuelve a ser de una remesa nueva.
+        // «Buscar» quita la selección y la ficha vuelve a ser de una remesa nueva.
         await vistaModelo.BuscarCommand.ExecuteAsync();
-        Elegir(vistaModelo, medicamento: 2);
+        Elegir(vistaModelo, medicamento: 1);
+        Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
+    }
+
+    /// <summary>OBS-063: si «Buscar» quita la selección, la ficha queda como después de «Limpiar».</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public async Task BuscarConUnaRemesaSeleccionadaVaciaLaFichaYConservaLaConsulta(bool editando)
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() };
+        var vistaModelo = await CrearAsync(repositorio);
+        var medicamentoInicial = vistaModelo.MedicamentoFicha;
+        vistaModelo.NumeroLoteFiltro = "PAR";
+        vistaModelo.EstadoFiltro = "Disponible";
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        if (editando)
+        {
+            await vistaModelo.ActualizarCommand.ExecuteAsync();
+            vistaModelo.NumeroLote = "CAMBIO-SIN-GUARDAR";
+        }
+
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Null(vistaModelo.RemesaSeleccionada);
+        Assert.False(vistaModelo.EnEdicion);
+        Assert.Null(vistaModelo.IdLoteFicha);
+        Assert.Same(medicamentoInicial, vistaModelo.MedicamentoFicha);
+        Assert.Equal(1, vistaModelo.ProveedorFicha?.IdProveedor);
+        Assert.Equal(string.Empty, vistaModelo.NumeroLote);
+        Assert.Null(vistaModelo.FechaVencimiento);
+        Assert.Equal(string.Empty, vistaModelo.Stock);
+        Assert.Equal(DateTime.Today, vistaModelo.FechaIngreso);
+        Assert.Null(vistaModelo.TipoFicha);
+        Assert.Empty(vistaModelo.Marca);
+        Assert.Equal("Disponible", vistaModelo.EstadoFicha);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.Null(repositorio.UltimaActualizacion);
+
+        Assert.Single(vistaModelo.Remesas);
+        Assert.Equal("PAR", vistaModelo.NumeroLoteFiltro);
+        Assert.Equal("Disponible", vistaModelo.EstadoFiltro);
+    }
+
+    /// <summary>Lo que se está escribiendo en una remesa nueva no se pierde al buscar.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0042")]
+    [Trait("Tecnica", "T-002")]
+    public async Task SinSeleccionBuscarNoBorraLoEscritoEnLaFicha()
+    {
+        var vistaModelo = await CrearAsync(new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() });
+        CompletarRemesa(vistaModelo);
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 2);
+
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal("NUE-001", vistaModelo.NumeroLote);
+        Assert.Equal("10", vistaModelo.Stock);
+        Assert.Equal("Genérico", vistaModelo.TipoFicha);
+        Assert.Equal(Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue), vistaModelo.FechaVencimiento);
         Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
     }
 
