@@ -11,7 +11,6 @@ namespace FarmasilApp.Modelo.INV;
 public sealed class InventarioServicio
 {
     public const int LongitudMaximaNombre = 100;
-    public const int LongitudMaximaAccionTerapeutica = 150;
 
     public const string CodigoYaNoExiste = "El código de barras ya no está registrado. Vuelva a consultar el producto.";
 
@@ -37,12 +36,12 @@ public sealed class InventarioServicio
     public IReadOnlyList<ProductoInventario> Consultar(
         string? busqueda,
         int? idProveedor,
-        string? accionTerapeutica)
+        int? idAccion)
     {
         return _repositorio.Consultar(
             Normalizar(busqueda),
             idProveedor,
-            Normalizar(accionTerapeutica));
+            idAccion);
     }
 
     /// <summary>
@@ -70,7 +69,10 @@ public sealed class InventarioServicio
         return _proveedores.ProveedoresActivos();
     }
 
-    public IReadOnlyList<string> ObtenerAccionesTerapeuticas()
+    /// <summary>
+    /// Acciones usadas por el filtro de consulta: las que tiene algún producto, también las inactivas (DEC-136).
+    /// </summary>
+    public IReadOnlyList<AccionTerapeuticaDto> ObtenerAccionesTerapeuticas()
     {
         return _repositorio.ObtenerAccionesTerapeuticas();
     }
@@ -80,7 +82,7 @@ public sealed class InventarioServicio
     /// </summary>
     public int Crear(
         string? nombre,
-        string? accionTerapeutica,
+        IReadOnlyCollection<int>? idsAcciones,
         int? idProveedor,
         int stockMinimo)
     {
@@ -88,7 +90,7 @@ public sealed class InventarioServicio
 
         var producto = ValidarProducto(
             nombre,
-            accionTerapeutica,
+            idsAcciones,
             idProveedor,
             stockMinimo);
 
@@ -101,7 +103,7 @@ public sealed class InventarioServicio
     public void Actualizar(
         int idProducto,
         string? nombre,
-        string? accionTerapeutica,
+        IReadOnlyCollection<int>? idsAcciones,
         int? idProveedor,
         int stockMinimo)
     {
@@ -115,7 +117,7 @@ public sealed class InventarioServicio
 
         var producto = ValidarProducto(
             nombre,
-            accionTerapeutica,
+            idsAcciones,
             idProveedor,
             stockMinimo);
 
@@ -193,7 +195,7 @@ public sealed class InventarioServicio
 
     private ProductoEscritura ValidarProducto(
         string? nombre,
-        string? accionTerapeutica,
+        IReadOnlyCollection<int>? idsAcciones,
         int? idProveedor,
         int stockMinimo)
     {
@@ -203,11 +205,11 @@ public sealed class InventarioServicio
             "El nombre del producto es obligatorio.",
             "El nombre del producto supera la longitud permitida.");
 
-        var accionNormalizada = ValidarTexto(
-            accionTerapeutica,
-            LongitudMaximaAccionTerapeutica,
-            "La acción terapéutica es obligatoria.",
-            "La acción terapéutica supera la longitud permitida.");
+        // Que una acción nueva para el producto esté activa lo comprueba el repositorio, en la transacción que lo guarda.
+        if (idsAcciones is null || idsAcciones.Count == 0)
+        {
+            throw new ReglaDeNegocioException(MensajesAccionesTerapeuticas.SinAcciones);
+        }
 
         if (stockMinimo < 0)
         {
@@ -233,7 +235,7 @@ public sealed class InventarioServicio
         return new ProductoEscritura
         {
             Nombre = nombreNormalizado,
-            AccionTerapeutica = accionNormalizada,
+            IdsAcciones = idsAcciones.Distinct().ToArray(),
             IdProveedor = idProveedor.Value,
             StockMinimo = stockMinimo,
         };

@@ -12,7 +12,8 @@ public sealed class MedicamentoDto
 
     public string Nombre { get; init; } = string.Empty;
 
-    public string AccionTerapeutica { get; init; } = string.Empty;
+    /// <summary>Nombres de sus acciones terapéuticas, en orden alfabético (DEC-136).</summary>
+    public IReadOnlyList<string> AccionesTerapeuticas { get; init; } = Array.Empty<string>();
 
     public EstadoProducto Estado { get; init; }
 

@@ -10,7 +10,10 @@ public sealed class ProductoInventario
 
     public string Nombre { get; init; } = string.Empty;
 
-    public string AccionTerapeutica { get; init; } = string.Empty;
+    /// <summary>Acciones terapéuticas por nombre, también las inactivas que conserva (DEC-136).</summary>
+    public IReadOnlyList<AccionTerapeuticaDto> AccionesTerapeuticas { get; init; } = Array.Empty<AccionTerapeuticaDto>();
+
+    public IReadOnlyList<string> NombresDeAcciones => AccionesTerapeuticas.Select(accion => accion.Nombre).ToArray();
 
     public string EstadoProducto { get; init; } = string.Empty;
 

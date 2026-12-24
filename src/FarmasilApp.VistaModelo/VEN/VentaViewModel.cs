@@ -386,7 +386,7 @@ public sealed class VentaViewModel : ViewModelBase
     // aplicación (HAL-065). Solo salen las acciones que dejaron de figurar; «Todas» queda siempre primera.
     private void CargarAccionesTerapeuticas(IReadOnlyList<MedicamentoVendibleDto> catalogo)
     {
-        var acciones = catalogo.Select(m => m.AccionTerapeutica).Distinct().Order().ToList();
+        var acciones = catalogo.SelectMany(m => m.AccionesTerapeuticas).Distinct().Order().ToList();
 
         if (AccionSeleccionada != TodasLasAcciones && !acciones.Contains(AccionSeleccionada))
         {

@@ -49,7 +49,7 @@ public class VentaViewModelPruebas
         Assert.Equal(new[] { 1, 3 }, vm.Medicamentos.Select(m => m.IdProducto));
         Assert.Equal(new[] { "Efectivo", "Yape" }, vm.MetodosPago.Select(m => m.Nombre));
         Assert.Equal("Efectivo", vm.MetodoPagoSeleccionado?.Nombre);
-        Assert.Equal(new[] { "Todas", "Analgesico y antipiretico", "Antibiotico" }, vm.AccionesTerapeuticas);
+        Assert.Equal(new[] { "Todas", "Analgesico", "Antibiotico", "Antipiretico" }, vm.AccionesTerapeuticas);
         Assert.Equal(Hoy, DateOnly.FromDateTime(vm.FechaVenta));
         Assert.Empty(vm.Lineas);
         Assert.Equal(0m, vm.MontoTotal);
@@ -64,7 +64,7 @@ public class VentaViewModelPruebas
         await vm.InicializarCommand.ExecuteAsync();
 
         Assert.Empty(salidas);
-        Assert.Equal(new[] { "Todas", "Analgesico y antipiretico", "Antibiotico" }, vm.AccionesTerapeuticas);
+        Assert.Equal(new[] { "Todas", "Analgesico", "Antibiotico", "Antipiretico" }, vm.AccionesTerapeuticas);
         Assert.Equal(VentaViewModel.TodasLasAcciones, vm.AccionSeleccionada);
     }
 
@@ -119,7 +119,7 @@ public class VentaViewModelPruebas
         Assert.Equal(3, Assert.Single(vm.Medicamentos).IdProducto);
 
         vm.Busqueda = null;
-        vm.AccionSeleccionada = "Analgesico y antipiretico";
+        vm.AccionSeleccionada = "Antipiretico";
         Assert.Equal(1, Assert.Single(vm.Medicamentos).IdProducto);
 
         vm.AccionSeleccionada = VentaViewModel.TodasLasAcciones;

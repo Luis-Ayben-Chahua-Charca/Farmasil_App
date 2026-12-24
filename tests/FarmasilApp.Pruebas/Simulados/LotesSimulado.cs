@@ -34,7 +34,7 @@ internal sealed class LotesSimulado : ILotes
             {
                 IdProducto = producto.IdProducto,
                 Nombre = producto.Nombre,
-                AccionTerapeutica = producto.AccionTerapeutica,
+                AccionesTerapeuticas = producto.AccionesTerapeuticas,
                 PrecioUnidad = vendibles
                     .Where(lote => lote.IdProducto == producto.IdProducto)
                     .OrderBy(lote => lote.FechaVencimiento)

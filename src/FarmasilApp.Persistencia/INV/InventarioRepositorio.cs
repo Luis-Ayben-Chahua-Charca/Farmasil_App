@@ -36,13 +36,12 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
     public IReadOnlyList<ProductoInventario> Consultar(
         string? busqueda,
         int? idProveedor,
-        string? accionTerapeutica)
+        int? idAccion)
     {
         const string sql = """
             SELECT
                 p.id_producto,
                 p.nombre,
-                p.accion_terapeutica,
                 p.estado_producto,
                 p.id_proveedor,
                 p.stock_minimo,
@@ -63,8 +62,14 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 )
                 AND
                 (
-                    @accionTerapeutica IS NULL
-                    OR p.accion_terapeutica = @accionTerapeutica
+                    @idAccion IS NULL
+                    OR EXISTS
+                    (
+                        SELECT 1
+                        FROM dbo.TBL_PRODUCTOS_ACCIONES AS pa
+                        WHERE pa.id_producto = p.id_producto
+                          AND pa.id_accion = @idAccion
+                    )
                 )
             ORDER BY p.nombre, p.id_producto;
             """;
@@ -95,26 +100,28 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             });
 
         comando.Parameters.Add(
-            new SqlParameter("@accionTerapeutica", SqlDbType.NVarChar, 150)
+            new SqlParameter("@idAccion", SqlDbType.Int)
             {
-                Value = (object?)accionTerapeutica ?? DBNull.Value
+                Value = (object?)idAccion ?? DBNull.Value
             });
+
+        var acciones = AccionesPorProducto(conexion);
 
         using var lector = comando.ExecuteReader();
 
         while (lector.Read())
         {
+            var idProducto = lector.GetInt32(
+                lector.GetOrdinal("id_producto"));
+
             productos.Add(new ProductoInventario
             {
-                IdProducto = lector.GetInt32(
-                    lector.GetOrdinal("id_producto")),
+                IdProducto = idProducto,
 
                 Nombre = lector.GetString(
                     lector.GetOrdinal("nombre")),
 
-                AccionTerapeutica = lector.GetString(
-                    lector.GetOrdinal("accion_terapeutica")),
-
+                AccionesTerapeuticas = acciones[idProducto].ToArray(),
 
                 EstadoProducto = lector.GetString(
                     lector.GetOrdinal("estado_producto")),
@@ -155,16 +162,50 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
         return proveedores;
     }
 
-    public IReadOnlyList<string> ObtenerAccionesTerapeuticas()
+    /// <summary>
+    /// Todas las acciones de todos los productos, también las inactivas, por nombre. Se leen aparte porque unirlas a la
+    /// consulta repetiría cada producto por cada acción suya.
+    /// </summary>
+    private static ILookup<int, AccionTerapeuticaDto> AccionesPorProducto(SqlConnection conexion)
     {
         const string sql = """
-            SELECT DISTINCT accion_terapeutica
-            FROM dbo.TBL_PRODUCTOS
-            WHERE LTRIM(RTRIM(accion_terapeutica)) <> ''
-            ORDER BY accion_terapeutica;
+            SELECT a.id_accion, a.nombre, a.estado, pa.id_producto
+            FROM dbo.TBL_PRODUCTOS_ACCIONES AS pa
+            INNER JOIN dbo.TBL_ACCIONES_TERAPEUTICAS AS a
+                ON a.id_accion = pa.id_accion
+            ORDER BY a.nombre;
             """;
 
-        var acciones = new List<string>();
+        using var comando = new SqlCommand(sql, conexion);
+        using var lector = comando.ExecuteReader();
+
+        var acciones = new List<(int IdProducto, AccionTerapeuticaDto Accion)>();
+
+        while (lector.Read())
+        {
+            acciones.Add((lector.GetInt32(3), LeerAccion(lector)));
+        }
+
+        return acciones.ToLookup(par => par.IdProducto, par => par.Accion);
+    }
+
+    private static AccionTerapeuticaDto LeerAccion(SqlDataReader lector) => new()
+    {
+        IdAccion = lector.GetInt32(0),
+        Nombre = lector.GetString(1),
+        Estado = Enum.Parse<EstadoRegistro>(lector.GetString(2)),
+    };
+
+    public IReadOnlyList<AccionTerapeuticaDto> ObtenerAccionesTerapeuticas()
+    {
+        const string sql = """
+            SELECT a.id_accion, a.nombre, a.estado
+            FROM dbo.TBL_ACCIONES_TERAPEUTICAS AS a
+            WHERE EXISTS (SELECT 1 FROM dbo.TBL_PRODUCTOS_ACCIONES AS pa WHERE pa.id_accion = a.id_accion)
+            ORDER BY a.nombre;
+            """;
+
+        var acciones = new List<AccionTerapeuticaDto>();
 
         using var conexion = Abrir();
         using var comando = new SqlCommand(sql, conexion);
@@ -172,7 +213,7 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
 
         while (lector.Read())
         {
-            acciones.Add(lector.GetString(0));
+            acciones.Add(LeerAccion(lector));
         }
 
         return acciones;
@@ -190,7 +231,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             INSERT INTO dbo.TBL_PRODUCTOS
                 (
                     nombre,
-                    accion_terapeutica,
                     estado_producto,
                     id_proveedor,
                     stock_minimo
@@ -199,7 +239,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             VALUES
                 (
                     @nombre,
-                    @accionTerapeutica,
                     N'Disponible',
                     @idProveedor,
                     @stockMinimo
@@ -224,6 +263,8 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
             resultado,
             CultureInfo.InvariantCulture);
 
+        GuardarAcciones(conexion, transaccion, idProducto, producto.IdsAcciones);
+
         transaccion.Commit();
 
         return idProducto;
@@ -242,7 +283,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
         const string sql = """
             UPDATE dbo.TBL_PRODUCTOS
             SET nombre = @nombre,
-                accion_terapeutica = @accionTerapeutica,
                 id_proveedor = @idProveedor,
                 stock_minimo = @stockMinimo
             WHERE id_producto = @idProducto;
@@ -268,7 +308,86 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 $"El producto {idProducto} no existe.");
         }
 
+        GuardarAcciones(conexion, transaccion, idProducto, producto.IdsAcciones);
+
         transaccion.Commit();
+    }
+
+    /// <summary>
+    /// Deja al producto con esas acciones (DEC-136). Las que ya tenía se conservan aunque estén inactivas; una nueva debe
+    /// estar activa. La fila del producto ya está reservada por la escritura de quien llama.
+    /// </summary>
+    private static void GuardarAcciones(
+        SqlConnection conexion,
+        SqlTransaction transaccion,
+        int idProducto,
+        IReadOnlyCollection<int> idsAcciones)
+    {
+        var actuales = new HashSet<int>();
+
+        using (var leer = ComandoDeAccion(
+                   "SELECT id_accion FROM dbo.TBL_PRODUCTOS_ACCIONES WHERE id_producto = @idProducto;"))
+        using (var lector = leer.ExecuteReader())
+        {
+            while (lector.Read())
+            {
+                actuales.Add(lector.GetInt32(0));
+            }
+        }
+
+        foreach (var idAccion in actuales.Except(idsAcciones))
+        {
+            using var quitar = ComandoDeAccion(
+                "DELETE FROM dbo.TBL_PRODUCTOS_ACCIONES WHERE id_producto = @idProducto AND id_accion = @idAccion;",
+                idAccion);
+            quitar.ExecuteNonQuery();
+        }
+
+        foreach (var idAccion in idsAcciones.Except(actuales).Order())
+        {
+            ExigirAccionActiva(idAccion);
+
+            using var agregar = ComandoDeAccion(
+                "INSERT INTO dbo.TBL_PRODUCTOS_ACCIONES (id_producto, id_accion) VALUES (@idProducto, @idAccion);",
+                idAccion);
+            agregar.ExecuteNonQuery();
+        }
+
+        // HOLDLOCK: nadie la desactiva hasta que termine la transacción.
+        void ExigirAccionActiva(int idAccion)
+        {
+            using var comando = ComandoDeAccion(
+                """
+                SELECT id_accion, nombre, estado
+                FROM dbo.TBL_ACCIONES_TERAPEUTICAS WITH (HOLDLOCK)
+                WHERE id_accion = @idAccion;
+                """,
+                idAccion);
+            using var lector = comando.ExecuteReader();
+
+            if (!lector.Read())
+            {
+                throw new InvalidOperationException($"La acción terapéutica {idAccion} no existe.");
+            }
+
+            if (LeerAccion(lector) is { Estado: not EstadoRegistro.Activo } accion)
+            {
+                throw new ReglaDeNegocioException(MensajesAccionesTerapeuticas.Inactiva(accion.Nombre));
+            }
+        }
+
+        SqlCommand ComandoDeAccion(string sql, int? idAccion = null)
+        {
+            var comando = new SqlCommand(sql, conexion, transaccion);
+            comando.Parameters.Add("@idProducto", SqlDbType.Int).Value = idProducto;
+
+            if (idAccion is { } id)
+            {
+                comando.Parameters.Add("@idAccion", SqlDbType.Int).Value = id;
+            }
+
+            return comando;
+        }
     }
 
     /// <summary>
@@ -276,7 +395,8 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
     /// Primero intenta el borrado físico. Si una clave foránea lo impide
     /// mediante el error 547 y la transacción sigue confirmable, vuelve
     /// al punto de guardado y marca el producto como Descontinuado.
-    /// Los códigos de barras se borran con el producto (ON DELETE CASCADE); si queda Descontinuado, se conservan (DEC-137).
+    /// Los códigos de barras y las acciones se borran con el producto (ON DELETE CASCADE); si queda Descontinuado, se
+    /// conservan (DEC-136, DEC-137).
     /// </summary>
     public ResultadoBajaProducto DarDeBaja(int idProducto)
     {
@@ -499,15 +619,6 @@ public sealed class InventarioRepositorio : IInventarioRepositorio
                 InventarioServicio.LongitudMaximaNombre)
             {
                 Value = producto.Nombre
-            });
-
-        comando.Parameters.Add(
-            new SqlParameter(
-                "@accionTerapeutica",
-                SqlDbType.NVarChar,
-                InventarioServicio.LongitudMaximaAccionTerapeutica)
-            {
-                Value = producto.AccionTerapeutica
             });
 
         comando.Parameters.Add(

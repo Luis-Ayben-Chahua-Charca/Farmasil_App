@@ -9,7 +9,8 @@ public sealed class MedicamentoVendibleDto
 
     public string Nombre { get; init; } = string.Empty;
 
-    public string AccionTerapeutica { get; init; } = string.Empty;
+    /// <summary>Nombres de sus acciones terapéuticas, en orden alfabético (DEC-136).</summary>
+    public IReadOnlyList<string> AccionesTerapeuticas { get; init; } = Array.Empty<string>();
 
     /// <summary>Precio por unidad de la remesa que propone FEFO (DEC-135).</summary>
     public decimal PrecioUnidad { get; init; }

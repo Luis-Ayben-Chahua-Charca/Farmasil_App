@@ -40,13 +40,14 @@ public sealed class LotesSql : ILotes
 
     public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles()
     {
+        // Las acciones se unen aparte: con el JOIN en la suma, las existencias contarían una vez por acción. El punto y coma
+        // las separa sin ambigüedad, porque un nombre no lo admite (DEC-136).
         // El precio es el de la remesa que propone SugerirFefo: la primera en el mismo orden (DEC-135).
         const string sql = """
             WITH vendibles AS
             (
                 SELECT p.id_producto,
                        p.nombre,
-                       p.accion_terapeutica,
                        l.precio_unidad,
                        SUM(l.stock_actual) OVER (PARTITION BY p.id_producto) AS stock_vendible,
                        ROW_NUMBER() OVER (
@@ -60,14 +61,22 @@ public sealed class LotesSql : ILotes
                   AND l.stock_actual > 0
                   AND l.fecha_vencimiento > @hoy
             )
-            SELECT id_producto,
-                   nombre,
-                   accion_terapeutica,
-                   precio_unidad,
-                   stock_vendible
-            FROM vendibles
-            WHERE orden = 1
-            ORDER BY id_producto;
+            SELECT v.id_producto,
+                   v.nombre,
+                   acciones.nombres,
+                   v.precio_unidad,
+                   v.stock_vendible
+            FROM vendibles AS v
+            OUTER APPLY
+            (
+                SELECT STRING_AGG(CAST(a.nombre AS NVARCHAR(MAX)), N';') WITHIN GROUP (ORDER BY a.nombre) AS nombres
+                FROM dbo.TBL_PRODUCTOS_ACCIONES AS pa
+                INNER JOIN dbo.TBL_ACCIONES_TERAPEUTICAS AS a
+                    ON a.id_accion = pa.id_accion
+                WHERE pa.id_producto = v.id_producto
+            ) AS acciones
+            WHERE v.orden = 1
+            ORDER BY v.id_producto;
             """;
 
         using var conexion =
@@ -104,8 +113,8 @@ public sealed class LotesSql : ILotes
                     Nombre =
                         lector.GetString(1),
 
-                    AccionTerapeutica =
-                        lector.GetString(2),
+                    AccionesTerapeuticas =
+                        lector.IsDBNull(2) ? [] : lector.GetString(2).Split(';'),
 
                     PrecioUnidad =
                         lector.GetDecimal(3),

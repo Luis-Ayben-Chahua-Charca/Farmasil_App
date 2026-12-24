@@ -108,7 +108,7 @@ public sealed class VentaServicio
             {
                 IdProducto = m.IdProducto,
                 Nombre = m.Nombre,
-                AccionTerapeutica = m.AccionTerapeutica,
+                AccionesTerapeuticas = m.AccionesTerapeuticas,
                 PrecioUnidad = m.PrecioUnidad,
                 StockVendible = m.StockVendible + edicion.UnidadesDeProducto(m.IdProducto),
             })
@@ -117,7 +117,8 @@ public sealed class VentaServicio
 
     /// <summary>
     /// Aplica el filtro de ESP-0001 a un catálogo ya cargado: <paramref name="busqueda"/> filtra por nombre (contiene, sin
-    /// distinguir mayúsculas) y <paramref name="accionTerapeutica"/> por categoría exacta; un criterio vacío no filtra.
+    /// distinguir mayúsculas) y <paramref name="accionTerapeutica"/> deja los medicamentos que tienen esa
+    /// acción entre las suyas (DEC-136); un criterio vacío no filtra.
     /// La pantalla lo usa para filtrar mientras se escribe sin volver a consultar a Lotes.
     /// </summary>
     public static IReadOnlyList<MedicamentoVendibleDto> Filtrar(
@@ -132,7 +133,7 @@ public sealed class VentaServicio
 
         return catalogo
             .Where(m => texto is null || m.Nombre.Contains(texto, StringComparison.CurrentCultureIgnoreCase))
-            .Where(m => accion is null || string.Equals(m.AccionTerapeutica, accion, StringComparison.CurrentCultureIgnoreCase))
+            .Where(m => accion is null || m.AccionesTerapeuticas.Contains(accion, StringComparer.CurrentCultureIgnoreCase))
             .ToArray();
     }
 

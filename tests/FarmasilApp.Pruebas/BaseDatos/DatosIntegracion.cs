@@ -37,16 +37,28 @@ internal static class DatosIntegracion
         var idProducto = (int)BaseDatosIntegracion.Escalar(
             """
             INSERT INTO dbo.TBL_PRODUCTOS
-                (nombre, accion_terapeutica, estado_producto, id_proveedor, stock_minimo)
+                (nombre, estado_producto, id_proveedor, stock_minimo)
             OUTPUT INSERTED.id_producto
-            VALUES (@nombre, N'Prueba', N'Disponible', @proveedor, 0);
+            VALUES (@nombre, N'Disponible', @proveedor, 0);
             """,
             ("@nombre", BaseDatosIntegracion.Unico("Producto")),
             ("@proveedor", idProveedor))!;
 
+        AsignarAccion(idProducto, "Analgesico");
+
         // El precio casi único permite reconocer por su monto una venta que no debía quedar.
         return new Surtido(idProveedor, idProducto, Random.Shared.Next(100_000, 1_000_000) / 100m);
     }
+
+    /// <summary>Le agrega al medicamento una acción registrada: una de la semilla o la que creó la prueba (DEC-136).</summary>
+    public static void AsignarAccion(int idProducto, string accion) =>
+        BaseDatosIntegracion.Escalar(
+            """
+            INSERT INTO dbo.TBL_PRODUCTOS_ACCIONES (id_producto, id_accion)
+            SELECT @producto, id_accion FROM dbo.TBL_ACCIONES_TERAPEUTICAS WHERE nombre = @accion;
+            """,
+            ("@producto", idProducto),
+            ("@accion", accion));
 
     /// <summary>
     /// Una remesa que vence en seis meses, si no se indica otra fecha, y que se vende solo por unidad al precio del

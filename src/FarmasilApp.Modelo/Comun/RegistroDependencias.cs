@@ -28,6 +28,7 @@ public static class RegistroDependencias
     /// </summary>
     public static IServiceCollection AgregarModelo(this IServiceCollection servicios)
     {
+        servicios.AddTransient<AccionesTerapeuticasServicio>();
         servicios.AddTransient<AlertasServicio>();
         servicios.AddSingleton<CanalAvisosVencimientos>();
         servicios.AddTransient<EvaluacionVencimientosServicio>();
