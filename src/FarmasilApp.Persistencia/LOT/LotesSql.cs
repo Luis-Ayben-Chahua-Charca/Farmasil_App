@@ -43,6 +43,8 @@ public sealed class LotesSql : ILotes
         // Las acciones se unen aparte: con el JOIN en la suma, las existencias contarían una vez por acción. El punto y coma
         // las separa sin ambigüedad, porque un nombre no lo admite (DEC-136).
         // El precio es el de la remesa que propone SugerirFefo: la primera en el mismo orden (DEC-135).
+        // IX_TBL_LOTES_FEFO cubre todo lo que se lee de TBL_LOTES. Si se agrega otra columna, revisar el índice: ir a
+        // buscarla a la remesa se interbloquea con una venta que la agota (DEC-119, OBS-064).
         const string sql = """
             WITH vendibles AS
             (

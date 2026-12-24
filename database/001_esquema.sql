@@ -740,6 +740,7 @@ GO
    ÍNDICES DEL DICCIONARIO
    ========================================================= */
 
+-- Cubre la lectura del catálogo de Ventas: sin precio_unidad se interbloquea con una venta (DEC-119, OBS-064).
 CREATE INDEX IX_TBL_LOTES_FEFO
 ON dbo.TBL_LOTES
 (
@@ -747,7 +748,7 @@ ON dbo.TBL_LOTES
     estado_lote,
     fecha_vencimiento
 )
-INCLUDE (stock_actual);
+INCLUDE (stock_actual, precio_unidad);
 GO
 
 CREATE INDEX IX_TBL_LOTES_Proveedor

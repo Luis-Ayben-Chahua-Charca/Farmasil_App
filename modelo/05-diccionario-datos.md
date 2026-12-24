@@ -433,7 +433,7 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 
 | Índice | Columnas | Consulta que lo justifica |
 | --- | --- | --- |
-| `IX_TBL_LOTES_FEFO` | `(id_producto, estado_lote, fecha_vencimiento)` INCLUDE `(stock_actual)` | Selección FEFO de ESP-0001 y ESP-0042. |
+| `IX_TBL_LOTES_FEFO` | `(id_producto, estado_lote, fecha_vencimiento)` INCLUDE `(stock_actual, precio_unidad)` | Selección FEFO de ESP-0001 y ESP-0042. Cubre además la lectura del catálogo de Ventas, `ILotes.MedicamentosVendibles`: sin `precio_unidad` se interbloquea con una venta que agota la remesa (DEC-119, OBS-064). |
 | `IX_TBL_LOTES_Proveedor` | `(id_proveedor, fecha_vencimiento)` | Combo de remesas de ESP-0025 (DEC-023). |
 | `IX_TBL_CODIGOS_BARRAS_Producto` | `(id_producto)` | Códigos de un medicamento: ESP-0006, y la baja del medicamento, ESP-0008 (DEC-137). |
 | `IX_TBL_PRODUCTOS_ACCIONES_Accion` | `(id_accion)` | Medicamentos de una acción: filtro de ESP-0006 y número de medicamentos de ESP-0054 (DEC-136). |
@@ -511,7 +511,7 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
 
-> **Aplicado en v22.00 (23/12/2026, issue #315):** tablas 18, `TBL_ACCIONES_TERAPEUTICAS`, y 19, `TBL_PRODUCTOS_ACCIONES`, de Inventario. Se elimina `TBL_PRODUCTOS.accion_terapeutica` (DEC-136). No hay migración: la base se vuelve a crear con `recrear.ps1`.
+> **Aplicado en v22.00 (23/12/2026, issue #315):** tablas 18, `TBL_ACCIONES_TERAPEUTICAS`, y 19, `TBL_PRODUCTOS_ACCIONES`, de Inventario. Se elimina `TBL_PRODUCTOS.accion_terapeutica` (DEC-136). `IX_TBL_LOTES_FEFO` incluye `precio_unidad` (DEC-119, OBS-064). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v21.00 (23/12/2026, issue #314):** el precio sale de `TBL_PRODUCTOS` y pasa a `TBL_LOTES`, con las unidades del blíster y de la caja y el costo por unidad. `TBL_DETALLE_VENTAS` guarda la presentación, sus unidades y el costo, y su unicidad pasa a (`id_venta`, `id_lote`, `presentacion`) (DEC-135). El stock se cuenta siempre en unidades. No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
