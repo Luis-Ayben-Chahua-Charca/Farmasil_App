@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.VistaModelo.Comun;
 
@@ -71,6 +72,16 @@ public class EtiquetasDominioPruebas
             "Blíster de 14",
             EtiquetasDominio.Rotulo((object)new DetalleVentaDto { Presentacion = Presentacion.Blister, Cantidad = 2, Unidades = 28 }));
         Assert.Equal(string.Empty, EtiquetasDominio.Rotulo((object?)null));
+    }
+
+    /// <summary>HAL-081: el motivo se guarda sin tilde (DEC-031) y se muestra con ella (DEC-049).</summary>
+    [Theory]
+    [InlineData(OrdenDevolucion.MotivoPorDepuracionDeError, "Por Depuración de Error")]
+    [InlineData(OrdenDevolucion.MotivoPorVencimiento, "Por Vencimiento")]
+    public void ElMotivoDeDevolucionSeMuestraConSuTilde(string guardado, string rotulo)
+    {
+        Assert.Equal(rotulo, EtiquetasDominio.Rotulo((object)guardado));
+        Assert.DoesNotContain("Depuracion", MensajesDevolucion.ComentarioObligatorio, StringComparison.Ordinal);
     }
 
     [Fact]
