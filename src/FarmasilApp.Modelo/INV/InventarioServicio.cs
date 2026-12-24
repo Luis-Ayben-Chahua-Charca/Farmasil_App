@@ -38,6 +38,8 @@ public sealed class InventarioServicio
         int? idProveedor,
         int? idAccion)
     {
+        ExigirAcceso();
+
         return _repositorio.Consultar(
             Normalizar(busqueda),
             idProveedor,
@@ -50,6 +52,8 @@ public sealed class InventarioServicio
     /// </summary>
     public IReadOnlyList<ProveedorFiltro> ObtenerProveedores()
     {
+        ExigirAcceso();
+
         return _repositorio.ObtenerProveedores()
             .Select(idProveedor => new ProveedorFiltro
             {
@@ -66,6 +70,7 @@ public sealed class InventarioServicio
     /// </summary>
     public IReadOnlyList<ProveedorDto> ObtenerProveedoresActivos()
     {
+        ExigirAcceso();
         return _proveedores.ProveedoresActivos();
     }
 
@@ -74,6 +79,7 @@ public sealed class InventarioServicio
     /// </summary>
     public IReadOnlyList<AccionTerapeuticaDto> ObtenerAccionesTerapeuticas()
     {
+        ExigirAcceso();
         return _repositorio.ObtenerAccionesTerapeuticas();
     }
 
@@ -145,6 +151,7 @@ public sealed class InventarioServicio
     /// <summary>Códigos de barras del medicamento, para <c>INV-TBL-CODIGOS-BARRAS</c> (ESP-0006, DEC-137).</summary>
     public IReadOnlyList<CodigoBarrasDto> CodigosDe(int idProducto)
     {
+        ExigirAcceso();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idProducto);
         return _repositorio.CodigosDe(idProducto);
     }
@@ -187,6 +194,9 @@ public sealed class InventarioServicio
             throw new ReglaDeNegocioException(CodigoYaNoExiste);
         }
     }
+
+    // ESP-0006: consultan los dos roles, con sesión iniciada.
+    private void ExigirAcceso() => _sesion.ExigirAlgunRol(Rol.Administrador, Rol.Tecnico);
 
     private static string ExigirCodigo(string? codigo) =>
         string.IsNullOrWhiteSpace(codigo)
