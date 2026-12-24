@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 34.00 |
+| Versión | 35.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 35.00.** Issue #327 (OBS-063): en ESP-0042 se agrega el caso de la ficha al buscar. El número de casos pasa a 320.
 
 > **Versión 34.00.** Issue #325 (HAL-078): en ESP-0041 se agrega el caso del proveedor que propone la remesa nueva. El número de casos pasa a 319.
 
@@ -413,6 +415,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Registrar una remesa con el código de otro medicamento, tipo o marca y verificar que no se guarde ni la remesa ni el código; repetir con dos equipos que registran a la vez el mismo código nuevo. | T-012 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
 | ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
+|  |  | Con una remesa seleccionada, también a media edición, presionar «Buscar» y verificar que la ficha quede como después de «Limpiar» y que se conserven los filtros; sin selección, que no se borre lo escrito en la ficha. | T-002 |
 |  |  | Verificar que el resultado se muestre ordenado por vencimiento ascendente, como contraparte visual del criterio FEFO. | T-004 |
 |  |  | Partición sobre el filtro de estado: 'Disponible', 'Bloqueado por devolucion', 'Agotado' y sin filtro. | T-001 |
 | ESP-0043 | Actualización de remesa (Actualizar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, modificar lote, vencimiento, existencias o proveedor, y confirmar. | T-002 |
@@ -513,7 +516,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 319 |
+| Pruebas definidas | 320 |
 | Especificaciones con al menos una prueba | 51 de 51 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 51 de 51 vigentes |
 | Módulos con verificación de rol | 13 de 13 |
