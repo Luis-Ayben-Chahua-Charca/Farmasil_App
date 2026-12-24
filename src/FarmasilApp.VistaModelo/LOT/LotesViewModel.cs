@@ -399,54 +399,83 @@ public sealed class LotesViewModel : ViewModelBase
 
     private async Task InicializarAsync()
     {
-        await CargarCatalogosAsync();
+        var listasCargadas = await CargarCatalogosAsync();
         CargarEstados();
         PrepararNueva();
         await ConsultarAsync();
+
+        if (!listasCargadas)
+        {
+            Mensaje =
+                $"No se pudieron cargar las listas de la ficha. {Mensaje}";
+        }
     }
 
-    private async Task CargarCatalogosAsync()
+    /// <summary>
+    /// Devuelve <c>false</c> si alguna lectura falla: las listas quedan como estaban y la pantalla sigue abierta. El error
+    /// no puede salir del comando, porque cerraría la aplicación (HAL-079).
+    /// </summary>
+    private async Task<bool> CargarCatalogosAsync()
     {
-        var medicamentos = await Task.Run(
-            () => _servicio.MedicamentosDisponibles());
-
-        var todosLosMedicamentos = await Task.Run(
-            () => _servicio.MedicamentosParaConsulta());
-
-        var proveedores = await Task.Run(
-            () => _servicio.ProveedoresActivos());
-
-        _marcasPorMedicamento = await Task.Run(
-            () => _servicio.MarcasPorMedicamento());
-
-        _medicamentoAgregado = null;
-        _proveedorAgregado = null;
-        Medicamentos.Clear();
-
-        foreach (var medicamento in medicamentos)
+        try
         {
-            Medicamentos.Add(medicamento);
+            var medicamentos = await Task.Run(
+                () => _servicio.MedicamentosDisponibles());
+
+            var todosLosMedicamentos = await Task.Run(
+                () => _servicio.MedicamentosParaConsulta());
+
+            var proveedores = await Task.Run(
+                () => _servicio.ProveedoresActivos());
+
+            _marcasPorMedicamento = await Task.Run(
+                () => _servicio.MarcasPorMedicamento());
+
+            _medicamentoAgregado = null;
+            _proveedorAgregado = null;
+            Medicamentos.Clear();
+
+            foreach (var medicamento in medicamentos)
+            {
+                Medicamentos.Add(medicamento);
+            }
+
+            // El filtro elegido se conserva por su identificador: la lista se vuelve a armar con objetos nuevos.
+            var idFiltroPrevio = MedicamentoFiltro?.IdProducto ?? 0;
+            MedicamentosFiltro.Clear();
+            MedicamentosFiltro.Add(TodosLosMedicamentos);
+
+            foreach (var medicamento in todosLosMedicamentos)
+            {
+                MedicamentosFiltro.Add(medicamento);
+            }
+
+            MedicamentoFiltro =
+                MedicamentosFiltro.FirstOrDefault(x => x.IdProducto == idFiltroPrevio && idFiltroPrevio > 0)
+                ?? TodosLosMedicamentos;
+
+            Proveedores.Clear();
+
+            foreach (var proveedor in proveedores)
+            {
+                Proveedores.Add(proveedor);
+            }
+
+            return true;
         }
-
-        // El filtro elegido se conserva por su identificador: la lista se vuelve a armar con objetos nuevos.
-        var idFiltroPrevio = MedicamentoFiltro?.IdProducto ?? 0;
-        MedicamentosFiltro.Clear();
-        MedicamentosFiltro.Add(TodosLosMedicamentos);
-
-        foreach (var medicamento in todosLosMedicamentos)
+        catch (Exception ex)
         {
-            MedicamentosFiltro.Add(medicamento);
-        }
+            RegistrarError(
+                "Carga de las listas",
+                ex);
 
-        MedicamentoFiltro =
-            MedicamentosFiltro.FirstOrDefault(x => x.IdProducto == idFiltroPrevio && idFiltroPrevio > 0)
-            ?? TodosLosMedicamentos;
+            if (MedicamentosFiltro.Count == 0)
+            {
+                MedicamentosFiltro.Add(TodosLosMedicamentos);
+                MedicamentoFiltro = TodosLosMedicamentos;
+            }
 
-        Proveedores.Clear();
-
-        foreach (var proveedor in proveedores)
-        {
-            Proveedores.Add(proveedor);
+            return false;
         }
     }
 
