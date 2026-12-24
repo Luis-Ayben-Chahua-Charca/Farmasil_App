@@ -7,7 +7,8 @@
    localizan sus cabeceras con MIN/MAX de id, por lo que no es
    re-ejecutable sobre una base con datos.
    El stock de las remesas es el stock actual de prueba; no se
-   descuenta de las ventas historicas.
+   descuenta de las ventas historicas. La seccion 18 escribe
+   los movimientos que llevan a ese stock (DEC-138).
 
    Issue #292 (HAL-069): la seccion 17 agrega filas al final,
    sin cambiar ni renumerar las anteriores, para probar a mano
@@ -397,7 +398,8 @@ VALUES
 INSERT INTO dbo.TBL_PRODUCTOS_RETIRADOS
     (id_lote, nombre_producto, numero_lote,
      fecha_vencimiento, es_lote_defectuoso,
-     alerta_digemid, fecha_registro)
+     alerta_digemid, fecha_registro,
+     marca, fecha_cierre, id_usuario_cierre)
 VALUES
 (
     (SELECT id_lote FROM dbo.TBL_LOTES
@@ -407,16 +409,25 @@ VALUES
     DATEADD(MONTH, -1, CAST(GETDATE() AS DATE)),
     0,
     NULL,
-    DATEADD(DAY, -5, CAST(GETDATE() AS DATE))
-),
-(
+    DATEADD(DAY, -5, CAST(GETDATE() AS DATE)),
     NULL,
-    N'Medicamento historico retirado',
-    N'HIST-001',
-    DATEADD(MONTH, -3, CAST(GETDATE() AS DATE)),
+    NULL,
+    NULL
+),
+-- Cerrado: su remesa se dio de baja por retiro sanitario (seccion 18).
+(
+    (SELECT id_lote FROM dbo.TBL_LOTES
+     WHERE numero_lote = N'LOR-AGOT-001'),
+    N'Loratadina 10 mg',
+    N'LOR-AGOT-001',
+    DATEADD(MONTH, 6, CAST(GETDATE() AS DATE)),
     1,
     N'Alerta DIGEMID de prueba',
-    DATEADD(MONTH, -2, CAST(GETDATE() AS DATE))
+    DATEADD(DAY, -60, CAST(GETDATE() AS DATE)),
+    N'Marca Andina',
+    DATEADD(DAY, -45, CAST(GETDATE() AS DATE)),
+    (SELECT id_usuario FROM dbo.TBL_USUARIOS
+     WHERE nombre_usuario = N'admin_prueba')
 );
 
 ------------------------------------------------------------
@@ -805,6 +816,67 @@ INNER JOIN dbo.TBL_PRODUCTOS AS p
     ON p.nombre = v.producto
 INNER JOIN dbo.TBL_ACCIONES_TERAPEUTICAS AS a
     ON a.nombre = v.accion;
+
+------------------------------------------------------------
+-- 18. MOVIMIENTOS DE LAS REMESAS (DEC-138)
+--
+-- El ingreso de cada remesa es su stock actual mas lo que
+-- salio despues, asi que sus movimientos suman su stock.
+-- LOR-AGOT-001 entro con 10 unidades y se dio de baja.
+------------------------------------------------------------
+
+WITH salidas AS
+(
+    SELECT dv.id_lote, v.fecha_hora, N'Venta' AS tipo,
+           -SUM(dv.cantidad * dv.unidades_por_presentacion) AS unidades,
+           CAST(NULL AS NVARCHAR(30)) AS motivo, v.id_usuario
+    FROM dbo.TBL_DETALLE_VENTAS AS dv
+    INNER JOIN dbo.TBL_REGISTRO_VENTAS AS v ON v.id_venta = dv.id_venta
+    GROUP BY dv.id_lote, v.id_venta, v.fecha_hora, v.id_usuario
+
+    UNION ALL
+
+    SELECT dd.id_lote, CAST(o.fecha_creacion AS DATETIME2(0)), N'Devolucion',
+           -SUM(dd.cantidad_devolver), NULL, o.id_usuario
+    FROM dbo.TBL_DETALLE_DEVOLUCION AS dd
+    INNER JOIN dbo.TBL_ORDENES_DEVOLUCION AS o ON o.id_devolucion = dd.id_devolucion
+    WHERE o.estado_orden = N'Completada'
+    GROUP BY dd.id_lote, o.id_devolucion, o.fecha_creacion, o.id_usuario
+
+    UNION ALL
+
+    SELECT l.id_lote, DATEADD(DAY, -50, CAST(GETDATE() AS DATETIME2(0))), N'Baja',
+           -10, N'Retiro sanitario', u.id_usuario
+    FROM dbo.TBL_LOTES AS l
+    CROSS JOIN dbo.TBL_USUARIOS AS u
+    WHERE l.numero_lote = N'LOR-AGOT-001'
+      AND u.nombre_usuario = N'admin_prueba'
+),
+movimientos AS
+(
+    SELECT l.id_lote, CAST(l.fecha_ingreso AS DATETIME2(0)) AS fecha_hora, N'Ingreso' AS tipo,
+           l.stock_actual - COALESCE((SELECT SUM(s.unidades) FROM salidas AS s WHERE s.id_lote = l.id_lote), 0) AS unidades,
+           CAST(NULL AS NVARCHAR(30)) AS motivo, u.id_usuario
+    FROM dbo.TBL_LOTES AS l
+    CROSS JOIN dbo.TBL_USUARIOS AS u
+    WHERE u.nombre_usuario = N'admin_prueba'
+
+    UNION ALL
+
+    SELECT id_lote, fecha_hora, tipo, unidades, motivo, id_usuario
+    FROM salidas
+)
+INSERT INTO dbo.TBL_MOVIMIENTOS_LOTE
+    (id_lote, fecha_hora, tipo, unidades, stock_resultante,
+     costo_unitario, motivo, id_usuario)
+SELECT m.id_lote, m.fecha_hora, m.tipo, m.unidades,
+       SUM(m.unidades) OVER (
+           PARTITION BY m.id_lote
+           ORDER BY m.fecha_hora ROWS UNBOUNDED PRECEDING),
+       l.costo_unitario, m.motivo, m.id_usuario
+FROM movimientos AS m
+INNER JOIN dbo.TBL_LOTES AS l ON l.id_lote = m.id_lote
+ORDER BY m.fecha_hora, m.id_lote;
 
 COMMIT TRANSACTION;
 

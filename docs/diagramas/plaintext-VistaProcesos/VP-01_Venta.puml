@@ -1,8 +1,9 @@
 @startuml VP-01_Venta
-' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.03).
+' Vista de procesos FARMASIL_APP — VP-01_Venta (v01.04).
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 ' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
 ' v01.03 (23/12/2026, issue #314, DEC-135): venta por unidad, blíster o caja; el stock se descuenta antes de registrar las líneas.
+' v01.04 (24/12/2026, issue #316, DEC-138): el descuento deja un movimiento en el historial de la remesa.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 ' Vista y Controlador (VistaModelo) comparten partición porque se ejecutan en el mismo hilo de UI de WPF.
 skinparam shadowing false
@@ -114,7 +115,8 @@ fork again
   :Iniciar la transacción;
   repeat
     :Descontar el stock de la remesa, en unidades,
-    una vez por todas sus líneas, y obtener su costo;
+    una vez por todas sus líneas, guardar el movimiento
+    en su historial y obtener su costo;
     if (¿La remesa quedó en cero?) then (sí)
       :Marcar la remesa como agotada;
     else (no)
@@ -158,6 +160,7 @@ legend right
   ILotes, IRestricciones, IPagos, ISesion,
   VentaRepositorio, UnidadDeTrabajo
   Tablas: TBL_REGISTRO_VENTAS, TBL_DETALLE_VENTAS, TBL_LOTES,
+  TBL_MOVIMIENTOS_LOTE,
   TBL_PRODUCTOS, TBL_RESTRICCIONES_VENTA, TBL_METODOS_PAGO
 endlegend
 @enduml

@@ -91,29 +91,31 @@ public class LotesViewModelPruebas
     }
 
     /// <summary>
-    /// Matriz de permisos: la Técnica consulta remesas (ILA-0042) y no las registra, actualiza ni da de baja. Su ficha
-    /// es de solo lectura y los botones muestran el motivo (DEC-075).
+    /// DEC-138: el Técnico registra y actualiza remesas; no las da de baja ni ve su historial, y se le dice por qué (DEC-075).
     /// </summary>
     [Fact]
     [Trait("Especificacion", "RNF-0006")]
     [Trait("Tecnica", "T-012")]
-    public async Task ParaLaTecnicaLaFichaEsDeSoloLecturaYLasEscriturasEstanDeshabilitadas()
+    public async Task ElTecnicoRegistraYActualizaYNoDaDeBaja()
     {
         var vistaModelo = await CrearAsync(
             new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() },
             Rol.Tecnico);
 
-        Assert.Single(vistaModelo.Remesas);
-        Assert.False(vistaModelo.CrearCommand.CanExecute(null));
-        Assert.False(vistaModelo.Ficha.Editable);
+        Assert.True(vistaModelo.CrearCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
 
         vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
 
-        Assert.False(vistaModelo.ActualizarCommand.CanExecute(null));
-        Assert.False(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.ActualizarCommand.CanExecute(null));
         Assert.False(vistaModelo.EliminarCommand.CanExecute(null));
-        Assert.False(vistaModelo.Ficha.Editable);
+        Assert.False(vistaModelo.EsAdministrador);
         Assert.Equal("Solo disponible para el Administrador.", vistaModelo.MotivoAccionesAdministrador);
+
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+
+        Assert.True(vistaModelo.ConfirmarActualizacionCommand.CanExecute(null));
+        Assert.True(vistaModelo.Ficha.Editable);
     }
 
     /// <summary>HAL-010: el estado se muestra con su rótulo y el filtro vuelve al valor (DEC-049, DEC-100).</summary>
@@ -231,7 +233,7 @@ public class LotesViewModelPruebas
 
         await vistaModelo.EliminarCommand.ExecuteAsync();
 
-        Assert.Equal(MensajesLotes.ConfirmarBaja, Assert.Single(mensajes.Confirmaciones).Mensaje);
+        Assert.Equal(MensajesLotes.ConfirmarBaja(10), Assert.Single(mensajes.Confirmaciones).Mensaje);
         Assert.Null(repositorio.UltimaBaja);
         Assert.Empty(mensajes.Exitos);
         Assert.Empty(mensajes.Advertencias);
@@ -254,7 +256,8 @@ public class LotesViewModelPruebas
         await vistaModelo.EliminarCommand.ExecuteAsync();
 
         Assert.Single(mensajes.Confirmaciones);
-        Assert.Equal(10, repositorio.UltimaBaja);
+        Assert.Equal((10, EstadoLote.Agotado), repositorio.UltimaBaja);
+        Assert.Equal(MotivoBaja.Deterioro, repositorio.UltimoMovimiento?.Motivo);
         Assert.Equal(MensajesLotes.DadaDeBaja, Assert.Single(mensajes.Exitos).Mensaje);
         Assert.True(repositorio.Consultas > consultasPrevias);
     }
@@ -825,6 +828,7 @@ public class LotesViewModelPruebas
             repositorio,
             inventario ?? new LotesServicioPruebas.InventarioFalso(),
             new LotesServicioPruebas.ProveedoresFalso(),
+            new UsuariosSimulado(),
             sesion,
             new RelojFijo(Hoy));
         var vistaModelo = new LotesViewModel(servicio, mensajes ?? new MensajeServicioFalso(), sesion);

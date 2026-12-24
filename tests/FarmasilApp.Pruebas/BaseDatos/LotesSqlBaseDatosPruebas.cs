@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.LOT;
 using FarmasilApp.Persistencia;
 using FarmasilApp.Persistencia.LOT;
 using Microsoft.Data.SqlClient;
@@ -22,7 +23,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(5, "Disponible", Hoy.AddMonths(6));
 
-        EnTransaccion(lotes => lotes.Descontar(id, 2));
+        EnTransaccion(lotes => lotes.Descontar(id, 2, TipoMovimientoLote.Venta, 1));
 
         Assert.Equal((3, "Disponible"), Leer(id));
     }
@@ -34,7 +35,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(3, "Disponible", Hoy.AddMonths(6));
 
-        EnTransaccion(lotes => lotes.Descontar(id, 3));
+        EnTransaccion(lotes => lotes.Descontar(id, 3, TipoMovimientoLote.Venta, 1));
 
         Assert.Equal((0, "Agotado"), Leer(id));
     }
@@ -46,7 +47,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(4, "Bloqueado por devolucion", Hoy.AddMonths(6));
 
-        EnTransaccion(lotes => lotes.Descontar(id, 4));
+        EnTransaccion(lotes => lotes.Descontar(id, 4, TipoMovimientoLote.Venta, 1));
 
         Assert.Equal((0, "Bloqueado por devolucion"), Leer(id));
     }
@@ -58,7 +59,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(2, "Disponible", Hoy.AddMonths(6));
 
-        var error = Assert.Throws<InvalidOperationException>(() => EnTransaccion(lotes => lotes.Descontar(id, 3)));
+        var error = Assert.Throws<InvalidOperationException>(() => EnTransaccion(lotes => lotes.Descontar(id, 3, TipoMovimientoLote.Venta, 1)));
 
         Assert.Equal("La remesa no existe o no tiene existencias suficientes.", error.Message);
         Assert.Equal((2, "Disponible"), Leer(id));
@@ -70,7 +71,7 @@ public sealed class LotesSqlBaseDatosPruebas
     public void DescontarUnaRemesaInexistenteFalla()
     {
         var error = Assert.Throws<InvalidOperationException>(
-            () => EnTransaccion(lotes => lotes.Descontar(int.MaxValue, 1)));
+            () => EnTransaccion(lotes => lotes.Descontar(int.MaxValue, 1, TipoMovimientoLote.Venta, 1)));
 
         Assert.Equal("La remesa no existe o no tiene existencias suficientes.", error.Message);
     }
@@ -82,7 +83,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(0, "Agotado", Hoy.AddMonths(6));
 
-        EnTransaccion(lotes => lotes.Restituir(id, 2));
+        EnTransaccion(lotes => lotes.Restituir(id, 2, TipoMovimientoLote.Restitucion, 1));
 
         Assert.Equal((2, "Disponible"), Leer(id));
     }
@@ -94,7 +95,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(0, "Agotado", Hoy.AddDays(-1));
 
-        EnTransaccion(lotes => lotes.Restituir(id, 2));
+        EnTransaccion(lotes => lotes.Restituir(id, 2, TipoMovimientoLote.Restitucion, 1));
 
         Assert.Equal((2, "Agotado"), Leer(id));
     }
@@ -106,7 +107,7 @@ public sealed class LotesSqlBaseDatosPruebas
     {
         var id = CrearRemesa(0, "Bloqueado por devolucion", Hoy.AddMonths(6));
 
-        EnTransaccion(lotes => lotes.Restituir(id, 1));
+        EnTransaccion(lotes => lotes.Restituir(id, 1, TipoMovimientoLote.Restitucion, 1));
 
         Assert.Equal((1, "Bloqueado por devolucion"), Leer(id));
     }
@@ -117,7 +118,7 @@ public sealed class LotesSqlBaseDatosPruebas
     public void RestituirUnaRemesaInexistenteFalla()
     {
         var error = Assert.Throws<InvalidOperationException>(
-            () => EnTransaccion(lotes => lotes.Restituir(int.MaxValue, 1)));
+            () => EnTransaccion(lotes => lotes.Restituir(int.MaxValue, 1, TipoMovimientoLote.Restitucion, 1)));
 
         Assert.Equal("La remesa indicada no existe.", error.Message);
     }
@@ -139,13 +140,13 @@ public sealed class LotesSqlBaseDatosPruebas
     [FactBaseDatos]
     [Trait("Especificacion", "ESP-0016")]
     [Trait("Tecnica", "T-012")]
-    public void ReservarDevuelveElVencimientoYNoCambiaLaRemesa()
+    public void ReservarDevuelveElVencimientoYElStockYNoCambiaLaRemesa()
     {
         var id = CrearRemesa(5, "Bloqueado por devolucion", Hoy.AddMonths(6));
 
         EnTransaccion(lotes =>
         {
-            Assert.Equal(Hoy.AddMonths(6), lotes.Reservar(id));
+            Assert.Equal(new RemesaReservadaDto(Hoy.AddMonths(6), 5), lotes.Reservar(id));
             Assert.Null(lotes.Reservar(int.MaxValue));
             Assert.Throws<ArgumentOutOfRangeException>(() => lotes.Reservar(0));
         });
@@ -162,8 +163,25 @@ public sealed class LotesSqlBaseDatosPruebas
         var lotes = new LotesSql(
             new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql(), TimeProvider.System);
 
-        Assert.Throws<InvalidOperationException>(() => lotes.Descontar(id, 1));
+        Assert.Throws<InvalidOperationException>(() => lotes.Descontar(id, 1, TipoMovimientoLote.Venta, 1));
         Assert.Throws<InvalidOperationException>(() => lotes.Reservar(id));
+
+        Assert.Equal((5, "Disponible"), Leer(id));
+    }
+
+    /// <summary>DEC-138: cada operación deja solo los movimientos que le corresponden.</summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0057")]
+    [Trait("Tecnica", "T-001")]
+    public void UnTipoDeMovimientoQueNoCorrespondeSeRechaza()
+    {
+        var id = CrearRemesa(5, "Disponible", Hoy.AddMonths(6));
+
+        EnTransaccion(lotes =>
+        {
+            Assert.Throws<ArgumentException>(() => lotes.Descontar(id, 1, TipoMovimientoLote.Baja, 1));
+            Assert.Throws<ArgumentException>(() => lotes.Restituir(id, 1, TipoMovimientoLote.Ingreso, 1));
+        });
 
         Assert.Equal((5, "Disponible"), Leer(id));
     }

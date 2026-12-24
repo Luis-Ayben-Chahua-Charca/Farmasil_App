@@ -1,9 +1,10 @@
 @startuml GUI-06_InteraccionAlertas
-' FARMASIL_APP | GUIs | v01.02 | 16/12/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.03 | 24/12/2026 | paquete B aprobado.
 ' Fuentes: ESP-0013..0016, RNF-0010, DEC-021/034/042/046/075/076/096, permisos.
 ' El aviso es un evento de presentacion; no crea retiros ni bloquea remesas.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-034.
 ' v01.02: issue #225, DEC-096. Los resultados se muestran solo en la tabla; se retiran las tarjetas de remesas en riesgo.
+' v01.03: issue #316, DEC-138. La alerta se cierra en lugar de borrarse, y el filtro ofrece Cerrados.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -20,7 +21,7 @@ state "Pantalla Alertas de Vencimiento" as ALV {
   state "Consulta y selección\nTabla con origen\nPor vencer / Retirado" as LISTA
   state "Ficha sanitaria de alta\nLote, defecto físico y alerta DIGEMID" as ALTA
   state "Ficha sanitaria en edición\nDatos del retiro seleccionado\nLote de solo lectura" as EDIT
-  state "Confirmación de eliminación\nModal de la misma pantalla" as MODAL #F0F0F0
+  state "Confirmación del cierre\nModal de la misma pantalla" as MODAL #F0F0F0
   [*] --> LISTA : abrir menú o atender aviso [A o T]
   LISTA --> LISTA : E1 / consultar
   LISTA --> ALTA : preparar alta [A o T]
@@ -40,18 +41,18 @@ legend bottom
   RNF-0010: aviso al iniciar y cada 24 h; al atenderlo se conduce a la consulta ALV.
   El aviso no registra retiros ni bloquea remesas, y no modifica los permisos.
   Modal: ALV-MDL-CONFIRMAR-ELIMINACION. Éxito: mensaje y tabla actualizada.
-  R = fila de retiro registrado. G = guardas de eliminación:
-  sin orden pendiente Y (remesa ausente O no vencida).
+  R = fila de retiro abierto. G = guardas del cierre:
+  sin orden pendiente Y (remesa no vencida O sin stock).
   Alta aceptada: registrar retiro, bloquear remesa, mensaje y tabla actualizada.
   E1 ALV-BTN-LEER-ALERTA | E2 ALV-BTN-CREAR-ALERTA.
   E3 ALV-BTN-ACTUALIZAR-ALERTA | E4 ALV-BTN-CONFIRMAR-ACTUALIZACION.
   E5 [A, R] ALV-BTN-ELIMINAR-ALERTA | E6/E7 ALV-BTN-CONFIRMAR-NO/SI.
   Resultados: ALV-TBL-ALERTAS-VENCIMIENTO.
-  Filtros: lote y Todos / Por vencer / Retirados. T consulta y registra; no edita ni elimina.
-  Una fila Por vencer es calculada: no se modifica ni elimina como retiro registrado.
+  Filtros: lote y Vigentes / Por vencer / Retirados / Cerrados. T consulta y registra; no edita ni cierra.
+  Una fila Por vencer es calculada: no se modifica ni se cierra. Una fila Cerrada es de solo lectura.
   ALV-CHK-LOTE-DEFECTUOSO indica defecto físico; no es el estado de bloqueo.
-  Si la remesa no existe, se puede retirar la copia histórica sin liberar una remesa.
-  Si queda otro retiro: mensaje de eliminación con remesa aún bloqueada.
+  Cerrar conserva el retiro con su fecha y su usuario; E5 lleva el rótulo «Cerrar alerta».
+  Si queda otro retiro abierto: mensaje de cierre con remesa aún bloqueada.
   Si no queda otro: mensaje de éxito; Disponible o Agotado según existencias.
 endlegend
 @enduml

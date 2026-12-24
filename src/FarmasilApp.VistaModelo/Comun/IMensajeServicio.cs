@@ -12,6 +12,12 @@ public interface IMensajeServicio
     bool Confirmar(
         string modulo, string? titulo, string mensaje, string accion = ConfirmacionDialogViewModel.AccionEliminacion);
 
+    /// <summary>
+    /// El modal de baja que además pide el motivo (DEC-138). Si devuelve <c>true</c>, <paramref name="motivo"/> tiene lo que
+    /// se eligió.
+    /// </summary>
+    bool ConfirmarBaja(string modulo, string mensaje, MotivoBajaViewModel motivo);
+
     void MostrarExito(string titulo, string mensaje);
 
     /// <summary>

@@ -1,5 +1,6 @@
 @startuml VP-04_AlertasVencimiento
-' Vista de procesos FARMASIL_APP — VP-04_AlertasVencimiento (v02.00).
+' Vista de procesos FARMASIL_APP — VP-04_AlertasVencimiento (v02.01).
+' v02.01 (24/12/2026, issue #316, DEC-138): el retiro copia la marca, y las alertas se cierran en lugar de borrarse.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -70,7 +71,7 @@ endif
 
 |Vista y Controlador (hilo de UI)|
 :Mostrar ALV-TBL-ALERTAS-VENCIMIENTO
-(remesas por vencer y retiros registrados);
+(remesas por vencer y retiros abiertos);
 
 |Actor|
 if (¿Retira una remesa?) then (no)
@@ -89,7 +90,8 @@ y que la remesa exista;
 :Iniciar la transacción;
 :Bloquear la remesa
 ('Bloqueado por devolución');
-:Registrar el retiro en productos retirados;
+:Registrar el retiro en productos retirados,
+con la copia del medicamento, el lote y la marca;
 if (¿Todo se registró sin error?) then (sí)
   :Confirmar la transacción;
 else (no)
@@ -107,7 +109,8 @@ stop
 legend right
   Efecto: la remesa bloqueada deja de proponerse en ventas (VP-01)
   y puede incluirse en una orden de devolución (VP-07).
-  Trazabilidad: RNF-0010 (proceso 1), ESP-0013, ESP-0014 · DEC-018, DEC-021, DEC-125
+  El retiro la mantiene bloqueada hasta que se cierra la alerta (ESP-0016).
+  Trazabilidad: RNF-0010 (proceso 1), ESP-0013, ESP-0014 · DEC-018, DEC-021, DEC-125, DEC-138
   VL-03: EvaluacionVencimientos, ReglaAlertaVencimiento · VL-02: ProductoRetirado, Lote
   Tablas: TBL_ALERTAS_VENCIMIENTO, TBL_LOTES, TBL_PRODUCTOS_RETIRADOS
 endlegend

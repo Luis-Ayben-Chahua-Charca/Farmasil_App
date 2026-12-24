@@ -4,6 +4,9 @@
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
              MinWidth="760" MinHeight="480"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
+    </UserControl.Resources>
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -12,7 +15,8 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="Alertas de vencimiento" Style="{StaticResource EstiloTituloPantalla}"/>
+            <!-- Las columnas de la tabla no heredan el DataContext: lo toman de aquí. -->
+            <TextBlock x:Name="Titulo" Text="Alertas de vencimiento" Style="{StaticResource EstiloTituloPantalla}"/>
             <TextBlock Text="{Binding Mensaje}" Style="{StaticResource EstiloTextoTenue}" Margin="0,4,0,0"/>
         </StackPanel>
         <Grid Grid.Row="1" Margin="0,0,0,16">
@@ -92,11 +96,23 @@
                           MinHeight="150" MaxHeight="420">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding Medicamento}" Width="1.25*" MinWidth="84"/>
-                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="1.2*" MinWidth="70"/>
-                        <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Width="94"/>
-                        <DataGridCheckBoxColumn Header="Defectuoso" Binding="{Binding EsLoteDefectuoso}" ElementStyle="{StaticResource EstiloCasillaTabla}" Width="90"/>
-                        <DataGridTextColumn Header="Origen" Binding="{Binding Origen}" Width="86"/>
-                        <DataGridTextColumn Header="DIGEMID" Binding="{Binding AlertaDigemid}" Width="0.8*"/>
+                        <DataGridTextColumn Header="Lote" Binding="{Binding NumeroLote}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="1.1*" MinWidth="78"/>
+                        <DataGridTextColumn Header="Marca" Binding="{Binding Marca}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="84"/>
+                        <DataGridTextColumn Header="Vencimiento" Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}" Width="88" MinWidth="88"/>
+                        <DataGridCheckBoxColumn Header="Defectuoso" Binding="{Binding EsLoteDefectuoso}" ElementStyle="{StaticResource EstiloCasillaTabla}" Width="82" MinWidth="82"/>
+                        <DataGridTextColumn Header="Origen" Binding="{Binding Origen}" Width="84" MinWidth="84"
+                                            Visibility="{Binding DataContext.MuestraVigentes, Source={x:Reference Titulo}, Converter={StaticResource BooleanAVisibilidad}}"/>
+                        <DataGridTextColumn Header="DIGEMID" Binding="{Binding AlertaDigemid}" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.8*" MinWidth="70"/>
+                        <!-- Solo con «Cerrados», en lugar de «Origen»: cuándo se cerró y quién lo hizo (DEC-138). -->
+                        <DataGridTextColumn Header="Cerrada" ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="108"
+                                            Visibility="{Binding DataContext.MuestraCerradas, Source={x:Reference Titulo}, Converter={StaticResource BooleanAVisibilidad}}">
+                            <DataGridTextColumn.Binding>
+                                <MultiBinding StringFormat="{}{0}&#x0a;{1}">
+                                    <Binding Path="FechaCierre" Converter="{StaticResource FormatoVisible}" ConverterParameter="Fecha"/>
+                                    <Binding Path="CerradaPor"/>
+                                </MultiBinding>
+                            </DataGridTextColumn.Binding>
+                        </DataGridTextColumn>
                     </DataGrid.Columns>
                 </DataGrid>
                 <WrapPanel Style="{StaticResource EstiloFilaBotones}">
@@ -113,7 +129,7 @@
                             Margin="0,0,8,8"/>
                     <Button AutomationProperties.AutomationId="ALV-BTN-ELIMINAR-ALERTA"
                             Style="{StaticResource EstiloBotonBaja}"
-                            Content="Eliminar alerta" Command="{Binding EliminarCommand}"
+                            Content="Cerrar alerta" Command="{Binding CerrarCommand}"
                             ToolTip="{Binding MotivoSinPermiso}" ToolTipService.ShowOnDisabled="True"
                             Margin="0,0,8,8"/>
                     <!-- Vuelve a la ficha en blanco y cancela una edición sin guardar (DEC-097). Sin confirmación. -->

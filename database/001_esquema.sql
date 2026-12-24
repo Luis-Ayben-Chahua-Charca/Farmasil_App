@@ -4,7 +4,7 @@
     Base de datos: DB_FARMASIL
 
     Este archivo crea:
-    - 19 tablas
+    - 20 tablas
     - claves primarias y foráneas
     - restricciones CHECK y UNIQUE
     - índices
@@ -420,7 +420,7 @@ GO
 CREATE TABLE dbo.TBL_PRODUCTOS_RETIRADOS
 (
     id_retiro INT IDENTITY(1,1) NOT NULL,
-    id_lote INT NULL,
+    id_lote INT NOT NULL,
     nombre_producto NVARCHAR(100) NOT NULL,
     numero_lote NVARCHAR(30) NOT NULL,
     fecha_vencimiento DATE NOT NULL,
@@ -428,6 +428,9 @@ CREATE TABLE dbo.TBL_PRODUCTOS_RETIRADOS
         CONSTRAINT DF_TBL_PRODUCTOS_RETIRADOS_es_lote_defectuoso DEFAULT 0,
     alerta_digemid NVARCHAR(100) NULL,
     fecha_registro DATE NOT NULL,
+    marca NVARCHAR(60) NULL,
+    fecha_cierre DATE NULL,
+    id_usuario_cierre INT NULL,
 
     CONSTRAINT PK_TBL_PRODUCTOS_RETIRADOS
         PRIMARY KEY (id_retiro),
@@ -435,8 +438,21 @@ CREATE TABLE dbo.TBL_PRODUCTOS_RETIRADOS
     CONSTRAINT FK_TBL_PRODUCTOS_RETIRADOS_TBL_LOTES
         FOREIGN KEY (id_lote)
         REFERENCES dbo.TBL_LOTES(id_lote)
-        ON DELETE SET NULL
-        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
+
+    CONSTRAINT FK_TBL_PRODUCTOS_RETIRADOS_TBL_USUARIOS
+        FOREIGN KEY (id_usuario_cierre)
+        REFERENCES dbo.TBL_USUARIOS(id_usuario)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
+
+    -- Un retiro abierto no tiene ninguno de los dos; al cerrarlo se guardan los dos (DEC-138).
+    CONSTRAINT CK_TBL_PRODUCTOS_RETIRADOS_cierre
+        CHECK (
+            (fecha_cierre IS NULL AND id_usuario_cierre IS NULL)
+            OR (fecha_cierre IS NOT NULL AND id_usuario_cierre IS NOT NULL)
+        )
 );
 GO
 
@@ -722,6 +738,71 @@ GO
 
 
 /* =========================================================
+   20. TBL_MOVIMIENTOS_LOTE (DEC-138)
+   Quién cambió el stock de una remesa, cuándo y por qué. No se
+   edita ni se borra. La suma de las unidades de una remesa es
+   su stock_actual.
+   ========================================================= */
+CREATE TABLE dbo.TBL_MOVIMIENTOS_LOTE
+(
+    id_movimiento INT IDENTITY(1,1) NOT NULL,
+    id_lote INT NOT NULL,
+    fecha_hora DATETIME2(0) NOT NULL,
+    tipo NVARCHAR(15) NOT NULL,
+    unidades INT NOT NULL,
+    stock_resultante INT NOT NULL,
+    costo_unitario DECIMAL(10,4) NULL,
+    motivo NVARCHAR(30) NULL,
+    detalle_motivo NVARCHAR(200) NULL,
+    id_usuario INT NOT NULL,
+
+    CONSTRAINT PK_TBL_MOVIMIENTOS_LOTE
+        PRIMARY KEY (id_movimiento),
+
+    CONSTRAINT FK_TBL_MOVIMIENTOS_LOTE_TBL_LOTES
+        FOREIGN KEY (id_lote)
+        REFERENCES dbo.TBL_LOTES(id_lote)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
+
+    CONSTRAINT FK_TBL_MOVIMIENTOS_LOTE_TBL_USUARIOS
+        FOREIGN KEY (id_usuario)
+        REFERENCES dbo.TBL_USUARIOS(id_usuario)
+        ON DELETE NO ACTION
+        ON UPDATE NO ACTION,
+
+    -- El tipo y el signo de las unidades van juntos.
+    CONSTRAINT CK_TBL_MOVIMIENTOS_LOTE_tipo_unidades
+        CHECK (
+            (tipo IN ('Ingreso', 'Restitucion') AND unidades > 0)
+            OR (tipo IN ('Venta', 'Devolucion', 'Baja') AND unidades < 0)
+            OR (tipo = 'Ajuste' AND unidades <> 0)
+        ),
+
+    CONSTRAINT CK_TBL_MOVIMIENTOS_LOTE_stock_resultante
+        CHECK (stock_resultante >= 0),
+
+    CONSTRAINT CK_TBL_MOVIMIENTOS_LOTE_costo_unitario
+        CHECK (costo_unitario >= 0),
+
+    -- El IS NOT NULL es necesario: un CHECK acepta una condición desconocida.
+    CONSTRAINT CK_TBL_MOVIMIENTOS_LOTE_motivo
+        CHECK (
+            (tipo = 'Baja' AND motivo IS NOT NULL
+                AND motivo IN ('Vencimiento', 'Deterioro', 'Retiro sanitario', 'Error de registro', 'Otro'))
+            OR (tipo <> 'Baja' AND motivo IS NULL AND detalle_motivo IS NULL)
+        ),
+
+    CONSTRAINT CK_TBL_MOVIMIENTOS_LOTE_detalle_motivo
+        CHECK (
+            motivo <> 'Otro'
+            OR (detalle_motivo IS NOT NULL AND LEN(LTRIM(RTRIM(detalle_motivo))) > 0)
+        )
+);
+GO
+
+
+/* =========================================================
    ÍNDICES ÚNICOS FILTRADOS
    ========================================================= */
 
@@ -782,6 +863,10 @@ GO
 
 CREATE INDEX IX_TBL_PRODUCTOS_RETIRADOS_Lote
 ON dbo.TBL_PRODUCTOS_RETIRADOS(id_lote);
+GO
+
+CREATE INDEX IX_TBL_MOVIMIENTOS_LOTE_Lote
+ON dbo.TBL_MOVIMIENTOS_LOTE(id_lote);
 GO
 
 CREATE INDEX IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta

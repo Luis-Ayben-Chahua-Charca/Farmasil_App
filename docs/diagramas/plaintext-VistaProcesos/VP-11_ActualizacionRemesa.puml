@@ -1,7 +1,8 @@
 @startuml VP-11_ActualizacionRemesa
-' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.02).
+' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.03).
 ' v01.01 (23/12/2026, issue #313, DEC-137): tipo, marca y código de barras.
 ' v01.02 (23/12/2026, issue #314, DEC-135): precios, presentaciones y costo.
+' v01.03 (24/12/2026, issue #316, DEC-138): también el Técnico, comprobación del stock mostrado y movimiento de ajuste.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -36,7 +37,8 @@ title VP-11 — Lotes: actualización de remesa (ESP-0043)
 |Actor|
 start
 note right
-  Dueña de la farmacia «Administrador».
+  Dueña de la farmacia «Administrador» o
+  Técnica farmacéutica «Tecnico».
 end note
 :Seleccionar la remesa en LOT-TBL-LOTES
 y presionar LOT-BTN-ACTUALIZAR-LOTE;
@@ -75,6 +77,18 @@ if (¿El stock es menor que lo comprometido?) then (sí)
 else (no)
 endif
 
+|Persistencia|
+:Iniciar la transacción y reservar la remesa;
+|Modelo|
+if (¿Su stock es el que mostró la ficha?) then (no)
+  |Persistencia|
+  :Revertir la transacción;
+  |Vista y Controlador (hilo de UI)|
+  :Informar que la remesa cambió
+  y volver a consultar la tabla;
+  stop
+else (sí)
+endif
 |Modelo|
 :Derivar el estado de la remesa;
 note right
@@ -87,8 +101,9 @@ note right
 end note
 
 |Persistencia|
-:Iniciar la transacción;
 :Actualizar la remesa con el estado derivado;
+:Registrar un ajuste en su historial, con el usuario,
+si cambió el stock;
 :Registrar el código de barras, si se ingresó
 (IInventario.RegistrarCodigo);
 if (¿Todo se registró sin error y el código
@@ -107,9 +122,10 @@ endif
 stop
 
 legend right
-  Estados coherentes con EST-01. La baja de remesa (ESP-0044) usa VP-B.
-  Trazabilidad: ESP-0043 · DEC-010, DEC-019, DEC-135, DEC-137 · RNF-0006 (cond. 3)
-  VL-02: Lote · Tablas: TBL_LOTES, TBL_DETALLE_DEVOLUCION, TBL_ORDENES_DEVOLUCION,
+  Estados coherentes con EST-01. La baja de remesa (ESP-0044) reserva y comprueba
+  el stock igual, exige un motivo y no borra la fila.
+  Trazabilidad: ESP-0043 · DEC-010, DEC-019, DEC-135, DEC-137, DEC-138 · RNF-0006 (cond. 3)
+  VL-02: Lote · Tablas: TBL_LOTES, TBL_MOVIMIENTOS_LOTE, TBL_DETALLE_DEVOLUCION, TBL_ORDENES_DEVOLUCION,
   TBL_PROVEEDORES, TBL_CODIGOS_BARRAS
 endlegend
 @enduml

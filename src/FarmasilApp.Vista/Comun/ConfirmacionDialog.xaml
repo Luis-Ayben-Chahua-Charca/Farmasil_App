@@ -12,6 +12,9 @@
         ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         AutomationProperties.AutomationId="{Binding AutomationIdModal}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
+    </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="Escape"
                     Command="{Binding CancelarCommand}"/>
@@ -59,11 +62,33 @@
                 <ScrollViewer Grid.Row="1"
                               Padding="24,20"
                               VerticalScrollBarVisibility="Auto">
-                    <TextBlock AutomationProperties.AutomationId="{Binding AutomationIdMensaje}"
-                               Text="{Binding Mensaje}"
-                               FontSize="14"
-                               LineHeight="21"
-                               TextWrapping="Wrap"/>
+                    <StackPanel>
+                        <TextBlock AutomationProperties.AutomationId="{Binding AutomationIdMensaje}"
+                                   Text="{Binding Mensaje}"
+                                   FontSize="14"
+                                   LineHeight="21"
+                                   TextWrapping="Wrap"/>
+
+                        <!-- Solo en la baja de una remesa (DEC-138). «Sí» se habilita cuando los datos están completos. -->
+                        <StackPanel Margin="0,16,0,0"
+                                    DataContext="{Binding Motivo}"
+                                    Visibility="{Binding DataContext.PideMotivo,
+                                                         RelativeSource={RelativeSource AncestorType=Window},
+                                                         Converter={StaticResource BooleanAVisibilidad}}">
+                            <TextBlock Text="Motivo de la baja"/>
+                            <ComboBox AutomationProperties.AutomationId="LOT-CMB-MOTIVO-BAJA"
+                                      ItemsSource="{Binding Opciones}"
+                                      SelectedItem="{Binding OpcionElegida}"
+                                      Margin="0,5,0,12"/>
+                            <TextBlock Text="{Binding RotuloDetalle}"/>
+                            <TextBox AutomationProperties.AutomationId="LOT-TXT-DETALLE-BAJA"
+                                     Text="{Binding Detalle, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="{Binding LongitudMaximaDetalle, Mode=OneWay}"
+                                     TextWrapping="Wrap"
+                                     Height="Auto" MinHeight="34" Padding="8,7"
+                                     Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
                 </ScrollViewer>
 
                 <Border Grid.Row="2"

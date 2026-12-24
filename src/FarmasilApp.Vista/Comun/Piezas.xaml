@@ -645,6 +645,9 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Rotulo" Property="TextElement.Foreground" Value="{DynamicResource PincelMarcaFuerte}" />
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Rotulo" Property="Opacity" Value="0.5" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

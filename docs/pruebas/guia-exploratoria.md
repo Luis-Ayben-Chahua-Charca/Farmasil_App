@@ -2,8 +2,8 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.07 |
-| Fecha | 23/12/2026 |
+| Versión | 03.08 |
+| Fecha | 24/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
 ## Historial de versiones
@@ -21,6 +21,7 @@
 | 03.05 | 16/12/2026 | Issue #228 (DEC-097): la revisión común y las tablas de controles de USR, PRV, INV y PAG incluyen el botón «Limpiar». |
 | 03.06 | 23/12/2026 | Issue #314 (DEC-135): Inventario deja de pedir y de mostrar el precio, que pasa a la remesa. |
 | 03.07 | 23/12/2026 | Issue #315 (DEC-136): Inventario tiene dos pestañas y un producto lleva varias acciones terapéuticas; se agrega el recorrido de la pestaña nueva. |
+| 03.08 | 24/12/2026 | Issue #316 (DEC-138): el Técnico registra y actualiza remesas en Lotes. |
 
 ## Propósito
 
@@ -61,7 +62,7 @@ El menú tiene diez módulos ([RegistroDependencias.cs](../../src/FarmasilApp.Vi
 | Ventas | Sí | Sí |
 | Comprobantes tributarios | Sí | Sí |
 | Inventario | Sí | Sí; solo consulta |
-| Lotes | Sí | Sí; solo consulta |
+| Lotes | Sí | Sí; la baja y el historial, deshabilitados |
 | Alertas de vencimiento | Sí | Sí |
 | Métodos de pago | Sí | Sí; solo consulta |
 | Restricciones de venta | Sí | Sí; solo consulta |

@@ -1,3 +1,5 @@
+using FarmasilApp.Modelo.Comun;
+
 namespace FarmasilApp.Modelo.LOT;
 
 /// <summary>
@@ -49,26 +51,35 @@ public interface ILotes
 
     /// <summary>
     /// Resta existencias, en unidades, y aplica la regla única del estado de la remesa (DEC-034). Devuelve el costo por
-    /// unidad de la remesa, o <c>null</c> si no se conoce, para que Ventas lo guarde en su detalle (DEC-135).
+    /// unidad de la remesa, o <c>null</c> si no se conoce, para que Ventas lo guarde en su detalle (DEC-135). Deja el
+    /// movimiento en el historial de la remesa (DEC-138).
     /// </summary>
-    decimal? Descontar(int idLote, int cantidad);
-
-    /// <summary>Suma existencias, en unidades, y aplica la regla única del estado de la remesa (DEC-034). No cambia el costo.</summary>
-    void Restituir(int idLote, int cantidad);
+    /// <param name="tipo"><see cref="TipoMovimientoLote.Venta"/> o <see cref="TipoMovimientoLote.Devolucion"/>.</param>
+    /// <param name="idUsuario">Quien hace la operación, no quien registró la venta que se corrige.</param>
+    /// <exception cref="ArgumentException">El tipo no es una salida de otro módulo.</exception>
+    decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario);
 
     /// <summary>
-    /// Reserva la remesa hasta que termine la transacción de quien llama, sin cambiarla, y devuelve su vencimiento; nulo si
-    /// la remesa no existe. Alertas la llama antes de reservar un retiro, en el mismo orden que la baja de la remesa
-    /// (ESP-0016, DEC-125).
+    /// Suma existencias, en unidades, y aplica la regla única del estado de la remesa (DEC-034). No cambia el costo. Deja el
+    /// movimiento en el historial de la remesa (DEC-138).
     /// </summary>
-    DateOnly? Reservar(int idLote);
+    /// <param name="tipo">Solo <see cref="TipoMovimientoLote.Restitucion"/>.</param>
+    /// <param name="idUsuario">Quien hace la operación.</param>
+    /// <exception cref="ArgumentException">El tipo no es una restitución.</exception>
+    void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario);
+
+    /// <summary>
+    /// Reserva la remesa hasta que termine la transacción de quien llama, sin cambiarla, y devuelve su vencimiento y su
+    /// stock; nulo si la remesa no existe. Alertas la llama antes de reservar un retiro (ESP-0016, DEC-125).
+    /// </summary>
+    RemesaReservadaDto? Reservar(int idLote);
 
     /// <summary>Deja la remesa en 'Bloqueado por devolucion' (ESP-0014).</summary>
     void Bloquear(int idLote);
 
     /// <summary>
     /// Deja la remesa 'Disponible' si tiene stock y 'Agotado' si no (ESP-0016, DEC-034).
-    /// Quien llama verifica antes que la remesa no esté vencida ni tenga otra alerta vigente.
+    /// Quien llama verifica antes que la remesa no esté vencida, si le queda stock, ni tenga otra alerta vigente.
     /// </summary>
     void Liberar(int idLote);
 }

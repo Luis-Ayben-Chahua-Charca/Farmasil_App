@@ -3,8 +3,8 @@ using FarmasilApp.Modelo.Comun;
 namespace FarmasilApp.Modelo.LOT;
 
 /// <summary>
-/// Persistencia propia del módulo LOT para ESP-0041 a ESP-0044.
-/// LOT escribe únicamente TBL_LOTES y puede leer las tablas de devoluciones
+/// Persistencia propia del módulo LOT para ESP-0041 a ESP-0044 y ESP-0057.
+/// LOT escribe únicamente TBL_LOTES y TBL_MOVIMIENTOS_LOTE, y puede leer las tablas de devoluciones
 /// para las precondiciones autorizadas por DEC-055.
 /// </summary>
 public interface ILotesRepositorio
@@ -62,9 +62,6 @@ public interface ILotesRepositorio
     /// </summary>
     bool TieneDevolucionPendiente(int idLote);
 
-    /// <summary>
-    /// ESP-0044. Intenta el borrado físico y, si una referencia lo impide,
-    /// aplica la baja lógica según DEC-009 y DEC-029.
-    /// </summary>
-    ResultadoBajaRemesa DarDeBaja(int idLote);
+    /// <summary>ESP-0057. Historial de la remesa, del cambio más reciente al más antiguo.</summary>
+    IReadOnlyList<MovimientoRemesa> Movimientos(int idLote);
 }

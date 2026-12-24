@@ -24,6 +24,14 @@ rectangle "Sistema FARMASIL" {
         usecase "Ver detalle de producto" as I2
     }
 
+    rectangle "Gestión de Lotes" {
+        usecase "Registrar remesa" as L1
+        usecase "Actualizar remesa" as L2
+        usecase "Consultar remesa" as L3
+
+        L2 ..> L3 : <<include>>
+    }
+
 }
 
 Tecnica -- V1
@@ -32,5 +40,9 @@ Tecnica -- V4
 
 Tecnica -- I1
 Tecnica -- I2
+
+Tecnica -- L1
+Tecnica -- L2
+Tecnica -- L3
 
 @enduml

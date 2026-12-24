@@ -455,7 +455,9 @@ public sealed class LotesSql : ILotes
 
     public decimal? Descontar(
         int idLote,
-        int cantidad)
+        int cantidad,
+        TipoMovimientoLote tipo,
+        int idUsuario)
     {
         ArgumentOutOfRangeException
             .ThrowIfNegativeOrZero(
@@ -464,6 +466,11 @@ public sealed class LotesSql : ILotes
         ArgumentOutOfRangeException
             .ThrowIfNegativeOrZero(
                 cantidad);
+
+        if (tipo is not (TipoMovimientoLote.Venta or TipoMovimientoLote.Devolucion))
+        {
+            throw new ArgumentException($"'{tipo}' no es una salida de la remesa.", nameof(tipo));
+        }
 
         const string sinExistencias =
             "La remesa no existe o no tiene existencias suficientes.";
@@ -492,12 +499,16 @@ public sealed class LotesSql : ILotes
                 fila.FechaVencimiento,
                 Hoy));
 
+        GuardarMovimiento(actual, idLote, fila, stock, tipo, idUsuario);
+
         return fila.CostoUnitario;
     }
 
     public void Restituir(
         int idLote,
-        int cantidad)
+        int cantidad,
+        TipoMovimientoLote tipo,
+        int idUsuario)
     {
         ArgumentOutOfRangeException
             .ThrowIfNegativeOrZero(
@@ -506,6 +517,11 @@ public sealed class LotesSql : ILotes
         ArgumentOutOfRangeException
             .ThrowIfNegativeOrZero(
                 cantidad);
+
+        if (tipo is not TipoMovimientoLote.Restitucion)
+        {
+            throw new ArgumentException($"'{tipo}' no es una restitución.", nameof(tipo));
+        }
 
         var actual =
             _contextoTransaccion.ExigirActual();
@@ -525,19 +541,35 @@ public sealed class LotesSql : ILotes
                 stock,
                 fila.FechaVencimiento,
                 Hoy));
+
+        GuardarMovimiento(actual, idLote, fila, stock, tipo, idUsuario);
     }
 
-    public DateOnly? Reservar(
+    // DEC-138: en la misma transacción que el stock. El costo no cambia con una salida ni con una restitución.
+    private void GuardarMovimiento(
+        (SqlConnection Conexion, SqlTransaction Transaccion) actual,
+        int idLote,
+        FilaRemesa antes,
+        int stock,
+        TipoMovimientoLote tipo,
+        int idUsuario) =>
+        MovimientosSql.Guardar(
+            actual.Conexion,
+            actual.Transaccion,
+            idLote,
+            new MovimientoRemesa(
+                tipo, stock - antes.Stock, stock, antes.CostoUnitario, _reloj.GetLocalNow().DateTime, idUsuario));
+
+    public RemesaReservadaDto? Reservar(
         int idLote)
     {
         ArgumentOutOfRangeException
             .ThrowIfNegativeOrZero(
                 idLote);
 
-        return LeerParaEscribir(
-                _contextoTransaccion.ExigirActual(),
-                idLote)
-            ?.FechaVencimiento;
+        return LeerParaEscribir(_contextoTransaccion.ExigirActual(), idLote) is { } fila
+            ? new RemesaReservadaDto(fila.FechaVencimiento, fila.Stock)
+            : null;
     }
 
     public void Bloquear(

@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 07.00
-**Fecha:** 23/12/2026
+**Versión:** 08.00
+**Fecha:** 24/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 08.00** (issue #316; DEC-138): el técnico registra y actualiza remesas (ILA-0041 e ILA-0043), con sus precios, su costo y su stock. La baja sigue siendo del Administrador. Se agrega ILA-0057, el historial de la remesa, solo del Administrador. ILA-0016 pasa a cerrar la alerta. Cambian los criterios 1, 4, 5 y 7.
 
 **Cambios de la versión 07.00** (issue #315; DEC-136): se agregan ILA-0053 a ILA-0056, las acciones terapéuticas, solo del Administrador. El técnico ve las acciones de cada medicamento y filtra por ellas en ILA-0001 e ILA-0006.
 
@@ -23,7 +25,7 @@
 | Código | Actor | Descripción | Rol en `TBL_USUARIOS.rol` |
 | --- | --- | --- | --- |
 | ACT-0001 | Dueña de la farmacia | Propietaria del negocio. Autoriza el ingreso de productos, define precios, gestiona proveedores, devoluciones, restricciones sanitarias y las cuentas del personal, y consulta los reportes. | `'Administrador'` |
-| ACT-0002 | Técnica farmacéutica | Personal que atiende el mostrador en los horarios establecidos. Registra ventas, genera notas de venta y consulta inventario y restricciones. | `'Tecnico'` |
+| ACT-0002 | Técnica farmacéutica | Personal que atiende el mostrador en los horarios establecidos. Registra ventas y remesas, genera notas de venta y consulta inventario y restricciones. | `'Tecnico'` |
 
 **Correspondencia con RNF-0006.** El requisito no funcional describe los mismos dos perfiles: administrador, con capacidad para modificar precios, eliminar productos y ver reportes de ventas; y operador, que solo registra ventas y consulta stock.
 
@@ -70,7 +72,7 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 4 Alertas vencimiento | ILA-0013 | Consultar alertas | Sí | Sí |
 | 4 Alertas vencimiento | ILA-0014 | Registrar alerta | Sí | Sí |
 | 4 Alertas vencimiento | ILA-0015 | Modificar alerta | Sí | No |
-| 4 Alertas vencimiento | ILA-0016 | Eliminar alerta | Sí | No |
+| 4 Alertas vencimiento | ILA-0016 | Cerrar alerta | Sí | No |
 | 5 Métodos de pago | ILA-0017 | Crear método | Sí | No |
 | 5 Métodos de pago | ILA-0018 | Consultar métodos | Sí | Sí |
 | 5 Métodos de pago | ILA-0019 | Actualizar método | Sí | No |
@@ -89,26 +91,27 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 8 Restricciones | ILA-0032 | Desactivar restricción | Sí | No |
 | 9 Usuarios | ILA-0033 a ILA-0036 | Todas | Sí | No |
 | 10 Proveedores | ILA-0037 a ILA-0040 | Todas | Sí | No |
-| 11 Lotes | ILA-0041 | Registrar remesa, con sus precios, su costo y su código de barras | Sí | No |
+| 11 Lotes | ILA-0041 | Registrar remesa, con sus precios, su costo y su código de barras | Sí | Sí |
 | 11 Lotes | ILA-0042 | Consultar remesas | Sí | Sí |
-| 11 Lotes | ILA-0043 | Actualizar remesa, sus precios y su costo, y agregar su código de barras | Sí | No |
+| 11 Lotes | ILA-0043 | Actualizar remesa, su stock, sus precios y su costo, y agregar su código de barras | Sí | Sí |
 | 11 Lotes | ILA-0044 | Dar de baja remesa | Sí | No |
+| 11 Lotes | ILA-0057 | Consultar el historial de una remesa | Sí | No |
 | 12 Reabastecimiento | ILA-0045 a ILA-0048 | Todas | Sí | No |
 | 13 Comparación de precios | ILA-0049 a ILA-0052 | Todas | Sí | No |
 
-**Resumen del perfil Técnico.** Puede registrar y consultar ventas, generar, consultar y descargar notas de venta, consultar inventario y remesas, consultar y levantar alertas de vencimiento, consultar métodos de pago y consultar restricciones sanitarias. No puede modificar ni eliminar nada, salvo dentro de la venta que está registrando.
+**Resumen del perfil Técnico.** Puede registrar y consultar ventas, generar, consultar y descargar notas de venta, consultar inventario, consultar, registrar y actualizar remesas, consultar y levantar alertas de vencimiento, consultar métodos de pago y consultar restricciones sanitarias. No puede modificar ni eliminar nada más, salvo dentro de la venta que está registrando.
 
 ---
 
 ## 4. Criterios aplicados
 
-1. **Lo que RNF-0006 reserva explícitamente al administrador.** Modificar precios (ILA-0041 e ILA-0043; hasta la versión 05.00, ILA-0007), eliminar productos (ILA-0008) y ver reportes de ventas (ILA-0021 a ILA-0024).
+1. **Lo que RNF-0006 reserva explícitamente al administrador.** Eliminar productos (ILA-0008) y ver reportes de ventas (ILA-0021 a ILA-0024). Los precios dejaron de estar en esta lista: la dueña decidió que el técnico también los escriba (DEC-138).
 2. **Lo que RNF-0006 concede explícitamente al operador.** Registrar ventas (ILA-0001) y consultar stock (ILA-0006).
 3. **Alta de productos.** En la Sección 1 del Registro de Entrevista 1, a la pregunta sobre quién autoriza el ingreso de nuevos productos al inventario, se responde que la dueña autoriza personalmente. Por eso ILA-0005 es exclusiva del administrador, y el actor principal de EDU-0002 pasó de ACT-0002 a ACT-0001.
-4. **Toda operación de actualización o eliminación es del administrador.** Es el criterio que unifica el resto de la matriz y el que resuelve las veinte ilaciones que solo pedían "sesión activa". Modificar o borrar una venta, anular una nota de venta o levantar una alerta tienen consecuencias contables o sanitarias que no corresponden al mostrador.
-5. **Excepción razonada: registrar una alerta de vencimiento (ILA-0014).** Se concede al técnico porque es quien detecta físicamente el lote defectuoso durante la atención, y porque levantar una alerta bloquea el producto, es decir, la operación es conservadora. Quitarla queda reservada al administrador.
+4. **Toda operación de actualización o eliminación es del administrador, salvo actualizar una remesa (criterio 7).** Es el criterio que unifica el resto de la matriz y el que resuelve las veinte ilaciones que solo pedían "sesión activa". Modificar o borrar una venta, anular una nota de venta o levantar una alerta tienen consecuencias contables o sanitarias que no corresponden al mostrador.
+5. **Excepción razonada: registrar una alerta de vencimiento (ILA-0014).** Se concede al técnico porque es quien detecta físicamente el lote defectuoso durante la atención, y porque levantar una alerta bloquea el producto, es decir, la operación es conservadora. Cerrarla queda reservado al administrador.
 6. **Excepción razonada: generar una nota de venta (ILA-0009).** Se concede al técnico porque la nota se entrega al cliente en el mostrador, en el mismo acto de la venta.
-7. **Consulta de remesas (ILA-0042).** Se concede al técnico porque necesita saber qué lote tiene disponible y cuándo vence antes de despachar. El registro y la modificación de remesas quedan con el administrador, por el mismo criterio que el alta de productos: la dueña recibe la mercancía del proveedor.
+7. **Consulta, registro y actualización de remesas (ILA-0042, ILA-0041 e ILA-0043).** El técnico necesita saber qué lote tiene disponible y cuándo vence antes de despachar. En la primera visita, la dueña pidió que también registre y actualice las remesas, con el costo, porque lo conoce cuando entra la mercadería, y aceptó que corrija el stock (DEC-138). Cada cambio de stock queda en el historial con su nombre. La baja y ese historial son solo del administrador (ILA-0044 e ILA-0057).
 8. **Farmacovigilancia.** Definir qué medicamento se bloquea para qué grupo de riesgo corresponde a la dueña, que es quien mantiene el contacto con la química farmacéutica y con DIGEMID. Por eso el actor principal de EDU-0012 pasó de ACT-0002 a ACT-0001, conservando la consulta para ambos roles.
 
 9. **Reabastecimiento y comparación de precios (módulos 12 y 13).** Siguen el mismo patrón que los módulos 9 (Usuarios) y 10 (Proveedores): exclusivos del administrador, sin ninguna operación de consulta cedida al rol Técnico, porque la dueña confirmó explícitamente en la Entrevista 3 que ningún aspecto de estos dos módulos debe ser accesible a la técnica farmacéutica.

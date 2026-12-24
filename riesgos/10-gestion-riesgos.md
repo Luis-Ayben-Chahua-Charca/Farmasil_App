@@ -1,9 +1,9 @@
 # Gestión de Riesgos — FARMASIL
 
-**Versión:** 20.00 · **Fecha:** 23/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
+**Versión:** 21.00 · **Fecha:** 24/12/2026 · **Base de verificación:** `catalogo/02-ilaciones.md`, `catalogo/03-especificaciones.md` y `modelo/05-diccionario-datos.md` v06.00 de este repositorio.
 
 Insumo para la plantilla de gestión de riesgos GRI_0002: el equipo revisa, ajusta y traslada estas
-filas a la hoja de cálculo. Cubre **las 56 ilaciones de los 13 módulos** más un bloque de **riesgos
+filas a la hoja de cálculo. Cubre **las 57 ilaciones de los 13 módulos** más un bloque de **riesgos
 generales (RG)**, según la observación del profesor.
 
 ## Historial de versiones
@@ -30,8 +30,9 @@ generales (RG)**, según la observación del profesor.
 | 18.00 | 23/12/2026 | ILA-0005-R03 describe la unicidad de la remesa con la marca (issue #313, DEC-137). No cambia ningún estado ni el conteo de riesgos. |
 | 19.00 | 23/12/2026 | El precio pasa a la remesa (issue #314, DEC-135). Se resuelve ILA-0005-R02: los precios admiten 0 por decisión y se limitan a dos decimales. ILA-0007-R02 cita las operaciones de Lotes. |
 | 20.00 | 23/12/2026 | Issue #315 (DEC-136): se agregan los riesgos de las cuatro ilaciones de acciones terapéuticas, ILA-0053 a ILA-0056, los cuatro resueltos. |
+| 21.00 | 24/12/2026 | Issue #316 (DEC-138): se resuelven ILA-0016-R02, porque la alerta se cierra en lugar de borrarse, e ILA-0044-R01, porque la baja guarda sus unidades y su motivo. Se agregan ILA-0043-R03 e ILA-0057-R01, resueltos. El total de resueltos cuenta también RG-011. |
 
-En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"**, **"v09 —"** o **"v17 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
+En la columna *Plan de mitigación*, el prefijo **"v02 —"**, **"v03 —"**, **"v04 —"**, **"v05 —"**, **"v06 —"**, **"v07 —"**, **"v09 —"**, **"v17 —"** o **"v21 —"** indica en qué versión se resolvió el riesgo y cita la especificación que lo resuelve.
 
 ## Criterio usado para el campo Estado
 
@@ -140,7 +141,7 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0015-R01 | Criterio para mantener o levantar el bloqueo de venta al modificar una alerta. | Baja | 10% | 1 | Resuelto | v02 — ESP-0015 mantiene el bloqueo mientras la alerta exista; el levantamiento corresponde a ESP-0016. | ESP-0015 |
 | ILA-0015-R02 | Editar manualmente una alerta de origen automático sobrescribe la lógica del proceso. | Baja | 10% | 2 | Resuelto | v02 — Las alertas automáticas se calculan al consultar (ESP-0013) y no se persisten; ESP-0015 solo edita `TBL_PRODUCTOS_RETIRADOS`. | ESP-0015 |
 | ILA-0016-R01 | No se define si eliminar la alerta reactiva la remesa para la venta. | Baja | 10% | 3 | Resuelto | v02 — ESP-0016 restituye `estado_lote = 'Disponible'`. | ESP-0016 |
-| ILA-0016-R02 | Pérdida del historial de alertas atendidas al usar ELIMINAR físico. | Media-alta | 75% | 3 | Pendiente | Evaluar eliminación lógica, igual que ESP-0020/ESP-0032. | ESP-0016 |
+| ILA-0016-R02 | Pérdida del historial de alertas atendidas al usar ELIMINAR físico. | Baja | 10% | 3 | Resuelto | v21 — ESP-0016 v06.00 cierra la alerta con su fecha y su usuario en lugar de borrarla; se consulta con el filtro «Cerrados» (DEC-138). | ESP-0016, ESP-0013 |
 | ILA-0016-R03 | ESP-0016 operaba sobre `alerta.lote`, pero `TBL_PRODUCTOS_RETIRADOS` no tenía `id_lote`: la especificación no era ejecutable contra el esquema. | Baja | 10% | 4 | Resuelto | v03 — Diccionario v06.00 agrega `id_lote` (FK anulable, `ON DELETE SET NULL`); ESP-0014 v03.00 lo registra y ESP-0016 v03.00 lo usa. Es anulable para no crear una dependencia Lotes → Alertas. | ESP-0014, ESP-0016, Diccionario de datos |
 | ILA-0016-R04 | Eliminar la alerta de una remesa ya vencida la devolvía a 'Disponible' y la volvía vendible. | Baja | 10% | 5 | Resuelto | v03 — ESP-0016 v03.00 e ILA-0016 v08.00 rechazan la eliminación si `fecha_vencimiento <= FECHA_SISTEMA`; la remesa vencida se gestiona por devolución o baja. Prueba T-001 agregada en 09-pruebas. | ESP-0016, ESP-0001 |
 
@@ -236,7 +237,9 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | ILA-0041-R02 | Se acepta una remesa que vence dentro del umbral de alerta sin ninguna advertencia al registrarla. | Media | 50% | 2 | Pendiente | Advertir al registrar si `fecha_vencimiento` cae dentro del umbral de ESP-0013. | ESP-0041, ESP-0013 |
 | ILA-0043-R01 | El estado de la remesa es editable libremente: se puede pasar a 'Disponible' una remesa 'Bloqueado por devolucion', lo que evita la regla de ILA-0016 (alerta activa o remesa vencida). | Baja | 10% | 4 | Resuelto | v04 — ESP-0043 v03.00 e ILA-0043 v03.00 muestran el estado en solo lectura y lo derivan de las existencias; una remesa 'Bloqueado por devolucion' conserva su estado. Pruebas T-006 y T-012 agregadas. | ESP-0043, ESP-0016 |
 | ILA-0043-R02 | ESP-0043 no valida que la nueva fecha de vencimiento sea futura, a diferencia de ESP-0041. | Baja | 10% | 3 | Resuelto | v06 — ESP-0043 v04.00 e ILA-0043 v04.00 validan que la nueva fecha de vencimiento sea futura cuando se modifica. Prueba T-001 agregada. | ESP-0043 |
-| ILA-0044-R01 | La baja lógica pone `stock_actual = 0` sin registrar cuántas unidades se descartaron ni por qué. | Media | 50% | 2 | Pendiente | Registrar las unidades dadas de baja y el motivo. | ESP-0044 |
+| ILA-0043-R03 | El Técnico puede bajar el stock de una remesa, incluso a 0, sin indicar un motivo, y así evitar la baja, que es del Administrador. | Media | 50% | 2 | Resuelto | v21 — Decisión aceptada (DEC-138): cada corrección queda como un ajuste, con su nombre, en el historial que consulta el Administrador (ESP-0057). | ESP-0043, ESP-0057 |
+| ILA-0044-R01 | La baja lógica pone `stock_actual = 0` sin registrar cuántas unidades se descartaron ni por qué. | Baja | 10% | 2 | Resuelto | v21 — ESP-0044 v08.00 exige un motivo y guarda las unidades, el motivo y el usuario en `TBL_MOVIMIENTOS_LOTE` (DEC-138). | ESP-0044 |
+| ILA-0057-R01 | El historial de una remesa deja de coincidir con su stock si una operación cambia uno sin el otro. | Baja | 10% | 3 | Resuelto | v21 — Solo Lotes escribe las dos tablas, en el mismo método y la misma transacción (ESP-0043 v11.00). Las pruebas comprueban la suma después de cada operación. | ESP-0043, ESP-0057 |
 
 ## Módulo 12 — Gestión de Reabastecimiento (EDU-0016) · ILA-0045 a ILA-0048 · prefijo REA
 
@@ -269,18 +272,18 @@ afectan a **todo** el sistema FARMASIL (todas las especificaciones dependen, por
 | 1 Ventas | ILA-0001-R02, ILA-0001-R03, ILA-0001-R04, ILA-0002-R02, ILA-0003-R01, ILA-0003-R02, ILA-0003-R03, ILA-0004-R01, ILA-0004-R02, ILA-0004-R03 |
 | 2 Inventario | ILA-0005-R01, ILA-0005-R03, ILA-0005-R04, ILA-0007-R01, ILA-0007-R02, ILA-0007-R03, ILA-0008-R01, ILA-0008-R02, ILA-0053-R01, ILA-0054-R01, ILA-0055-R01, ILA-0056-R01 |
 | 3 Notas de venta | ILA-0009-R01, ILA-0009-R02, ILA-0009-R03, ILA-0011-R01, ILA-0011-R02, ILA-0012-R01, ILA-0012-R02, ILA-0012-R03 |
-| 4 Alertas de vencimiento | ILA-0013-R01, ILA-0013-R03, ILA-0014-R02, ILA-0015-R01, ILA-0015-R02, ILA-0016-R01, ILA-0016-R03, ILA-0016-R04 |
+| 4 Alertas de vencimiento | ILA-0013-R01, ILA-0013-R03, ILA-0014-R02, ILA-0015-R01, ILA-0015-R02, ILA-0016-R01, ILA-0016-R02, ILA-0016-R03, ILA-0016-R04 |
 | 5 Métodos de pago | ILA-0017-R01, ILA-0017-R02, ILA-0018-R01, ILA-0019-R01, ILA-0019-R02, ILA-0020-R01, ILA-0020-R02 |
 | 6 Reportes | ILA-0021-R02, ILA-0022-R03, ILA-0023-R01, ILA-0023-R03, ILA-0023-R04, ILA-0024-R01, ILA-0024-R02, ILA-0024-R03 |
 | 7 Devoluciones | ILA-0025-R01, ILA-0025-R02, ILA-0026-R02, ILA-0027-R01, ILA-0027-R02, ILA-0028-R01, ILA-0028-R02, ILA-0028-R03 |
 | 8 Restricciones | ILA-0029-R03, ILA-0030-R01, ILA-0030-R02, ILA-0031-R02, ILA-0032-R01 |
 | 9 Usuarios | ILA-0033-R02, ILA-0035-R01, ILA-0036-R01, ILA-0036-R02 |
 | 10 Proveedores | ILA-0040-R01 |
-| 11 Lotes | ILA-0041-R01, ILA-0043-R01, ILA-0043-R02 |
+| 11 Lotes | ILA-0041-R01, ILA-0043-R01, ILA-0043-R02, ILA-0043-R03, ILA-0044-R01, ILA-0057-R01 |
 | 12 Reabastecimiento | ILA-0045-R01, ILA-0045-R02, ILA-0047-R01, ILA-0048-R01 |
 | 13 Comparación de precios | ILA-0052-R01 |
 
-**Total: 80 resueltos.**
+**Total: 85 resueltos.**
 
 ## Riesgos abiertos de mayor severidad (impacto ≥ 4 y probabilidad ≥ 50 %)
 
@@ -298,6 +301,6 @@ No queda ningún riesgo en estado **Retrasado**.
 | Bloque | Filas | Resuelto | En proceso | Pendiente |
 |---|---|---|---|---|
 | RG | 11 | 1 | 4 | 6 |
-| Módulos 1-8 | 93 | 67 | 2 | 24 |
-| Módulos 9-13 | 27 | 13 | 0 | 14 |
-| **Total** | **131** | **81** | **6** | **44** |
+| Módulos 1-8 | 93 | 68 | 2 | 23 |
+| Módulos 9-13 | 29 | 16 | 0 | 13 |
+| **Total** | **133** | **85** | **6** | **42** |

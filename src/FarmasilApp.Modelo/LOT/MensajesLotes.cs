@@ -96,8 +96,26 @@ public static class MensajesLotes
     public static string CodigoDeDescontinuado(string medicamento) =>
         $"El código pertenece a «{medicamento}», que está descontinuado.";
 
-    public const string ConfirmarBaja =
-        "¿Está seguro de dar de baja esta remesa? El histórico de ventas que la involucra se conservará.";
+    public static string ConfirmarBaja(int unidades) =>
+        $"¿Está seguro de dar de baja esta remesa? Saldrá{(unidades == 1 ? " 1 unidad" : $"n {unidades} unidades")} y " +
+        "quedará sin existencias. Su historial y sus ventas se conservan.";
+
+    /// <summary>La remesa ya está en cero (DEC-138).</summary>
+    public const string SinExistencias =
+        "La remesa ya no tiene existencias: no hay nada que dar de baja";
+
+    /// <summary>Otra operación cambió el stock que mostraba la ficha (DEC-138).</summary>
+    public const string RemesaCambiada =
+        "La remesa cambió desde que la abrió. Vuelva a seleccionarla";
+
+    public const string MotivoObligatorio =
+        "Elija el motivo de la baja.";
+
+    public const string DetalleObligatorio =
+        "Escriba el detalle del motivo.";
+
+    public const string DetalleLargo =
+        "El detalle no puede superar los 200 caracteres.";
 
     public const string Registrada =
         "Remesa registrada correctamente";

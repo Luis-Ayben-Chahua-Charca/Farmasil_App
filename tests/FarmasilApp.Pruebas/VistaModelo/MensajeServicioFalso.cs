@@ -31,6 +31,15 @@ internal sealed class MensajeServicioFalso : IMensajeServicio
         return RespuestaConfirmacion;
     }
 
+    /// <summary>Lo que se elige en el modal de la baja antes de responder (DEC-138).</summary>
+    public (string? Motivo, string Detalle) MotivoDeBaja { get; set; } = ("Deterioro", string.Empty);
+
+    public bool ConfirmarBaja(string modulo, string mensaje, MotivoBajaViewModel motivo)
+    {
+        (motivo.OpcionElegida, motivo.Detalle) = MotivoDeBaja;
+        return Confirmar(modulo, null, mensaje);
+    }
+
     public void MostrarExito(string titulo, string mensaje) => Exitos.Add((titulo, mensaje));
 
     public void MostrarAdvertencia(string titulo, string mensaje) => Advertencias.Add((titulo, mensaje));

@@ -181,17 +181,24 @@ Historial de mermas y productos removidos de la venta por vencimiento, daño o a
 | Campo | Tipo de dato | Restricciones | Descripción |
 | --- | --- | --- | --- |
 | id_retiro | INT | PK, IDENTITY(1,1) | Identificador único del registro de retiro. |
-| **id_lote** | **INT** | **FK (TBL_LOTES), ON DELETE SET NULL** | **Remesa retirada. Campo agregado en v06.00: ILA-0014 bloquea esta remesa e ILA-0016 la restituye, y sin el identificador ninguna de las dos podía localizarla. Queda nulo si la remesa se elimina físicamente (ILA-0044).** |
+| **id_lote** | **INT** | **NOT NULL, FK (TBL_LOTES)** | **Remesa retirada. Campo agregado en v06.00: ILA-0014 bloquea esta remesa e ILA-0016 la restituye. Obligatorio desde v23.00, porque una remesa ya no se borra (ILA-0044).** |
 | nombre_producto | NVARCHAR(100) | NOT NULL | Copia del nombre del producto, conservada deliberadamente como texto para mantener el histórico aunque el producto maestro se elimine. |
 | **numero_lote** | **NVARCHAR(30)** | **NOT NULL** | **Copia del número de lote afectado. Campo agregado en v04.00, con el mismo criterio de conservación que el nombre.** |
 | fecha_vencimiento | DATE | NOT NULL | Fecha de expiración que causó el retiro. |
 | es_lote_defectuoso | BIT | NOT NULL, DEFAULT 0 | Indica si falló el control de calidad físico. |
 | alerta_digemid | NVARCHAR(100) | Opcional | Código de resolución o alerta sanitaria de DIGEMID. |
 | fecha_registro | DATE | NOT NULL | Fecha en la que el sistema procesó la baja o retiro. |
+| marca | NVARCHAR(60) | Opcional | Copia de la marca de la remesa, con el mismo criterio que el número de lote. |
+| fecha_cierre | DATE | Opcional | Fecha en que se cerró la alerta (ILA-0016). Vacía mientras está abierta. |
+| id_usuario_cierre | INT | Opcional, FK (TBL_USUARIOS) | Quien cerró la alerta. |
+
+Restricción adicional `CK_TBL_PRODUCTOS_RETIRADOS_cierre`: la fecha y el usuario del cierre van juntos, o faltan los dos. Solo los retiros abiertos mantienen bloqueada la remesa (DEC-138).
 
 *Educción asociada: EDU-0004. La ausencia de `id_producto` es una decisión de diseño ya evaluada, no un error pendiente: el medicamento se obtiene navegando `id_lote` → `TBL_LOTES.id_producto`, y las copias de texto se conservan para la lectura histórica.*
 
 *Cambio en v06.00: se agrega `id_lote`. Es anulable a propósito: si ILA-0044 elimina físicamente una remesa sin ventas ni devoluciones, el retiro conserva su histórico gracias a las copias de texto, y el módulo de Lotes no necesita consultar esta tabla (lo que habría creado una dependencia Lotes → Alertas de Vencimiento que la arquitectura no tiene).*
+
+*Cambio en v23.00: una alerta se cierra en lugar de borrarse, con `fecha_cierre` e `id_usuario_cierre`. `id_lote` pasa a obligatorio, sin acción al borrar, y se agrega `marca` (DEC-138).*
 
 ## 11. TBL_ORDENES_DEVOLUCION
 
@@ -343,6 +350,27 @@ La clave primaria son las dos columnas: un medicamento no repite una acción. Qu
 
 *Educción asociada: EDU-0002. Es de Inventario. Lotes la lee con H5 para devolver los nombres en `ILotes.MedicamentosVendibles` (DEC-087, DEC-136).*
 
+## 20. TBL_MOVIMIENTOS_LOTE
+
+Historial de los cambios de stock de cada remesa: quién, cuándo, cuánto y, en las bajas, por qué (DEC-138).
+
+| Campo | Tipo de dato | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| id_movimiento | INT | PK, IDENTITY(1,1) | Identificador único. También da el orden: el mayor es el más reciente. |
+| id_lote | INT | NOT NULL, FK (TBL_LOTES) | Remesa que cambió. |
+| fecha_hora | DATETIME2(0) | NOT NULL | Momento del cambio. |
+| tipo | NVARCHAR(15) | NOT NULL, CHECK con unidades | 'Ingreso', 'Venta', 'Restitucion', 'Devolucion', 'Ajuste' o 'Baja'. |
+| unidades | INT | NOT NULL, CHECK con tipo | Unidades que entran o salen, con signo: positivas en 'Ingreso' y 'Restitucion', negativas en 'Venta', 'Devolucion' y 'Baja', y distintas de 0 en 'Ajuste'. |
+| stock_resultante | INT | NOT NULL, CHECK (stock_resultante >= 0) | Stock de la remesa después del cambio. |
+| costo_unitario | DECIMAL(10,4) | Opcional, CHECK (costo_unitario >= 0) | En un 'Ingreso', el costo de esa entrega; en los demás, el de la remesa después del cambio. NULL es un costo desconocido. |
+| motivo | NVARCHAR(30) | CHECK con tipo | Solo y siempre en 'Baja': 'Vencimiento', 'Deterioro', 'Retiro sanitario', 'Error de registro' u 'Otro'. |
+| detalle_motivo | NVARCHAR(200) | CHECK con motivo | Detalle de la baja. Obligatorio, y no en blanco, con 'Otro'. |
+| id_usuario | INT | NOT NULL, FK (TBL_USUARIOS) | Quien hizo la operación, aunque corrija la venta de otra persona. |
+
+La suma de `unidades` de una remesa es igual a su `stock_actual`. Lo mantiene Lotes, que escribe el movimiento en la misma transacción y en el mismo método que cambia el stock; ningún otro módulo escribe esta tabla. Cambiar solo precios, costo u otros datos no deja movimiento. Las filas no se editan ni se borran, y la carga inicial también las escribe.
+
+*Educción asociada: EDU-0015. Ilación: ILA-0057. Es de Lotes.*
+
 ---
 
 ## Correspondencia de tipos entre base de datos, código e interfaz
@@ -366,7 +394,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 **Nunca usar `float` ni `double` para importes.** `DECIMAL(10,2)` corresponde a `decimal` en C#, y cualquier otra elección introduce errores de redondeo en `monto_total` y `precio_unitario`. El costo por unidad usa `DECIMAL(10,4)`, porque sale de dividir lo pagado entre las unidades compradas (DEC-135).
 
-**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `presentacion`, `motivo_devolucion`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` es texto libre. Las acciones terapéuticas no son un dominio cerrado: las administra la dueña en `TBL_ACCIONES_TERAPEUTICAS` y se eligen de una lista (DEC-136). No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
+**Campos con dominio cerrado.** Los siguientes campos admiten un conjunto fijo de valores y se capturan siempre con un ComboBox, nunca escribiéndolos: `rol`, `estado`, `estado_producto`, `estado_documento`, `estado_orden`, `estado_alerta`, `tipo_restriccion`, `tipo_medicamento`, `presentacion`, `motivo_devolucion`, `motivo`, `origen` y `prioridad`. La lista completa incluye también `estado_lote` y `formato`. Todos se declaran con una restricción `CHECK (columna IN (...))` en el motor, con los literales exactos de cada tabla: es obligatorio, para que la validación no dependa únicamente de la interfaz (DEC-030). `tipo_reporte` también tiene su `CHECK`, pero lo fija el sistema según el filtro (DEC-124). `condicion_cliente` es texto libre. Las acciones terapéuticas no son un dominio cerrado: las administra la dueña en `TBL_ACCIONES_TERAPEUTICAS` y se eligen de una lista (DEC-136). No hace falta una tabla de catálogo para estos dominios: son fijos y gobiernan reglas del código.
 
 **Literales sin tilde.** Los valores de dominio se escriben sin tilde para que coincidan con los `enum` de C#: `'Automatico'` y no `'Automático'` (DEC-031).
 
@@ -396,7 +424,10 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 | `TBL_ACCIONES_TERAPEUTICAS` → `TBL_PRODUCTOS_ACCIONES` | Identificadora, 1:N | Nueva en v22.00. Una acción la tienen muchos medicamentos, o ninguno. |
 | `TBL_PROVEEDORES` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un proveedor ofrece muchas cotizaciones. |
 | `TBL_USUARIOS` → `TBL_COTIZACIONES_PROVEEDOR` | No identificadora, 1:N | Nueva en v05.00. Un usuario registra muchas cotizaciones. |
-| `TBL_LOTES` → `TBL_PRODUCTOS_RETIRADOS` | No identificadora, 1:N | Nueva en v06.00. Una remesa puede acumular varios retiros sanitarios a lo largo del tiempo. |
+| `TBL_LOTES` → `TBL_PRODUCTOS_RETIRADOS` | No identificadora obligatoria, 1:N | Nueva en v06.00. Una remesa puede acumular varios retiros sanitarios a lo largo del tiempo. Obligatoria desde v23.00. |
+| `TBL_USUARIOS` → `TBL_PRODUCTOS_RETIRADOS` | No identificadora, 1:N | Nueva en v23.00. Un usuario cierra muchas alertas; una alerta abierta no tiene quien la cerró. |
+| `TBL_LOTES` → `TBL_MOVIMIENTOS_LOTE` | No identificadora obligatoria, 1:N | Nueva en v23.00. Una remesa tiene al menos un movimiento, el de su ingreso. |
+| `TBL_USUARIOS` → `TBL_MOVIMIENTOS_LOTE` | No identificadora obligatoria, 1:N | Nueva en v23.00. Un usuario hace muchos cambios de stock. |
 
 `TBL_ALERTAS_VENCIMIENTO` y `TBL_REPORTES_VENTAS` no participan en relaciones foráneas, por las razones documentadas en cada tabla.
 
@@ -404,7 +435,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 
 ## Acciones referenciales
 
-Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_PRODUCTOS_RETIRADOS.id_lote`, que es `ON DELETE SET NULL ON UPDATE NO ACTION` (DEC-006), y `TBL_CODIGOS_BARRAS.id_producto`, que es `ON DELETE CASCADE` (DEC-137): al borrar un medicamento sin remesas se van sus códigos, y si solo se descontinúa, se conservan. Lo mismo ocurre con sus acciones, en `TBL_PRODUCTOS_ACCIONES.id_producto` (DEC-136). Ninguna otra clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación.
+Todas las claves foráneas se declaran `ON DELETE NO ACTION ON UPDATE NO ACTION`, salvo `TBL_CODIGOS_BARRAS.id_producto`, que es `ON DELETE CASCADE` (DEC-137): al borrar un medicamento sin remesas se van sus códigos, y si solo se descontinúa, se conservan. Lo mismo ocurre con sus acciones, en `TBL_PRODUCTOS_ACCIONES.id_producto` (DEC-136). Ninguna otra clave foránea usa `CASCADE`: los detalles de una venta o de una orden los elimina la operación (ESP-0004, ESP-0028), no el motor. Los identificadores son autogenerados y no se editan, así que `ON UPDATE NO ACTION` no limita ninguna operación. Una remesa nunca se borra, así que `TBL_PRODUCTOS_RETIRADOS.id_lote` ya no es `ON DELETE SET NULL` (DEC-138, cambia DEC-006).
 
 ---
 
@@ -440,7 +471,8 @@ Además de los que crean las claves primarias y las restricciones `UNIQUE`, se d
 | `IX_TBL_REGISTRO_VENTAS_FechaHora` | `(fecha_hora)` | Ventas de un día o de un rango: ESP-0002, ESP-0021, ESP-0023. |
 | `IX_TBL_DETALLE_VENTAS_Lote` | `(id_lote)` | Ventas de una remesa: ESP-0043, ESP-0044. |
 | `IX_TBL_DETALLE_DEVOLUCION_Lote` | `(id_lote)` INCLUDE `(id_devolucion, cantidad_devolver)` | Devoluciones pendientes de una remesa: ESP-0016, ESP-0044. |
-| `IX_TBL_PRODUCTOS_RETIRADOS_Lote` | `(id_lote)` | Retiros de una remesa: ESP-0016, y la baja de la remesa, que los deja sin ella: ESP-0044 (DEC-125). |
+| `IX_TBL_PRODUCTOS_RETIRADOS_Lote` | `(id_lote)` | Retiros abiertos de una remesa: ESP-0016 (DEC-125). |
+| `IX_TBL_MOVIMIENTOS_LOTE_Lote` | `(id_lote)` | Historial de una remesa: ESP-0057 (DEC-138). |
 | `IX_TBL_COMPROBANTES_TRIBUTARIOS_Venta` | `(id_venta)` INCLUDE `(estado_documento)` | Comprobantes de una venta, al corregirla o eliminarla: ESP-0003, ESP-0004 (DEC-126). |
 | `IX_TBL_COTIZACIONES_PROVEEDOR_Vigente` | `(id_producto, id_proveedor, fecha_cotizacion DESC, id_cotizacion DESC)` | Cotización vigente de ESP-0050 (DEC-039). |
 
@@ -506,10 +538,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 22.00
-**Fecha:** 23/12/2026
+**Versión:** 23.00
+**Fecha:** 24/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v23.00 (24/12/2026, issue #316):** tabla 20, `TBL_MOVIMIENTOS_LOTE`, de Lotes, y su índice. `TBL_PRODUCTOS_RETIRADOS` gana `marca`, `fecha_cierre` e `id_usuario_cierre`, y su `id_lote` pasa a `NOT NULL` (DEC-138). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v22.00 (23/12/2026, issue #315):** tablas 18, `TBL_ACCIONES_TERAPEUTICAS`, y 19, `TBL_PRODUCTOS_ACCIONES`, de Inventario. Se elimina `TBL_PRODUCTOS.accion_terapeutica` (DEC-136). `IX_TBL_LOTES_FEFO` incluye `precio_unidad` (DEC-119, OBS-064). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 

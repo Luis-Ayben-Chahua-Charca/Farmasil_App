@@ -7,7 +7,8 @@ using FarmasilApp.Pruebas.BaseDatos;
 namespace FarmasilApp.Pruebas.LOT;
 
 /// <summary>
-/// ESP-0041, ESP-0043 y ESP-0044 contra SQL Server (DEC-113): unicidad del lote, stock, estado y baja condicional.
+/// ESP-0041, ESP-0043 y ESP-0044 contra SQL Server (DEC-113): unicidad del lote, stock y estado. La baja y el historial
+/// están en <see cref="HistorialDeRemesaBaseDatosPruebas"/>.
 /// </summary>
 [Trait("Categoria", BaseDatosIntegracion.Categoria)]
 public sealed class LotesRepositorioBaseDatosPruebas
@@ -78,68 +79,6 @@ public sealed class LotesRepositorioBaseDatosPruebas
         DatosDeRestricciones.Rechaza("CK_TBL_LOTES_estado_lote", () => BaseDatosIntegracion.Escalar(
             "UPDATE dbo.TBL_LOTES SET estado_lote = N'Vencido' WHERE id_lote = @id;",
             ("@id", id)));
-    }
-
-    [FactBaseDatos]
-    [Trait("Especificacion", "ESP-0044")]
-    [Trait("Tecnica", "T-012")]
-    public void UnaRemesaSinReferenciasSeElimina()
-    {
-        var id = DatosIntegracion.CrearRemesa(DatosIntegracion.CrearSurtido(), 5);
-
-        Assert.Equal(ResultadoBajaRemesa.Eliminada, Repositorio.DarDeBaja(id));
-        Assert.Null(Repositorio.ObtenerPorId(id));
-    }
-
-    [TheoryBaseDatos]
-    [InlineData("venta")]
-    [InlineData("devolucion")]
-    [Trait("Especificacion", "ESP-0044")]
-    [Trait("Tecnica", "T-007")]
-    public void UnaRemesaReferenciadaQuedaAgotada(string referencia)
-    {
-        var surtido = DatosIntegracion.CrearSurtido();
-        var id = DatosIntegracion.CrearRemesa(surtido, 5);
-        if (referencia == "venta")
-        {
-            DatosDeRestricciones.CrearVenta(id);
-        }
-        else
-        {
-            BaseDatosIntegracion.Escalar(
-                """
-                INSERT INTO dbo.TBL_DETALLE_DEVOLUCION (id_devolucion, id_lote, cantidad_devolver)
-                VALUES (@orden, @lote, 1);
-                """,
-                ("@orden", DatosDeRestricciones.CrearOrdenDeDevolucion(surtido.IdProveedor)),
-                ("@lote", id));
-        }
-
-        Assert.Equal(ResultadoBajaRemesa.Agotada, Repositorio.DarDeBaja(id));
-        Assert.Equal((0, DatosIntegracion.Agotado), DatosIntegracion.Remesa(id));
-    }
-
-    [FactBaseDatos]
-    [Trait("Especificacion", "ESP-0044")]
-    [Trait("Tecnica", "T-007")]
-    public void UnaRemesaSoloRetiradaSeEliminaYElRetiroSeConserva()
-    {
-        var id = DatosIntegracion.CrearRemesa(DatosIntegracion.CrearSurtido(), 5);
-        var numero = BaseDatosIntegracion.Unico("RET");
-        BaseDatosIntegracion.Escalar(
-            """
-            INSERT INTO dbo.TBL_PRODUCTOS_RETIRADOS
-                (id_lote, nombre_producto, numero_lote, fecha_vencimiento, fecha_registro)
-            VALUES (@lote, N'Prueba', @numero, GETDATE(), GETDATE());
-            """,
-            ("@lote", id),
-            ("@numero", numero));
-
-        Assert.Equal(ResultadoBajaRemesa.Eliminada, Repositorio.DarDeBaja(id));
-
-        Assert.Equal(1, BaseDatosIntegracion.Escalar(
-            "SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WHERE numero_lote = @numero AND id_lote IS NULL;",
-            ("@numero", numero)));
     }
 
     [FactBaseDatos]
@@ -268,7 +207,10 @@ public sealed class LotesRepositorioBaseDatosPruebas
         // También si ya está agotada.
         Repositorio.EjecutarTransaccion(unidad =>
         {
-            unidad.Sumar(primera, 0, EstadoLote.Agotado, completos with { PrecioUnidad = 0.35m }, null);
+            unidad.Sumar(
+                primera, EstadoLote.Disponible, completos with { PrecioUnidad = 0.35m }, null, Ingreso(5, 10));
+            unidad.DarDeBaja(
+                primera, EstadoLote.Agotado, Ingreso(-10, 0) with { Tipo = TipoMovimientoLote.Baja, Motivo = MotivoBaja.Deterioro });
             return true;
         });
         Assert.Equal(0.35m, Repositorio.UltimosPrecios(surtido.IdProducto, TipoMedicamento.Comercial, "Marca Sur")?.PrecioUnidad);
@@ -280,14 +222,17 @@ public sealed class LotesRepositorioBaseDatosPruebas
     private static LotesRepositorio Repositorio =>
         new(new OpcionesBaseDatos(BaseDatosIntegracion.Cadena), new ContextoTransaccionSql());
 
-    private static int Crear(NuevaRemesa remesa) => Repositorio.EjecutarTransaccion(unidad => unidad.Crear(remesa));
+    private static int Crear(NuevaRemesa remesa) => Repositorio.EjecutarTransaccion(unidad => unidad.Crear(remesa, Ingreso(remesa.StockInicial, remesa.StockInicial)));
 
     private static void Actualizar(int idLote, ActualizacionRemesa remesa, EstadoLote estado) =>
         Repositorio.EjecutarTransaccion(unidad =>
         {
-            unidad.Actualizar(idLote, remesa, estado);
+            unidad.Actualizar(idLote, remesa, estado, null);
             return true;
         });
+
+    private static MovimientoRemesa Ingreso(int unidades, int quedan) =>
+        new(TipoMovimientoLote.Ingreso, unidades, quedan, null, DatosIntegracion.Hoy.ToDateTime(TimeOnly.MinValue), 1);
 
     private static NuevaRemesa Remesa(
         Surtido surtido,

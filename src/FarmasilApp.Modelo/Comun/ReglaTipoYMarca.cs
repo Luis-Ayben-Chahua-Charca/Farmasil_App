@@ -49,4 +49,10 @@ public static class ReglaTipoYMarca
         var texto = tipo == TipoMedicamento.Generico ? "genérico" : "comercial";
         return marca is null ? texto : $"{texto} de {marca}";
     }
+
+    /// <summary>
+    /// Número de lote y marca, para elegir entre remesas que pueden diferir solo en la marca: <c>L-01 · Marca Sur</c>.
+    /// </summary>
+    public static string LoteYMarca(string numeroLote, string? marca) =>
+        marca is null ? numeroLote : $"{numeroLote} · {marca}";
 }

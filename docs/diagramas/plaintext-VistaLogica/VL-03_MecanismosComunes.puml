@@ -1,7 +1,8 @@
 @startuml VL-03_MecanismosComunes
 ' Vista lógica FARMASIL_APP — Mecanismos comunes: generalización, realización,
-' enumeraciones (estereotipos) y procesos programados (v02.03)
+' enumeraciones (estereotipos) y procesos programados (v02.04)
 ' Fuente: Diccionario de Datos v10.00 (dominios cerrados), RNF-0006, RNF-0010.
+' v02.04 (24/12/2026, issue #316, DEC-138): se agregan TipoMovimientoLote y MotivoBaja.
 ' v02.03 (23/12/2026, issue #314): se agrega Presentacion (DEC-135).
 ' v02.02 (23/12/2026, issue #313): se agrega TipoMedicamento (DEC-137).
 ' v02.01 (23/12/2026, issue #317): se retira TipoComprobante (DEC-139).
@@ -60,6 +61,7 @@ class RestriccionVenta <<entity>>
 class Venta <<entity>>
 class OrdenDevolucion <<entity>>
 class CotizacionProveedor <<entity>>
+class MovimientoLote <<entity>>
 
 package "AlertasVencimiento (ALV)" {
   class EvaluacionVencimientos <<service>> {
@@ -93,6 +95,7 @@ RegistroDesactivable <|-- RestriccionVenta
 IAuditable <|.. Venta
 IAuditable <|.. OrdenDevolucion
 IAuditable <|.. CotizacionProveedor
+IAuditable <|.. MovimientoLote
 IAuditable "0..*" --> "1" Usuario : registradoPor
 
 ProcesoProgramado <|-- EvaluacionVencimientos
@@ -137,6 +140,21 @@ package "Enumeraciones (dominios cerrados del diccionario)" #FAFAFA {
     Blister
     Caja
   }
+  enum TipoMovimientoLote <<enumeration>> {
+    Ingreso
+    Venta
+    Restitucion
+    Devolucion
+    Ajuste
+    Baja
+  }
+  enum MotivoBaja <<enumeration>> {
+    Vencimiento
+    Deterioro
+    RetiroSanitario
+    ErrorDeRegistro
+    Otro
+  }
   enum EstadoDocumento <<enumeration>> {
     Emitido
     Anulado
@@ -177,6 +195,8 @@ TipoMedicamento -[hidden]right- Presentacion
 Rol -[hidden]down- EstadoDocumento
 EstadoDocumento -[hidden]right- MotivoDevolucion
 MotivoDevolucion -[hidden]right- EstadoOrden
+EstadoOrden -[hidden]right- TipoMovimientoLote
+TipoMovimientoLote -[hidden]right- MotivoBaja
 EstadoDocumento -[hidden]down- TipoRestriccion
 TipoRestriccion -[hidden]right- OrigenReabastecimiento
 OrigenReabastecimiento -[hidden]right- Prioridad

@@ -54,6 +54,7 @@ public class VentaCompletaFlujoPruebas
         Assert.Equal(10.00m, venta.MontoTotal);
         Assert.Equal(sesion.UsuarioActual.IdUsuario, venta.IdUsuario);
         Assert.Equal(new[] { (remesaFefo.IdLote, 4) }, lotes.Descuentos);
+        Assert.Equal(TipoMovimientoLote.Venta, Assert.Single(lotes.Movimientos).Tipo);
 
         // Lo que DOC leerá de IVentas una vez guardada la venta.
         ventas.Agregar(new VentaDto

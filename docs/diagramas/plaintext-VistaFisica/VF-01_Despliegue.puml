@@ -1,5 +1,6 @@
 @startuml VF-01_Despliegue
-' VF-01 Diagrama de despliegue de FarmasilApp (Vista Fisica) - version 01.02
+' VF-01 Diagrama de despliegue de FarmasilApp (Vista Fisica) - version 01.03
+' v01.03 (24/12/2026, issue #316): 20 tablas (DEC-138)
 ' v01.02 (23/12/2026, issue #315): 19 tablas (DEC-136)
 ' v01.01 (23/12/2026, issue #313): 17 tablas (DEC-137)
 skinparam shadowing false
@@ -25,7 +26,7 @@ node "PC de la farmacia\n<<device>>\nWindows 11 | Intel Core i5-12500 | 16 GB RA
   }
 
   node "SQL Server 2025 Express\n<<executionEnvironment>>\nservicio de Windows, instancia SQLEXPRESS" as DBE {
-    database "DB_FARMASIL\n(19 tablas)\n.mdf / .ldf" as DB
+    database "DB_FARMASIL\n(20 tablas)\n.mdf / .ldf" as DB
   }
 
   node "Programador de tareas de Windows\n<<executionEnvironment>>" as TS {

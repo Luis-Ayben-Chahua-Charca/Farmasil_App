@@ -1,4 +1,5 @@
 @startuml EST-01_Lote
+' 24/12/2026, issue #316, DEC-138: la baja no borra la remesa (se retira T7) y la alerta se cierra.
 hide empty description
 skinparam state {
   BackgroundColor #EDECFB
@@ -9,18 +10,14 @@ skinparam state {
 
 state "Bloqueado por devolucion" as Bloqueado
 
-Disponible --> Agotado : T2 confirmarVenta() o corregirVenta()\n[stock_actual = 0] / ESP-0001, ESP-0003
+Disponible --> Agotado : T2 confirmarVenta(), corregirVenta()\no actualizarRemesa()\n[stock_actual = 0] / ESP-0001, ESP-0003, ESP-0043
 Disponible --> Bloqueado : T3 registrarAlerta() / ESP-0014
-Bloqueado --> Disponible : T4 eliminarAlerta()\n[sin devolucion Pendiente, no vencida,\nsin otro retiro, stock > 0] / ESP-0016
-Bloqueado --> Agotado : T4 eliminarAlerta()\n[sin devolucion Pendiente, no vencida,\nsin otro retiro, stock = 0] / ESP-0016
-Bloqueado --> Bloqueado : T4 eliminarAlerta()\n[queda otro retiro vigente] / ESP-0016
-Disponible --> Agotado : T5 darDeBaja()\n[con movimientos] / ESP-0044
-Bloqueado --> Agotado : T5 darDeBaja()\n[con movimientos] / ESP-0044
-Agotado --> Agotado : T5 darDeBaja()\n[con movimientos] / ESP-0044
+Bloqueado --> Disponible : T4 cerrarAlerta()\n[sin devolucion Pendiente, no vencida,\nsin otro retiro abierto, stock > 0] / ESP-0016
+Bloqueado --> Agotado : T4 cerrarAlerta()\n[sin devolucion Pendiente,\nsin otro retiro abierto, stock = 0] / ESP-0016
+Bloqueado --> Bloqueado : T4 cerrarAlerta()\n[queda otro retiro abierto] / ESP-0016\nT5 darDeBaja(motivo)\n[stock > 0; queda en 0] / ESP-0044
+Disponible --> Agotado : T5 darDeBaja(motivo)\n[stock > 0] / ESP-0044
 Agotado --> Disponible : T6 recuperarExistencias()\n[stock > 0, no vencida] / ESP-0003, ESP-0004, ESP-0043
-Disponible --> [*] : T7 darDeBaja()\n[sin movimientos] / ESP-0044
 Disponible --> Agotado : T8 completarDevolucion()\n[stock_actual = 0] / ESP-0027
-Bloqueado --> [*] : T7 darDeBaja()\n[sin movimientos] / ESP-0044
 
 note right of Bloqueado
   No seleccionable en venta
@@ -34,7 +31,8 @@ note left of Agotado
   T4 y T6 no restituyen una
   remesa vencida a la venta
   (ESP-0016/ESP-0043 v03.00,
-  DEC-008).
+  DEC-008). Una remesa con stock 0
+  no se da de baja (ESP-0044).
 end note
 
 note left of Disponible
@@ -43,6 +41,9 @@ note left of Disponible
   (CHECK en el motor). Todo cambio
   de stock actualiza el estado en
   la misma sentencia
-  (ACTUALIZAR_STOCK_LOTE).
+  (ACTUALIZAR_STOCK_LOTE) y deja
+  un movimiento en el historial.
+  Ninguna remesa se borra: no hay
+  estado final (DEC-138).
 end note
 @enduml

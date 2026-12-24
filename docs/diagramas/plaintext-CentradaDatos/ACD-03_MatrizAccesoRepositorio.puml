@@ -1,10 +1,11 @@
 @startuml ACD-03_MatrizAccesoRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.04
+' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.05
 ' Acceso de cada módulo a cada tabla o vista de DB_FARMASIL, extraído de la precondición y el procedimiento de las
-' 56 especificaciones (catalogo/03-especificaciones.md) y de RNF-0010 v04.00, con las decisiones DEC-055 a DEC-057.
+' 57 especificaciones (catalogo/03-especificaciones.md) y de RNF-0010 v04.00, con las decisiones DEC-055 a DEC-057.
 ' C crear, R leer, U actualizar, D eliminar. No se incluye la lectura de TBL_USUARIOS por la sesión (transversal,
 ' RNF-0006) ni el respaldo, que lee la base completa.
-' Tampoco se dibuja la resolución del nombre del autor en ESP-0021 y ESP-0023, que es transversal como la sesión (DEC-059).
+' Tampoco se dibuja la resolución del nombre del autor en ESP-0013, ESP-0021, ESP-0023 y ESP-0057, que es transversal como la sesión (DEC-059).
+' v01.05 (issue #316, DEC-138): LOT incluye TBL_MOVIMIENTOS_LOTE; ni las remesas ni los retiros se borran.
 ' v01.04 (issue #315, DEC-136): ACT, las dos tablas de acciones terapéuticas, de Inventario; Lotes las lee con H5.
 ' v01.03 (issue #313, DEC-137): TBL_CODIGOS_BARRAS, de Inventario; Lotes busca y registra códigos por IInventario.
 ' v01.02 (issue #317, DEC-139): DOC se llama Notas de venta; ESP-0011 está retirada y el U de DOC es la anulación (ESP-0012).
@@ -21,21 +22,21 @@ legend top left
 | <b>VEN</b> Ventas | | |<#DDEBF7> R IPagos |<#DDEBF7> R ILotes | |<#DDEBF7> R ILotes |<#DDEBF7> R IRestr. |<#DDEBF7> R U ILotes | | |<#D9D4F7> CRUD |<#D9D4F7> CRUD |<#FFD9A8> R H1 | | | | | | | |
 | <b>INV</b> Inventario | |<#DDEBF7> R IProv. | |<#D9D4F7> CRUD |<#D9D4F7> CRUD |<#D9D4F7> CRUD | | |<#FFD9A8> R H2 | | | | | | | | | | | |
 | <b>DOC</b> Notas de venta | | | | | | | | | | |<#DDEBF7> R IVentas | |<#D9D4F7> CRU | | | | | | | |
-| <b>ALV</b> Alertas de Vencimiento | | | |<#DDEBF7> R ILotes | | | |<#DDEBF7> R U ILotes | | | | | | |<#DDEBF7> R IDevol. |<#DDEBF7> R IDevol. |<#D9D4F7> R |<#D9D4F7> CRUD | | |
+| <b>ALV</b> Alertas de Vencimiento | | | |<#DDEBF7> R ILotes | | | |<#DDEBF7> R U ILotes | | | | | | |<#DDEBF7> R IDevol. |<#DDEBF7> R IDevol. |<#D9D4F7> R |<#D9D4F7> CRU | | |
 | ALV·EV  proceso de evaluación de vencimientos | | | | | | | |<#DDEBF7> R ILotes | | | | | | | | |<#D9D4F7> R U | | | |
 | <b>PAG</b> Métodos de Pago | | |<#D9D4F7> CRUD | | | | | | | | | | | | | | | | | |
 | <b>REP</b> Reportes de Ventas | | | | | | | | | | |<#DDEBF7> R IVentas |<#DDEBF7> R IVentas | |<#D9D4F7> CRUD | | | | | | |
 | <b>DEV</b> Devoluciones | |<#DDEBF7> R IProv. | |<#DDEBF7> R ILotes | | | |<#DDEBF7> R U ILotes | | | | | | |<#D9D4F7> CRU |<#D9D4F7> CRUD | | | | |
 | <b>RES</b> Restricciones de Venta | | | |<#DDEBF7> R IInvent. | | |<#D9D4F7> CRU | | | | | | | | | | | | | |
 | <b>PRV</b> Proveedores | |<#D9D4F7> CRUD | | | | | | | | | | | | |<#FFD9A8> R H4 | | | | | |
-| <b>LOT</b> Lotes | |<#DDEBF7> R IProv. | |<#FFD9A8> R IInvent. · R H5 |<#DDEBF7> C R IInvent. |<#FFD9A8> R H5 | |<#D9D4F7> CRUD |<#D9D4F7> dueño |<#D9D4F7> dueño | | | | |<#FFD9A8> R H3 |<#FFD9A8> R H3 | | | | |
+| <b>LOT</b> Lotes | |<#DDEBF7> R IProv. | |<#FFD9A8> R IInvent. · R H5 |<#DDEBF7> C R IInvent. |<#FFD9A8> R H5 | |<#D9D4F7> CRU |<#D9D4F7> dueño |<#D9D4F7> dueño | | | | |<#FFD9A8> R H3 |<#FFD9A8> R H3 | | | | |
 | <b>REA</b> Reabastecimiento | | | |<#DDEBF7> R IInvent. | | | | | | | | | | | | | | |<#D9D4F7> CRUD | |
 | REA·GL  proceso de generación de la lista | | | |<#DDEBF7> R IInvent. | | | | | |<#FFD9A8> R H2 | | | | | | | | |<#D9D4F7> C | |
 | <b>COT</b> Comparación de Precios | |<#DDEBF7> R IProv. | |<#DDEBF7> R IInvent. | | | | | | | | | | | | | | |<#DDEBF7> R IReab. |<#D9D4F7> CRUD |
 
 |= Clave |= Tabla o vista |= Clave |= Tabla o vista |= Clave |= Tabla o vista |
 | USU | TBL_USUARIOS | PRV | TBL_PROVEEDORES | MPG | TBL_METODOS_PAGO |
-| PRO | TBL_PRODUCTOS | RST | TBL_RESTRICCIONES_VENTA | LOT | TBL_LOTES |
+| PRO | TBL_PRODUCTOS | RST | TBL_RESTRICCIONES_VENTA | LOT | TBL_LOTES y TBL_MOVIMIENTOS_LOTE |
 | VSF | VW_STOCK_FISICO | VSV | VW_STOCK_VENDIBLE | RVE | TBL_REGISTRO_VENTAS |
 | DVE | TBL_DETALLE_VENTAS | CMP | TBL_COMPROBANTES_TRIBUTARIOS | RPT | TBL_REPORTES_VENTAS |
 | ODV | TBL_ORDENES_DEVOLUCION | DDV | TBL_DETALLE_DEVOLUCION | ALE | TBL_ALERTAS_VENCIMIENTO |
@@ -49,10 +50,10 @@ legend top left
 
 Los procesos programados de RNF-0010 pertenecen a un módulo: la evaluación de vencimientos (EV) a Alertas de Vencimiento y la generación de la lista (GL) a Reabastecimiento.
 TBL_CODIGOS_BARRAS es de Inventario. Lotes registra un código nuevo por IInventario, en la transacción de la remesa (DEC-137).
-TBL_LOTES solo la escribe Lotes. Ventas, Devoluciones y Alertas le piden descontar, restituir o bloquear una remesa por ILotes, con la regla única de DEC-034.
+TBL_LOTES y TBL_MOVIMIENTOS_LOTE solo las escribe Lotes, siempre juntas cuando cambia el stock; los movimientos solo se agregan (DEC-138). Ventas, Devoluciones y Alertas le piden descontar, restituir o bloquear una remesa por ILotes, con la regla única de DEC-034.
 H5: Lotes lee TBL_PRODUCTOS y los nombres de sus acciones terapéuticas para mostrar el medicamento de sus remesas y aplicar la vendibilidad en la misma consulta; sus validaciones siguen por IInventario (DEC-087, DEC-136).
-Una acción terapéutica no se borra: se desactiva (ESP-0056).
+Una acción terapéutica no se borra: se desactiva (ESP-0056). Una remesa tampoco: queda en 0 (ESP-0044). Un retiro se cierra (ESP-0016).
 Devoluciones y Ventas no leen TBL_PRODUCTOS: el nombre del medicamento les llega por ILotes (DEC-057).
-Tampoco se dibuja la resolución del nombre del autor en ESP-0021 y ESP-0023, que es transversal como la sesión (DEC-059).
+Tampoco se dibuja la resolución del nombre del autor en ESP-0013, ESP-0021, ESP-0023 y ESP-0057, que es transversal como la sesión (DEC-059).
 endlegend
 @enduml

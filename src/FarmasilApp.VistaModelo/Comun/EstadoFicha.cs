@@ -9,8 +9,8 @@ namespace FarmasilApp.VistaModelo.Comun;
 /// de la sesión, de si hay un registro seleccionado y de si se está editando:</para>
 /// <list type="bullet">
 /// <item><see cref="PuedeCrear"/>: el rol puede crear, no hay selección y no se está editando (HAL-004).</item>
-/// <item><see cref="PuedeIniciarEdicion"/> y <see cref="PuedeDarDeBaja"/>: el rol puede modificar, hay selección y
-/// no se está editando.</item>
+/// <item><see cref="PuedeIniciarEdicion"/> y <see cref="PuedeDarDeBaja"/>: el rol puede hacerlo, hay selección y no se
+/// está editando.</item>
 /// <item><see cref="PuedeGuardarCambios"/>: el rol puede modificar y se está editando (DEC-046).</item>
 /// <item><see cref="Editable"/>: se puede crear o se está editando. Con un registro seleccionado, la ficha es de solo
 /// lectura hasta pulsar «Actualizar» (HAL-005).</item>
@@ -36,17 +36,21 @@ public sealed class EstadoFicha : ViewModelBase
 
     private readonly Func<bool> _rolPuedeCrear;
     private readonly Func<bool> _rolPuedeModificar;
+    private readonly Func<bool> _rolPuedeDarDeBaja;
 
     private bool _haySeleccion;
     private bool _enEdicion;
 
     /// <param name="rolPuedeCrear">Si el rol de la sesión puede dar de alta en la pantalla (matriz de permisos).</param>
-    /// <param name="rolPuedeModificar">Si el rol de la sesión puede actualizar y dar de baja en la pantalla.</param>
+    /// <param name="rolPuedeModificar">Si el rol de la sesión puede actualizar en la pantalla.</param>
+    /// <param name="rolPuedeDarDeBaja">Si el rol puede dar de baja; si no se indica, el mismo permiso que para actualizar.
+    /// En Lotes son distintos (DEC-138).</param>
     /// <remarks>Los permisos se consultan cada vez, porque la sesión se lee al usarse y no al construir la pantalla.</remarks>
-    public EstadoFicha(Func<bool> rolPuedeCrear, Func<bool> rolPuedeModificar)
+    public EstadoFicha(Func<bool> rolPuedeCrear, Func<bool> rolPuedeModificar, Func<bool>? rolPuedeDarDeBaja = null)
     {
         _rolPuedeCrear = rolPuedeCrear ?? throw new ArgumentNullException(nameof(rolPuedeCrear));
         _rolPuedeModificar = rolPuedeModificar ?? throw new ArgumentNullException(nameof(rolPuedeModificar));
+        _rolPuedeDarDeBaja = rolPuedeDarDeBaja ?? rolPuedeModificar;
     }
 
     /// <summary>Se produce después de cada cambio de estado, para que la VistaModelo notifique a sus comandos.</summary>
@@ -67,8 +71,8 @@ public sealed class EstadoFicha : ViewModelBase
     /// <summary>«Guardar cambios»: el rol puede modificar y se está editando.</summary>
     public bool PuedeGuardarCambios => _rolPuedeModificar() && _enEdicion;
 
-    /// <summary>Dar de baja o eliminar: el rol puede modificar, hay selección y no se está editando.</summary>
-    public bool PuedeDarDeBaja => _rolPuedeModificar() && _haySeleccion && !_enEdicion;
+    /// <summary>Dar de baja o eliminar: el rol puede hacerlo, hay selección y no se está editando.</summary>
+    public bool PuedeDarDeBaja => _rolPuedeDarDeBaja() && _haySeleccion && !_enEdicion;
 
     /// <summary>Los campos de la ficha admiten cambios: se puede crear o se está editando.</summary>
     public bool Editable => PuedeCrear || PuedeGuardarCambios;

@@ -121,21 +121,23 @@ internal sealed class LotesSimulado : ILotes
             .ToArray();
     }
 
-    public decimal? Descontar(int idLote, int cantidad)
+    public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario)
     {
         ValidarLoteYCantidad(idLote, cantidad);
         return null;
     }
 
-    public void Restituir(int idLote, int cantidad)
+    public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario)
     {
         ValidarLoteYCantidad(idLote, cantidad);
     }
 
-    public DateOnly? Reservar(int idLote)
+    public RemesaReservadaDto? Reservar(int idLote)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idLote);
-        return DatosRemesas(new[] { idLote }).SingleOrDefault()?.FechaVencimiento;
+        return DatosRemesas(new[] { idLote }).SingleOrDefault() is { } remesa
+            ? new RemesaReservadaDto(remesa.FechaVencimiento, remesa.StockActual)
+            : null;
     }
 
     public void Bloquear(int idLote)

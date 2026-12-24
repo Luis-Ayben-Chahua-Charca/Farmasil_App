@@ -21,7 +21,7 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | 8 | EDU-0012 | Gestión de alertas de restricciones de venta | ILA-0029 a ILA-0032 | ESP-0029 a ESP-0032 |
 | 9 | EDU-0013 | Gestión de usuarios | ILA-0033 a ILA-0036 | ESP-0033 a ESP-0036 |
 | 10 | EDU-0014 | Gestión de proveedores | ILA-0037 a ILA-0040 | ESP-0037 a ESP-0040 |
-| 11 | EDU-0015 | Gestión de lotes | ILA-0041 a ILA-0044 | ESP-0041 a ESP-0044 |
+| 11 | EDU-0015 | Gestión de lotes | ILA-0041 a ILA-0044, ILA-0057 | ESP-0041 a ESP-0044, ESP-0057 |
 | 12 | EDU-0016 | Gestión de reabastecimiento | ILA-0045 a ILA-0048 | ESP-0045 a ESP-0048 |
 | 13 | EDU-0017 | Gestión de comparación de precios de proveedores | ILA-0049 a ILA-0052 | ESP-0049 a ESP-0052 |
 
@@ -104,17 +104,17 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0004 |
 | --- | --- |
 | Nombre | Gestión de alertas de productos vencidos |
-| Versión | 05.00 |
-| Fecha | 05/09/2026 |
+| Versión | 06.00 |
+| Fecha | 24/12/2026 |
 | Autor de la plantilla | AUT-0005 |
 | Actor | ACT-0002 |
 | Fuente | Entrevista 1 |
 | Experto | Ninguno |
 | Código ilación | ILA-0013, ILA-0014, ILA-0015, ILA-0016 |
-| Descripción | El sistema debe emitir alertas y bloquear para la venta aquellas remesas de medicamentos, registradas según EDU-0015, que cumplan con los siguientes criterios de riesgo:<br>• Lote defectuoso registrado<br>• Fecha de vencimiento dentro del margen de anticipación configurado en el sistema, cuyo valor por defecto es de 2 meses<br>• Lote con alerta sanitaria activa emitida por la DIGEMID<br>El módulo debe crear, actualizar y eliminar alertas, tanto en un panel de alertas como en el módulo de ventas. |
+| Descripción | El sistema debe emitir alertas y bloquear para la venta aquellas remesas de medicamentos, registradas según EDU-0015, que cumplan con los siguientes criterios de riesgo:<br>• Lote defectuoso registrado<br>• Fecha de vencimiento dentro del margen de anticipación configurado en el sistema, cuyo valor por defecto es de 2 meses<br>• Lote con alerta sanitaria activa emitida por la DIGEMID<br>El módulo debe crear, actualizar y cerrar alertas, que se conservan con su fecha y su usuario, tanto en un panel de alertas como en el módulo de ventas. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | La farmacia requiere anticipación suficiente para gestionar devoluciones a proveedores.<br>El presente requisito tuvo origen en las siguientes preguntas del Registro de Entrevista 1:<br>• Sección 3, pregunta "¿Desea alertas de productos próximos a vencer?", respondida con un margen de 2 meses de anticipación.<br>• Sección 6, pregunta sobre el rastreo de lotes específicos ante una alerta sanitaria o retiro de producto, donde se indica que la química farmacéutica recibe las alertas de la DIGEMID.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>En la versión 05.00 la alerta pasó a levantarse sobre la remesa y no sobre el medicamento: bloquear el producto completo porque una de sus remesas vence impedía vender las remesas sanas del mismo estante. |
+| Comentario | La farmacia requiere anticipación suficiente para gestionar devoluciones a proveedores.<br>El presente requisito tuvo origen en las siguientes preguntas del Registro de Entrevista 1:<br>• Sección 3, pregunta "¿Desea alertas de productos próximos a vencer?", respondida con un margen de 2 meses de anticipación.<br>• Sección 6, pregunta sobre el rastreo de lotes específicos ante una alerta sanitaria o retiro de producto, donde se indica que la química farmacéutica recibe las alertas de la DIGEMID.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>En la versión 05.00 la alerta pasó a levantarse sobre la remesa y no sobre el medicamento: bloquear el producto completo porque una de sus remesas vence impedía vender las remesas sanas del mismo estante.<br>**Versión 06.00:** (issue #316, DEC-138) la dueña quiere conservar las alertas ya atendidas, así que se cierran en lugar de borrarse. |
 
 ---
 
@@ -237,17 +237,17 @@ Los códigos se mantienen reservados y **no se reasignan**, de modo que el salto
 | Código educción | EDU-0015 |
 | --- | --- |
 | Nombre | Gestión de lotes |
-| Versión | 03.00 |
-| Fecha | 23/12/2026 |
+| Versión | 04.00 |
+| Fecha | 24/12/2026 |
 | Autor de la plantilla | AUT-0001 |
-| Actor | ACT-0001 |
+| Actor | ACT-0001, ACT-0002 |
 | Fuente | Entrevista 1, Primera visita a la farmacia (22/12/2026) |
 | Experto | Ninguno |
-| Código ilación | ILA-0041, ILA-0042, ILA-0043, ILA-0044 |
-| Descripción | La farmacia recibe un mismo medicamento en remesas sucesivas, con números de lote y fechas de vencimiento distintos, que conviven en el estante. El módulo debe permitir crear, consultar, actualizar y dar de baja las remesas de cada medicamento, gestionando:<br>• Medicamento del catálogo al que pertenece<br>• Tipo, genérico o comercial, y marca o laboratorio<br>• Número de lote<br>• Fecha de vencimiento<br>• Existencias de la remesa, en unidades<br>• Precio por unidad y, si se vende así, por blíster y por caja, con las unidades que trae cada uno<br>• Costo, si se conoce<br>• Fecha de ingreso al almacén<br>• Estado de la remesa<br>Las ventas descuentan de una remesa concreta, las alertas de vencimiento se levantan sobre una remesa, y las órdenes de devolución identifican la remesa que se retira. |
+| Código ilación | ILA-0041, ILA-0042, ILA-0043, ILA-0044, ILA-0057 |
+| Descripción | La farmacia recibe un mismo medicamento en remesas sucesivas, con números de lote y fechas de vencimiento distintos, que conviven en el estante. El módulo debe permitir crear, consultar, actualizar y dar de baja las remesas de cada medicamento, gestionando:<br>• Medicamento del catálogo al que pertenece<br>• Tipo, genérico o comercial, y marca o laboratorio<br>• Número de lote<br>• Fecha de vencimiento<br>• Existencias de la remesa, en unidades<br>• Precio por unidad y, si se vende así, por blíster y por caja, con las unidades que trae cada uno<br>• Costo, si se conoce<br>• Fecha de ingreso al almacén<br>• Estado de la remesa<br>• Historial de los cambios de stock, con quién los hizo y, en las bajas, por qué<br>Las ventas descuentan de una remesa concreta, las alertas de vencimiento se levantan sobre una remesa, y las órdenes de devolución identifican la remesa que se retira. |
 | Importancia | Vital |
 | Estado | Concluido |
-| Comentario | El presente requisito tuvo origen en la Sección 6 del Registro de Entrevista 1, en la pregunta sobre si el sistema debería permitir rastrear lotes específicos ante una alerta sanitaria o retiro de producto, respondida afirmativamente e indicando que la química farmacéutica recibe esas alertas de la DIGEMID. Sin una entidad de remesa, ese rastreo es imposible: el sistema no podría responder qué se vendió de un lote retirado.<br>Se constituye como educción propia y no como ampliación de EDU-0002 porque la remesa es una entidad distinta del medicamento, con su propio ciclo CRUD. Incorporarla al módulo de inventario habría dejado a esa educción con ocho operaciones, rompiendo la estructura de cuatro fases por educción que sigue todo el catálogo.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>**Versión 02.00:** (issue #313, DEC-137) en la primera visita la dueña pidió distinguir el medicamento genérico del comercial y registrar con lector. El mismo medicamento llega de distintas marcas, así que el tipo y la marca son de la remesa.<br>**Versión 03.00:** (issue #314, DEC-135) en la primera visita la dueña explicó que el precio y las presentaciones cambian con la marca y con cada compra, y pidió registrar el costo. Si una remesa llega en varias entregas, se anota en el mismo lote con las existencias sumadas. |
+| Comentario | El presente requisito tuvo origen en la Sección 6 del Registro de Entrevista 1, en la pregunta sobre si el sistema debería permitir rastrear lotes específicos ante una alerta sanitaria o retiro de producto, respondida afirmativamente e indicando que la química farmacéutica recibe esas alertas de la DIGEMID. Sin una entidad de remesa, ese rastreo es imposible: el sistema no podría responder qué se vendió de un lote retirado.<br>Se constituye como educción propia y no como ampliación de EDU-0002 porque la remesa es una entidad distinta del medicamento, con su propio ciclo CRUD. Incorporarla al módulo de inventario habría dejado a esa educción con ocho operaciones, rompiendo la estructura de cuatro fases por educción que sigue todo el catálogo.<br>Pendiente asignar el código FUE definitivo al Registro de Entrevista 1 en el catálogo de fuentes.<br>**Versión 02.00:** (issue #313, DEC-137) en la primera visita la dueña pidió distinguir el medicamento genérico del comercial y registrar con lector. El mismo medicamento llega de distintas marcas, así que el tipo y la marca son de la remesa.<br>**Versión 03.00:** (issue #314, DEC-135) en la primera visita la dueña explicó que el precio y las presentaciones cambian con la marca y con cada compra, y pidió registrar el costo. Si una remesa llega en varias entregas, se anota en el mismo lote con las existencias sumadas.<br>**Versión 04.00:** (issue #316, DEC-138) en la primera visita la dueña pidió que el técnico también registre y actualice las remesas, y saber quién movió el stock y por qué. Se agrega ILA-0057, la quinta operación de esta educción. |
 
 ---
 

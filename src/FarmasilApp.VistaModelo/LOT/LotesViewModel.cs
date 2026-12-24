@@ -90,8 +90,10 @@ public sealed class LotesViewModel : ViewModelBase
             ?? throw new ArgumentNullException(nameof(sesion));
 
         Ficha = new EstadoFicha(
-            rolPuedeCrear: () => EsAdministrador,
-            rolPuedeModificar: () => EsAdministrador);
+            rolPuedeCrear: PuedeRegistrar,
+            rolPuedeModificar: PuedeRegistrar,
+            rolPuedeDarDeBaja: () => EsAdministrador);
+        Historial = new HistorialRemesaViewModel(servicio);
         Ficha.Cambio += (_, _) => AlCambiarFicha();
 
         InicializarCommand =
@@ -129,9 +131,14 @@ public sealed class LotesViewModel : ViewModelBase
                 () => Ficha.Editable);
     }
 
-    private bool EsAdministrador =>
+    // DEC-138: los dos roles registran y actualizan; la baja y el historial son del Administrador.
+    private bool PuedeRegistrar() =>
+        _sesion.UsuarioActual.Rol is Rol.Administrador or Rol.Tecnico;
+
+    public bool EsAdministrador =>
         _sesion.UsuarioActual.Rol == Rol.Administrador;
 
+    /// <summary>Por qué la baja y el historial están deshabilitados para el Técnico (DEC-075).</summary>
     public string? MotivoAccionesAdministrador =>
         EsAdministrador
             ? null
@@ -139,6 +146,9 @@ public sealed class LotesViewModel : ViewModelBase
 
     /// <summary>Estado común de la ficha (DEC-098). La Vista enlaza <c>Ficha.Editable</c> a los campos.</summary>
     public EstadoFicha Ficha { get; }
+
+    /// <summary>Pestaña del historial de la remesa seleccionada (ESP-0057).</summary>
+    public HistorialRemesaViewModel Historial { get; }
 
     /// <summary>
     /// <c>LOT-CMB-PROVEEDOR-LOTE</c> admite cambios: falso en la edición de una remesa que figura en una orden de
@@ -218,6 +228,7 @@ public sealed class LotesViewModel : ViewModelBase
             _proveedorFijoPorDevolucion = false;
             Ficha.Seleccionar(value is not null);
             CargarFicha(value);
+            Historial.Mostrar(value);
         }
     }
 
@@ -618,6 +629,7 @@ public sealed class LotesViewModel : ViewModelBase
                 await Task.Run(
                     () => _servicio.Actualizar(
                         remesa.IdLote,
+                        remesa.StockActual,
                         ProveedorFicha?.IdProveedor,
                         NumeroLote,
                         vencimiento,
@@ -651,17 +663,22 @@ public sealed class LotesViewModel : ViewModelBase
                     () => _servicio.VerificarBaja(
                         remesa.IdLote));
 
-                if (!_mensajes.Confirmar(
+                var motivo = new MotivoBajaViewModel();
+
+                if (!_mensajes.ConfirmarBaja(
                         "LOT",
-                        null,
-                        MensajesLotes.ConfirmarBaja))
+                        MensajesLotes.ConfirmarBaja(remesa.StockActual),
+                        motivo))
                 {
                     return;
                 }
 
                 await Task.Run(
                     () => _servicio.DarDeBaja(
-                        remesa.IdLote));
+                        remesa.IdLote,
+                        remesa.StockActual,
+                        motivo.Motivo,
+                        motivo.Detalle));
 
                 _mensajes.MostrarExito(
                     "Lotes",
@@ -1052,6 +1069,12 @@ public sealed class LotesViewModel : ViewModelBase
             _mensajes.MostrarAdvertencia(
                 "Lotes",
                 ex.Message);
+
+            // La tabla se vuelve a leer: al seleccionar la remesa otra vez se ve su stock actual (DEC-138).
+            if (ex.Message == MensajesLotes.RemesaCambiada)
+            {
+                await ConsultarAsync();
+            }
         }
         catch (AccesoDenegadoException ex)
         {

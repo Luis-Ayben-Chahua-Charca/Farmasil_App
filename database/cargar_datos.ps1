@@ -899,8 +899,9 @@ try {
     try {
         Assert-BaseVacia $conexion $transaccion
 
-        [void](Invoke-Escalar $conexion $transaccion @"
+        $idAdministrador = [int](Invoke-Escalar $conexion $transaccion @"
 INSERT INTO dbo.TBL_USUARIOS (nombre_usuario, contrasena, rol, estado)
+OUTPUT INSERTED.id_usuario
 VALUES (@nombre, @hash, N'Administrador', N'Activo');
 "@ @{ nombre = $Administrador; hash = $hashContrasena })
 
@@ -954,9 +955,10 @@ VALUES (@id_producto, @id_accion);
         foreach ($r in $remesas) {
             $entregadaPor = if ($null -ne $r.Proveedor) { $r.Proveedor } else { $medicamentosPorNombre[$r.Medicamento].Proveedor }
 
-            [void](Invoke-Escalar $conexion $transaccion @"
+            $idLote = [int](Invoke-Escalar $conexion $transaccion @"
 INSERT INTO dbo.TBL_LOTES (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor, tipo_medicamento, marca,
     precio_unidad, precio_blister, unidades_blister, precio_caja, unidades_caja, costo_unitario)
+OUTPUT INSERTED.id_lote
 VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @id_proveedor, @tipo, @marca,
     @precio_unidad, @precio_blister, @unidades_blister, @precio_caja, @unidades_caja, @costo);
 "@ @{
@@ -965,6 +967,15 @@ VALUES (@id_producto, @lote, @vencimiento, @cantidad, N'Disponible', @ingreso, @
                     tipo = $r.Tipo; marca = $r.Marca
                     precio_unidad = $r.PrecioUnidad; precio_blister = $r.PrecioBlister; unidades_blister = $r.UnidadesBlister
                     precio_caja = $r.PrecioCaja; unidades_caja = $r.UnidadesCaja; costo = $r.Costo
+                })
+
+            # DEC-138: el historial de la remesa empieza con lo que trae la carga, a nombre de la cuenta que se crea.
+            [void](Invoke-Escalar $conexion $transaccion @"
+INSERT INTO dbo.TBL_MOVIMIENTOS_LOTE (id_lote, fecha_hora, tipo, unidades, stock_resultante, costo_unitario, id_usuario)
+VALUES (@id_lote, @fecha_hora, N'Ingreso', @cantidad, @cantidad, @costo, @id_usuario);
+"@ @{
+                    id_lote = $idLote; fecha_hora = [DateTime]::Now; cantidad = $r.Cantidad; costo = $r.Costo
+                    id_usuario = $idAdministrador
                 })
 
             if ($null -ne $r.Codigo -and -not $codigosRegistrados.ContainsKey($r.Codigo)) {

@@ -7,16 +7,17 @@ using Microsoft.Data.SqlClient;
 namespace FarmasilApp.Persistencia.LOT;
 
 /// <summary>
-/// Persistencia real del módulo LOT para ESP-0041 a ESP-0044.
-/// Escribe únicamente TBL_LOTES y realiza las lecturas autorizadas
+/// Persistencia real del módulo LOT para ESP-0041 a ESP-0044 y ESP-0057.
+/// Escribe únicamente TBL_LOTES y TBL_MOVIMIENTOS_LOTE, y realiza las lecturas autorizadas
 /// sobre las tablas de devoluciones.
 /// </summary>
 public sealed class LotesRepositorio : ILotesRepositorio
 {
-    private const int ErrorConflictoDeRestriccion = 547;
-    private const string PuntoDeGuardado = "antes_baja_remesa";
-
-    private const string ColumnasDePrecios = PreciosSql.Columnas + ", l.costo_unitario";
+    /// <summary>Lo que lee <see cref="LeerRemesa"/>, de TBL_LOTES con alias <c>l</c> y TBL_PRODUCTOS con alias <c>p</c>.</summary>
+    private const string ColumnasDeRemesa =
+        "l.id_lote, l.id_producto, p.nombre AS nombre_medicamento, l.numero_lote, l.fecha_vencimiento, l.stock_actual, " +
+        "l.estado_lote, l.fecha_ingreso, l.id_proveedor, l.tipo_medicamento, l.marca, " +
+        PreciosSql.Columnas + ", l.costo_unitario";
 
     private readonly OpcionesBaseDatos _opciones;
     private readonly ContextoTransaccionSql _contextoTransaccion;
@@ -42,19 +43,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
         EstadoLote? estado)
     {
         const string sql = $"""
-            SELECT
-                l.id_lote,
-                l.id_producto,
-                p.nombre AS nombre_medicamento,
-                l.numero_lote,
-                l.fecha_vencimiento,
-                l.stock_actual,
-                l.estado_lote,
-                l.fecha_ingreso,
-                l.id_proveedor,
-                l.tipo_medicamento,
-                l.marca,
-                {ColumnasDePrecios}
+            SELECT {ColumnasDeRemesa}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -124,19 +113,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
     public RemesaConsulta? ObtenerPorId(int idLote)
     {
         const string sql = $"""
-            SELECT
-                l.id_lote,
-                l.id_producto,
-                p.nombre AS nombre_medicamento,
-                l.numero_lote,
-                l.fecha_vencimiento,
-                l.stock_actual,
-                l.estado_lote,
-                l.fecha_ingreso,
-                l.id_proveedor,
-                l.tipo_medicamento,
-                l.marca,
-                {ColumnasDePrecios}
+            SELECT {ColumnasDeRemesa}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -369,103 +346,10 @@ public sealed class LotesRepositorio : ILotesRepositorio
             CultureInfo.InvariantCulture) == 1;
     }
 
-    /// <summary>
-    /// ESP-0044 / DEC-029.
-    /// Intenta primero el DELETE físico. Si SQL Server devuelve 547
-    /// por una referencia y la transacción continúa confirmable,
-    /// vuelve al SAVEPOINT y realiza la baja lógica.
-    /// </summary>
-    public ResultadoBajaRemesa DarDeBaja(int idLote)
+    public IReadOnlyList<MovimientoRemesa> Movimientos(int idLote)
     {
-        const string sqlBorrar = """
-            DELETE FROM dbo.TBL_LOTES
-            WHERE id_lote = @idLote;
-            """;
-
-        const string sqlAgotar = """
-            UPDATE dbo.TBL_LOTES
-            SET
-                estado_lote = N'Agotado',
-                stock_actual = 0
-            WHERE id_lote = @idLote;
-            """;
-
         using var conexion = Abrir();
-
-        using (var xactAbort =
-               new SqlCommand("SET XACT_ABORT OFF;", conexion))
-        {
-            xactAbort.ExecuteNonQuery();
-        }
-
-        using var transaccion =
-            conexion.BeginTransaction();
-
-        transaccion.Save(PuntoDeGuardado);
-
-        try
-        {
-            using var borrar =
-                new SqlCommand(
-                    sqlBorrar,
-                    conexion,
-                    transaccion);
-
-            borrar.Parameters.Add(
-                new SqlParameter("@idLote", SqlDbType.Int)
-                {
-                    Value = idLote
-                });
-
-            if (borrar.ExecuteNonQuery() != 1)
-            {
-                throw new InvalidOperationException(
-                    $"La remesa {idLote} no existe.");
-            }
-
-            transaccion.Commit();
-
-            return ResultadoBajaRemesa.Eliminada;
-        }
-        catch (SqlException ex)
-            when (ex.Number == ErrorConflictoDeRestriccion)
-        {
-            if (EstadoDeLaTransaccion(
-                    conexion,
-                    transaccion) != 1)
-            {
-                transaccion.Rollback();
-
-                throw new InvalidOperationException(
-                    $"La baja de la remesa {idLote} no se pudo completar: " +
-                    "la transacción quedó no confirmable.",
-                    ex);
-            }
-
-            transaccion.Rollback(PuntoDeGuardado);
-
-            using var agotar =
-                new SqlCommand(
-                    sqlAgotar,
-                    conexion,
-                    transaccion);
-
-            agotar.Parameters.Add(
-                new SqlParameter("@idLote", SqlDbType.Int)
-                {
-                    Value = idLote
-                });
-
-            if (agotar.ExecuteNonQuery() != 1)
-            {
-                throw new InvalidOperationException(
-                    $"La remesa {idLote} no existe.");
-            }
-
-            transaccion.Commit();
-
-            return ResultadoBajaRemesa.Agotada;
-        }
+        return MovimientosSql.Leer(conexion, idLote);
     }
 
     private SqlConnection Abrir()
@@ -567,21 +451,6 @@ public sealed class LotesRepositorio : ILotesRepositorio
         };
     }
 
-    private static int EstadoDeLaTransaccion(
-        SqlConnection conexion,
-        SqlTransaction transaccion)
-    {
-        using var comando =
-            new SqlCommand(
-                "SELECT XACT_STATE();",
-                conexion,
-                transaccion);
-
-        return Convert.ToInt32(
-            comando.ExecuteScalar(),
-            CultureInfo.InvariantCulture);
-    }
-
     private static string EscaparLike(string valor)
     {
         return valor
@@ -602,24 +471,29 @@ public sealed class LotesRepositorio : ILotesRepositorio
             _transaccion = transaccion;
         }
 
+        public RemesaConsulta? Reservar(int idLote)
+        {
+            const string sql = $"""
+                SELECT {ColumnasDeRemesa}
+                FROM dbo.TBL_LOTES AS l WITH (UPDLOCK, ROWLOCK)
+                INNER JOIN dbo.TBL_PRODUCTOS AS p
+                    ON p.id_producto = l.id_producto
+                WHERE l.id_lote = @idLote;
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+            comando.Parameters.Add("@idLote", SqlDbType.Int).Value = idLote;
+
+            using var lector = comando.ExecuteReader();
+            return lector.Read() ? LeerRemesa(lector) : null;
+        }
+
         public RemesaConsulta? ReservarRepetida(int idProducto, string numeroLote, string? marca)
         {
             // HOLDLOCK sobre el índice de la unicidad reserva también el hueco si la remesa no existe: otra sesión que
             // registre la misma espera y la encuentra, en vez de fallar por repetida (DEC-135).
             const string sql = $"""
-                SELECT
-                    l.id_lote,
-                    l.id_producto,
-                    p.nombre AS nombre_medicamento,
-                    l.numero_lote,
-                    l.fecha_vencimiento,
-                    l.stock_actual,
-                    l.estado_lote,
-                    l.fecha_ingreso,
-                    l.id_proveedor,
-                    l.tipo_medicamento,
-                    l.marca,
-                    {ColumnasDePrecios}
+                SELECT {ColumnasDeRemesa}
                 FROM dbo.TBL_LOTES AS l
                     WITH (UPDLOCK, HOLDLOCK, INDEX (UQ_TBL_LOTES_id_producto_numero_lote_marca))
                 INNER JOIN dbo.TBL_PRODUCTOS AS p
@@ -639,8 +513,10 @@ public sealed class LotesRepositorio : ILotesRepositorio
         }
 
         public void Sumar(
-            int idLote, int stockNuevo, EstadoLote estadoNuevo, PreciosRemesa precios, decimal? costoUnitario)
+            int idLote, EstadoLote estadoNuevo, PreciosRemesa precios, decimal? costoUnitario, MovimientoRemesa ingreso)
         {
+            ArgumentNullException.ThrowIfNull(ingreso);
+
             const string sql = """
                 UPDATE dbo.TBL_LOTES
                 SET
@@ -657,17 +533,13 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
             using var comando = new SqlCommand(sql, _conexion, _transaccion);
             comando.Parameters.Add("@idLote", SqlDbType.Int).Value = idLote;
-            comando.Parameters.Add("@stock", SqlDbType.Int).Value = stockNuevo;
+            comando.Parameters.Add("@stock", SqlDbType.Int).Value = ingreso.StockResultante;
             comando.Parameters.Add("@estadoLote", SqlDbType.NVarChar, 25).Value = EstadoSql(estadoNuevo);
             PreciosSql.Agregar(comando, precios, costoUnitario);
-
-            if (comando.ExecuteNonQuery() != 1)
-            {
-                throw new InvalidOperationException($"La remesa {idLote} no existe.");
-            }
+            EscribirRemesa(comando, idLote, ingreso);
         }
 
-        public int Crear(NuevaRemesa remesa)
+        public int Crear(NuevaRemesa remesa, MovimientoRemesa ingreso)
         {
             ArgumentNullException.ThrowIfNull(remesa);
 
@@ -755,15 +627,19 @@ public sealed class LotesRepositorio : ILotesRepositorio
             TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
             PreciosSql.Agregar(comando, remesa.Precios, remesa.CostoUnitario);
 
-            return Convert.ToInt32(
+            var idLote = Convert.ToInt32(
                 comando.ExecuteScalar(),
                 CultureInfo.InvariantCulture);
+
+            MovimientosSql.Guardar(_conexion, _transaccion, idLote, ingreso);
+            return idLote;
         }
 
         public void Actualizar(
             int idLote,
             ActualizacionRemesa remesa,
-            EstadoLote estadoNuevo)
+            EstadoLote estadoNuevo,
+            MovimientoRemesa? ajuste)
         {
             ArgumentNullException.ThrowIfNull(remesa);
 
@@ -827,11 +703,38 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
             TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
             PreciosSql.Agregar(comando, remesa.Precios, remesa.CostoUnitario);
+            EscribirRemesa(comando, idLote, ajuste);
+        }
 
+        public void DarDeBaja(int idLote, EstadoLote estadoNuevo, MovimientoRemesa baja)
+        {
+            ArgumentNullException.ThrowIfNull(baja);
+
+            const string sql = """
+                UPDATE dbo.TBL_LOTES
+                SET stock_actual = @stock,
+                    estado_lote = @estadoLote
+                WHERE id_lote = @idLote;
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+            comando.Parameters.Add("@idLote", SqlDbType.Int).Value = idLote;
+            comando.Parameters.Add("@stock", SqlDbType.Int).Value = baja.StockResultante;
+            comando.Parameters.Add("@estadoLote", SqlDbType.NVarChar, 25).Value = EstadoSql(estadoNuevo);
+            EscribirRemesa(comando, idLote, baja);
+        }
+
+        // DEC-138: el stock y su movimiento se escriben juntos.
+        private void EscribirRemesa(SqlCommand comando, int idLote, MovimientoRemesa? movimiento)
+        {
             if (comando.ExecuteNonQuery() != 1)
             {
-                throw new InvalidOperationException(
-                    $"La remesa {idLote} no existe.");
+                throw new InvalidOperationException($"La remesa {idLote} no existe.");
+            }
+
+            if (movimiento is not null)
+            {
+                MovimientosSql.Guardar(_conexion, _transaccion, idLote, movimiento);
             }
         }
     }

@@ -99,7 +99,7 @@ public class SumaDeRemesaPruebas
         _repositorio.RemesaActual = Registrada();
 
         Servicio().Actualizar(
-            10, 1, "PAR-001", Hoy.AddMonths(6), 100, TipoMedicamento.Generico, null, null, new PreciosRemesa(3m), pagado, compradas);
+            10, 100, 1, "PAR-001", Hoy.AddMonths(6), 100, TipoMedicamento.Generico, null, null, new PreciosRemesa(3m), pagado, compradas);
 
         var guardada = _repositorio.UltimaActualizacion!.Value.Remesa;
         Assert.Equal(decimal.Parse(esperado, System.Globalization.CultureInfo.InvariantCulture), guardada.CostoUnitario);
@@ -107,7 +107,7 @@ public class SumaDeRemesaPruebas
     }
 
     private LotesServicio Servicio() =>
-        new(_repositorio, _inventario, new LotesServicioPruebas.ProveedoresFalso(), new SesionSimulada(), new RelojFijo(Hoy));
+        new(_repositorio, _inventario, new LotesServicioPruebas.ProveedoresFalso(), new UsuariosSimulado(), new SesionSimulada(), new RelojFijo(Hoy));
 
     private ResultadoAltaRemesa Entregar(
         PreciosRemesa precios,

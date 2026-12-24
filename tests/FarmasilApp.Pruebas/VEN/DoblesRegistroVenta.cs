@@ -210,6 +210,9 @@ internal sealed class LotesVentaFalso : ILotes
 
     public List<(int IdLote, int Cantidad)> Restituciones { get; } = new();
 
+    /// <summary>Tipo y usuario de cada descuento y cada restitución, en orden (DEC-138).</summary>
+    public List<(TipoMovimientoLote Tipo, int IdUsuario)> Movimientos { get; } = new();
+
     public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => _base.MedicamentosVendibles();
 
     public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto)
@@ -269,7 +272,7 @@ internal sealed class LotesVentaFalso : ILotes
 
     public IReadOnlyList<DatosRemesaDto> RemesasDisponibles() => _base.RemesasDisponibles();
 
-    public decimal? Descontar(int idLote, int cantidad)
+    public decimal? Descontar(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario)
     {
         if (FallaStockEn == idLote)
         {
@@ -277,13 +280,18 @@ internal sealed class LotesVentaFalso : ILotes
         }
 
         Descuentos.Add((idLote, cantidad));
+        Movimientos.Add((tipo, idUsuario));
         return Costos.TryGetValue(idLote, out var costo) ? costo : null;
     }
 
-    public void Restituir(int idLote, int cantidad) => Restituciones.Add((idLote, cantidad));
+    public void Restituir(int idLote, int cantidad, TipoMovimientoLote tipo, int idUsuario)
+    {
+        Restituciones.Add((idLote, cantidad));
+        Movimientos.Add((tipo, idUsuario));
+    }
 
     public void Bloquear(int idLote) => _base.Bloquear(idLote);
 
-    public DateOnly? Reservar(int idLote) => _base.Reservar(idLote);
+    public RemesaReservadaDto? Reservar(int idLote) => _base.Reservar(idLote);
     public void Liberar(int idLote) => _base.Liberar(idLote);
 }
