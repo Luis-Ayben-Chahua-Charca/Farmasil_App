@@ -1,11 +1,12 @@
 @startuml VL-02_ModeloDominio
-' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.05)
+' Vista lógica FARMASIL_APP — Diagrama de clases del dominio (v02.06)
+' v02.06 (24/12/2026, issue #316, DEC-138): MovimientoLote en Lotes y cierre del retiro.
 ' v02.05 (23/12/2026, issue #315): AccionTerapeutica en Inventario, con varias por Producto (DEC-136).
 ' v02.04 (23/12/2026, issue #314): precio, presentaciones y costo en Lote, y presentación en DetalleVenta (DEC-135).
 ' v02.03 (23/12/2026, issue #313): tipo y marca en Lote, y CodigoBarras en Inventario (DEC-137).
 ' v02.02 (23/12/2026, issue #317): ComprobanteTributario es la nota de venta, con número calculado y sin tipo (DEC-139).
 ' v02.01 (19/12/2026, issue #118): idProducto en ReporteVentas, sin asociación (DEC-124).
-' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0056, RNF-0006, RNF-0010.
+' Fuente: Diccionario de Datos v10.00, ESP-0001..ESP-0057, RNF-0006, RNF-0010.
 ' Tipos según la tabla de correspondencia del diccionario (C# / .NET 10 LTS, DEC-028).
 ' v02.00 (08/11/2026, auditorías de la base de datos, issue #63): stockActual sin valor inicial y
 ' CHECK de la remesa (DEC-034), reabastecimiento 0..1 por producto (DEC-020), fechaUltimaVerif
@@ -87,16 +88,29 @@ package "Lotes (LOT)" {
     - unidadesCaja : int [0..1]
     - costoUnitario : decimal [0..1]
     --
-    + descontar(unidades : int) : decimal [0..1]
+    + descontar(unidades : int, tipo : TipoMovimientoLote) : decimal [0..1]
     + restituir(unidades : int) : void
     + bloquear() : void
     + desbloquear(hoy : DateOnly) : void
-    + darDeBajaLogica() : void
+    + darDeBaja(motivo : MotivoBaja, detalle : string [0..1]) : void
     + estaVencido(hoy : DateOnly) : bool
     + esVendible(hoy : DateOnly) : bool
     -- responsabilidades --
     Existencias reales y vencimiento de una
     remesa; criterio FEFO (ESP-0001, 0041-0044)
+  }
+  class MovimientoLote <<entity, auditable>> {
+    - idMovimiento : int
+    - fechaHora : DateTime
+    - tipo : TipoMovimientoLote
+    - unidades : int
+    - stockResultante : int
+    - costoUnitario : decimal [0..1]
+    - motivo : MotivoBaja [0..1]
+    - detalleMotivo : string [0..1]
+    -- responsabilidades --
+    Quién cambió el stock, cuándo y por qué;
+    no se edita ni se borra (ESP-0057)
   }
 }
 
@@ -205,9 +219,13 @@ package "AlertasVencimiento (ALV)" {
     - esLoteDefectuoso : bool = false
     - alertaDigemid : string [0..1]
     - fechaRegistro : DateOnly
+    - marca : string [0..1]
+    - fechaCierre : DateOnly [0..1]
+    --
+    + cerrar(hoy : DateOnly, por : Usuario) : void
     -- responsabilidades --
-    Histórico del retiro; conserva copias
-    de texto aunque la remesa se elimine
+    Histórico del retiro; se conserva
+    después de cerrarse (ESP-0016)
   }
 }
 
@@ -250,7 +268,8 @@ Producto "0..*" --> "1" Proveedor : proveedorHabitual
 RestriccionVenta "0..*" --> "1" Producto : aplicaA
 OrdenDevolucion "0..*" --> "1" Proveedor : remitidaA
 DetalleDevolucion "0..*" --> "1" Lote : remesaDevuelta
-ProductoRetirado "0..*" --> "0..1" Lote : remesaRetirada
+ProductoRetirado "0..*" --> "1" Lote : remesaRetirada
+MovimientoLote "1..*" --> "1" Lote : cambiaStockDe
 ItemReabastecimiento "0..1" --> "1" Producto : aReabastecer
 CotizacionProveedor "0..*" --> "1" Producto : cotiza
 CotizacionProveedor "0..*" --> "1" Proveedor : ofrecidaPor
@@ -271,7 +290,8 @@ note top of Lote
   {tipo = Comercial implica marca, también
    en CodigoBarras (DEC-137)}
   {al registrar: stockActual > 0}
-  {desbloquear solo si no estaVencido(hoy)}
+  {desbloquear solo si no estaVencido(hoy)
+   o stockActual = 0}
   {estadoLote = Disponible implica stockActual > 0
    (CHECK en el motor, sin valor inicial de stock)}
   {regla única del estado (DEC-034): Disponible con
@@ -279,6 +299,15 @@ note top of Lote
    vencida pasa a Disponible; Bloqueado solo cambia
    por alertas y devoluciones}
   {stock y estado se fijan en una sola sentencia}
+  {nunca se borra: darDeBaja deja stockActual = 0}
+  {stockActual = suma de las unidades de sus movimientos}
+end note
+
+note top of MovimientoLote
+  {unidades > 0 en Ingreso y Restitucion; < 0 en Venta,
+   Devolucion y Baja; <> 0 en Ajuste}
+  {motivo solo y siempre en Baja; Otro exige detalle}
+  Lo registra Lote en la misma transacción (DEC-138)
 end note
 
 note top of CodigoBarras
@@ -333,8 +362,8 @@ note bottom of ItemReabastecimiento
 end note
 
 note bottom of ProductoRetirado
-  remesaRetirada queda nula si la remesa
-  se elimina (ON DELETE SET NULL)
+  {fechaCierre y quien cerró van juntos}
+  Solo los retiros abiertos bloquean la remesa
   La remesa de un retiro no se modifica
   (DEC-035); una remesa admite varios retiros
 end note

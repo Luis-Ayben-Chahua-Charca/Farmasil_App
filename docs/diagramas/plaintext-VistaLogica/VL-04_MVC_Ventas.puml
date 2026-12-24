@@ -1,9 +1,10 @@
 @startuml VL-04_MVC_Ventas
 ' Vista lógica FARMASIL_APP — Ejemplo Modelo-Vista-Controlador aplicado al módulo
-' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.03).
+' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.04).
 ' v02.01 (21/12/2026, issue #294, DEC-131): confirmación de las restricciones bloqueantes y uso de IUsuarios.
 ' v02.02 (23/12/2026, issue #309, DEC-140): IPagos.nombresDeMetodos y VEN-BTN-REDUCIR-CANTIDAD.
 ' v02.03 (23/12/2026, issue #314, DEC-135): VEN-CMB-PRESENTACION-VENTA y costo que devuelve ILotes.descontar.
+' v02.04 (24/12/2026, issue #316, DEC-138): descontar y restituir reciben el tipo de movimiento y el usuario.
 ' La VistaModelo cumple el rol de Controlador del patrón MVC.
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -92,8 +93,8 @@ package "Modelo" <<layer>> #FAFAFA {
       + medicamentosVendibles() : IList<MedicamentoVendibleDto>
       + sugerirFEFO(idProducto : int) : IList<RemesaVendibleDto>
       + datosRemesas(idsLote : IList<int>) : IList<DatosRemesaDto>
-      + descontar(idLote : int, unidades : int) : decimal [0..1]
-      + restituir(idLote : int, unidades : int) : void
+      + descontar(idLote : int, unidades : int, tipo : TipoMovimientoLote, idUsuario : int) : decimal [0..1]
+      + restituir(idLote : int, unidades : int, tipo : TipoMovimientoLote, idUsuario : int) : void
     }
   }
   package "RestriccionesVenta (RES)" {

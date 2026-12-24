@@ -2,6 +2,7 @@
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 ' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
 ' v01.03 (23/12/2026, issue #314, DEC-135): el precio es de la remesa, se vende por presentación y se descuenta antes de insertar las líneas.
+' v01.04 (24/12/2026, issue #316, DEC-138): descontar recibe el tipo y el usuario, y deja un movimiento.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -63,8 +64,9 @@ alt detalle vacio, metodo no valido o Bloqueante sin confirmar
 else datos validos
   V -> D : BEGIN TRANSACTION
   loop cada remesa, en orden de id_lote
-    V -> L : descontar(lote, unidades de todas sus lineas)
+    V -> L : descontar(lote, unidades de todas sus lineas,\n'Venta', usuario de la sesion)
     L -> D : UPDATE TBL_LOTES stock_actual\n(y estado_lote Agotado si llega a 0)
+    L -> D : INSERT TBL_MOVIMIENTOS_LOTE
     L --> V : costo por unidad
   end
   V -> D : INSERT TBL_REGISTRO_VENTAS

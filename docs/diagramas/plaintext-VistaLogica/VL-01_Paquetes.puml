@@ -1,5 +1,6 @@
 @startuml VL-01_Paquetes
-' Vista lógica FARMASIL_APP — Diagrama de paquetes (v01.00)
+' Vista lógica FARMASIL_APP — Diagrama de paquetes (v01.01)
+' v01.01 (24/12/2026, issue #316, DEC-138): MovimientoLote en Lotes.
 ' Cada componente de la arquitectura genérica se convierte en un paquete lógico.
 ' Las 18 dependencias son exactamente las aristas de la arquitectura genérica cerrada.
 skinparam packageStyle folder
@@ -44,6 +45,7 @@ package "Inventario físico" as G2 #FFFFFF {
   }
   package "Lotes (LOT)" as LOT {
     class "Lote" as LOT_0
+    class "MovimientoLote" as LOT_1
   }
 }
 

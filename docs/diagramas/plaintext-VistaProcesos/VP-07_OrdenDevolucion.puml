@@ -1,6 +1,7 @@
 @startuml VP-07_OrdenDevolucion
-' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v02.01).
+' Vista de procesos FARMASIL_APP — VP-07_OrdenDevolucion (v02.02).
 ' v02.01 (issue #256, OBS-028): al terminar se actualiza el panel de tarjetas DEV-PNL-ORDENES, que reemplazó a la tabla (DEC-083).
+' v02.02 (24/12/2026, issue #316, DEC-138): el descuento deja un movimiento en el historial de la remesa.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -136,7 +137,8 @@ endif
 if (¿Se completa la orden?) then (sí)
   repeat
     :Descontar el stock de la remesa
-    (en orden de id_lote, como en VP-01);
+    (en orden de id_lote, como en VP-01)
+    y guardar el movimiento en su historial;
     if (¿Quedó en cero y estaba 'Disponible'?) then (sí)
       :Marcar la remesa como agotada;
     else (no)
@@ -164,6 +166,6 @@ legend right
   Tolerancia a errores: CHECK (stock_actual >= 0) en TBL_LOTES como red de seguridad (DEC-019).
   Trazabilidad: ESP-0025, ESP-0027 · DEC-019, DEC-023, DEC-117 · RNF-0006 (cond. 2 y 3)
   VL-02: OrdenDevolucion, DetalleDevolucion, Lote · Tablas: TBL_ORDENES_DEVOLUCION,
-  TBL_DETALLE_DEVOLUCION, TBL_LOTES
+  TBL_DETALLE_DEVOLUCION, TBL_LOTES, TBL_MOVIMIENTOS_LOTE
 endlegend
 @enduml

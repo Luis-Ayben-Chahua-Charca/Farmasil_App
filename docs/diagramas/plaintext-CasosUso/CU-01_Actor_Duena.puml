@@ -38,7 +38,12 @@ rectangle "FARMASIL\nSistema de Gestión de Farmacia" {
         usecase "Modificar precios\nde una remesa" as LOT1
         usecase "Consultar\nremesa" as LOT2
 
+        usecase "Dar de baja una remesa\ncon su motivo" as LOT3
+        usecase "Consultar el historial\nde una remesa" as LOT4
+
         LOT1 ..> LOT2 : <<include>>
+        LOT3 ..> LOT2 : <<include>>
+        LOT4 ..> LOT2 : <<include>>
     }
 }
 
@@ -53,5 +58,7 @@ Duena -- RV2
 Duena -- INV2
 
 Duena -- LOT1
+Duena -- LOT3
+Duena -- LOT4
 
 @enduml
