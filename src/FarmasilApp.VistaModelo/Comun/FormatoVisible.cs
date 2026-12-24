@@ -46,7 +46,10 @@ public static class FormatoVisible
     public static string Moneda(decimal monto) => SimboloMoneda + " " + Monto(monto);
 
     /// <summary>Costo por unidad en soles: <c>S/ 0.1567</c> (DEC-135).</summary>
-    public static string Costo(decimal costo) => SimboloMoneda + " " + costo.ToString(PatronCosto, Cultura);
+    public static string Costo(decimal costo) => SimboloMoneda + " " + MontoExacto(costo);
+
+    /// <summary>Monto sin símbolo, con los decimales de un costo por unidad: <c>0.3433</c> (DEC-144).</summary>
+    public static string MontoExacto(decimal monto) => monto.ToString(PatronCosto, Cultura);
 
     /// <summary>Varios textos en una línea, separados como en la plantilla de datos: <c>Analgésico; Antipirético</c> (DEC-136).</summary>
     public static string Lista(IEnumerable<string> textos) => string.Join("; ", textos);

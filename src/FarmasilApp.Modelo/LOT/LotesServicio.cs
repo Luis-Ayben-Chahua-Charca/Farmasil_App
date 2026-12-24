@@ -98,7 +98,7 @@ public sealed class LotesServicio
     }
 
     /// <summary>
-    /// ESP-0042. Consulta de remesas.
+    /// ESP-0042. Consulta de remesas, con la etiqueta de la de mayor ganancia de cada medicamento (DEC-144).
     /// </summary>
     public IReadOnlyList<RemesaConsulta> Consultar(
         int? idProducto,
@@ -112,10 +112,30 @@ public sealed class LotesServicio
             throw new ArgumentOutOfRangeException(nameof(idProducto));
         }
 
-        return _repositorio.Consultar(
-            idProducto,
-            Normalizar(numeroLote),
-            estado);
+        var numero = Normalizar(numeroLote);
+        var remesas = _repositorio.Consultar(idProducto, numero, estado);
+
+        MarcarMayorGanancia(remesas, idProducto, conFiltros: numero is not null || estado is not null);
+        return remesas;
+    }
+
+    private void MarcarMayorGanancia(IReadOnlyList<RemesaConsulta> remesas, int? idProducto, bool conFiltros)
+    {
+        var hoy = Hoy;
+
+        if (!remesas.Any(remesa => remesa.GananciaPorUnidad > 0 && remesa.EsVendible(hoy)))
+        {
+            return;
+        }
+
+        // Se compara también con las remesas que ocultan los filtros: así la etiqueta no cambia al filtrar.
+        var todas = conFiltros ? _repositorio.Consultar(idProducto, null, null) : remesas;
+        var marcadas = ReglaGananciaRemesa.ConMayorGanancia(todas, hoy);
+
+        foreach (var remesa in remesas)
+        {
+            remesa.TieneMayorGanancia = marcadas.Contains(remesa.IdLote);
+        }
     }
 
     /// <summary>

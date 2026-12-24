@@ -6,6 +6,14 @@
              MinHeight="500"
              comun:ComandoAlCargar.Command="{Binding InicializarCommand}">
 
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanAVisibilidad"/>
+        <Style x:Key="EstiloCabeceraGanancia" TargetType="{x:Type DataGridColumnHeader}"
+               BasedOn="{StaticResource EstiloCabeceraNumero}">
+            <Setter Property="ToolTip" Value="Precio por unidad menos costo por unidad"/>
+        </Style>
+    </UserControl.Resources>
+
     <Grid Margin="20">
 
         <Grid.RowDefinitions>
@@ -468,37 +476,57 @@
 
                                     <DataGridTextColumn Header="Lote"
                                                         Binding="{Binding NumeroLote}"
-                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="78"/>
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="77"/>
 
                                     <DataGridTextColumn Header="Tipo"
                                                         Binding="{Binding Tipo, Converter={StaticResource EtiquetaDominio}}"
-                                                        Width="80" MinWidth="80"/>
+                                                        Width="79" MinWidth="79"/>
 
                                     <DataGridTextColumn Header="Marca"
                                                         Binding="{Binding Marca}"
-                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="84"/>
+                                                        ElementStyle="{StaticResource EstiloTextoCompleto}" Width="0.9*" MinWidth="83"/>
 
                                     <DataGridTextColumn Header="Vencimiento"
                                                         Binding="{Binding FechaVencimiento, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"
-                                                        Width="88" MinWidth="88"/>
+                                                        Width="87" MinWidth="87"/>
 
                                     <DataGridTextColumn Header="Stock"
                                                         HeaderStyle="{StaticResource EstiloCabeceraNumero}"
                                                         ElementStyle="{StaticResource EstiloTextoNumero}"
                                                         Binding="{Binding StockActual}"
-                                                        Width="48" MinWidth="48"/>
+                                                        Width="46" MinWidth="46"/>
 
                                     <DataGridTextColumn Header="Estado"
                                                         Binding="{Binding Estado, Converter={StaticResource EtiquetaDominio}}"
                                                         CellStyle="{StaticResource EstiloTextoEstado}"
                                                         ElementStyle="{StaticResource EstiloTextoCompleto}"
-                                                        Width="90" MinWidth="90"/>
+                                                        Width="88" MinWidth="88"/>
 
                                     <DataGridTextColumn Header="Precio por unidad"
                                                         HeaderStyle="{StaticResource EstiloCabeceraNumero}"
                                                         ElementStyle="{StaticResource EstiloTextoNumero}"
                                                         Binding="{Binding Precios.PrecioUnidad, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
-                                                        Width="64" MinWidth="64"/>
+                                                        Width="54" MinWidth="54"/>
+
+                                    <!-- DEC-144: la etiqueta informa, no propone qué remesa vender. Sin costo, la celda queda vacía. -->
+                                    <DataGridTemplateColumn Header="Ganancia por unidad"
+                                                            HeaderStyle="{StaticResource EstiloCabeceraGanancia}"
+                                                            SortMemberPath="GananciaPorUnidad"
+                                                            ClipboardContentBinding="{Binding GananciaPorUnidad}"
+                                                            Width="78" MinWidth="78">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <TextBlock Style="{StaticResource EstiloTextoNumero}"
+                                                               Text="{Binding GananciaPorUnidad, Converter={StaticResource FormatoVisible}, ConverterParameter=MontoExacto}"/>
+                                                    <Border Style="{StaticResource EstiloEtiquetaVerde}"
+                                                            Visibility="{Binding TieneMayorGanancia, Converter={StaticResource BooleanAVisibilidad}}">
+                                                        <TextBlock Text="Mayor ganancia" TextWrapping="Wrap" TextAlignment="Center"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
                                 </DataGrid.Columns>
 
