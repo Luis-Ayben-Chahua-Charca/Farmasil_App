@@ -204,7 +204,9 @@
                                       AutoGenerateColumns="False"
                                       IsReadOnly="True"
                                       CanUserAddRows="False"
-                                      SelectionMode="Single">
+                                      SelectionMode="Single"
+                                      VerticalAlignment="Top"
+                                      MaxHeight="420">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Medicamento" ElementStyle="{StaticResource EstiloTextoCompleto}" Binding="{Binding Nombre}" Width="*"/>
                                     <DataGridTextColumn Header="Unidades" HeaderStyle="{StaticResource EstiloCabeceraNumero}" ElementStyle="{StaticResource EstiloTextoNumero}" Binding="{Binding Unidades}" Width="88"/>

@@ -1,13 +1,15 @@
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace FarmasilApp.Vista.Comun;
 
 /// <summary>
 /// Vuelve al inicio de una lista con desplazamiento cada vez que se carga de nuevo. Sin esto WPF conserva la posición
-/// anterior, y las casillas marcadas, que van primero, podrían quedar fuera de la vista (DEC-136).
+/// anterior: las casillas marcadas, que van primero, podrían quedar fuera de la vista (DEC-136), y al filtrar las
+/// tarjetas de Ventas o de Notas de venta no se vería el primer resultado (HAL-083).
 /// </summary>
 public static class DesplazamientoInicial
 {
@@ -20,7 +22,7 @@ public static class DesplazamientoInicial
 
     private static void AlCambiar(DependencyObject elemento, DependencyPropertyChangedEventArgs e)
     {
-        if (elemento is not ListBox lista || e.NewValue is not true)
+        if (elemento is not ItemsControl lista || e.NewValue is not true)
         {
             return;
         }
@@ -32,9 +34,18 @@ public static class DesplazamientoInicial
             {
                 lista.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
                 {
-                    if (lista.Items.Count > 0)
+                    if (lista is ListBox casillas)
                     {
-                        lista.ScrollIntoView(lista.Items[0]);
+                        if (casillas.Items.Count > 0)
+                        {
+                            casillas.ScrollIntoView(casillas.Items[0]);
+                        }
+                    }
+                    else if (VisualTreeHelper.GetChildrenCount(lista) > 0
+                        && VisualTreeHelper.GetChild(lista, 0) is ScrollViewer visor)
+                    {
+                        // Lista de tarjetas: el ScrollViewer es la raíz de su plantilla.
+                        visor.ScrollToTop();
                     }
                 });
             }

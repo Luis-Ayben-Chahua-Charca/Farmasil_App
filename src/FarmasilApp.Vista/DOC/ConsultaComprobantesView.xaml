@@ -111,6 +111,7 @@
                                      el ScrollViewer va dentro de la plantilla del ItemsControl. -->
                                 <ItemsControl ItemsSource="{Binding VentasPendientes}"
                                     MaxHeight="330"
+                                    comun:DesplazamientoInicial.AlRecargar="True"
                                     VirtualizingPanel.IsVirtualizing="True"
                                     VirtualizingPanel.ScrollUnit="Pixel">
                                     <ItemsControl.Template>
