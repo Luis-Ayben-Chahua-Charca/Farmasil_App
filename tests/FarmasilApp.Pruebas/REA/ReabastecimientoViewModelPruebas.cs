@@ -174,6 +174,22 @@ public sealed class ReabastecimientoViewModelPruebas
         Assert.Same(vistaModelo.MedicamentoFicha, Assert.Single(vistaModelo.Medicamentos));
     }
 
+    /// <summary>HAL-080: una búsqueda sin resultados se avisa, como en los demás módulos.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0046")]
+    [Trait("Tecnica", "T-001")]
+    public async Task UnaBusquedaSinResultadosLoAvisa()
+    {
+        var vistaModelo = await AbrirAsync();
+        Assert.Equal((1, string.Empty), (vistaModelo.Items.Count, vistaModelo.Mensaje));
+
+        vistaModelo.Busqueda = "no hay ninguno así";
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Empty(vistaModelo.Items);
+        Assert.Equal(MensajesReabastecimiento.SinResultados, vistaModelo.Mensaje);
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0046")]
     [Trait("Tecnica", "T-003")]

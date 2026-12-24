@@ -18,6 +18,7 @@ public static class MensajesReabastecimiento
     public const string ItemInexistente = "El ítem ya no está en la lista de reabastecimiento.";
     public const string AccesoDenegado = "Su rol no permite gestionar la lista de reabastecimiento.";
 
+    public const string SinResultados = "No se encontraron medicamentos en la lista de reabastecimiento.";
     public const string ErrorConsulta = "No se pudo consultar la lista de reabastecimiento. Inténtelo nuevamente.";
     public const string ErrorOperacion = "No se pudo completar la operación. Inténtelo nuevamente.";
 }

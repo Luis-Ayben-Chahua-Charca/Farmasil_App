@@ -212,7 +212,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
 
             Seleccionada = null;
             CargarFicha(null);
-            Mensaje = string.Empty;
+            Mensaje = Restricciones.Count == 0 ? MensajesRES.SinResultados : string.Empty;
         }
         catch (ReglaDeNegocioException ex)
         {

@@ -164,7 +164,7 @@ public sealed class ReabastecimientoViewModel : ViewModelBase
 
             _disponibles = disponibles;
             Mostrar(items);
-            Mensaje = string.Empty;
+            Mensaje = items.Count == 0 ? MensajesReabastecimiento.SinResultados : string.Empty;
         }
         catch (AccesoDenegadoException ex)
         {

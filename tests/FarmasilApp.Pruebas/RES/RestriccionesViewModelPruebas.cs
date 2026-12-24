@@ -256,6 +256,24 @@ public class RestriccionesViewModelPruebas
         Assert.Empty(vistaModelo.Restricciones);
     }
 
+    /// <summary>HAL-080: una búsqueda sin resultados se avisa, como en los demás módulos.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0030")]
+    [Trait("Tecnica", "T-001")]
+    public async Task UnaBusquedaSinResultadosLoAvisa()
+    {
+        var (vistaModelo, repositorio, _) = Crear();
+        repositorio.Agregar(Restriccion(1));
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Assert.Equal((1, string.Empty), (vistaModelo.Restricciones.Count, vistaModelo.Mensaje));
+
+        vistaModelo.Busqueda = "no hay ninguno así";
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Empty(vistaModelo.Restricciones);
+        Assert.Equal(MensajesRES.SinResultados, vistaModelo.Mensaje);
+    }
+
     /// <summary>HAL-071 (DEC-129): una regla de negocio se avisa como advertencia, no como error.</summary>
     [Fact]
     [Trait("Especificacion", "ESP-0029")]

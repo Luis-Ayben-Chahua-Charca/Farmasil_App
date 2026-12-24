@@ -19,6 +19,7 @@ public static class MensajesRES
     public const string SeleccioneParaDesactivar = "Seleccione una restricción para desactivar.";
     public const string AccesoDenegado = "Su rol no permite gestionar restricciones de venta.";
 
+    public const string SinResultados = "No se encontraron restricciones.";
     public const string ErrorConsulta = "No se pudieron consultar las restricciones. Inténtelo nuevamente.";
     public const string ErrorOperacion = "No se pudo completar la operación. Inténtelo nuevamente.";
 }
