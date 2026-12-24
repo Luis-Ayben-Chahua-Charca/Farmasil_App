@@ -15,6 +15,37 @@ public class InventarioServicioPruebas
             new ProveedoresSimulado(),
             new SesionSimulada(rol));
 
+    /// <summary>OBS-065: ESP-0006 exige una sesión; las consultas la admiten con los dos roles.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0006")]
+    [Trait("Tecnica", "T-012")]
+    public void LasConsultasExigenSesionYAdmitenLosDosRoles()
+    {
+        static Action[] Consultas(InventarioServicio servicio) =>
+        [
+            () => servicio.Consultar(null, null, null),
+            () => servicio.ObtenerProveedores(),
+            () => servicio.ObtenerProveedoresActivos(),
+            () => servicio.ObtenerAccionesTerapeuticas(),
+            () => servicio.CodigosDe(1),
+        ];
+
+        var sinSesion = new InventarioServicio(
+            new RepositorioDeInventarioFalso(), new ProveedoresSimulado(), new SinSesion());
+
+        Assert.All(Consultas(sinSesion), consulta => Assert.Throws<AccesoDenegadoException>(consulta));
+        Assert.All(
+            new[] { Rol.Administrador, Rol.Tecnico }.SelectMany(rol => Consultas(Servicio(new RepositorioDeInventarioFalso(), rol))),
+            consulta => Assert.Null(Record.Exception(consulta)));
+    }
+
+    private sealed class SinSesion : ISesion
+    {
+        public SesionUsuario UsuarioActual => throw new AccesoDenegadoException(MensajesSesion.SinSesion);
+
+        public void ExigirRol(Rol rol) => _ = UsuarioActual;
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0006")]
     [Trait("Tecnica", "T-002")]

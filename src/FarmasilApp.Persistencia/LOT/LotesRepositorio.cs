@@ -13,6 +13,9 @@ namespace FarmasilApp.Persistencia.LOT;
 /// </summary>
 public sealed class LotesRepositorio : ILotesRepositorio
 {
+    private const int ErrorIndiceUnicoDuplicado = 2601;
+    private const int ErrorRestriccionUnicaDuplicada = 2627;
+
     /// <summary>Lo que lee <see cref="LeerRemesa"/>, de TBL_LOTES con alias <c>l</c> y TBL_PRODUCTOS con alias <c>p</c>.</summary>
     private const string ColumnasDeRemesa =
         "l.id_lote, l.id_producto, p.nombre AS nombre_medicamento, p.estado_producto, l.numero_lote, l.fecha_vencimiento, l.stock_actual, " +
@@ -707,7 +710,17 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
             TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
             PreciosSql.Agregar(comando, remesa.Precios, remesa.CostoUnitario);
-            EscribirRemesa(comando, idLote, ajuste);
+
+            try
+            {
+                EscribirRemesa(comando, idLote, ajuste);
+            }
+            catch (SqlException ex)
+                when (ex.Number is ErrorIndiceUnicoDuplicado or ErrorRestriccionUnicaDuplicada)
+            {
+                // Otra computadora guardó ese número y esa marca después de la comprobación del servicio (OBS-061).
+                throw new ReglaDeNegocioException(MensajesLotes.NumeroLoteDuplicado);
+            }
         }
 
         public void DarDeBaja(int idLote, EstadoLote estadoNuevo, MovimientoRemesa baja)

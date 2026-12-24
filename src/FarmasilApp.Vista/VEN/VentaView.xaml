@@ -56,37 +56,51 @@
                                                SelectedItem="{Binding AccionSeleccionada}"/>
                         </StackPanel>
 
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0" MaxHeight="420">
-                            <ItemsControl AutomationProperties.AutomationId="VEN-PNL-CATALOGO"
-                                          ItemsSource="{Binding Medicamentos}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <!-- PanelIdentificado para que UI Automation vea cada tarjeta (DEC-104, HAL-058). -->
-                                        <comun:PanelIdentificado AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
-                                                                 Style="{StaticResource EstiloTarjeta}">
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
-                                                <TextBlock Margin="0,5,0,0" TextWrapping="Wrap">
-                                                    <Run Text="{Binding PrecioUnidad, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
-                                                    <Run Text="por unidad"/>
-                                                </TextBlock>
-                                                <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
-                                                        Content="Añadir"
-                                                        Margin="0,10,0,0"
-                                                        Command="{Binding DataContext.SeleccionarProductoCommand,
-                                                                  RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                                        CommandParameter="{Binding}"/>
-                                            </StackPanel>
-                                        </comun:PanelIdentificado>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                        <!-- Solo se crean las tarjetas que se ven: con todas a la vez, un catálogo de 3000 medicamentos
+                             tardaba casi 4 segundos en dibujarse, también después de cada venta (HAL-082, RNF-0005). -->
+                        <ItemsControl AutomationProperties.AutomationId="VEN-PNL-CATALOGO"
+                                      ItemsSource="{Binding Medicamentos}"
+                                      Margin="0,12,0,0"
+                                      MaxHeight="420"
+                                      comun:DesplazamientoInicial.AlRecargar="True"
+                                      VirtualizingPanel.IsVirtualizing="True"
+                                      VirtualizingPanel.ScrollUnit="Pixel">
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="{x:Type ItemsControl}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled"
+                                                  CanContentScroll="True">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- PanelIdentificado para que UI Automation vea cada tarjeta (DEC-104, HAL-058). -->
+                                    <comun:PanelIdentificado AutomationProperties.AutomationId="VEN-CRD-PRODUCTO"
+                                                             Style="{StaticResource EstiloTarjeta}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextWrapping="Wrap"/>
+                                            <TextBlock Margin="0,5,0,0" TextWrapping="Wrap">
+                                                <Run Text="{Binding PrecioUnidad, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Moneda}"/>
+                                                <Run Text="por unidad"/>
+                                            </TextBlock>
+                                            <Button AutomationProperties.AutomationId="VEN-BTN-SELECCIONAR-PRODUCTO"
+                                                    Content="Añadir"
+                                                    Margin="0,10,0,0"
+                                                    Command="{Binding DataContext.SeleccionarProductoCommand,
+                                                              RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </comun:PanelIdentificado>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </DockPanel>
                     </Border>
 

@@ -2,8 +2,8 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 36.00 |
-| Fecha | 23/12/2026 |
+| Versión | 37.00 |
+| Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
 
 ## Historial de versiones
@@ -46,6 +46,7 @@
 | 34.00 | 23/12/2026 | Issue #311: se cierra como Corregido HAL-077 (DEC-142). No quedan hallazgos abiertos. |
 | 35.00 | 23/12/2026 | Issue #313: se registra HAL-078. |
 | 36.00 | 23/12/2026 | Issue #325: se cierra como Corregido HAL-078. No quedan hallazgos abiertos. |
+| 37.00 | 24/12/2026 | Issue #120: se registran y se cierran como Corregidos HAL-079 a HAL-083, encontrados en la integración final. No quedan hallazgos abiertos. |
 
 ## 1. Para qué existe
 
@@ -172,6 +173,11 @@ No sustituye a otros documentos:
 | HAL-070 | La generación automática de la lista de reabastecimiento asigna siempre la prioridad 'Normal', incluso si el medicamento tiene stock vendible 0 (Diclofenaco 50 mg). En la lista solo aparecen ítems 'Urgente' si alguien los registra a mano. Cumple RNF-0010, proceso 2. La dueña respondió en la visita que debe entrar como Urgente: se aplica con DEC-141, que cambia RNF-0010, proceso 2. | Corregido | 23/12/2026 | PR del #310 (DEC-141): la generación pone 'Urgente' al medicamento sin stock vendible y sube al que ya figura y se agota; nunca baja una prioridad |
 | HAL-077 | La tabla comparativa de Cotizaciones no se adapta al ancho de la pantalla: sus columnas tienen un ancho fijo. | Corregido | 23/12/2026 | PR del #311 (DEC-142): la matriz reparte el ancho disponible y se desplaza si los proveedores no caben. |
 | HAL-078 | En la ficha de una remesa nueva, elegir otro medicamento no cambia el proveedor: queda el del primer medicamento de la lista, y la remesa se puede registrar con un proveedor equivocado. ESP-0041 pide proponer el proveedor habitual del medicamento elegido. Pasa igual cuando el medicamento lo propone el código de barras (DEC-137). | Corregido | 23/12/2026 | PR del #325: la remesa nueva propone el proveedor habitual del medicamento y, si está dado de baja, queda vacío para elegirlo. |
+| HAL-079 | Con la base inaccesible, abrir Lotes cerraba FARMASIL sin explicación: la carga de sus listas no controlaba el error. Los otros doce módulos sí avisan. | Corregido | 24/12/2026 | PR del #120: Lotes avisa y sigue abierto. `FalloDeLaBasePruebas` lo comprueba en los trece módulos. |
+| HAL-080 | Una búsqueda sin resultados en Restricciones de venta o en Reabastecimiento deja la tabla vacía sin ningún aviso, a diferencia de los demás módulos. | Corregido | 24/12/2026 | PR del #120: avisan «No se encontraron restricciones.» y «No se encontraron medicamentos en la lista de reabastecimiento.». |
+| HAL-081 | En Devoluciones, el motivo se lee «Por Depuracion de Error», sin tilde, en la lista, en las tarjetas, en el rótulo del comentario y en dos mensajes. | Corregido | 24/12/2026 | PR del #120: se muestra «Por Depuración de Error». El valor guardado no cambia (DEC-031, DEC-049). |
+| HAL-082 | Con un catálogo de 3000 medicamentos, Ventas tarda casi 4 segundos en abrir y en recargarse después de cada venta, porque dibuja todas las tarjetas; roza el límite de RNF-0005. Reportes tarda parecido: su tabla era la única sin alto máximo y dibujaba todas las filas. | Corregido | 24/12/2026 | PR del #120: Ventas crea solo las tarjetas que se ven, como Notas de venta (DEC-116), y la tabla de Reportes lleva el alto máximo de las demás. Medido: Ventas 0,1 s y el reporte de un año 0,4 s. |
+| HAL-083 | Al filtrar las tarjetas de Ventas o de Notas de venta con la lista desplazada, se conserva la posición y el primer resultado queda fuera de la vista. | Corregido | 24/12/2026 | PR del #120: la lista vuelve al inicio cada vez que se carga. |
 
 ## 6. Origen de los hallazgos de esta versión
 
@@ -204,3 +210,5 @@ HAL-074 lo registró el agente el 21/12/2026 al investigar HAL-073 en el #301. L
 HAL-075 a HAL-077 los vio la dueña o el personal en la primera visita a la farmacia (#306), con la versión 0.9.1 y datos de prueba, y los trajo Leyni. El agente los confirmó en el código: `VentaView.xaml`, `VentaViewModel.cs` y `CotizacionesView.xaml`.
 
 HAL-078 lo registró el agente el 23/12/2026 al comprobar en pantalla el #313, sobre `DB_FARMASIL_INTEGRACION` con `admin_prueba`: al pasar de Amoxicilina 500 mg a Ibuprofeno 400 mg el proveedor no cambia. `LotesViewModel.cs` solo propone el proveedor habitual al preparar una ficha vacía. Ya ocurría antes del #313.
+
+HAL-079 a HAL-083 los registró el agente el 24/12/2026 en la integración final (#120). HAL-079 y HAL-080 salieron de abrir los trece módulos con la base inaccesible y con resultados vacíos. HAL-081 a HAL-083, de recorrer la aplicación con las dos cuentas de prueba sobre `DB_FARMASIL_INTEGRACION`; los dos últimos, con 3007 productos, 6008 remesas y 36 503 ventas generadas. Leyni aprobó corregirlos en el mismo issue. El detalle está en [18-revision-coherencia.md](18-revision-coherencia.md).

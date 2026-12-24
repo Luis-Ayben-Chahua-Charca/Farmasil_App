@@ -1,5 +1,5 @@
 @startuml VP-00_CicloVidaAplicacion
-' Vista de procesos FARMASIL_APP — VP-00_CicloVidaAplicacion (v01.00).
+' Vista de procesos FARMASIL_APP — VP-00_CicloVidaAplicacion (v02.00).
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -41,6 +41,14 @@ end note
 :Abrir la aplicación;
 
 |Vista y Controlador (hilo de UI)|
+:Abrir el registro de errores en archivo y
+preparar la atención de los errores inesperados;
+if (¿La ventana principal se pudo preparar?) then (no)
+  :Registrar el error y avisar que
+  FARMASIL no pudo iniciarse;
+  stop
+else (sí)
+endif
 repeat
   :Mostrar el inicio de sesión;
   |Actor|
@@ -67,21 +75,29 @@ que el rol no permite visibles y deshabilitadas;
 fork
   |Vista y Controlador (hilo de UI)|
   :Atender las operaciones del usuario
-  (VP-01 a VP-13)|
+  (VP-01 a VP-13); <<procedure>>
   |Actor|
   :Cerrar la aplicación;
 fork again
   |Vista y Controlador (hilo de UI)|
   repeat
-    :Recibir el aviso de vencimientos<
+    :Recibir el aviso de vencimientos; <<input>>
     :Mostrar el aviso con la cantidad de remesas
     por vencer, que conduce a ALV-TBL-ALERTAS-VENCIMIENTO;
   repeat while (¿La aplicación sigue abierta?) is (sí) not (no)
 fork again
+  |Vista y Controlador (hilo de UI)|
+  repeat
+    :Recibir un error que ninguna pantalla controló; <<input>>
+    :Registrarlo en el archivo y avisar, sin el
+    texto técnico, que se revise la última operación;
+  repeat while (¿Es el tercero en un minuto?) is (no: seguir abierta) not (sí)
+  :Avisar y cerrar la aplicación;
+fork again
   |Hilo de fondo|
   repeat
-    :Evaluar los vencimientos (VP-04)|
-    :Enviar el aviso de vencimientos>
+    :Evaluar los vencimientos (VP-04); <<procedure>>
+    :Enviar el aviso de vencimientos; <<output>>
     :Esperar 24 horas;
   repeat while (¿La aplicación sigue abierta?) is (sí) not (no)
 fork again
@@ -91,7 +107,7 @@ fork again
   repeat
     if (¿Pasaron 15 días o más desde
     la última generación?) then (sí)
-      :Generar la lista de reabastecimiento (VP-12)|
+      :Generar la lista de reabastecimiento (VP-12); <<procedure>>
       :Registrar la fecha de esta generación
       en la configuración local;
     else (no)
@@ -114,7 +130,9 @@ legend right
   fecha_ultima_verif (VP-04) y la lista de reabastecimiento (VP-12), protegida
   por unicidad (DEC-020). No hay espera circular.
   Tolerancia a errores: si un proceso programado falla, se reintenta en el
-  siguiente ciclo sin interrumpir la operación del usuario.
+  siguiente ciclo sin interrumpir la operación del usuario. Cada pantalla controla
+  sus errores (DEC-072); la atención de errores inesperados es la última red (DEC-145).
+  Los de otros hilos solo se registran.
   Trazabilidad: RNF-0001, RNF-0003, RNF-0006 (cond. 1 a 4), RNF-0010 ·
   VL-03: ProcesoProgramado, EvaluacionVencimientos,
   GeneracionListaReabastecimiento · VL-04: ISesion · Tabla: TBL_USUARIOS

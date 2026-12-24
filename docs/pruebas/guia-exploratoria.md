@@ -2,7 +2,7 @@
 
 | Artefacto | Guía de pruebas exploratorias de USR, PRV, INV y PAG |
 | --- | --- |
-| Versión | 03.08 |
+| Versión | 03.09 |
 | Fecha | 24/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario. Sesiones de cierre de S2: R1, por ausencia de R4. |
 
@@ -22,6 +22,7 @@
 | 03.06 | 23/12/2026 | Issue #314 (DEC-135): Inventario deja de pedir y de mostrar el precio, que pasa a la remesa. |
 | 03.07 | 23/12/2026 | Issue #315 (DEC-136): Inventario tiene dos pestañas y un producto lleva varias acciones terapéuticas; se agrega el recorrido de la pestaña nueva. |
 | 03.08 | 24/12/2026 | Issue #316 (DEC-138): el Técnico registra y actualiza remesas en Lotes. |
+| 03.09 | 24/12/2026 | Issue #120: se actualizan los riesgos abiertos de cada módulo. |
 
 ## Propósito
 
@@ -168,7 +169,7 @@ Administrador: las cuatro operaciones. Técnico: solo la consulta (ESP-0006); cr
 | Validaciones | `El nombre del producto es obligatorio.`, `Elija al menos una acción terapéutica.`, `El stock mínimo debe ser mayor o igual a cero.`, `Seleccione un proveedor.`, `El proveedor seleccionado no está activo.` |
 | Confirmación de baja | `¿Está seguro de dar de baja este producto?` |
 
-Riesgos pendientes de la gestión de riesgos: `ILA-0006-R01` (búsqueda exacta o parcial; la ESP vigente dice parcial), `ILA-0006-R02` (indicador de vencimiento, que la ESP no define) e `ILA-0006-R03` (sin paginación). Anota lo que observes sin resolver aquí la diferencia.
+Riesgo abierto de la gestión de riesgos: `ILA-0006-R02` (indicador de vencimiento, que la ESP no define). Anota lo que observes sin resolver aquí la diferencia.
 
 ## Proveedores (PRV)
 
@@ -197,7 +198,7 @@ Solo el Administrador.
 | Órdenes pendientes | `El proveedor tiene órdenes de devolución pendientes de despacho` |
 | Confirmación de baja | `¿Está seguro de dar de baja este proveedor? Los productos y devoluciones ya registrados no se verán afectados.` |
 
-Riesgo pendiente: `ILA-0038-R01` (la consulta exigiría criterio e igualdad exacta; la ESP vigente admite consulta sin criterios y búsqueda parcial).
+Riesgos abiertos: `ILA-0037-R01` (no se comprueba el dígito verificador del RUC) e `ILA-0039-R01` (el RUC se puede cambiar).
 
 ## Usuarios (USR)
 
@@ -205,7 +206,7 @@ Solo el Administrador.
 
 | Flujo | Qué hacer y qué se espera | Resultado observado | Evidencia |
 | --- | --- | --- | --- |
-| Consulta (ESP-0034) | Sin criterios: 2 cuentas. Buscar «admin» y filtrar por rol «Tecnico» y «Todos». La tabla muestra usuario, rol y estado; nunca la contraseña. Anota si la búsqueda es exacta o parcial (`ILA-0034-R01`). | | USR-01 |
+| Consulta (ESP-0034) | Sin criterios: 2 cuentas. Buscar «admin» y filtrar por rol «Tecnico» y «Todos». La tabla muestra usuario, rol y estado; nunca la contraseña. La búsqueda por nombre es exacta. | | USR-01 |
 | Alta (ESP-0033) | Crear `cajero_prueba`, una contraseña cualquiera, 'Tecnico', 'Activo': `Usuario registrado correctamente`. Probar nombre vacío, solo espacios, más de 50 caracteres y repetido con otras mayúsculas (`ADMIN_PRUEBA`). | | USR-02 |
 | Actualización (ESP-0035) | Seleccionar `cajero_prueba`, «Actualizar», cambiar el rol a 'Administrador' sin escribir contraseña y «Guardar cambios»: `Usuario actualizado correctamente` y la contraseña anterior sigue sirviendo. Con la cuenta de la sesión, cambiar su rol o estado: rechazo. | | USR-03 |
 | Baja (ESP-0036) | `admin_prueba` (la sesión): `No es posible dar de baja la cuenta con la que se encuentra abierta la sesión`. `cajero_prueba` (sin operaciones): confirmar y desaparece. `tecnico_prueba` (con ventas): confirmar y queda 'Inactivo'. Cancelar y Escape no cambian nada. | | USR-04, USR-05 |
@@ -226,7 +227,7 @@ Solo el Administrador.
 | Validaciones | `Ingrese el nombre de usuario.`, `El nombre de usuario no puede superar los 50 caracteres.`, `Ya existe una cuenta con ese nombre de usuario.`, `Ingrese la contraseña.` |
 | Confirmación de baja | `¿Está seguro de dar de baja esta cuenta? El histórico de operaciones que registró se conservará.` |
 
-Riesgos pendientes: `ILA-0033-R01` (sin política mínima de contraseña), `ILA-0034-R01` (búsqueda exacta o parcial) e `ILA-0035-R02` (efecto de un cambio de rol sobre una sesión ya abierta).
+Riesgo abierto: `ILA-0033-R01` (sin política mínima de contraseña).
 
 ## Métodos de pago (PAG)
 
@@ -327,5 +328,5 @@ No adjuntes contraseñas ni datos reales.
 ## Fuentes y diferencias por confirmar
 
 - Las especificaciones están en [03-especificaciones.md](../../catalogo/03-especificaciones.md), los riesgos en [10-gestion-riesgos.md](../../riesgos/10-gestion-riesgos.md) y las pruebas del plan en [09-pruebas-software.md](<../../pruebas de software/09-pruebas-software.md>).
-- Los riesgos `ILA-0006-R01`, `ILA-0034-R01` e `ILA-0038-R01` siguen pendientes en la gestión de riesgos; esta guía no los resuelve.
+- Los riesgos `ILA-0006-R01`, `ILA-0034-R01` e `ILA-0038-R01` se cerraron en el #120: las especificaciones vigentes definen cada búsqueda.
 - Las pruebas automatizadas usan repositorios falsos. Esta guía es la evidencia manual sobre la base de pruebas.

@@ -158,6 +158,40 @@ public sealed class PresentacionesBaseDatosPruebas
         }
     }
 
+    /// <summary>
+    /// Dos computadoras ponen a la vez el mismo número a dos remesas: la segunda recibe el aviso de repetida, no el error
+    /// de la base (OBS-061).
+    /// </summary>
+    [FactBaseDatos]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-006")]
+    public async Task DosCorreccionesALaVezAlMismoNumeroAvisanQueLaRemesaYaExiste()
+    {
+        for (var vuelta = 0; vuelta < 5; vuelta++)
+        {
+            using var uno = new PuestoDeTrabajo();
+            using var dos = new PuestoDeTrabajo();
+            using var salida = new Barrier(2);
+            var surtido = CrearSurtido();
+            var numero = BaseDatosIntegracion.Unico("LOT");
+            var remesas = new[] { uno, dos }
+                .Select(puesto => (puesto, Id: Entregar(puesto, surtido, BaseDatosIntegracion.Unico("LOT"), 5, 1m).IdLote))
+                .ToArray();
+
+            var errores = await Task.WhenAll(remesas.Select(remesa => Task.Run(() =>
+            {
+                salida.SignalAndWait(TimeSpan.FromSeconds(20));
+                return Record.Exception(() => remesa.puesto.Servicio<LotesServicio>().Actualizar(
+                    remesa.Id, 5, surtido.IdProveedor, numero, Hoy.AddMonths(6), 5, TipoMedicamento.Generico, null, null,
+                    new PreciosRemesa(1m)));
+            })));
+
+            Assert.Single(errores, error => error is null);
+            var rechazo = Assert.IsType<ReglaDeNegocioException>(Assert.Single(errores, error => error is not null));
+            Assert.Equal(MensajesLotes.NumeroLoteDuplicado, rechazo.Message);
+        }
+    }
+
     private static ResultadoAltaRemesa Entregar(
         PuestoDeTrabajo puesto,
         Surtido surtido,

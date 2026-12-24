@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.DEV;
 
 namespace FarmasilApp.VistaModelo.Comun;
 
@@ -41,8 +42,8 @@ public static class EtiquetasDominio
     }
 
     /// <summary>
-    /// Rótulo de cualquier valor enlazado: los <c>enum</c> con su rótulo, una línea vendida con su presentación, el resto
-    /// con su texto y <c>null</c> como texto vacío. Lo usa el convertidor de la Vista.
+    /// Rótulo de cualquier valor enlazado: los <c>enum</c> con su rótulo, el motivo de devolución con su tilde, una línea
+    /// vendida con su presentación, el resto con su texto y <c>null</c> como texto vacío. Lo usa el convertidor de la Vista.
     /// </summary>
     public static string Rotulo(object? valor)
     {
@@ -50,6 +51,7 @@ public static class EtiquetasDominio
         {
             null => string.Empty,
             Enum enumerado => Rotulo(enumerado),
+            OrdenDevolucion.MotivoPorDepuracionDeError => "Por Depuración de Error",
             IVendidoPorPresentacion linea => PresentacionVendida(linea.Presentacion, linea.UnidadesPorPresentacion),
             _ => valor.ToString() ?? string.Empty,
         };

@@ -46,10 +46,10 @@ public static class MensajesDevolucion
     public const string DetalleObligatorio = "Debe agregar al menos una línea al detalle de la orden.";
 
     public const string MotivoInvalido =
-        "El motivo de devolución debe ser 'Por Vencimiento' o 'Por Depuracion de Error'.";
+        "El motivo de devolución debe ser 'Por Vencimiento' o 'Por Depuración de Error'.";
 
     public const string ComentarioObligatorio =
-        "El comentario es obligatorio cuando el motivo es Por Depuracion de Error.";
+        "El comentario es obligatorio cuando el motivo es Por Depuración de Error.";
 
     public const string EstadoOrdenInvalido =
         "El estado de la orden debe ser Pendiente o Completada.";

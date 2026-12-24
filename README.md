@@ -7,16 +7,17 @@ Sistema de gestión para farmacia. Universidad Nacional de San Agustín, Ingenie
 | Documento | Contenido |
 | --- | --- |
 | [`catalogo/01-educciones.md`](catalogo/01-educciones.md) | 14 educciones. Requisitos tal como los expresó el cliente. |
-| [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 56 ilaciones, una retirada (ILA-0011, DEC-139). Cuatro fases CRUD por educción. |
-| [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 56 especificaciones en pseudocódigo, una retirada (ESP-0011, DEC-139). |
+| [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 57 ilaciones, una retirada (ILA-0011, DEC-139). Cuatro fases CRUD por educción. |
+| [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 57 especificaciones en pseudocódigo, una retirada (ESP-0011, DEC-139). |
 | [`catalogo/04-trazabilidad.md`](catalogo/04-trazabilidad.md) | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
 | [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 20 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
 | [`diseno/06-guia-nomenclatura-mockups.md`](diseno/06-guia-nomenclatura-mockups.md) | Prefijos por módulo, tipos de componente, inventario completo e identidad visual. |
 | [`diseno/07-matriz-permisos.md`](diseno/07-matriz-permisos.md) | Actores, roles y permisos por operación. |
 | [`catalogo/08-requisitos-no-funcionales.md`](catalogo/08-requisitos-no-funcionales.md) | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |
-| [`pruebas de software/09-pruebas-software.md`](pruebas%20de%20software/09-pruebas-software.md) | Plan de pruebas sobre las 55 especificaciones vigentes y los 10 requisitos no funcionales. |
-| [`riesgos/10-gestion-riesgos.md`](riesgos/10-gestion-riesgos.md) | Riesgos generales y de las 56 ilaciones, con su estado verificado contra el catálogo. Insumo de la plantilla GRI_0002. |
+| [`pruebas de software/09-pruebas-software.md`](pruebas%20de%20software/09-pruebas-software.md) | Plan de pruebas sobre las 56 especificaciones vigentes y los 10 requisitos no funcionales. |
+| [`riesgos/10-gestion-riesgos.md`](riesgos/10-gestion-riesgos.md) | Riesgos generales y de las 57 ilaciones, con su estado verificado contra el catálogo. Insumo de la plantilla GRI_0002. |
 | [`seguimiento/11-registro-pendientes.md`](seguimiento/11-registro-pendientes.md) | Cuestiones abiertas (PEN), agenda para la dueña y registro de decisiones (DEC). |
+| [`seguimiento/18-revision-coherencia.md`](seguimiento/18-revision-coherencia.md) | Revisión de coherencia de la integración final: qué se comparó, qué se encontró y tiempos con volumen. |
 
 La versión vigente de cada documento está en su propio historial de versiones.
 
@@ -24,7 +25,7 @@ El plan de implementación (roles, calendario de sprints y definición de termin
 
 ## Estructura del catálogo
 
-13 módulos. Cada educción tiene cuatro ilaciones y cuatro especificaciones, y cada módulo una educción, salvo Inventario, que tiene dos.
+13 módulos. Cada educción tiene cuatro ilaciones y cuatro especificaciones, salvo la de Lotes, que suma el historial de remesas (ILA-0057, ESP-0057), y cada módulo una educción, salvo Inventario, que tiene dos.
 
 | # | Módulo | Educción | Ilaciones | Especificaciones | Prefijo UI |
 | --- | --- | --- | --- | --- | --- |
@@ -38,7 +39,7 @@ El plan de implementación (roles, calendario de sprints y definición de termin
 | 8 | Restricciones de venta | EDU-0012 | ILA-0029 a 0032 | ESP-0029 a 0032 | RES |
 | 9 | Usuarios | EDU-0013 | ILA-0033 a 0036 | ESP-0033 a 0036 | USR |
 | 10 | Proveedores | EDU-0014 | ILA-0037 a 0040 | ESP-0037 a 0040 | PRV |
-| 11 | Lotes | EDU-0015 | ILA-0041 a 0044 | ESP-0041 a 0044 | LOT |
+| 11 | Lotes | EDU-0015 | ILA-0041 a 0044, ILA-0057 | ESP-0041 a 0044, ESP-0057 | LOT |
 | 12 | Reabastecimiento | EDU-0016 | ILA-0045 a 0048 | ESP-0045 a 0048 | REA |
 | 13 | Comparación de precios de proveedores | EDU-0017 | ILA-0049 a 0052 | ESP-0049 a 0052 | COT |
 
@@ -88,7 +89,7 @@ Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre 
    powershell -NoProfile -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS
    ```
 
-   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 16 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
+   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 20 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
 
 3. Apunta la aplicación a esa base con `src/FarmasilApp.Vista/appsettings.local.json`. Ese archivo no se versiona y prevalece sobre `appsettings.json`:
 
