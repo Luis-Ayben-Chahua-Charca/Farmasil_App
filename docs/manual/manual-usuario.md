@@ -2,7 +2,7 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 02.06 |
+| Versión | 02.07 |
 | Fecha | 24/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
@@ -19,6 +19,7 @@
 | 02.04 | 23/12/2026 | Issue #314: precios, presentaciones y costo en Lotes, venta por unidad, blíster o caja, e Inventario sin precio (DEC-135). |
 | 02.05 | 23/12/2026 | Issue #315: varias acciones terapéuticas por medicamento y pestaña para administrarlas (DEC-136). La consulta de Inventario deja de mencionar las tarjetas, que se quitaron con DEC-096. |
 | 02.06 | 24/12/2026 | Issue #316: el técnico registra y actualiza remesas, la baja pide un motivo y Lotes tiene la pestaña «Historial» (DEC-138). La consulta de Lotes deja de mencionar las tarjetas (DEC-096). |
+| 02.07 | 24/12/2026 | Issue #318: Lotes muestra la ganancia por unidad y la etiqueta «Mayor ganancia» (DEC-144). |
 
 ## Índice
 
@@ -303,6 +304,10 @@ Los dos roles pueden consultar, registrar y actualizar. Solo el Administrador pu
 1. Abre **Lotes** en el menú.
 2. Para filtrar, elige un **Medicamento**, escribe el **Número de lote** o elige un **Estado**, y pulsa **Buscar**.
 3. El resultado se ve en la tabla, ordenado por fecha de vencimiento: primero las que vencen antes. Pulsa una fila para cargar la remesa en la **Ficha de la remesa**.
+
+La última columna, **Ganancia por unidad**, es el precio por unidad menos lo que costó. No cuenta los precios por blíster o por caja, y queda vacía si la remesa no tiene costo. En una ventana angosta, desplaza la tabla hacia la derecha para verla.
+
+La etiqueta **Mayor ganancia** señala, entre las remesas del mismo medicamento que se pueden vender, la que más deja por unidad. No aparece si solo una tiene costo, si todas dejan lo mismo o si ninguna deja ganancia. Es solo un dato: al vender, el sistema sigue proponiendo la remesa que vence primero.
 
 El estado lo pone el sistema según las existencias: **Disponible**, **Agotado** cuando llega a 0, o **Bloqueado por devolución** mientras la remesa está en una alerta o una devolución.
 

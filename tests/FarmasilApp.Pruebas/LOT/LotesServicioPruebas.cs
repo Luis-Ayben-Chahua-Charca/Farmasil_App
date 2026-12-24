@@ -919,6 +919,9 @@ public class LotesServicioPruebas
 
         public RemesaConsulta? RemesaActual { get; set; }
 
+        /// <summary>Remesas de la consulta, que sí aplica sus filtros; vacía usa <see cref="RemesaActual"/>.</summary>
+        public List<RemesaConsulta> Registradas { get; } = [];
+
         public NuevaRemesa? UltimaCreacion { get; private set; }
 
         public (
@@ -960,6 +963,15 @@ public class LotesServicioPruebas
             Consultas++;
             UltimaConsulta =
                 (idProducto, numeroLote, estado);
+
+            if (Registradas.Count > 0)
+            {
+                return Registradas
+                    .Where(x => idProducto is null || x.IdProducto == idProducto)
+                    .Where(x => numeroLote is null || x.NumeroLote.Contains(numeroLote, StringComparison.OrdinalIgnoreCase))
+                    .Where(x => estado is null || x.Estado == estado)
+                    .ToArray();
+            }
 
             return RemesaActual is null
                 ? Array.Empty<RemesaConsulta>()

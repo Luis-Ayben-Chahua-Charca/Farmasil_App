@@ -846,6 +846,18 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Etiqueta verde dentro de una celda que ya tiene otro dato, con los colores de la píldora de estado (DEC-144). -->
+    <Style x:Key="EstiloEtiquetaVerde" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PincelVerdeFondo}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadioEstado}" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="Margin" Value="0,3,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PincelVerdeTexto}" />
+        <Setter Property="TextElement.FontSize" Value="12" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+
     <!-- Casilla de una columna: solo muestra el valor. -->
     <Style x:Key="EstiloCasillaTabla" TargetType="{x:Type CheckBox}" BasedOn="{StaticResource {x:Type CheckBox}}">
         <Setter Property="IsHitTestVisible" Value="False" />

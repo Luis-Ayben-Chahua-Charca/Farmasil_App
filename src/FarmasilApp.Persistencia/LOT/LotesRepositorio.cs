@@ -15,7 +15,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
 {
     /// <summary>Lo que lee <see cref="LeerRemesa"/>, de TBL_LOTES con alias <c>l</c> y TBL_PRODUCTOS con alias <c>p</c>.</summary>
     private const string ColumnasDeRemesa =
-        "l.id_lote, l.id_producto, p.nombre AS nombre_medicamento, l.numero_lote, l.fecha_vencimiento, l.stock_actual, " +
+        "l.id_lote, l.id_producto, p.nombre AS nombre_medicamento, p.estado_producto, l.numero_lote, l.fecha_vencimiento, l.stock_actual, " +
         "l.estado_lote, l.fecha_ingreso, l.id_proveedor, l.tipo_medicamento, l.marca, " +
         PreciosSql.Columnas + ", l.costo_unitario";
 
@@ -375,6 +375,10 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
             NombreMedicamento = lector.GetString(
                 lector.GetOrdinal("nombre_medicamento")),
+
+            EstadoMedicamento = Enum.Parse<EstadoProducto>(
+                lector.GetString(
+                    lector.GetOrdinal("estado_producto"))),
 
             NumeroLote = lector.GetString(
                 lector.GetOrdinal("numero_lote")),

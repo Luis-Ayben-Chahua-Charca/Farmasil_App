@@ -50,6 +50,8 @@ public class FormatoVisiblePruebas
         {
             Assert.Equal("S/ 6.50", FormatoVisible.Moneda(6.5m));
             Assert.Equal("S/ 1234.57", FormatoVisible.Moneda(1234.567m));
+            Assert.Equal("S/ 0.1567", FormatoVisible.Costo(0.1567m));
+            Assert.Equal("-0.50", FormatoVisible.MontoExacto(-0.5m));
         });
     }
 
