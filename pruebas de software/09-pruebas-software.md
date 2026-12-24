@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 39.00 |
+| Versión | 40.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 40.00.** Issue #120: integración final. Las filas de ESP-0050 nombran la búsqueda, el selector de proveedor y la cantidad sugerida (OBS-039). Casos nuevos en ESP-0001 (1), el módulo 2 (1), ESP-0043 (1), ESP-0046 (1), RNF-0005 (1) y RNF-0009 (3). El número de casos pasa a 370.
 
 > **Versión 39.00.** Issue #318 (DEC-144): ganancia por unidad y etiqueta «Mayor ganancia» en Lotes. Casos nuevos en ESP-0042 (3). El número de casos pasa a 362.
 
@@ -149,6 +151,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con blíster de 10 y 25 unidades en stock, verificar que se acepten 2 blísteres y 5 unidades, y que se rechacen una unidad más o un tercer blíster. | T-001 |
 |  |  | Vender una remesa con costo y otra sin él, y verificar que el detalle guarde el costo por unidad de la primera y deje vacío el de la segunda. | T-006 |
 |  |  | Con dos remesas del mismo medicamento y el mismo número de lote, de marcas distintas, verificar que el combo y las dos tablas de detalle las distingan por la marca. | T-006 |
+|  |  | Desplazar el catálogo hasta el final y filtrar: verificar que se vea el primer resultado. | T-004 |
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
 |  |  | Verificar que el filtro por medicamento se resuelva uniendo detalle y lotes, y devuelva las ventas correctas. | T-006 |
@@ -214,6 +217,7 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 | ESP-0056 | Desactivación de acción terapéutica (Eliminar) | Camino básico: desactivar tras confirmar; con «Cancelar» no cambia nada. Verificar que no se borre, tampoco si ningún medicamento la tiene. | T-002 |
 |  |  | Verificar que los medicamentos que la tienen la conserven, que los filtros la sigan ofreciendo y que no se pueda marcar en otros. | T-006 |
 | Módulo 2 | Control de acceso del módulo | Con sesión 'Tecnico', verificar que solo ESP-0006 se ejecute, que las otras siete sean rechazadas, conforme a RNF-0006, y que la pestaña «Acciones terapéuticas» se vea deshabilitada con el motivo. | T-012 |
+| Módulo 2 | Sesión en las consultas | Sin sesión iniciada, verificar que la consulta y las listas de proveedores, acciones terapéuticas y códigos de barras se rechacen; con los dos roles, que respondan. | T-012 |
 
 ## Módulo 3 — Gestión de Notas de Venta (EDU-0003)
 
@@ -369,7 +373,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar que la restricción aplique al medicamento completo y no a una remesa concreta. | T-006 |
 |  |  | Presentar al cliente la advertencia mostrada al intentar vender un medicamento restringido a una gestante. | T-005 |
 | ESP-0030 | Consulta de restricciones de venta (Leer) | Camino básico: buscar el medicamento en **RES-SRH-MEDICAMENTO**, filtrar por tipo y estado en **RES-CMB-FILTRO-TIPO** y **RES-CMB-FILTRO-ESTADO**, presionar **RES-BTN-LEER-RESTRICCION** y desplegar las restricciones asociadas. | T-002 |
-|  |  | Consultar un medicamento sin restricciones y verificar que el resultado vacío se maneje correctamente. | T-001 |
+|  |  | Consultar un medicamento sin restricciones y verificar que se avise «No se encontraron restricciones.». | T-001 |
 |  |  | Verificar la legibilidad del motivo de advertencia en pantalla sin necesidad de desplazamiento. | T-016 |
 | ESP-0031 | Modificación de restricción de venta (Actualizar) | Camino básico: seleccionar restricción, modificar sus campos y confirmar. | T-002 |
 |  |  | Cambiar una restricción de 'Informativa' a 'Bloqueante' y verificar que la venta pase a pedir su confirmación en la siguiente operación. | T-006 |
@@ -471,6 +475,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Guardar con «Pagado» y «Unid. compradas» vacíos y verificar que se conserve el costo; llenarlos y verificar que lo reemplacen, sin promediar. | T-001 |
 |  |  | Cambiar el stock y verificar un 'Ajuste' con la diferencia y el usuario; cambiar solo el precio, el costo u otros datos y verificar que no quede ningún movimiento. Con sesión 'Tecnico', bajar el stock hasta 0 y verificar que se admita. | T-006 |
 |  |  | Vender una unidad desde otro equipo con la ficha abierta y guardar: verificar que no se guarde nada y que se pida volver a seleccionar la remesa. | T-006 |
+|  |  | Corregir a la vez dos remesas del mismo medicamento al mismo número de lote y verificar que una se guarde y la otra avise que la remesa ya existe. | T-006 |
 | ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, elegir el motivo, confirmar y verificar que quede 'Agotado' con stock 0 y una 'Baja' en su historial. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, sin existencias, stock cambiado y confirmación negativa. | T-003 |
 |  |  | Intentar dar de baja una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
@@ -495,6 +500,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Registrar un ítem 'Urgente' y verificar que aparezca primero y resaltado en rojo en la consulta. | T-006 |
 | ESP-0046 | Consulta de la lista de reabastecimiento (Leer) | Camino básico: aplicar filtros y desplegar la lista con el stock vendible, el stock mínimo y la cantidad sugerida de cada ítem. Un medicamento sin remesas vendibles muestra stock vendible 0. | T-002 |
 |  |  | Partición sobre los filtros: por nombre exacto o parcial, por prioridad, por origen, combinados y sin filtro. | T-001 |
+|  |  | Buscar un medicamento que no está en la lista y verificar que se avise «No se encontraron medicamentos en la lista de reabastecimiento.». | T-001 |
 | ESP-0047 | Actualización de ítem (Actualizar) | Camino básico: seleccionar ítem, cambiar la prioridad y confirmar. «Limpiar» descarta la edición sin guardar (DEC-120). | T-002 |
 |  |  | Verificar que el medicamento, el origen, la fecha de inclusión y la cantidad sugerida se muestren en solo lectura y no puedan modificarse. | T-004 |
 | ESP-0048 | Eliminación de ítem (Eliminar) | Camino básico: seleccionar ítem, confirmar y verificar la eliminación; cancelar y verificar que no haya cambios. | T-002 |
@@ -508,9 +514,9 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | ESP-0049 | Registro de cotización (Crear) | Camino básico: seleccionar medicamento y proveedor, ingresar precio, fecha y promoción opcional, y registrar. | T-002 |
 |  |  | Valores límite sobre el precio y la fecha: precio negativo, cero, con tres decimales; fecha futura, actual y pasada. | T-001 |
 |  |  | Registrar dos cotizaciones del mismo medicamento y proveedor y verificar que la anterior se conserve en el historial. | T-007 |
-| ESP-0050 | Consulta comparativa y exportación (Leer) | Camino básico: filtrar por medicamento, desplegar la comparativa y exportar el CSV de un proveedor. | T-002 |
+| ESP-0050 | Consulta comparativa y exportación (Leer) | Camino básico: filtrar por medicamento o buscar parte de su nombre en **COT-SRH-PRODUCTO**, desplegar la comparativa, elegir el proveedor de cada fila en **COT-CMB-PROVEEDOR-SELECCIONADO** y exportar el CSV de un proveedor. | T-002 |
 |  |  | Con varias cotizaciones por proveedor, verificar que la comparativa tome la más reciente de cada uno y destaque el precio más bajo. | T-004 |
-|  |  | Verificar que el CSV contenga solo ítems pendientes de la lista de reabastecimiento y del proveedor elegido, y que exportar no registre ninguna fila en la base. | T-006 |
+|  |  | Verificar que el CSV contenga solo ítems pendientes de la lista de reabastecimiento y del proveedor elegido en su fila, con la cantidad sugerida que entrega Reabastecimiento, y que exportar no registre ninguna fila en la base. | T-006 |
 |  |  | Con dos cotizaciones del mismo día para un mismo proveedor y medicamento, verificar que la comparativa tome la de mayor identificador. | T-001 |
 |  |  | Con la ficha a medio escribir, o en edición, buscar y verificar que se conserve lo escrito. | T-002 |
 |  |  | Con un proveedor dado de baja, verificar que sus cotizaciones no se comparen, no cuenten como mejor precio ni se puedan elegir o exportar, que un medicamento cotizado solo por él no salga en la comparativa y que, al reactivarlo, vuelvan. | T-004 |
@@ -540,6 +546,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0004 | Tiempo de recuperación del servicio | Restaurar la base desde una copia de respaldo en un equipo nuevo y medir el tiempo total hasta dejar el sistema operativo. | T-019 |
 | RNF-0005 | Velocidad en el registro de ventas | Medir el tiempo desde la confirmación de la venta hasta el fin de la transacción, incluido el descuento de stock, sobre el equipo objetivo. | T-017 |
 | RNF-0005 | Velocidad bajo volumen real | Repetir la medición anterior con el volumen de un año de operación cargado, para verificar que el límite de 4 segundos se mantenga. | T-008 |
+| RNF-0005 | Velocidad con un catálogo grande | Con 3000 medicamentos vendibles, abrir Ventas, registrar una venta y verificar que se creen solo las tarjetas visibles y que la recarga quede dentro de los 4 segundos. | T-008 |
 | RNF-0006 | Condición 1 — Autenticación | Iniciar sesión con credenciales válidas, con contraseña incorrecta, con usuario inexistente y con cuenta 'Inactivo'. | T-012 |
 | RNF-0006 | Condición 2 — Identificación en la trazabilidad | Registrar una venta y una devolución desde dos cuentas distintas y verificar que cada operación quede atribuida a su usuario. | T-012 |
 | RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 56 operaciones con una sesión 'Tecnico' y verificar que las 44 restringidas sean rechazadas y las 12 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
@@ -552,6 +559,9 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0008 | Stack tecnológico | Verificar que los importes se manejen con el tipo decimal y no con float o double, comprobando que no aparezcan errores de redondeo en el monto total. | T-004 |
 | RNF-0009 | Integridad del esquema | Verificar que las veinte tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
 | RNF-0009 | Atomicidad de las operaciones | Interrumpir cada una de las operaciones transaccionales del catálogo a mitad de ejecución y verificar que ninguna deje datos parciales. | T-012 |
+| RNF-0009 | Base inaccesible | Abrir los trece módulos y ejecutar sus acciones con la base inaccesible: verificar que cada uno avise y que ninguno cierre la aplicación. | T-006 |
+| RNF-0009 | Errores que ninguna pantalla controló | Provocar un error no controlado y verificar el aviso sin texto técnico y que la aplicación siga abierta; al tercero en un minuto, que avise y se cierre; antes de mostrar la ventana, que avise que no pudo iniciarse (DEC-145). | T-012 |
+| RNF-0009 | Registro en archivo | Verificar que cada error quede en el archivo del mes con fecha y hora, que se conserven los tres últimos meses, que no haya contraseñas ni la cadena de conexión y que la aplicación siga igual si no se puede escribir (DEC-145). | T-018 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
 | RNF-0010 | Condición 1 — Evaluación de vencimientos | Con remesas que vencen dentro y fuera del umbral, iniciar la aplicación y verificar que el aviso cuente solo las primeras, que no se registren filas de alerta y que se actualice `fecha_ultima_verif`. | T-001 |
@@ -566,7 +576,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 362 |
+| Pruebas definidas | 370 |
 | Especificaciones con al menos una prueba | 56 de 56 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

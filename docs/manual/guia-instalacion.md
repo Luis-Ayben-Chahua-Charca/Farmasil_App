@@ -2,8 +2,8 @@
 
 | Artefacto | Guía para instalar FARMASIL con datos de prueba en un equipo de la farmacia |
 | --- | --- |
-| Versión | 01.00 |
-| Fecha | 23/12/2026 |
+| Versión | 01.01 |
+| Fecha | 24/12/2026 |
 | Responsable | R1 (Leyni). Preparada por el Codificador alto. |
 
 ## Historial de versiones
@@ -11,8 +11,11 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 23/12/2026 | Primera versión (issue #306), escrita después de la primera visita con lo que entrega el #124. |
+| 01.01 | 24/12/2026 | Issue #120: un equipo y una persona a la vez, los dos avisos de error nuevos y dónde está el registro de errores (DEC-145). |
 
 ## Para qué sirve
+
+FARMASIL es para **un equipo y una persona a la vez** (RNF-0003). La aplicación no impide abrirla dos veces: antes de conectar un segundo FARMASIL a la misma base, desde otro equipo o desde otra sesión de Windows, hay que revisar OBS-057 y OBS-064.
 
 Es para quien instala, no para quien usa FARMASIL. Cubre la instalación con **datos de prueba**. La base definitiva y la carga de los datos reales son del #129 y del #121.
 
@@ -65,11 +68,15 @@ Trabaja siempre desde el USB. No copies la carpeta al equipo, porque contiene el
 | El mismo control está en EVALUACIÓN | FARMASIL funciona, pero dejaría de abrir si Windows lo activa | Anótalo y avisa a la dueña. |
 | «No se pudo iniciar sesión. Inténtelo nuevamente.» | Lo más probable es que esa cuenta de Windows no tenga acceso a la base o que SQL Server esté detenido | Ejecuta `Dar-acceso.cmd` desde la cuenta que instaló SQL Server y comprueba que el servicio **SQL Server (SQLEXPRESS)** esté iniciado. |
 | «Usuario o contraseña incorrectos.» | La cuenta de FARMASIL, no la de Windows | Revisa el usuario y la contraseña. |
+| «FARMASIL no pudo iniciarse. Avise a la persona responsable del sistema.» | Falta o está dañado un archivo de la instalación, por ejemplo la configuración | Mira el registro de errores (abajo) y repite el paso 3.5. |
+| «Ocurrió un error inesperado…» | Un error que ninguna pantalla esperaba. La aplicación sigue abierta; si se repite tres veces en un minuto, se cierra | Comprueba si la última operación quedó registrada y pide el registro de errores. |
 | SQL Server rechaza el idioma o el formato regional | Es el instalador en español | Usa `SQLEXPR_x64_ENU.exe`. |
 | Aviso de sectores de más de 4096 bytes | SQL Server no admite ese disco sin un ajuste | Sigue «Disco con sectores grandes» en `LEEME.txt` y reinicia. |
 | «FARMASIL está abierto en este equipo» | Otra cuenta de Windows lo tiene abierto | Ciérralo en todas las cuentas y repite el paso. |
 
 No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo registrado.
+
+**Registro de errores.** Cada cuenta de Windows guarda el suyo en `%LOCALAPPDATA%\FARMASIL\registro`, un archivo por mes (`farmasil-AAAA-MM.log`), y se conservan los tres últimos. Cuando alguien informe un error, pide el archivo de ese mes y la hora aproximada. No lleva contraseñas ni la cadena de conexión, pero puede nombrar cuentas o proveedores: no se sube al repositorio ni se pega en un issue sin revisarlo.
 
 ## 6. Actualizar y desinstalar
 
