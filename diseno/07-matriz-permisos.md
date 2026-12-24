@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 05.00
+**Versión:** 06.00
 **Fecha:** 23/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 06.00** (issue #314; DEC-135): el precio es de cada remesa. Lo escribe el Administrador al registrarla (ILA-0041) o al actualizarla (ILA-0043), junto con el costo, y ya no en ILA-0007. El técnico los consulta en ILA-0042. Los roles no cambian.
 
 **Cambios de la versión 05.00** (issue #313; DEC-137): ILA-0007 incluye corregir y quitar códigos de barras, y ILA-0041 e ILA-0043, registrarlos con la remesa. Los roles no cambian.
 
@@ -84,9 +86,9 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 8 Restricciones | ILA-0032 | Desactivar restricción | Sí | No |
 | 9 Usuarios | ILA-0033 a ILA-0036 | Todas | Sí | No |
 | 10 Proveedores | ILA-0037 a ILA-0040 | Todas | Sí | No |
-| 11 Lotes | ILA-0041 | Registrar remesa y su código de barras | Sí | No |
+| 11 Lotes | ILA-0041 | Registrar remesa, con sus precios, su costo y su código de barras | Sí | No |
 | 11 Lotes | ILA-0042 | Consultar remesas | Sí | Sí |
-| 11 Lotes | ILA-0043 | Actualizar remesa y agregar su código de barras | Sí | No |
+| 11 Lotes | ILA-0043 | Actualizar remesa, sus precios y su costo, y agregar su código de barras | Sí | No |
 | 11 Lotes | ILA-0044 | Dar de baja remesa | Sí | No |
 | 12 Reabastecimiento | ILA-0045 a ILA-0048 | Todas | Sí | No |
 | 13 Comparación de precios | ILA-0049 a ILA-0052 | Todas | Sí | No |
@@ -97,7 +99,7 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 
 ## 4. Criterios aplicados
 
-1. **Lo que RNF-0006 reserva explícitamente al administrador.** Modificar precios (ILA-0007), eliminar productos (ILA-0008) y ver reportes de ventas (ILA-0021 a ILA-0024).
+1. **Lo que RNF-0006 reserva explícitamente al administrador.** Modificar precios (ILA-0041 e ILA-0043; hasta la versión 05.00, ILA-0007), eliminar productos (ILA-0008) y ver reportes de ventas (ILA-0021 a ILA-0024).
 2. **Lo que RNF-0006 concede explícitamente al operador.** Registrar ventas (ILA-0001) y consultar stock (ILA-0006).
 3. **Alta de productos.** En la Sección 1 del Registro de Entrevista 1, a la pregunta sobre quién autoriza el ingreso de nuevos productos al inventario, se responde que la dueña autoriza personalmente. Por eso ILA-0005 es exclusiva del administrador, y el actor principal de EDU-0002 pasó de ACT-0002 a ACT-0001.
 4. **Toda operación de actualización o eliminación es del administrador.** Es el criterio que unifica el resto de la matriz y el que resuelve las veinte ilaciones que solo pedían "sesión activa". Modificar o borrar una venta, anular una nota de venta o levantar una alerta tienen consecuencias contables o sanitarias que no corresponden al mostrador.

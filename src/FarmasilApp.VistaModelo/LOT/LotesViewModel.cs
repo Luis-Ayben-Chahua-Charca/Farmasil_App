@@ -22,11 +22,15 @@ namespace FarmasilApp.VistaModelo.LOT;
 /// <para>Propio de LOT: en edición, el medicamento y la fecha de ingreso quedan fijos, y el proveedor también si la
 /// remesa figura en una orden de devolución, con el motivo de ESP-0043 (HAL-013).</para>
 /// <para>Código de barras (DEC-137): el lector lo escribe y manda Enter, que ejecuta <see cref="BuscarCodigoCommand"/>. Un
-/// código conocido propone el medicamento, el tipo y la marca; uno nuevo se registra con la remesa.</para>
+/// código conocido propone el medicamento, el tipo y la marca, y en una remesa nueva también los precios de la última
+/// (DEC-135); uno nuevo se registra con la remesa.</para>
+/// <para>Remesa repetida (DEC-135): si el medicamento ya tiene ese lote y esa marca, «Crear remesa» ofrece sumarle las
+/// unidades en <c>LOT-MDL-CONFIRMAR-SUMA</c>.</para>
 /// </remarks>
 public sealed class LotesViewModel : ViewModelBase
 {
     private const string Todos = "Todos";
+    private const string SinCosto = "Sin costo registrado";
 
     /// <summary>Opción «Todos» de <c>LOT-CMB-FILTRO-PRODUCTO</c> (HAL-012): no filtra por medicamento.</summary>
     public static readonly MedicamentoDto TodosLosMedicamentos = new() { Nombre = Todos };
@@ -52,6 +56,14 @@ public sealed class LotesViewModel : ViewModelBase
     private string _avisoCodigo = string.Empty;
     private string? _tipoFicha;
     private string _marca = string.Empty;
+    private string _precioUnidad = string.Empty;
+    private string _precioBlister = string.Empty;
+    private string _unidadesBlister = string.Empty;
+    private string _precioCaja = string.Empty;
+    private string _unidadesCaja = string.Empty;
+    private string _costoPagado = string.Empty;
+    private string _unidadesCompradas = string.Empty;
+    private string _costoUnitario = SinCosto;
     private IReadOnlyDictionary<int, IReadOnlyList<string>> _marcasPorMedicamento =
         new Dictionary<int, IReadOnlyList<string>>();
     private bool _proveedorFijoPorDevolucion;
@@ -271,6 +283,62 @@ public sealed class LotesViewModel : ViewModelBase
         set => Establecer(ref _marca, value ?? string.Empty);
     }
 
+    /// <summary><c>LOT-NUM-PRECIO-UNIDAD</c>, obligatorio.</summary>
+    public string PrecioUnidad
+    {
+        get => _precioUnidad;
+        set => Establecer(ref _precioUnidad, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-PRECIO-BLISTER</c>; va con sus unidades.</summary>
+    public string PrecioBlister
+    {
+        get => _precioBlister;
+        set => Establecer(ref _precioBlister, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-UNIDADES-BLISTER</c>: cambian con el medicamento, la marca y el lote.</summary>
+    public string UnidadesBlister
+    {
+        get => _unidadesBlister;
+        set => Establecer(ref _unidadesBlister, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-PRECIO-CAJA</c>; va con sus unidades.</summary>
+    public string PrecioCaja
+    {
+        get => _precioCaja;
+        set => Establecer(ref _precioCaja, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-UNIDADES-CAJA</c>.</summary>
+    public string UnidadesCaja
+    {
+        get => _unidadesCaja;
+        set => Establecer(ref _unidadesCaja, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-COSTO-PAGADO</c>: siempre empieza vacío; vacío conserva el costo de la remesa.</summary>
+    public string CostoPagado
+    {
+        get => _costoPagado;
+        set => Establecer(ref _costoPagado, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-NUM-UNIDADES-COMPRADAS</c>: las que trajo ese pago.</summary>
+    public string UnidadesCompradas
+    {
+        get => _unidadesCompradas;
+        set => Establecer(ref _unidadesCompradas, value ?? string.Empty);
+    }
+
+    /// <summary><c>LOT-LBL-COSTO-UNITARIO</c>: el costo por unidad de la remesa seleccionada (DEC-135).</summary>
+    public string CostoUnitario
+    {
+        get => _costoUnitario;
+        private set => Establecer(ref _costoUnitario, value);
+    }
+
     public ProveedorDto? ProveedorFicha
     {
         get => _proveedorFicha;
@@ -441,21 +509,62 @@ public sealed class LotesViewModel : ViewModelBase
                 var ingreso =
                     ObtenerFechaIngreso();
 
-                await Task.Run(
-                    () => _servicio.Crear(
-                        MedicamentoFicha?.IdProducto,
-                        ProveedorFicha?.IdProveedor,
-                        NumeroLote,
-                        vencimiento,
-                        stock,
-                        ingreso,
-                        TipoElegido(),
-                        Marca,
-                        CodigoBarras));
+                var precios =
+                    ObtenerPrecios();
+
+                var (pagado, compradas) =
+                    ObtenerCosto();
+
+                // Los datos se toman una vez: lo que se confirma es lo que se guarda, aunque la ficha cambie después.
+                var (idProducto, idProveedor, numeroLote, tipo, marca, codigo) =
+                    (MedicamentoFicha?.IdProducto, ProveedorFicha?.IdProveedor, NumeroLote, TipoElegido(), Marca, CodigoBarras);
+
+                SumaRemesa? confirmada = null;
+
+                while (true)
+                {
+                    var intento = confirmada;
+                    var resultado = await Task.Run(
+                        () => _servicio.Crear(
+                            idProducto,
+                            idProveedor,
+                            numeroLote,
+                            vencimiento,
+                            stock,
+                            ingreso,
+                            tipo,
+                            marca,
+                            codigo,
+                            precios,
+                            pagado,
+                            compradas,
+                            intento));
+
+                    if (resultado.PorConfirmar is not { } suma)
+                    {
+                        break;
+                    }
+
+                    // DEC-135: ya estaba registrada, o cambió mientras se confirmaba.
+                    var proveedor = suma.IdProveedorConservado is { } id
+                        ? await Task.Run(() => _servicio.ObtenerProveedor(id)?.RazonSocial ?? $"proveedor {id}")
+                        : null;
+
+                    if (!_mensajes.Confirmar(
+                            "LOT",
+                            MensajesLotes.TituloSuma,
+                            TextoSumaRemesa.De(suma, proveedor),
+                            ConfirmacionDialogViewModel.AccionSuma))
+                    {
+                        return;
+                    }
+
+                    confirmada = suma;
+                }
 
                 _mensajes.MostrarExito(
                     "Lotes",
-                    MensajesLotes.Registrada);
+                    confirmada is null ? MensajesLotes.Registrada : MensajesLotes.Sumada);
 
                 await RefrescarAsync();
             });
@@ -500,6 +609,12 @@ public sealed class LotesViewModel : ViewModelBase
                 var vencimiento =
                     ObtenerFechaVencimiento();
 
+                var precios =
+                    ObtenerPrecios();
+
+                var (pagado, compradas) =
+                    ObtenerCosto();
+
                 await Task.Run(
                     () => _servicio.Actualizar(
                         remesa.IdLote,
@@ -509,7 +624,10 @@ public sealed class LotesViewModel : ViewModelBase
                         stock,
                         TipoElegido(),
                         Marca,
-                        CodigoBarras));
+                        CodigoBarras,
+                        precios,
+                        pagado,
+                        compradas));
 
                 Ficha.TerminarEdicion();
                 _mensajes.MostrarExito(
@@ -563,7 +681,7 @@ public sealed class LotesViewModel : ViewModelBase
                 }
 
                 var codigo = CodigoBarras;
-                var registrado = await Task.Run(
+                var propuesta = await Task.Run(
                     () => _servicio.BuscarCodigo(codigo));
 
                 // Mientras se consultaba pudo cambiar el código o la remesa de la ficha.
@@ -572,7 +690,7 @@ public sealed class LotesViewModel : ViewModelBase
                     return;
                 }
 
-                if (registrado is null)
+                if (propuesta?.Codigo is not { } registrado)
                 {
                     AvisoCodigo = MensajesLotes.CodigoNuevo;
                     return;
@@ -590,6 +708,9 @@ public sealed class LotesViewModel : ViewModelBase
                     MedicamentoFicha =
                         Medicamentos.FirstOrDefault(
                             x => x.IdProducto == registrado.IdProducto);
+
+                    // Los de la última remesa de esa marca. El costo no se propone: es lo que se pagó por esta (DEC-135).
+                    EscribirPrecios(propuesta.Precios);
                 }
 
                 TipoFicha = EtiquetasDominio.Rotulo(registrado.Tipo);
@@ -672,6 +793,23 @@ public sealed class LotesViewModel : ViewModelBase
         CodigoBarras = string.Empty;
         TipoFicha = EtiquetasDominio.Rotulo(remesa.Tipo);
         Marca = remesa.Marca ?? string.Empty;
+
+        EscribirPrecios(remesa.Precios);
+        CostoPagado = string.Empty;
+        UnidadesCompradas = string.Empty;
+        CostoUnitario = remesa.CostoUnitario is { } costo ? $"{FormatoVisible.Costo(costo)} por unidad" : SinCosto;
+    }
+
+    private void EscribirPrecios(PreciosRemesa? precios)
+    {
+        PrecioUnidad = Monto(precios?.PrecioUnidad);
+        PrecioBlister = Monto(precios?.PrecioBlister);
+        UnidadesBlister = Entero(precios?.UnidadesBlister);
+        PrecioCaja = Monto(precios?.PrecioCaja);
+        UnidadesCaja = Entero(precios?.UnidadesCaja);
+
+        static string Monto(decimal? monto) => monto is { } valor ? FormatoVisible.Monto(valor) : string.Empty;
+        static string Entero(int? entero) => entero?.ToString(FormatoVisible.Cultura) ?? string.Empty;
     }
 
     private void PrepararNueva()
@@ -694,6 +832,10 @@ public sealed class LotesViewModel : ViewModelBase
         CodigoBarras = string.Empty;
         TipoFicha = null;
         Marca = string.Empty;
+        EscribirPrecios(null);
+        CostoPagado = string.Empty;
+        UnidadesCompradas = string.Empty;
+        CostoUnitario = SinCosto;
     }
 
     // ESP-0041: el valor inicial es el proveedor habitual del medicamento (HAL-078). Si está dado de baja no se propone
@@ -848,6 +990,30 @@ public sealed class LotesViewModel : ViewModelBase
 
         return stock;
     }
+
+    // Un campo vacío es un dato que falta, no un cero; qué datos van juntos lo decide el Modelo (DEC-135).
+    private PreciosRemesa ObtenerPrecios() =>
+        new(
+            LeerMonto(PrecioUnidad, MensajesLotes.PrecioInvalido)
+                ?? throw new ReglaDeNegocioException(MensajesLotes.PrecioUnidadObligatorio),
+            LeerMonto(PrecioBlister, MensajesLotes.PrecioInvalido),
+            LeerEntero(UnidadesBlister, MensajesLotes.UnidadesBlisterInvalidas),
+            LeerMonto(PrecioCaja, MensajesLotes.PrecioInvalido),
+            LeerEntero(UnidadesCaja, MensajesLotes.UnidadesCajaInvalidas));
+
+    private (decimal? Pagado, int? UnidadesCompradas) ObtenerCosto() =>
+        (LeerMonto(CostoPagado, MensajesLotes.CostoInvalido),
+            LeerEntero(UnidadesCompradas, MensajesLotes.UnidadesCompradasInvalidas));
+
+    private static decimal? LeerMonto(string texto, string mensaje) =>
+        string.IsNullOrWhiteSpace(texto) ? null
+        : FormatoVisible.TryLeerMonto(texto, out var monto) ? monto
+        : throw new ReglaDeNegocioException(mensaje);
+
+    private static int? LeerEntero(string texto, string mensaje) =>
+        string.IsNullOrWhiteSpace(texto) ? null
+        : int.TryParse(texto, out var entero) ? entero
+        : throw new ReglaDeNegocioException(mensaje);
 
     private DateOnly ObtenerFechaVencimiento()
     {

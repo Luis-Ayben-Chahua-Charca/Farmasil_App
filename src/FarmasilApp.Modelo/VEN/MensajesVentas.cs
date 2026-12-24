@@ -32,6 +32,9 @@ public static class MensajesVentas
     /// <summary>Se intentó agregar sin elegir un medicamento. Texto no fijado por la ESP.</summary>
     public const string SinMedicamento = "Seleccione un medicamento del catálogo.";
 
+    /// <summary>Se intentó agregar sin presentación (DEC-135). Texto no fijado por la ESP.</summary>
+    public const string SinPresentacion = "Seleccione si se vende por unidad, blíster o caja.";
+
     /// <summary>Se intentó agregar sin remesa. Texto no fijado por la ESP.</summary>
     public const string SinRemesa = "No hay una remesa vendible para este medicamento.";
 

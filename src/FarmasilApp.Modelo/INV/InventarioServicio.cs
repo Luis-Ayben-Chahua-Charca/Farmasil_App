@@ -81,7 +81,6 @@ public sealed class InventarioServicio
     public int Crear(
         string? nombre,
         string? accionTerapeutica,
-        decimal precioVenta,
         int? idProveedor,
         int stockMinimo)
     {
@@ -90,7 +89,6 @@ public sealed class InventarioServicio
         var producto = ValidarProducto(
             nombre,
             accionTerapeutica,
-            precioVenta,
             idProveedor,
             stockMinimo);
 
@@ -104,7 +102,6 @@ public sealed class InventarioServicio
         int idProducto,
         string? nombre,
         string? accionTerapeutica,
-        decimal precioVenta,
         int? idProveedor,
         int stockMinimo)
     {
@@ -119,7 +116,6 @@ public sealed class InventarioServicio
         var producto = ValidarProducto(
             nombre,
             accionTerapeutica,
-            precioVenta,
             idProveedor,
             stockMinimo);
 
@@ -198,7 +194,6 @@ public sealed class InventarioServicio
     private ProductoEscritura ValidarProducto(
         string? nombre,
         string? accionTerapeutica,
-        decimal precioVenta,
         int? idProveedor,
         int stockMinimo)
     {
@@ -213,12 +208,6 @@ public sealed class InventarioServicio
             LongitudMaximaAccionTerapeutica,
             "La acción terapéutica es obligatoria.",
             "La acción terapéutica supera la longitud permitida.");
-
-        if (precioVenta < 0)
-        {
-            throw new ReglaDeNegocioException(
-                "El precio de venta debe ser mayor o igual a cero.");
-        }
 
         if (stockMinimo < 0)
         {
@@ -245,7 +234,6 @@ public sealed class InventarioServicio
         {
             Nombre = nombreNormalizado,
             AccionTerapeutica = accionNormalizada,
-            PrecioVenta = precioVenta,
             IdProveedor = idProveedor.Value,
             StockMinimo = stockMinimo,
         };

@@ -1,5 +1,6 @@
 using System.Data;
 using System.Globalization;
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.VEN;
 using Microsoft.Data.SqlClient;
 
@@ -83,7 +84,10 @@ public sealed class VentasRepositorio : IVentasRepositorio
             SELECT d.id_venta,
                    d.id_lote,
                    d.cantidad,
-                   d.precio_unitario
+                   d.precio_unitario,
+                   d.presentacion,
+                   d.unidades_por_presentacion,
+                   d.costo_unitario
             FROM dbo.TBL_DETALLE_VENTAS AS d
             INNER JOIN dbo.TBL_REGISTRO_VENTAS AS v
                 ON v.id_venta = d.id_venta
@@ -162,7 +166,10 @@ public sealed class VentasRepositorio : IVentasRepositorio
             SELECT d.id_venta,
                    d.id_lote,
                    d.cantidad,
-                   d.precio_unitario
+                   d.precio_unitario,
+                   d.presentacion,
+                   d.unidades_por_presentacion,
+                   d.costo_unitario
             FROM dbo.TBL_DETALLE_VENTAS AS d
             WHERE d.id_venta = @idVenta
             ORDER BY d.id_detalle_venta;
@@ -260,7 +267,13 @@ public sealed class VentasRepositorio : IVentasRepositorio
                     lineas.Add(idVenta, deLaVenta);
                 }
 
-                deLaVenta.Add(new LineaGuardada(lector.GetInt32(1), lector.GetInt32(2), lector.GetDecimal(3)));
+                deLaVenta.Add(new LineaGuardada(
+                    lector.GetInt32(1),
+                    LeerPresentacion(lector.GetString(4)),
+                    lector.GetInt32(5),
+                    lector.GetInt32(2),
+                    lector.GetDecimal(3),
+                    lector.IsDBNull(6) ? null : lector.GetDecimal(6)));
             }
         }
 
@@ -268,6 +281,11 @@ public sealed class VentasRepositorio : IVentasRepositorio
             .Select(venta => lineas.TryGetValue(venta.IdVenta, out var deLaVenta) ? venta with { Lineas = deLaVenta } : venta)
             .ToArray();
     }
+
+    private static Presentacion LeerPresentacion(string literal) =>
+        Enum.TryParse<Presentacion>(literal, ignoreCase: false, out var presentacion)
+            ? presentacion
+            : throw new InvalidOperationException($"Presentación desconocida: '{literal}'.");
 
     private sealed class UnidadTrabajo : IVentasUnidadTrabajo
     {
@@ -357,22 +375,31 @@ public sealed class VentasRepositorio : IVentasRepositorio
             var sqlQuitadas = $"""
                 DELETE FROM dbo.TBL_DETALLE_VENTAS
                 WHERE id_venta = @idVenta
+                  AND presentacion = @presentacion
                   AND id_lote NOT IN {ListaDeIds.Subconsulta("@lotes")};
                 """;
 
-            using (var quitadas = new SqlCommand(sqlQuitadas, _conexion, _tx))
+            // Una línea es de una remesa y una presentación (DEC-135).
+            foreach (var presentacion in Enum.GetValues<Presentacion>())
             {
+                using var quitadas = new SqlCommand(sqlQuitadas, _conexion, _tx);
                 quitadas.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
-                ListaDeIds.Agregar(quitadas, "@lotes", lineas.Select(linea => linea.IdLote).ToArray());
+                AgregarPresentacion(quitadas, presentacion);
+                ListaDeIds.Agregar(
+                    quitadas,
+                    "@lotes",
+                    lineas.Where(linea => linea.Presentacion == presentacion).Select(linea => linea.IdLote));
                 quitadas.ExecuteNonQuery();
             }
 
-            // La línea que sigue en la venta conserva su fila y su precio_unitario (ESP-0003); la nueva se inserta.
+            // La línea que sigue en la venta conserva su fila, con su precio, sus unidades y su costo (ESP-0003); la nueva
+            // se inserta.
             const string sqlCantidad = """
                 UPDATE dbo.TBL_DETALLE_VENTAS
                 SET cantidad = @cantidad
                 WHERE id_venta = @idVenta
-                  AND id_lote = @idLote;
+                  AND id_lote = @idLote
+                  AND presentacion = @presentacion;
                 """;
 
             foreach (var linea in lineas)
@@ -381,6 +408,7 @@ public sealed class VentasRepositorio : IVentasRepositorio
                 existente.Parameters.Add("@idVenta", SqlDbType.Int).Value = idVenta;
                 existente.Parameters.Add("@idLote", SqlDbType.Int).Value = linea.IdLote;
                 existente.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
+                AgregarPresentacion(existente, linea.Presentacion);
                 if (existente.ExecuteNonQuery() == 0)
                 {
                     InsertarLinea(idVenta, linea);
@@ -411,14 +439,20 @@ public sealed class VentasRepositorio : IVentasRepositorio
                     id_venta,
                     id_lote,
                     cantidad,
-                    precio_unitario
+                    precio_unitario,
+                    presentacion,
+                    unidades_por_presentacion,
+                    costo_unitario
                 )
                 VALUES
                 (
                     @idVenta,
                     @idLote,
                     @cantidad,
-                    @precioUnitario
+                    @precioUnitario,
+                    @presentacion,
+                    @unidadesPorPresentacion,
+                    @costoUnitario
                 );
                 """;
 
@@ -427,8 +461,19 @@ public sealed class VentasRepositorio : IVentasRepositorio
             comando.Parameters.Add("@idLote", SqlDbType.Int).Value = linea.IdLote;
             comando.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
             AgregarMonto(comando, "@precioUnitario", linea.PrecioUnitario);
+            AgregarPresentacion(comando, linea.Presentacion);
+            comando.Parameters.Add("@unidadesPorPresentacion", SqlDbType.Int).Value = linea.UnidadesPorPresentacion;
+
+            // DECIMAL(10,4): lo pagado por unidad se guarda con cuatro decimales.
+            var costo = comando.Parameters.Add("@costoUnitario", SqlDbType.Decimal);
+            costo.Precision = 10;
+            costo.Scale = 4;
+            costo.Value = (object?)linea.CostoUnitario ?? DBNull.Value;
             comando.ExecuteNonQuery();
         }
+
+        private static void AgregarPresentacion(SqlCommand comando, Presentacion presentacion) =>
+            comando.Parameters.Add("@presentacion", SqlDbType.NVarChar, 10).Value = presentacion.ToString();
 
         // DECIMAL(10,2) del diccionario de datos.
         private static void AgregarMonto(SqlCommand comando, string nombre, decimal valor)

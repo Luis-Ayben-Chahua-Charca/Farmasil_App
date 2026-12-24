@@ -131,11 +131,12 @@ internal sealed class LotesObservados : ILotes
         return remesas;
     }
 
-    public void Descontar(int idLote, int cantidad)
+    public decimal? Descontar(int idLote, int cantidad)
     {
         AntesDeDescontar?.Invoke(idLote);
-        _real.Descontar(idLote, cantidad);
+        var costo = _real.Descontar(idLote, cantidad);
         DespuesDeDescontar?.Invoke(idLote);
+        return costo;
     }
 
     public void Restituir(int idLote, int cantidad)

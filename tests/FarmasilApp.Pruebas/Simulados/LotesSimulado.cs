@@ -35,7 +35,12 @@ internal sealed class LotesSimulado : ILotes
                 IdProducto = producto.IdProducto,
                 Nombre = producto.Nombre,
                 AccionTerapeutica = producto.AccionTerapeutica,
-                PrecioVenta = producto.PrecioVenta,
+                PrecioUnidad = vendibles
+                    .Where(lote => lote.IdProducto == producto.IdProducto)
+                    .OrderBy(lote => lote.FechaVencimiento)
+                    .ThenBy(lote => lote.IdLote)
+                    .First()
+                    .Precios.PrecioUnidad,
                 StockVendible = vendibles.Where(lote => lote.IdProducto == producto.IdProducto).Sum(lote => lote.StockActual),
             })
             .ToArray();
@@ -58,7 +63,7 @@ internal sealed class LotesSimulado : ILotes
                     IdLote = lote.IdLote,
                     IdProducto = lote.IdProducto,
                     NombreMedicamento = producto.Nombre,
-                    PrecioVenta = producto.PrecioVenta,
+                    Presentaciones = lote.Precios.Presentaciones(),
                     NumeroLote = lote.NumeroLote,
                     FechaVencimiento = lote.FechaVencimiento,
                     StockActual = lote.StockActual,
@@ -116,9 +121,10 @@ internal sealed class LotesSimulado : ILotes
             .ToArray();
     }
 
-    public void Descontar(int idLote, int cantidad)
+    public decimal? Descontar(int idLote, int cantidad)
     {
         ValidarLoteYCantidad(idLote, cantidad);
+        return null;
     }
 
     public void Restituir(int idLote, int cantidad)
@@ -178,6 +184,7 @@ internal sealed class LotesSimulado : ILotes
             EstadoLote = lote.Estado,
             StockActual = lote.StockActual,
             IdProducto = lote.IdProducto,
+            Presentaciones = lote.Precios.Presentaciones(),
         };
     }
 }

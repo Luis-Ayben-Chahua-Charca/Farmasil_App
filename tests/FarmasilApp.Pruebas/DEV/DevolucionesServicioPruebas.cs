@@ -1114,7 +1114,7 @@ public sealed class DevolucionesServicioPruebas
         /// <summary>Remesa cuyo stock se lleva otra operación después de validarla: <see cref="Descontar"/> falla.</summary>
         public int? SinStockAlDescontar { get; init; }
 
-        public void Descontar(int idLote, int cantidad)
+        public decimal? Descontar(int idLote, int cantidad)
         {
             if (idLote == SinStockAlDescontar)
             {
@@ -1122,6 +1122,7 @@ public sealed class DevolucionesServicioPruebas
             }
 
             Descuentos.Add((idLote, cantidad));
+            return null;
         }
 
         public void Restituir(int idLote, int cantidad) { }

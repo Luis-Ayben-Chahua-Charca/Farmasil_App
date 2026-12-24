@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 35.00 |
+| Versión | 36.00 |
 | Fecha | 23/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 36.00.** Issue #314 (DEC-135): el precio, el costo y las presentaciones son de la remesa. Casos nuevos en ESP-0001 (3), ESP-0003 (1), ESP-0009 (1), ESP-0021 (1), ESP-0041 (5) y ESP-0043 (2). En ESP-0005 sale la partición del precio, y el caso del precio de ESP-0007 pasa a ESP-0043. El número de casos pasa a 332.
 
 > **Versión 35.00.** Issue #327 (OBS-063): en ESP-0042 se agrega el caso de la ficha al buscar. El número de casos pasa a 320.
 
@@ -135,7 +137,10 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Intentar vender un medicamento 'Descontinuado' y verificar el rechazo con el mensaje de medicamento descontinuado. | T-001 |
 |  |  | Con un medicamento que tiene dos restricciones activas, una 'Informativa' y otra 'Bloqueante', verificar que se confirme solo la 'Bloqueante' y que después se muestre la 'Informativa'; con dos 'Informativa', verificar que se muestren ambas y se acepte la línea. | T-006 |
 |  |  | Agregar dos veces la misma remesa en una venta y verificar que se acumule en una sola línea y que la validación de stock use la cantidad acumulada. | T-006 |
-|  |  | Quitar unidades de una línea de tres y verificar que la cantidad y el total bajen de una en una, y que con una sola unidad «Quitar una unidad» quede deshabilitado. | T-001 |
+|  |  | Quitar unidades de una línea de tres y verificar que la cantidad y el total bajen de una en una, y que con una sola «Quitar uno» quede deshabilitado; repetir con blísteres, que bajan de blíster en blíster. | T-001 |
+|  |  | Vender de una misma remesa por unidad, por blíster y por caja en la misma venta: verificar que cada presentación tenga su línea y su precio, y que el stock baje la suma en unidades, con un solo descuento por remesa. | T-006 |
+|  |  | Con blíster de 10 y 25 unidades en stock, verificar que se acepten 2 blísteres y 5 unidades, y que se rechacen una unidad más o un tercer blíster. | T-001 |
+|  |  | Vender una remesa con costo y otra sin él, y verificar que el detalle guarde el costo por unidad de la primera y deje vacío el de la segunda. | T-006 |
 |  |  | Con dos remesas del mismo medicamento y el mismo número de lote, de marcas distintas, verificar que el combo y las dos tablas de detalle las distingan por la marca. | T-006 |
 | ESP-0002 | Consulta del registro de venta (Leer) | Camino básico: aplicar filtros de fecha y medicamento y desplegar resultados. | T-002 |
 |  |  | Partición sobre los filtros: coincidencia exacta, parcial, sin resultados y filtros vacíos. | T-001 |
@@ -151,7 +156,8 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Reducir la cantidad de una línea y verificar que la diferencia se devuelva al stock de la remesa. | T-007 |
 |  |  | Verificar que el monto_total resultante coincida con la suma del nuevo detalle. | T-004 |
 |  |  | Corregir una venta hasta dejar una remesa en cero y verificar que pase a 'Agotado'; quitar la línea de una remesa 'Agotado' no vencida y verificar que vuelva a 'Disponible' con su stock restituido. | T-006 |
-|  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; quitar y volver a agregar la línea de una remesa que ya no es vendible y verificar que se acepte hasta su cantidad original, no más, y que conserve su precio unitario aunque el precio de venta haya cambiado. | T-006 |
+|  |  | Agregar a la venta una remesa que ya figura, y otra remesa vencida, y verificar que la primera se acumule y la segunda se rechace; quitar y volver a agregar la línea de una remesa que ya no es vendible y verificar que se acepte hasta su cantidad original, no más, y que conserve su precio unitario aunque el de la remesa haya cambiado. | T-006 |
+|  |  | Corregir una venta de una remesa cuyos precios, unidades por blíster y costo cambiaron después: verificar que la línea original conserve su precio, sus unidades y su costo; que otra remesa del mismo medicamento, tipo, marca y presentación tome el precio de la venta, y que una presentación nueva tome el vigente. | T-006 |
 |  |  | Aumentar un medicamento con restricción 'Bloqueante' activa y verificar que se pida confirmarla, y que no se pida si su cantidad total no supera la original; guardar con una sin confirmar y verificar que se rechace. | T-006 |
 |  |  | Quitar una unidad de una línea de la venta registrada, guardar y verificar que la cantidad guardada baje en uno. | T-006 |
 | ESP-0004 | Eliminación del registro de venta (Eliminar) | Camino básico: seleccionar venta sin comprobante, confirmar y verificar la eliminación del detalle y de la cabecera. | T-002 |
@@ -167,8 +173,8 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
-| ESP-0005 | Creación del producto de inventario (Crear) | Camino básico: nombre, acción terapéutica, precio, proveedor y stock mínimo, validación y registro con estado 'Disponible'. | T-002 |
-|  |  | Partición sobre el precio: positivo, cero, negativo y no numérico; y sobre el nombre vacío. | T-001 |
+| ESP-0005 | Creación del producto de inventario (Crear) | Camino básico: nombre, acción terapéutica, proveedor y stock mínimo, validación y registro con estado 'Disponible'. | T-002 |
+|  |  | Partición sobre el nombre vacío y el stock mínimo: positivo, cero, negativo y no numérico; verificar que la ficha no pida el precio. | T-001 |
 |  |  | Verificar que el identificador se genere automáticamente y se muestre sin permitir edición. | T-004 |
 |  |  | Verificar que un medicamento recién creado, sin remesas, no se ofrezca en el módulo de ventas. | T-006 |
 | ESP-0006 | Consulta del producto de inventario (Leer) | Camino básico: búsqueda por identificador o nombre mediante **INV-SRH-PRODUCTO**, aplicación opcional de filtros por proveedor y categoría, y despliegue del resultado con stock físico en **INV-TBL-PRODUCTOS**; seleccionar una fila carga la ficha. | T-002 |
@@ -178,7 +184,6 @@ T-019 se emplea para la restauración desde respaldo por ser el tipo más cercan
 |  |  | Con una remesa bloqueada y otra vencida, verificar que el stock mostrado sea el físico (incluye ambas), distinto del stock vendible. | T-006 |
 | ESP-0007 | Actualización del producto de inventario (Actualizar) | Camino básico: seleccionar producto en una fila de **INV-TBL-PRODUCTOS**, iniciar la edición, modificar los campos de catálogo y confirmar los cambios mediante **INV-BTN-CONFIRMAR-ACTUALIZACION**. | T-002 |
 |  |  | Verificar que el identificador permanezca inalterado y que las referencias desde lotes y restricciones sigan siendo válidas. | T-007 |
-|  |  | Modificar el precio y verificar que las ventas ya registradas conserven el precio vigente al momento de la venta. | T-006 |
 |  |  | Corregir el código, el tipo y la marca de un código de barras; repetir con un código que ya existe, vacío, sin tipo y comercial sin marca, y verificar el rechazo. | T-001 |
 |  |  | Quitar un código: con «No» se conserva; al confirmar se borra y la remesa mantiene su tipo y su marca. | T-006 |
 | ESP-0008 | Eliminación del producto de inventario (Eliminar) | Camino básico: seleccionar producto, confirmar y verificar la baja aplicada. | T-002 |
@@ -200,6 +205,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar que el combo de ventas liste únicamente las que no tienen una nota 'Emitido'. | T-004 |
 |  |  | Generar varias notas y verificar que cada número sea 'NV-' más su identificador, sin repetirse, y que la base rechace escribir `numero_comprobante`. | T-006 |
 |  |  | Valores límite del número: 1, 999 999 y 1 000 000. Verificar que se complete con ceros hasta seis dígitos y que después crezca sin cortarse. | T-001 |
+|  |  | Con una venta de unidades y blísteres de dos marcas, verificar que la vista previa y el PDF muestren la marca y la presentación de cada línea y que el total coincida con el de la venta. | T-006 |
 |  |  | Verificar que el monto se recupere de la venta y no sea editable, de modo que nota y venta no puedan declarar importes distintos. | T-006 |
 |  |  | Generar una nota y verificar que la venta quede bloqueada para modificación y eliminación. | T-006 |
 |  |  | Ejecutar la operación sobre una base con la tabla de notas vacía y verificar que el primer registro sea posible. | T-001 |
@@ -273,6 +279,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Verificar el intervalo de cada período predefinido, incluido «Mes anterior» en enero. | T-001 |
 |  |  | Gráfico de líneas: 62 días van por día y 63 por mes; los días o meses sin ventas valen 0. | T-001 |
 |  |  | Filtrar por un medicamento en ventas que tienen otros y verificar que las unidades, el dinero y los gráficos cuenten solo sus líneas. | T-001 |
+|  |  | Con ventas por unidad, blíster y caja, verificar que «Unidades vendidas» y el desglose por medicamento sumen unidades y no presentaciones, y que los importes no cambien. | T-001 |
 |  |  | Verificar las ventas de cada persona, también de una cuenta inactiva, resolviendo la unión con la tabla de usuarios. | T-006 |
 |  |  | Cambiar el filtro mientras una consulta anterior sigue en curso y verificar que su resultado se descarte. | T-006 |
 |  |  | Provocar una falla al registrar el reporte y verificar que el archivo generado no quede en la carpeta. | T-006 |
@@ -404,7 +411,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
 | ESP-0041 | Registro de remesa (Crear) | Camino básico: seleccionar medicamento y proveedor, ingresar número de lote, vencimiento, existencias y fecha de ingreso, y confirmar. | T-002 |
-|  |  | Registrar dos remesas del mismo medicamento con el mismo número de lote y la misma marca, y dos sin marca, y verificar el rechazo por unicidad; con otra marca se admite. | T-012 |
+|  |  | Registrar dos remesas del mismo medicamento con el mismo número de lote y la misma marca, y dos sin marca, y verificar que no se cree una segunda fila: la aplicación ofrece sumar las unidades y la base rechaza el duplicado; con otra marca se admite. | T-012 |
 |  |  | Registrar el mismo número de lote para dos medicamentos distintos y verificar que sea admitido, ya que la unicidad es por medicamento. | T-001 |
 |  |  | Valores límite sobre el vencimiento y las existencias: fecha anterior a hoy, igual a hoy, posterior; existencias cero, positivas y negativas. | T-001 |
 |  |  | Registrar tres remesas del mismo medicamento con vencimientos distintos y verificar que coexistan sin duplicar la fila del producto. | T-006 |
@@ -412,6 +419,11 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Partición sobre el tipo y la marca: sin tipo, comercial sin marca y marca de más de 60 caracteres se rechazan; genérico sin marca se admite. | T-001 |
 |  |  | Pasar por el lector un código conocido y verificar que proponga medicamento, tipo y marca; uno nuevo, que se avise y se registre con la remesa; y el de un descontinuado, que se avise sin proponer nada. El Enter del lector no registra la remesa. | T-002 |
 |  |  | En una remesa nueva, elegir otro medicamento, a mano o por código de barras, y verificar que proponga su proveedor habitual y que se pueda cambiar; con el proveedor habitual dado de baja, que quede vacío y no se registre sin elegir uno. Una remesa seleccionada conserva su proveedor. | T-002 |
+|  |  | Partición sobre los precios: por unidad vacío, negativo o con tres decimales se rechaza y 0 se admite; el blíster o la caja con el precio sin las unidades, las unidades sin el precio o 1 unidad se rechazan. | T-001 |
+|  |  | Partición sobre el costo: sin pagado ni unidades compradas se admite, uno sin el otro y 0 unidades se rechazan, y pagado 0 se admite; verificar que se guarde por unidad con 4 decimales y que 450 entre 300 dé 1.5000. | T-001 |
+|  |  | Registrar una remesa ya registrada: verificar que se pida confirmar y que «No» no cambie nada; al confirmar, que sume las unidades, conserve proveedor y fecha de ingreso, reemplace los precios escritos y conserve la presentación vacía. Con otro vencimiento u otro tipo se rechaza; una bloqueada sigue bloqueada y una agotada vuelve a 'Disponible'. | T-006 |
+|  |  | Sumar unidades y verificar el costo en cada caso: con costo en las dos partes, promedio ponderado por unidades; la entrada sin costo lo conserva; la remesa sin costo y con unidades sigue sin él; la remesa en 0 toma el de la entrada. Repetir mientras otro equipo vende de la misma remesa y verificar que no se pierda ninguna unidad. | T-006 |
+|  |  | Con un código conocido y una remesa nueva, verificar que proponga las presentaciones y los precios de la última remesa de ese medicamento, tipo y marca, y no el costo; con una remesa seleccionada, que sus precios no cambien. | T-002 |
 |  |  | Registrar una remesa con el código de otro medicamento, tipo o marca y verificar que no se guarde ni la remesa ni el código; repetir con dos equipos que registran a la vez el mismo código nuevo. | T-012 |
 |  |  | Presentar al cliente el registro de dos remesas del mismo medicamento con vencimientos distintos. | T-005 |
 | ESP-0042 | Consulta de remesas (Leer) | Camino básico: aplicar los filtros independientes **LOT-CMB-FILTRO-PRODUCTO**, **LOT-SRH-NUMERO-LOTE** y **LOT-CMB-FILTRO-ESTADO-LOTE**, y desplegar el resultado en **LOT-TBL-LOTES**; seleccionar una fila carga la ficha. Búsqueda parcial (DEC-093): un fragmento del número de lote encuentra las remesas cuyo número lo contiene, y un `%`, `_` o `[` ingresado se busca como texto. | T-002 |
@@ -427,6 +439,8 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 |  |  | Cambiar la fecha de vencimiento a una fecha pasada y verificar el rechazo; editar otro campo de una remesa ya vencida sin tocar su fecha y verificar que se acepte. | T-001 |
 |  |  | Cambiar el proveedor de una remesa que figura en una orden de devolución (de cualquier estado) y verificar el rechazo; cambiarlo en una remesa sin devoluciones y verificar que se acepte. | T-001 |
 |  |  | Cambiar el tipo y la marca y agregar un código: verificar que se guarden juntos, que un código ajeno revierta todo y que los códigos ya registrados no cambien. | T-012 |
+|  |  | Cambiar los precios de una remesa y verificar que las ventas ya registradas conserven los suyos; quitar el blíster y verificar que deje de ofrecerse en Ventas. | T-006 |
+|  |  | Guardar con «Pagado» y «Unid. compradas» vacíos y verificar que se conserve el costo; llenarlos y verificar que lo reemplacen, sin promediar. | T-001 |
 | ESP-0044 | Baja de remesa (Eliminar) | Camino básico: seleccionar remesa en una fila de **LOT-TBL-LOTES**, confirmar y verificar la baja aplicada. | T-002 |
 |  |  | Complejidad ciclomática: ramas de devolución pendiente, con movimientos, sin movimientos y confirmación negativa. | T-003 |
 |  |  | Intentar dar de baja una remesa comprometida en una devolución pendiente y verificar el rechazo. | T-006 |
@@ -516,7 +530,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 320 |
+| Pruebas definidas | 332 |
 | Especificaciones con al menos una prueba | 51 de 51 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 51 de 51 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

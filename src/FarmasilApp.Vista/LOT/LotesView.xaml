@@ -249,12 +249,144 @@
 
                         <StackPanel Margin="0,0,0,10">
 
-                            <TextBlock Text="Stock"/>
+                            <TextBlock Text="Stock en unidades"/>
 
                             <TextBox AutomationProperties.AutomationId="LOT-NUM-STOCK-LOTE"
                                      Text="{Binding Stock,
                                                     UpdateSourceTrigger=PropertyChanged}"
                                      Margin="0,5,0,0"/>
+
+                        </StackPanel>
+
+                        <!-- Precio, presentaciones y costo de la remesa (DEC-135). El blíster y la caja se llenan solo si se
+                             vende así, cada uno con sus unidades, que cambian con el medicamento, la marca y el lote. -->
+                        <StackPanel Margin="0,0,0,10">
+
+                            <TextBlock Text="Precio por unidad (S/)"/>
+
+                            <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-UNIDAD"
+                                     Text="{Binding PrecioUnidad,
+                                                    UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,5,0,0"/>
+
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,10">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Blíster (S/)"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-BLISTER"
+                                         Text="{Binding PrecioBlister,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Solo si se vende por blíster: el precio del blíster completo."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Unid. por blíster"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-BLISTER"
+                                         Text="{Binding UnidadesBlister,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Cuántas unidades trae cada blíster de este lote."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Caja (S/)"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-PRECIO-CAJA"
+                                         Text="{Binding PrecioCaja,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Solo si se vende por caja: el precio de la caja completa."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Unid. por caja"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-CAJA"
+                                         Text="{Binding UnidadesCaja,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Cuántas unidades trae cada caja de este lote."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Pagado (S/)"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-COSTO-PAGADO"
+                                         Text="{Binding CostoPagado,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Opcional: lo que se pagó al proveedor por la compra."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Bottom">
+
+                                <TextBlock Text="Unid. compradas"/>
+
+                                <TextBox AutomationProperties.AutomationId="LOT-NUM-UNIDADES-COMPRADAS"
+                                         Text="{Binding UnidadesCompradas,
+                                                        UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Cuántas unidades trajo ese pago."
+                                         Margin="0,5,0,0"/>
+
+                            </StackPanel>
+
+                        </Grid>
+
+                        <StackPanel Margin="0,0,0,10">
+
+                            <TextBlock Text="Costo actual"/>
+
+                            <TextBlock AutomationProperties.AutomationId="LOT-LBL-COSTO-UNITARIO"
+                                       Text="{Binding CostoUnitario}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,5,0,0"/>
 
                         </StackPanel>
 
@@ -352,6 +484,12 @@
                                             CellStyle="{StaticResource EstiloTextoEstado}"
                                             ElementStyle="{StaticResource EstiloTextoCompleto}"
                                             Width="90" MinWidth="90"/>
+
+                        <DataGridTextColumn Header="Precio por unidad"
+                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
+                                            ElementStyle="{StaticResource EstiloTextoNumero}"
+                                            Binding="{Binding Precios.PrecioUnidad, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
+                                            Width="64" MinWidth="64"/>
 
                     </DataGrid.Columns>
 

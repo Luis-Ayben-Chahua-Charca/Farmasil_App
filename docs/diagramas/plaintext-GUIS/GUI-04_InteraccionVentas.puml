@@ -1,11 +1,12 @@
 @startuml GUI-04_InteraccionVentas
-' FARMASIL_APP | GUIs | v01.04 | 23/12/2026 | paquete B aprobado.
-' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067/118/131/140, matriz de permisos.
+' FARMASIL_APP | GUIs | v01.05 | 23/12/2026 | paquete B aprobado.
+' Fuentes: ESP-0001..0004, DEC-033/034/036/044/048/051/066/067/118/131/135/140, matriz de permisos.
 ' El camino principal detalla ESP-0001; el historial se especifica en la leyenda.
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: sin referencias retiradas.
 ' v01.02 (issue #111, DEC-118): la actualización de una venta usa este mismo recorrido, con Guardar cambios y Limpiar.
 ' v01.03 (issue #294, DEC-131): una restricción bloqueante se confirma en VEN-MDL-CONFIRMAR-RESTRICCION.
 ' v01.04 (issue #309, DEC-140): se confirma una vez por venta; se puede quitar una unidad y se ve el método de pago.
+' v01.05 (issue #314, DEC-135): presentación de cada línea; «Quitar uno» resta una presentación.
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -20,7 +21,7 @@ title GUI-04 Interacción de Ventas en ART-MKP-VEN-0001
 
 state "Venta en preparación [A o T]" as VENTA {
   state "Catálogo vendible\nBúsqueda y filtro terapéutico" as CAT
-  state "Medicamento seleccionado\nRemesa FEFO sugerida\nCantidad y lote elegibles" as SEL
+  state "Medicamento seleccionado\nRemesa FEFO sugerida\nLote, presentación\ny cantidad elegibles" as SEL
   state "Detalle en preparación\nLíneas, método de pago y total" as DET
   state "Confirmación de la operación\nRevalidar líneas y método" as VAL #FFF8DC
   state "Venta registrada\nMensaje y registro actualizado" as OK
@@ -30,7 +31,7 @@ state "Venta en preparación [A o T]" as VENTA {
   SEL --> DET : E2 agregar\n[cantidad y remesa válidas,\nrestricción bloqueante confirmada si la hay]
   SEL --> SEL : E2 [rechazo de validación o\nrestricción no confirmada]\n/ no agregar línea
   DET --> SEL : E1 otro producto
-  DET --> DET : E3 quitar línea o\nuna unidad [cantidad > 1]\n/ recalcular
+  DET --> DET : E3 quitar línea o\nquitar uno [cantidad > 1]\n/ recalcular
   DET : elegir método de pago en VEN-CMB-METODO-PAGO
   DET --> VAL : E4 registrar venta
   VAL --> DET : rechazo / informar\nsin registrar
@@ -38,10 +39,11 @@ state "Venta en preparación [A o T]" as VENTA {
   OK --> [*] : fin del registro, pantalla abierta
 }
 legend bottom
-  Agregar: entero > 0, cantidad acumulada <= stock, producto y remesa disponibles,
+  Agregar: entero > 0, unidades acumuladas de la remesa <= stock, producto y remesa disponibles,
   no vencida. Informativas: mostrar sin impedir agregar.
   Bloqueantes: VEN-MDL-CONFIRMAR-RESTRICCION una vez por venta; «Sí» agrega la línea y «Cancelar» no.
   E4 y Guardar cambios rechazan una bloqueante activa sin confirmar.
+  Presentación: VEN-CMB-PRESENTACION-VENTA (unidad, blíster o caja), con su precio.
   E1 = VEN-BTN-SELECCIONAR-PRODUCTO; E2 = VEN-BTN-AGREGAR-PRODUCTO.
   E3 = VEN-BTN-QUITAR-PRODUCTO o VEN-BTN-REDUCIR-CANTIDAD; E4 = VEN-BTN-CREAR-VENTA.
   CAT = VEN-PNL-CATALOGO / VEN-CRD-PRODUCTO; DET = VEN-TBL-DETALLE-VENTA.

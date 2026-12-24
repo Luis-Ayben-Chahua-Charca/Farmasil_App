@@ -1,6 +1,7 @@
 @startuml SEC-01_Venta
 ' v01.01 (21/12/2026, issue #294, DEC-131): una restricción 'Bloqueante' se confirma en lugar de rechazar la línea.
 ' v01.02 (23/12/2026, issue #309, DEC-140): se confirma una sola vez por venta.
+' v01.03 (23/12/2026, issue #314, DEC-135): el precio es de la remesa, se vende por presentación y se descuenta antes de insertar las líneas.
 autonumber
 skinparam sequence {
   ArrowColor #444444
@@ -30,10 +31,10 @@ loop mientras agregue productos
   L -> D : SELECT lotes Disponible, stock > 0\nORDER BY fecha_vencimiento
   D --> L : lotes
   L -> I : datosProducto(producto)
-  I --> L : nombre, precio_venta
-  L --> V : remesa sugerida\n(con nombre y precio_venta)
-  U -> V : agregarProducto(lote, cantidad)
-  alt cantidad invalida o mayor al stock
+  I --> L : nombre
+  L --> V : remesa sugerida\n(con nombre, presentaciones y precios)
+  U -> V : agregarProducto(lote, presentacion, cantidad)
+  alt cantidad invalida o unidades mayores al stock
     V --> U : error de validacion
   else lote no Disponible
     V --> U : "remesa con alerta activa,\nno puede venderse"
@@ -49,7 +50,7 @@ loop mientras agregue productos
     alt Bloqueante sin confirmar
       V --> U : linea no agregada
     else confirmada, Informativa o sin restriccion
-      V --> U : linea agregada con precio_venta,\naviso informativo y monto total actualizado
+      V --> U : linea agregada con el precio de la presentacion,\naviso informativo y monto total actualizado
     end
   end
 end
@@ -61,15 +62,15 @@ alt detalle vacio, metodo no valido o Bloqueante sin confirmar
   V --> U : error de validacion
 else datos validos
   V -> D : BEGIN TRANSACTION
+  loop cada remesa, en orden de id_lote
+    V -> L : descontar(lote, unidades de todas sus lineas)
+    L -> D : UPDATE TBL_LOTES stock_actual\n(y estado_lote Agotado si llega a 0)
+    L --> V : costo por unidad
+  end
   V -> D : INSERT TBL_REGISTRO_VENTAS
   D --> V : idVenta
   loop cada linea del detalle
-    V -> D : INSERT TBL_DETALLE_VENTAS
-    V -> L : descontar(lote, cantidad)
-    L -> D : UPDATE TBL_LOTES stock_actual
-    opt stock_actual = 0
-      L -> D : UPDATE estado_lote Agotado
-    end
+    V -> D : INSERT TBL_DETALLE_VENTAS\n(presentacion, precio y costo)
   end
   alt sin error
     V -> D : COMMIT
@@ -81,7 +82,7 @@ else datos validos
 end
 
 note over V, I
-  Ventas no consulta a Inventario: el nombre y el precio
+  Ventas no consulta a Inventario: el nombre y los precios
   llegan con la remesa sugerida por Lotes (Ventas -> Lotes -> Inventario).
 end note
 @enduml

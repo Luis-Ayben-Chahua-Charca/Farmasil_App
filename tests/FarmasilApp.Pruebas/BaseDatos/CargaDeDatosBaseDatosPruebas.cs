@@ -41,24 +41,27 @@ public sealed class CargaDeDatosBaseDatosPruebas : IDisposable
             ["20100000001|Droguería Ñusta SAC|054000111|Activo", "20100000002|Distribuidora Sur SAC||Activo"],
             Filas("SELECT CONCAT_WS('|', ruc, razon_social, ISNULL(telefono, ''), estado) FROM dbo.TBL_PROVEEDORES ORDER BY ruc;"));
         Assert.Equal(
-            ["Jarabe 120 ml|Antitusígeno|18.00|0|20100000002|Disponible", "Paracetamol 500 mg|Analgésico|2.55|10|20100000001|Disponible"],
+            ["Jarabe 120 ml|Antitusígeno|0|20100000002|Disponible", "Paracetamol 500 mg|Analgésico|10|20100000001|Disponible"],
             Filas("""
-                SELECT CONCAT_WS('|', p.nombre, p.accion_terapeutica, p.precio_venta, p.stock_minimo, v.ruc, p.estado_producto)
+                SELECT CONCAT_WS('|', p.nombre, p.accion_terapeutica, p.stock_minimo, v.ruc, p.estado_producto)
                 FROM dbo.TBL_PRODUCTOS AS p
                 INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = p.id_proveedor
                 ORDER BY p.nombre;
                 """));
         Assert.Equal(
             [
-                "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible|Generico|Laboratorio Sur",
-                "Paracetamol 500 mg|0012|2099-12-31|40|20100000001|Disponible|Generico|",
-                "Paracetamol 500 mg|0012|2099-12-31|6|20100000001|Disponible|Comercial|Marca Ñandú",
-                "Paracetamol 500 mg|12E5|2098-06-30|9|20100000001|Disponible|Comercial|Marca Andina",
-                "Paracetamol 500 mg|12E5|2098-06-30|15|20100000002|Disponible|Comercial|Marca Ñandú",
+                "Jarabe 120 ml|0012|2099-03-05|7|20100000002|Disponible|Generico|Laboratorio Sur|18.00|||||",
+                "Paracetamol 500 mg|0012|2099-12-31|40|20100000001|Disponible|Generico||2.55|20.50|10|180.00|100|1.2346",
+                "Paracetamol 500 mg|0012|2099-12-31|6|20100000001|Disponible|Comercial|Marca Ñandú|4.00|||||0.0000",
+                "Paracetamol 500 mg|12E5|2098-06-30|9|20100000001|Disponible|Comercial|Marca Andina|3.50|||||",
+                "Paracetamol 500 mg|12E5|2098-06-30|15|20100000002|Disponible|Comercial|Marca Ñandú|3.00|42.00|14|||",
             ],
             Filas("""
                 SELECT CONCAT_WS('|', p.nombre, l.numero_lote, l.fecha_vencimiento, l.stock_actual, v.ruc, l.estado_lote,
-                    l.tipo_medicamento, ISNULL(l.marca, ''))
+                    l.tipo_medicamento, ISNULL(l.marca, ''),
+                    l.precio_unidad, ISNULL(CAST(l.precio_blister AS NVARCHAR(12)), ''), ISNULL(CAST(l.unidades_blister AS NVARCHAR(12)), ''),
+                    ISNULL(CAST(l.precio_caja AS NVARCHAR(12)), ''), ISNULL(CAST(l.unidades_caja AS NVARCHAR(12)), ''),
+                    ISNULL(CAST(l.costo_unitario AS NVARCHAR(12)), ''))
                 FROM dbo.TBL_LOTES AS l
                 INNER JOIN dbo.TBL_PRODUCTOS AS p ON p.id_producto = l.id_producto
                 INNER JOIN dbo.TBL_PROVEEDORES AS v ON v.id_proveedor = l.id_proveedor

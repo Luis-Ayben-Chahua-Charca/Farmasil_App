@@ -348,7 +348,7 @@ public sealed class AlertasEscrituraPruebas
         public IReadOnlyList<DatosRemesaDto> RemesasDevolvibles(int idProveedor) => Items;
         public IReadOnlyList<MedicamentoVendibleDto> MedicamentosVendibles() => throw new NotSupportedException();
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => throw new NotSupportedException();
-        public void Descontar(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
         public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
     }
     private sealed class RepositorioFalso : IAlertasRepositorio

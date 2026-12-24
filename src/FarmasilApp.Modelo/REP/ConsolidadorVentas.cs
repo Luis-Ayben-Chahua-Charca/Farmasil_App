@@ -32,7 +32,7 @@ public static class ConsolidadorVentas
             hasta,
             nombreMedicamento,
             consideradas.Length,
-            consideradas.SelectMany(venta => venta.Lineas).Sum(linea => linea.Cantidad),
+            consideradas.SelectMany(venta => venta.Lineas).Sum(linea => linea.Unidades),
             total,
             porMes,
             PorPeriodo(consideradas, desde, hasta, porMes),
@@ -101,7 +101,7 @@ public static class ConsolidadorVentas
             .SelectMany(venta => venta.Lineas)
             .GroupBy(linea => linea.IdProducto)
             .Select(grupo => new MedicamentoVendido(
-                grupo.Key, grupo.First().NombreProducto, grupo.Sum(linea => linea.Cantidad), grupo.Sum(Importe)))
+                grupo.Key, grupo.First().NombreProducto, grupo.Sum(linea => linea.Unidades), grupo.Sum(Importe)))
             .OrderByDescending(medicamento => medicamento.Unidades)
             .ThenByDescending(medicamento => medicamento.Total)
             .ThenBy(medicamento => medicamento.Nombre, StringComparer.CurrentCultureIgnoreCase)

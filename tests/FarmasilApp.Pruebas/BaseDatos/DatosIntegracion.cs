@@ -34,31 +34,40 @@ internal static class DatosIntegracion
             ("@ruc", BaseDatosIntegracion.RucUnico()),
             ("@razon", BaseDatosIntegracion.Unico("Proveedor")))!;
 
-        // El precio casi único permite reconocer por su monto una venta que no debía quedar.
-        var precio = Random.Shared.Next(100_000, 1_000_000) / 100m;
         var idProducto = (int)BaseDatosIntegracion.Escalar(
             """
             INSERT INTO dbo.TBL_PRODUCTOS
-                (nombre, accion_terapeutica, precio_venta, estado_producto, id_proveedor, stock_minimo)
+                (nombre, accion_terapeutica, estado_producto, id_proveedor, stock_minimo)
             OUTPUT INSERTED.id_producto
-            VALUES (@nombre, N'Prueba', @precio, N'Disponible', @proveedor, 0);
+            VALUES (@nombre, N'Prueba', N'Disponible', @proveedor, 0);
             """,
             ("@nombre", BaseDatosIntegracion.Unico("Producto")),
-            ("@precio", precio),
             ("@proveedor", idProveedor))!;
 
-        return new Surtido(idProveedor, idProducto, precio);
+        // El precio casi único permite reconocer por su monto una venta que no debía quedar.
+        return new Surtido(idProveedor, idProducto, Random.Shared.Next(100_000, 1_000_000) / 100m);
     }
 
-    /// <summary>Una remesa que vence en seis meses, si no se indica otra fecha.</summary>
-    public static int CrearRemesa(Surtido surtido, int stock, DateOnly? vencimiento = null, string estado = Disponible) =>
+    /// <summary>
+    /// Una remesa que vence en seis meses, si no se indica otra fecha, y que se vende solo por unidad al precio del
+    /// surtido, si no se indican otros precios.
+    /// </summary>
+    public static int CrearRemesa(
+        Surtido surtido,
+        int stock,
+        DateOnly? vencimiento = null,
+        string estado = Disponible,
+        PreciosRemesa? precios = null,
+        decimal? costo = null) =>
         (int)BaseDatosIntegracion.Escalar(
             """
             INSERT INTO dbo.TBL_LOTES
                 (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor,
-                 tipo_medicamento, marca)
+                 tipo_medicamento, marca, precio_unidad, precio_blister, unidades_blister, precio_caja, unidades_caja,
+                 costo_unitario)
             OUTPUT INSERTED.id_lote
-            VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor, N'Generico', NULL);
+            VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor, N'Generico', NULL,
+                @precio, @blister, @en_blister, @caja, @en_caja, @costo);
             """,
             ("@producto", surtido.IdProducto),
             ("@numero", BaseDatosIntegracion.Unico("INT")),
@@ -66,7 +75,13 @@ internal static class DatosIntegracion
             ("@stock", stock),
             ("@estado", estado),
             ("@ingreso", Hoy.AddMonths(-1).ToDateTime(TimeOnly.MinValue)),
-            ("@proveedor", surtido.IdProveedor))!;
+            ("@proveedor", surtido.IdProveedor),
+            ("@precio", precios?.PrecioUnidad ?? surtido.Precio),
+            ("@blister", (object?)precios?.PrecioBlister ?? DBNull.Value),
+            ("@en_blister", (object?)precios?.UnidadesBlister ?? DBNull.Value),
+            ("@caja", (object?)precios?.PrecioCaja ?? DBNull.Value),
+            ("@en_caja", (object?)precios?.UnidadesCaja ?? DBNull.Value),
+            ("@costo", (object?)costo ?? DBNull.Value))!;
 
     /// <summary>Un carrito con esas remesas, leídas con el <see cref="ILotes"/> del puesto.</summary>
     public static CarritoVenta Carrito(PuestoDeTrabajo puesto, Surtido surtido, params (int IdLote, int Cantidad)[] lineas)
@@ -129,5 +144,5 @@ internal static class DatosIntegracion
         (int)BaseDatosIntegracion.Escalar($"SELECT COUNT(*) FROM dbo.{desdeDonde};", ("@id", id))!;
 }
 
-/// <summary>Un proveedor y su medicamento.</summary>
+/// <summary>Un proveedor, su medicamento y el precio por unidad con que se crean sus remesas (DEC-135).</summary>
 internal sealed record Surtido(int IdProveedor, int IdProducto, decimal Precio);

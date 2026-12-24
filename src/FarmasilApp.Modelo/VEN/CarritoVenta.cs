@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.LOT;
 
 namespace FarmasilApp.Modelo.VEN;
@@ -13,8 +14,9 @@ namespace FarmasilApp.Modelo.VEN;
 /// <see cref="Agregar"/>.</para>
 /// <para>Recuerda las restricciones 'Bloqueante' que se confirmaron para esta venta (DEC-131): no se vuelven a
 /// preguntar. Se olvidan al vaciar el detalle, también si se quita su última línea, o al cargar otra venta (DEC-140).</para>
-/// <para>Una remesa aparece una sola vez: si se agrega de nuevo, se acumula la cantidad (DEC-036). Para bajar una
-/// cantidad está <see cref="QuitarUnidad"/>; para subirla se vuelve a agregar, que es lo que valida (DEC-140).</para>
+/// <para>Una remesa aparece una sola vez por presentación: si se agrega de nuevo, se acumula la cantidad (DEC-036,
+/// DEC-135). Para bajar una cantidad está <see cref="QuitarUno"/>; para subirla se vuelve a agregar, que es lo que valida
+/// (DEC-140).</para>
 /// </remarks>
 public sealed class CarritoVenta
 {
@@ -26,8 +28,20 @@ public sealed class CarritoVenta
     /// <summary>Suma de cantidad por precio unitario de cada línea (ESP-0001, <c>VEN-LBL-MONTO-TOTAL</c>).</summary>
     public decimal MontoTotal => _lineas.Sum(linea => linea.Subtotal);
 
-    /// <summary>Cantidad que el detalle ya tiene de la remesa; 0 si no figura.</summary>
-    public int CantidadDe(int idLote) => _lineas.FirstOrDefault(linea => linea.IdLote == idLote)?.Cantidad ?? 0;
+    /// <summary>Unidades que el detalle ya tiene de la remesa, sumando sus presentaciones; 0 si no figura.</summary>
+    public int UnidadesDe(int idLote) =>
+        _lineas.Where(linea => linea.IdLote == idLote).Sum(linea => linea.Unidades);
+
+    /// <summary>
+    /// Unidades que aportaría agregar esa cantidad. Si la remesa ya figura en esa presentación, cuentan las unidades de su
+    /// línea, que son las que se cobraron.
+    /// </summary>
+    public long UnidadesAlAgregar(int idLote, PresentacionDto presentacion, int cantidad)
+    {
+        ArgumentNullException.ThrowIfNull(presentacion);
+        var indice = Indice(idLote, presentacion.Presentacion);
+        return (long)cantidad * (indice < 0 ? presentacion.Unidades : _lineas[indice].UnidadesPorPresentacion);
+    }
 
     /// <summary>Si esa restricción 'Bloqueante' ya se confirmó para esta venta (DEC-131).</summary>
     public bool EstaConfirmada(int idRestriccion) => _restriccionesConfirmadas.Contains(idRestriccion);
@@ -40,17 +54,18 @@ public sealed class CarritoVenta
     }
 
     /// <summary>
-    /// Agrega la remesa con esa cantidad, o suma la cantidad si la remesa ya figura. La línea existente conserva su
-    /// precio unitario.
+    /// Agrega la remesa en esa presentación, o suma la cantidad si ya figura así. La línea existente conserva su precio y
+    /// sus unidades por presentación.
     /// </summary>
-    /// <exception cref="ArgumentNullException">La remesa es nula.</exception>
+    /// <exception cref="ArgumentNullException">La remesa o la presentación es nula.</exception>
     /// <exception cref="ArgumentOutOfRangeException">La cantidad no es positiva.</exception>
-    public void Agregar(RemesaVendibleDto remesa, int cantidad)
+    public void Agregar(RemesaVendibleDto remesa, PresentacionDto presentacion, int cantidad)
     {
         ArgumentNullException.ThrowIfNull(remesa);
+        ArgumentNullException.ThrowIfNull(presentacion);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cantidad);
 
-        var indice = _lineas.FindIndex(linea => linea.IdLote == remesa.IdLote);
+        var indice = Indice(remesa.IdLote, presentacion.Presentacion);
         if (indice < 0)
         {
             _lineas.Add(new LineaVenta
@@ -59,9 +74,12 @@ public sealed class CarritoVenta
                 IdProducto = remesa.IdProducto,
                 NombreMedicamento = remesa.NombreMedicamento,
                 NumeroLote = remesa.NumeroLote,
+                Tipo = remesa.Tipo,
                 Marca = remesa.Marca,
+                Presentacion = presentacion.Presentacion,
+                UnidadesPorPresentacion = presentacion.Unidades,
                 Cantidad = cantidad,
-                PrecioUnitario = remesa.PrecioVenta,
+                PrecioUnitario = presentacion.Precio,
             });
             return;
         }
@@ -70,12 +88,12 @@ public sealed class CarritoVenta
     }
 
     /// <summary>
-    /// Resta 1 a la cantidad de esa remesa (DEC-140). Devuelve <c>false</c>, sin cambiar nada, si no figura o si solo le
-    /// queda una unidad: la línea se retira con <see cref="Quitar"/>.
+    /// Resta 1 a la cantidad de esa línea: una unidad, un blíster o una caja (DEC-140, DEC-135). Devuelve <c>false</c>, sin
+    /// cambiar nada, si no figura o si su cantidad es 1: la línea se retira con <see cref="Quitar"/>.
     /// </summary>
-    public bool QuitarUnidad(int idLote)
+    public bool QuitarUno(int idLote, Presentacion presentacion)
     {
-        var indice = _lineas.FindIndex(linea => linea.IdLote == idLote);
+        var indice = Indice(idLote, presentacion);
         if (indice < 0 || _lineas[indice].Cantidad <= 1)
         {
             return false;
@@ -86,12 +104,12 @@ public sealed class CarritoVenta
     }
 
     /// <summary>
-    /// Retira la línea de esa remesa. Devuelve <c>false</c> si no figuraba. Sin líneas, la venta empieza de nuevo: olvida
+    /// Retira la línea de esa remesa y presentación. Devuelve <c>false</c> si no figuraba. Sin líneas, la venta empieza de nuevo: olvida
     /// las restricciones confirmadas (DEC-140).
     /// </summary>
-    public bool Quitar(int idLote)
+    public bool Quitar(int idLote, Presentacion presentacion)
     {
-        var indice = _lineas.FindIndex(linea => linea.IdLote == idLote);
+        var indice = Indice(idLote, presentacion);
         if (indice < 0)
         {
             return false;
@@ -120,18 +138,9 @@ public sealed class CarritoVenta
         _lineas.AddRange(lineas);
     }
 
-    private void CambiarCantidad(int indice, int diferencia)
-    {
-        var actual = _lineas[indice];
-        _lineas[indice] = new LineaVenta
-        {
-            IdLote = actual.IdLote,
-            IdProducto = actual.IdProducto,
-            NombreMedicamento = actual.NombreMedicamento,
-            NumeroLote = actual.NumeroLote,
-            Marca = actual.Marca,
-            Cantidad = actual.Cantidad + diferencia,
-            PrecioUnitario = actual.PrecioUnitario,
-        };
-    }
+    private int Indice(int idLote, Presentacion presentacion) =>
+        _lineas.FindIndex(linea => linea.IdLote == idLote && linea.Presentacion == presentacion);
+
+    private void CambiarCantidad(int indice, int diferencia) =>
+        _lineas[indice] = _lineas[indice] with { Cantidad = _lineas[indice].Cantidad + diferencia };
 }

@@ -283,7 +283,7 @@ public sealed class AlertasViewModelPruebas
 
         public IReadOnlyList<RemesaVendibleDto> SugerirFefo(int idProducto) => throw new NotSupportedException();
 
-        public void Descontar(int idLote, int cantidad) => throw new NotSupportedException();
+        public decimal? Descontar(int idLote, int cantidad) => throw new NotSupportedException();
 
         public void Restituir(int idLote, int cantidad) => throw new NotSupportedException();
 

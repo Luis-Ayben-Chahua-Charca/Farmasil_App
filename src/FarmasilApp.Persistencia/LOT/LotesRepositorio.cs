@@ -16,6 +16,8 @@ public sealed class LotesRepositorio : ILotesRepositorio
     private const int ErrorConflictoDeRestriccion = 547;
     private const string PuntoDeGuardado = "antes_baja_remesa";
 
+    private const string ColumnasDePrecios = PreciosSql.Columnas + ", l.costo_unitario";
+
     private readonly OpcionesBaseDatos _opciones;
     private readonly ContextoTransaccionSql _contextoTransaccion;
 
@@ -39,7 +41,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
         string? numeroLote,
         EstadoLote? estado)
     {
-        const string sql = """
+        const string sql = $"""
             SELECT
                 l.id_lote,
                 l.id_producto,
@@ -51,7 +53,8 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 l.fecha_ingreso,
                 l.id_proveedor,
                 l.tipo_medicamento,
-                l.marca
+                l.marca,
+                {ColumnasDePrecios}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -120,7 +123,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
 
     public RemesaConsulta? ObtenerPorId(int idLote)
     {
-        const string sql = """
+        const string sql = $"""
             SELECT
                 l.id_lote,
                 l.id_producto,
@@ -132,7 +135,8 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 l.fecha_ingreso,
                 l.id_proveedor,
                 l.tipo_medicamento,
-                l.marca
+                l.marca,
+                {ColumnasDePrecios}
             FROM dbo.TBL_LOTES AS l
             INNER JOIN dbo.TBL_PRODUCTOS AS p
                 ON p.id_producto = l.id_producto
@@ -241,6 +245,26 @@ public sealed class LotesRepositorio : ILotesRepositorio
         }
 
         return marcas;
+    }
+
+    public PreciosRemesa? UltimosPrecios(int idProducto, TipoMedicamento tipo, string? marca)
+    {
+        const string sql = $"""
+            SELECT TOP (1) {PreciosSql.Columnas}
+            FROM dbo.TBL_LOTES AS l
+            WHERE l.id_producto = @idProducto
+              AND l.tipo_medicamento = @tipoMedicamento
+              AND (l.marca = @marca OR (l.marca IS NULL AND @marca IS NULL))
+            ORDER BY l.id_lote DESC;
+            """;
+
+        using var conexion = Abrir();
+        using var comando = new SqlCommand(sql, conexion);
+        comando.Parameters.Add("@idProducto", SqlDbType.Int).Value = idProducto;
+        TipoYMarcaSql.Agregar(comando, tipo, marca);
+
+        using var lector = comando.ExecuteReader();
+        return lector.Read() ? PreciosSql.Leer(lector, 0) : null;
     }
 
     public T EjecutarTransaccion<T>(Func<ILotesUnidadTrabajo, T> operacion)
@@ -496,6 +520,14 @@ public sealed class LotesRepositorio : ILotesRepositorio
             Marca = TipoYMarcaSql.LeerMarca(
                 lector,
                 lector.GetOrdinal("marca")),
+
+            Precios = PreciosSql.Leer(
+                lector,
+                lector.GetOrdinal("precio_unidad")),
+
+            CostoUnitario = PreciosSql.LeerDecimal(
+                lector,
+                lector.GetOrdinal("costo_unitario")),
         };
     }
 
@@ -570,6 +602,71 @@ public sealed class LotesRepositorio : ILotesRepositorio
             _transaccion = transaccion;
         }
 
+        public RemesaConsulta? ReservarRepetida(int idProducto, string numeroLote, string? marca)
+        {
+            // HOLDLOCK sobre el índice de la unicidad reserva también el hueco si la remesa no existe: otra sesión que
+            // registre la misma espera y la encuentra, en vez de fallar por repetida (DEC-135).
+            const string sql = $"""
+                SELECT
+                    l.id_lote,
+                    l.id_producto,
+                    p.nombre AS nombre_medicamento,
+                    l.numero_lote,
+                    l.fecha_vencimiento,
+                    l.stock_actual,
+                    l.estado_lote,
+                    l.fecha_ingreso,
+                    l.id_proveedor,
+                    l.tipo_medicamento,
+                    l.marca,
+                    {ColumnasDePrecios}
+                FROM dbo.TBL_LOTES AS l
+                    WITH (UPDLOCK, HOLDLOCK, INDEX (UQ_TBL_LOTES_id_producto_numero_lote_marca))
+                INNER JOIN dbo.TBL_PRODUCTOS AS p
+                    ON p.id_producto = l.id_producto
+                WHERE l.id_producto = @idProducto
+                  AND l.numero_lote = @numeroLote
+                  AND (l.marca = @marca OR (l.marca IS NULL AND @marca IS NULL));
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+            comando.Parameters.Add("@idProducto", SqlDbType.Int).Value = idProducto;
+            comando.Parameters.Add("@numeroLote", SqlDbType.NVarChar, 30).Value = numeroLote;
+            TipoYMarcaSql.AgregarMarca(comando, marca);
+
+            using var lector = comando.ExecuteReader();
+            return lector.Read() ? LeerRemesa(lector) : null;
+        }
+
+        public void Sumar(
+            int idLote, int stockNuevo, EstadoLote estadoNuevo, PreciosRemesa precios, decimal? costoUnitario)
+        {
+            const string sql = """
+                UPDATE dbo.TBL_LOTES
+                SET
+                    stock_actual = @stock,
+                    estado_lote = @estadoLote,
+                    precio_unidad = @precioUnidad,
+                    precio_blister = @precioBlister,
+                    unidades_blister = @unidadesBlister,
+                    precio_caja = @precioCaja,
+                    unidades_caja = @unidadesCaja,
+                    costo_unitario = @costoUnitario
+                WHERE id_lote = @idLote;
+                """;
+
+            using var comando = new SqlCommand(sql, _conexion, _transaccion);
+            comando.Parameters.Add("@idLote", SqlDbType.Int).Value = idLote;
+            comando.Parameters.Add("@stock", SqlDbType.Int).Value = stockNuevo;
+            comando.Parameters.Add("@estadoLote", SqlDbType.NVarChar, 25).Value = EstadoSql(estadoNuevo);
+            PreciosSql.Agregar(comando, precios, costoUnitario);
+
+            if (comando.ExecuteNonQuery() != 1)
+            {
+                throw new InvalidOperationException($"La remesa {idLote} no existe.");
+            }
+        }
+
         public int Crear(NuevaRemesa remesa)
         {
             ArgumentNullException.ThrowIfNull(remesa);
@@ -585,7 +682,13 @@ public sealed class LotesRepositorio : ILotesRepositorio
                     fecha_ingreso,
                     id_proveedor,
                     tipo_medicamento,
-                    marca
+                    marca,
+                    precio_unidad,
+                    precio_blister,
+                    unidades_blister,
+                    precio_caja,
+                    unidades_caja,
+                    costo_unitario
                 )
                 VALUES
                 (
@@ -597,7 +700,13 @@ public sealed class LotesRepositorio : ILotesRepositorio
                     @fechaIngreso,
                     @idProveedor,
                     @tipoMedicamento,
-                    @marca
+                    @marca,
+                    @precioUnidad,
+                    @precioBlister,
+                    @unidadesBlister,
+                    @precioCaja,
+                    @unidadesCaja,
+                    @costoUnitario
                 );
 
                 SELECT CAST(SCOPE_IDENTITY() AS int);
@@ -644,6 +753,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 });
 
             TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
+            PreciosSql.Agregar(comando, remesa.Precios, remesa.CostoUnitario);
 
             return Convert.ToInt32(
                 comando.ExecuteScalar(),
@@ -666,7 +776,13 @@ public sealed class LotesRepositorio : ILotesRepositorio
                     estado_lote = @estadoLote,
                     id_proveedor = @idProveedor,
                     tipo_medicamento = @tipoMedicamento,
-                    marca = @marca
+                    marca = @marca,
+                    precio_unidad = @precioUnidad,
+                    precio_blister = @precioBlister,
+                    unidades_blister = @unidadesBlister,
+                    precio_caja = @precioCaja,
+                    unidades_caja = @unidadesCaja,
+                    costo_unitario = @costoUnitario
                 WHERE id_lote = @idLote;
                 """;
 
@@ -710,6 +826,7 @@ public sealed class LotesRepositorio : ILotesRepositorio
                 });
 
             TipoYMarcaSql.Agregar(comando, remesa.Tipo, remesa.Marca);
+            PreciosSql.Agregar(comando, remesa.Precios, remesa.CostoUnitario);
 
             if (comando.ExecuteNonQuery() != 1)
             {

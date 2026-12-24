@@ -11,7 +11,8 @@ public sealed class MedicamentoVendibleDto
 
     public string AccionTerapeutica { get; init; } = string.Empty;
 
-    public decimal PrecioVenta { get; init; }
+    /// <summary>Precio por unidad de la remesa que propone FEFO (DEC-135).</summary>
+    public decimal PrecioUnidad { get; init; }
 
     /// <summary>Suma de las existencias de las remesas vendibles del medicamento (DEC-040).</summary>
     public int StockVendible { get; init; }

@@ -1,6 +1,7 @@
 @startuml VP-11_ActualizacionRemesa
-' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.01).
+' Vista de procesos FARMASIL_APP — VP-11_ActualizacionRemesa (v01.02).
 ' v01.01 (23/12/2026, issue #313, DEC-137): tipo, marca y código de barras.
+' v01.02 (23/12/2026, issue #314, DEC-135): precios, presentaciones y costo.
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -46,7 +47,8 @@ y el estado de solo lectura;
 
 |Actor|
 :Modificar el tipo, la marca, el número de lote,
-el vencimiento, el stock o el proveedor,
+el vencimiento, el stock, el proveedor, los precios,
+las presentaciones o el costo,
 agregar un código de barras si hace falta,
 y confirmar;
 
@@ -57,7 +59,8 @@ y confirmar;
 y las unidades comprometidas en órdenes pendientes;
 |Modelo|
 if (¿Lote y marca no repetidos, tipo válido, stock entero no negativo,
-vencimiento futuro si cambió y proveedor existente?) then (no)
+vencimiento futuro si cambió, proveedor existente, precios válidos
+y blíster, caja y costo completos o vacíos?) then (no)
   |Vista y Controlador (hilo de UI)|
   :Señalar el dato inválido;
   stop
@@ -105,7 +108,7 @@ stop
 
 legend right
   Estados coherentes con EST-01. La baja de remesa (ESP-0044) usa VP-B.
-  Trazabilidad: ESP-0043 · DEC-010, DEC-019, DEC-137 · RNF-0006 (cond. 3)
+  Trazabilidad: ESP-0043 · DEC-010, DEC-019, DEC-135, DEC-137 · RNF-0006 (cond. 3)
   VL-02: Lote · Tablas: TBL_LOTES, TBL_DETALLE_DEVOLUCION, TBL_ORDENES_DEVOLUCION,
   TBL_PROVEEDORES, TBL_CODIGOS_BARRAS
 endlegend

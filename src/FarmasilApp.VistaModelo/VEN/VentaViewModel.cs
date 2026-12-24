@@ -56,6 +56,7 @@ public sealed class VentaViewModel : ViewModelBase
     private string _accionSeleccionada = TodasLasAcciones;
     private MedicamentoVendibleDto? _medicamentoSeleccionado;
     private RemesaVendibleDto? _remesaSeleccionada;
+    private PresentacionOpcion? _presentacionSeleccionada;
     private string _cantidad = string.Empty;
     private LineaVenta? _lineaSeleccionada;
     private MetodoPagoDto? _metodoPagoSeleccionado;
@@ -79,7 +80,8 @@ public sealed class VentaViewModel : ViewModelBase
 
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
         SeleccionarProductoCommand = new RelayCommand<MedicamentoVendibleDto>(SeleccionarProducto);
-        AgregarProductoCommand = new AsyncRelayCommand(AgregarProductoAsync, () => RemesaSeleccionada is not null);
+        AgregarProductoCommand = new AsyncRelayCommand(
+            AgregarProductoAsync, () => RemesaSeleccionada is not null && PresentacionSeleccionada is not null);
         QuitarProductoCommand = new RelayCommand(QuitarProducto, () => LineaSeleccionada is not null);
         ReducirCantidadCommand = new RelayCommand(ReducirCantidad, () => LineaSeleccionada is { Cantidad: > 1 });
         CrearVentaCommand = new AsyncRelayCommand(CrearVentaAsync, () => !EditandoVenta);
@@ -99,6 +101,9 @@ public sealed class VentaViewModel : ViewModelBase
     /// <summary>Opciones de <c>VEN-CMB-LOTE-VENTA</c>: las remesas vendibles del medicamento, la FEFO primero.</summary>
     public ObservableCollection<RemesaVendibleDto> Remesas { get; } = new();
 
+    /// <summary>Opciones de <c>VEN-CMB-PRESENTACION-VENTA</c>: cómo se vende la remesa elegida, la unidad primero (DEC-135).</summary>
+    public ObservableCollection<PresentacionOpcion> Presentaciones { get; } = new();
+
     /// <summary>Filas de <c>VEN-TBL-DETALLE-VENTA</c>.</summary>
     public ObservableCollection<LineaVenta> Lineas { get; } = new();
 
@@ -116,7 +121,7 @@ public sealed class VentaViewModel : ViewModelBase
     /// <summary><c>VEN-BTN-QUITAR-PRODUCTO</c>.</summary>
     public RelayCommand QuitarProductoCommand { get; }
 
-    /// <summary><c>VEN-BTN-REDUCIR-CANTIDAD</c>: resta 1 a la línea elegida, si tiene más de una unidad (DEC-140).</summary>
+    /// <summary><c>VEN-BTN-REDUCIR-CANTIDAD</c>: resta 1 a la cantidad de la línea elegida, si es mayor que 1 (DEC-140, DEC-135).</summary>
     public RelayCommand ReducirCantidadCommand { get; }
 
     /// <summary><c>VEN-BTN-CREAR-VENTA</c>: registra la venta (ESP-0001).</summary>
@@ -286,6 +291,20 @@ public sealed class VentaViewModel : ViewModelBase
             if (Establecer(ref _remesaSeleccionada, value))
             {
                 Notificar(nameof(FechaVencimientoRemesa));
+                CargarPresentaciones(value);
+                AgregarProductoCommand.NotificarPuedeEjecutar();
+            }
+        }
+    }
+
+    /// <summary><c>VEN-CMB-PRESENTACION-VENTA</c>: cómo se vende, con su precio.</summary>
+    public PresentacionOpcion? PresentacionSeleccionada
+    {
+        get => _presentacionSeleccionada;
+        set
+        {
+            if (Establecer(ref _presentacionSeleccionada, value))
+            {
                 AgregarProductoCommand.NotificarPuedeEjecutar();
             }
         }
@@ -497,6 +516,8 @@ public sealed class VentaViewModel : ViewModelBase
                 ? _servicio.RemesasParaActualizar(medicamento.IdProducto, edicion)
                 : _servicio.RemesasSugeridas(medicamento.IdProducto);
 
+            // Otro medicamento empieza por unidad.
+            PresentacionSeleccionada = null;
             MedicamentoSeleccionado = medicamento;
             Remesas.Clear();
             foreach (var remesa in remesas)
@@ -516,9 +537,25 @@ public sealed class VentaViewModel : ViewModelBase
         }
     }
 
+    // Al cambiar de lote se conserva la presentación elegida, si el otro lote también se vende así.
+    private void CargarPresentaciones(RemesaVendibleDto? remesa)
+    {
+        var elegida = PresentacionSeleccionada?.Presentacion.Presentacion;
+
+        Presentaciones.Clear();
+        foreach (var presentacion in remesa?.Presentaciones ?? Array.Empty<PresentacionDto>())
+        {
+            Presentaciones.Add(new PresentacionOpcion(presentacion));
+        }
+
+        PresentacionSeleccionada =
+            Presentaciones.FirstOrDefault(p => p.Presentacion.Presentacion == elegida) ?? Presentaciones.FirstOrDefault();
+    }
+
     private async Task AgregarProductoAsync()
     {
-        var (remesa, texto, edicion) = (RemesaSeleccionada, Cantidad, _edicion);
+        var (remesa, presentacion, texto, edicion) =
+            (RemesaSeleccionada, PresentacionSeleccionada?.Presentacion, Cantidad, _edicion);
 
         OcuparDetalle(true);
         await EjecutarAsync("Agregar producto", MensajesVentas.ErrorOperacion, async () =>
@@ -527,7 +564,7 @@ public sealed class VentaViewModel : ViewModelBase
             var cantidad = int.TryParse(texto?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var valor) ? valor : 0;
 
             var porConfirmar = await Task.Run(
-                () => _servicio.RestriccionesPorConfirmar(_carrito, remesa, cantidad, edicion));
+                () => _servicio.RestriccionesPorConfirmar(_carrito, remesa, presentacion, cantidad, edicion));
             if (porConfirmar.Count > 0
                 && !_mensajes.Confirmar(
                     "VEN",
@@ -541,7 +578,7 @@ public sealed class VentaViewModel : ViewModelBase
 
             var confirmadas = porConfirmar.Select(r => r.IdRestriccion).ToArray();
             var avisos = await Task.Run(
-                () => _servicio.AgregarLinea(_carrito, remesa, cantidad, edicion, confirmadas));
+                () => _servicio.AgregarLinea(_carrito, remesa, presentacion, cantidad, edicion, confirmadas));
 
             Advertencias = string.Join(Environment.NewLine, avisos);
             ActualizarDetalle();
@@ -556,22 +593,22 @@ public sealed class VentaViewModel : ViewModelBase
             return;
         }
 
-        _carrito.Quitar(linea.IdLote);
+        _carrito.Quitar(linea.IdLote, linea.Presentacion);
         Advertencias = string.Empty;
         ActualizarDetalle();
     }
 
-    // La línea sigue elegida, para poder restar varias unidades seguidas.
+    // La línea sigue elegida, para poder restar varias veces seguidas.
     private void ReducirCantidad()
     {
-        if (LineaSeleccionada is not { } linea || !_carrito.QuitarUnidad(linea.IdLote))
+        if (LineaSeleccionada is not { } linea || !_carrito.QuitarUno(linea.IdLote, linea.Presentacion))
         {
             return;
         }
 
         Advertencias = string.Empty;
         ActualizarDetalle();
-        LineaSeleccionada = Lineas.First(l => l.IdLote == linea.IdLote);
+        LineaSeleccionada = Lineas.First(l => l.IdLote == linea.IdLote && l.Presentacion == linea.Presentacion);
     }
 
     private async Task CrearVentaAsync()

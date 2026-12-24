@@ -282,9 +282,9 @@ public sealed class LotesSqlBaseDatosPruebas
         const string sql = """
             INSERT INTO dbo.TBL_LOTES
                 (id_producto, numero_lote, fecha_vencimiento, stock_actual, estado_lote, fecha_ingreso, id_proveedor,
-                 tipo_medicamento, marca)
+                 tipo_medicamento, marca, precio_unidad)
             OUTPUT INSERTED.id_lote
-            VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor, N'Generico', NULL);
+            VALUES (@producto, @numero, @vencimiento, @stock, @estado, @ingreso, @proveedor, N'Generico', NULL, 1);
             """;
 
         return (int)BaseDatosIntegracion.Escalar(

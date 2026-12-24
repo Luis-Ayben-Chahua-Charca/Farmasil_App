@@ -48,6 +48,47 @@ public static class MensajesLotes
     public const string DevolucionPendiente =
         "La remesa está comprometida en una orden de devolución pendiente";
 
+    public const string PrecioUnidadObligatorio =
+        "Escriba el precio por unidad.";
+
+    public const string PrecioInvalido =
+        "Los precios deben ser montos mayores o iguales a cero, con dos decimales como máximo.";
+
+    public const string BlisterIncompleto =
+        "Escriba el precio y las unidades del blíster, o deje los dos vacíos.";
+
+    public const string CajaIncompleta =
+        "Escriba el precio y las unidades de la caja, o deje los dos vacíos.";
+
+    public const string UnidadesBlisterInvalidas =
+        "Las unidades del blíster deben ser un entero mayor que uno.";
+
+    public const string UnidadesCajaInvalidas =
+        "Las unidades de la caja deben ser un entero mayor que uno.";
+
+    public const string CostoIncompleto =
+        "Escriba lo pagado y las unidades compradas, o deje los dos vacíos.";
+
+    public const string CostoInvalido =
+        "Lo pagado debe ser un monto mayor o igual a cero.";
+
+    public const string UnidadesCompradasInvalidas =
+        "Las unidades compradas deben ser un entero mayor que cero.";
+
+    /// <summary>La remesa ya existe y no se puede sumar: el mismo lote no puede tener dos vencimientos (DEC-135).</summary>
+    public const string RepetidaConOtroVencimiento =
+        "Esta remesa ya está registrada con otra fecha de vencimiento. Revise el número de lote y la fecha.";
+
+    /// <summary>La remesa ya existe con el otro tipo (DEC-135).</summary>
+    public const string RepetidaConOtroTipo =
+        "Esta remesa ya está registrada con otro tipo. Revise si el medicamento es genérico o comercial.";
+
+    public const string TituloSuma =
+        "Remesa ya registrada";
+
+    public const string Sumada =
+        "Unidades sumadas a la remesa correctamente";
+
     public const string CodigoNuevo =
         "Código nuevo: se registrará con la remesa.";
 

@@ -1,5 +1,6 @@
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.REP;
+using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Modelo.Seguridad;
 using static FarmasilApp.Pruebas.REP.EscenarioReportes;
 
@@ -102,6 +103,31 @@ public class ReportesServicioPruebas
         Assert.Equal(
             new[] { "Paracetamol", "Caro", "Ibuprofeno", "Barato" },
             Servicio.Consultar(Inicio, Hoy).Medicamentos.Select(medicamento => medicamento.Nombre));
+    }
+
+    /// <summary>DEC-135: dos blísteres de 10 son 20 unidades; el dinero sigue siendo cantidad por precio.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0021")]
+    [Trait("Tecnica", "T-001")]
+    public void LosBlisteresYLasCajasSeCuentanEnUnidades()
+    {
+        _datos.Ventas.Add(new VentaDto
+        {
+            IdVenta = 99,
+            IdUsuario = Ana,
+            FechaHora = new DateTime(2026, 12, 6),
+            MontoTotal = 41m,
+            Detalle = new[]
+            {
+                new DetalleVentaDto { IdProducto = 50, NombreProducto = "Por blíster", Presentacion = Presentacion.Blister, Cantidad = 2, Unidades = 20, PrecioUnitario = 20m },
+                new DetalleVentaDto { IdProducto = 50, NombreProducto = "Por blíster", Cantidad = 1, Unidades = 1, PrecioUnitario = 1m },
+            },
+        });
+
+        var medicamento = Servicio.Consultar(Inicio, Hoy).Medicamentos[0];
+
+        Assert.Equal(("Por blíster", 21, 41m), (medicamento.Nombre, medicamento.Unidades, medicamento.Total));
+        Assert.Equal(21, Servicio.Consultar(Inicio, Hoy, 50).Unidades);
     }
 
     [Theory]

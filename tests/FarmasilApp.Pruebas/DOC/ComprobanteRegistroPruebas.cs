@@ -200,6 +200,7 @@ public class ComprobanteRegistroPruebas
                 NombreProducto = "Paracetamol",
                 NumeroLote = "PAR-001",
                 Cantidad = 1,
+                Unidades = 1,
                 PrecioUnitario = monto
             }
         }

@@ -1,8 +1,9 @@
 @startuml VL-04_MVC_Ventas
 ' Vista lógica FARMASIL_APP — Ejemplo Modelo-Vista-Controlador aplicado al módulo
-' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.02).
+' Ventas (ESP-0001), realizado en WPF con la variante MVVM (RNF-0008) (v02.03).
 ' v02.01 (21/12/2026, issue #294, DEC-131): confirmación de las restricciones bloqueantes y uso de IUsuarios.
 ' v02.02 (23/12/2026, issue #309, DEC-140): IPagos.nombresDeMetodos y VEN-BTN-REDUCIR-CANTIDAD.
+' v02.03 (23/12/2026, issue #314, DEC-135): VEN-CMB-PRESENTACION-VENTA y costo que devuelve ILotes.descontar.
 ' La VistaModelo cumple el rol de Controlador del patrón MVC.
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -28,6 +29,7 @@ package "Vista" <<layer>> #FAFAFA {
     VEN-BTN-SELECCIONAR-PRODUCTO
     VEN-CMB-LOTE-VENTA
     VEN-LBL-FECHA-VENCIMIENTO
+    VEN-CMB-PRESENTACION-VENTA
     VEN-NUM-CANTIDAD-VENTA
     VEN-BTN-AGREGAR-PRODUCTO
     VEN-BTN-REDUCIR-CANTIDAD
@@ -48,6 +50,7 @@ package "Controlador (VistaModelo)" <<layer>> #FAFAFA {
   class VentaViewModel <<viewmodel>> {
     + Medicamentos : ObservableCollection<MedicamentoVendibleDto>
     + RemesasSugeridas : ObservableCollection<RemesaVendibleDto>
+    + Presentaciones : ObservableCollection<PresentacionDto>
     + MetodosPago : ObservableCollection<MetodoPagoDto>
     + Lineas : ObservableCollection<LineaVentaDto>
     + MontoTotal : decimal
@@ -70,8 +73,8 @@ package "Modelo" <<layer>> #FAFAFA {
       + medicamentosVendibles() : IList<MedicamentoVendibleDto>
       + remesasSugeridas(idProducto : int) : IList<RemesaVendibleDto>
       + metodosPagoActivos() : IList<MetodoPagoDto>
-      + validarLinea(idLote : int, cantidad : int) : ResultadoLinea
-      + restriccionesPorConfirmar(idLote : int, cantidad : int) : IList<RestriccionDto>
+      + validarLinea(idLote : int, p : Presentacion, cantidad : int) : ResultadoLinea
+      + restriccionesPorConfirmar(idLote : int, p : Presentacion, cantidad : int) : IList<RestriccionDto>
       + crearVenta(lineas, idMetodoPago : int) : int
       + consultarVentas(filtro) : IList<Venta>
       + vendedores(ventas : IList<Venta>) : IDictionary<int, string>
@@ -89,8 +92,8 @@ package "Modelo" <<layer>> #FAFAFA {
       + medicamentosVendibles() : IList<MedicamentoVendibleDto>
       + sugerirFEFO(idProducto : int) : IList<RemesaVendibleDto>
       + datosRemesas(idsLote : IList<int>) : IList<DatosRemesaDto>
-      + descontar(idLote : int, cantidad : int) : void
-      + restituir(idLote : int, cantidad : int) : void
+      + descontar(idLote : int, unidades : int) : decimal [0..1]
+      + restituir(idLote : int, unidades : int) : void
     }
   }
   package "RestriccionesVenta (RES)" {
@@ -165,7 +168,7 @@ end note
 
 note bottom of VentaServicio
   Ventas solo usa las interfaces de los paquetes de los que depende
-  (PAG, RES, LOT) y las transversales ISesion e IUsuarios. El precio y el nombre del medicamento llegan en
+  (PAG, RES, LOT) y las transversales ISesion e IUsuarios. Los precios y el nombre del medicamento llegan en
   RemesaVendibleDto a través de ILotes (LOT → INV), sin dependencia
   directa Ventas → Inventario.
   ISesion entrega un SesionUsuario (IdUsuario, NombreUsuario, Rol), sin

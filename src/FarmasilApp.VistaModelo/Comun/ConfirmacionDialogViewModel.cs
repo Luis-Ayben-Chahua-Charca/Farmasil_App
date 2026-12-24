@@ -1,6 +1,6 @@
 namespace FarmasilApp.VistaModelo.Comun;
 
-/// <summary>Datos y comandos del modal común de confirmación: el de baja de cada módulo y el de las restricciones de venta.</summary>
+/// <summary>Datos y comandos del modal común de confirmación: el de baja de cada módulo, el de las restricciones de venta y el de la suma a una remesa.</summary>
 public sealed class ConfirmacionDialogViewModel
 {
     /// <summary>Título del mockup ART-MKP-CONFIRM-0001, que se usa cuando la especificación no fija otro.</summary>
@@ -11,6 +11,9 @@ public sealed class ConfirmacionDialogViewModel
 
     /// <summary>Acción de <c>VEN-MDL-CONFIRMAR-RESTRICCION</c> (DEC-131).</summary>
     public const string AccionRestriccion = "RESTRICCION";
+
+    /// <summary>Acción de <c>LOT-MDL-CONFIRMAR-SUMA</c> (DEC-135).</summary>
+    public const string AccionSuma = "SUMA";
 
     public ConfirmacionDialogViewModel(
         string modulo, string? titulo, string mensaje, string accion = AccionEliminacion)

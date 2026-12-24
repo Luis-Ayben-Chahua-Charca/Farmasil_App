@@ -373,6 +373,7 @@ public class LotesViewModelPruebas
         vistaModelo.FechaVencimiento = Hoy.AddMonths(6).ToDateTime(TimeOnly.MinValue);
         vistaModelo.FechaIngreso = Hoy.ToDateTime(TimeOnly.MinValue);
         vistaModelo.Stock = "10";
+        vistaModelo.PrecioUnidad = "2.50";
         await vistaModelo.CrearCommand.ExecuteAsync();
         Assert.Equal(ReglaTipoYMarca.TipoObligatorio, Assert.Single(mensajes.Advertencias).Mensaje);
         Assert.Null(repositorio.UltimaCreacion);
@@ -628,6 +629,160 @@ public class LotesViewModelPruebas
         Assert.Equal(2, vistaModelo.ProveedorFicha?.IdProveedor);
     }
 
+    // =============================
+    // Precios, costo y remesa repetida (DEC-135)
+    // =============================
+
+    [Theory]
+    [InlineData("", "", "", "", "", MensajesLotes.PrecioUnidadObligatorio)]
+    [InlineData("abc", "", "", "", "", MensajesLotes.PrecioInvalido)]
+    [InlineData("2.555", "", "", "", "", MensajesLotes.PrecioInvalido)]
+    [InlineData("2.50", "20", "", "", "", MensajesLotes.BlisterIncompleto)]
+    [InlineData("2.50", "20", "1", "", "", MensajesLotes.UnidadesBlisterInvalidas)]
+    [InlineData("2.50", "20", "diez", "", "", MensajesLotes.UnidadesBlisterInvalidas)]
+    [InlineData("2.50", "", "", "abc", "", MensajesLotes.CostoInvalido)]
+    [InlineData("2.50", "", "", "", "300", MensajesLotes.CostoIncompleto)]
+    [InlineData("2.50", "", "", "60", "0", MensajesLotes.UnidadesCompradasInvalidas)]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-001")]
+    public async Task UnPrecioOUnCostoMalEscritoSeAvisaYNoSeRegistra(
+        string unidad, string blister, string enBlister, string pagado, string compradas, string mensaje)
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        var mensajes = new MensajeServicioFalso();
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        CompletarRemesa(vistaModelo);
+        (vistaModelo.PrecioUnidad, vistaModelo.PrecioBlister, vistaModelo.UnidadesBlister) = (unidad, blister, enBlister);
+        (vistaModelo.CostoPagado, vistaModelo.UnidadesCompradas) = (pagado, compradas);
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal(mensaje, Assert.Single(mensajes.Advertencias).Mensaje);
+        Assert.Null(repositorio.UltimaCreacion);
+        Assert.Equal("NUE-001", vistaModelo.NumeroLote);
+    }
+
+    /// <summary>HAL-051: los montos se leen con punto o con coma decimal (DEC-101). El costo se guarda por unidad.</summary>
+    [Theory]
+    [InlineData("5.50", "3.80")]
+    [InlineData("5,50", "3,80")]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaRegistraLosPreciosLasPresentacionesYElCosto(string blister, string pagado)
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso();
+        var vistaModelo = await CrearAsync(repositorio);
+        CompletarRemesa(vistaModelo);
+        (vistaModelo.PrecioBlister, vistaModelo.UnidadesBlister) = (blister, "14");
+        (vistaModelo.CostoPagado, vistaModelo.UnidadesCompradas) = (pagado, "30");
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        Assert.Equal(new PreciosRemesa(2.50m, 5.50m, 14), repositorio.UltimaCreacion!.Precios);
+        Assert.Equal(0.1267m, repositorio.UltimaCreacion.CostoUnitario);
+        Assert.Equal(string.Empty, vistaModelo.PrecioUnidad + vistaModelo.PrecioBlister + vistaModelo.CostoPagado);
+    }
+
+    [Fact]
+    [Trait("Especificacion", "ESP-0043")]
+    [Trait("Tecnica", "T-002")]
+    public async Task LaFichaMuestraLosPreciosYElCostoYAlGuardarSinCostoLoConserva()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(precios: new PreciosRemesa(2.5m, PrecioCaja: 70, UnidadesCaja: 30), costo: 0.1567m),
+        };
+        var vistaModelo = await CrearAsync(repositorio);
+        Assert.Equal("Sin costo registrado", vistaModelo.CostoUnitario);
+
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+
+        Assert.Equal(
+            ("2.50", "", "", "70.00", "30"),
+            (vistaModelo.PrecioUnidad, vistaModelo.PrecioBlister, vistaModelo.UnidadesBlister, vistaModelo.PrecioCaja, vistaModelo.UnidadesCaja));
+        Assert.Equal(("S/ 0.1567 por unidad", "", ""), (vistaModelo.CostoUnitario, vistaModelo.CostoPagado, vistaModelo.UnidadesCompradas));
+
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        (vistaModelo.PrecioCaja, vistaModelo.UnidadesCaja) = ("", "");
+        await vistaModelo.ConfirmarActualizacionCommand.ExecuteAsync();
+
+        var guardada = repositorio.UltimaActualizacion!.Value.Remesa;
+        Assert.Equal((new PreciosRemesa(2.5m), 0.1567m), (guardada.Precios, guardada.CostoUnitario));
+        Assert.Equal("Sin costo registrado", vistaModelo.CostoUnitario);
+    }
+
+    /// <summary>Un código conocido propone los precios solo en una remesa nueva, y nunca el costo.</summary>
+    [Fact]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnCodigoConocidoProponeLosPreciosDeLaUltimaRemesaDeEsaMarca()
+    {
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso
+        {
+            RemesaActual = Remesa(),
+            UltimosPreciosRegistrados = new PreciosRemesa(0.6m, 5.5m, 10),
+        };
+        var vistaModelo = await CrearAsync(repositorio, inventario: InventarioConCodigos());
+        vistaModelo.CodigoBarras = "111";
+
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Equal((1, TipoMedicamento.Comercial, "Marca Andina"), repositorio.PreciosPedidos);
+        Assert.Equal(
+            ("0.60", "5.50", "10", "", ""),
+            (vistaModelo.PrecioUnidad, vistaModelo.PrecioBlister, vistaModelo.UnidadesBlister, vistaModelo.PrecioCaja, vistaModelo.CostoPagado));
+
+        vistaModelo.RemesaSeleccionada = vistaModelo.Remesas[0];
+        await vistaModelo.ActualizarCommand.ExecuteAsync();
+        vistaModelo.CodigoBarras = "111";
+        await vistaModelo.BuscarCodigoCommand.ExecuteAsync();
+
+        Assert.Equal(("Marca Andina", "2.50"), (vistaModelo.Marca, vistaModelo.PrecioUnidad));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Especificacion", "ESP-0041")]
+    [Trait("Tecnica", "T-002")]
+    public async Task UnaRemesaRepetidaPideConfirmarLaSuma(bool acepta)
+    {
+        var mensajes = new MensajeServicioFalso { RespuestaConfirmacion = acepta };
+        var repositorio = new LotesServicioPruebas.RepositorioLotesFalso
+        {
+            Repetida = Remesa(EstadoLote.BloqueadoPorDevolucion, new PreciosRemesa(2m, 18m, 10)),
+        };
+        var vistaModelo = await CrearAsync(repositorio, mensajes: mensajes);
+        CompletarRemesa(vistaModelo);
+        vistaModelo.ProveedorFicha = vistaModelo.Proveedores.Single(x => x.IdProveedor == 2);
+        (vistaModelo.PrecioCaja, vistaModelo.UnidadesCaja) = ("60", "30");
+
+        await vistaModelo.CrearCommand.ExecuteAsync();
+
+        var (modulo, titulo, mensaje) = Assert.Single(mensajes.Confirmaciones);
+        Assert.Equal(("LOT", MensajesLotes.TituloSuma, "SUMA"), (modulo, titulo, Assert.Single(mensajes.Acciones)));
+        Assert.Contains("Tiene 10 unidades y se le sumarán 10: quedará con 20.", mensaje);
+        Assert.Contains("Unidad a S/ 2.00 pasa a Unidad a S/ 2.50", mensaje);
+        Assert.Contains("Caja de 30 a S/ 60.00, que antes no se vendía así", mensaje);
+        Assert.DoesNotContain("Blíster", mensaje);
+        Assert.Contains("Conserva su proveedor, Drogueria Andina SAC", mensaje);
+        Assert.Contains("seguirá bloqueada", mensaje);
+
+        Assert.Null(repositorio.UltimaCreacion);
+        if (acepta)
+        {
+            Assert.Equal(20, repositorio.UltimaSuma?.Stock);
+            Assert.Equal(MensajesLotes.Sumada, Assert.Single(mensajes.Exitos).Mensaje);
+            Assert.Empty(vistaModelo.NumeroLote);
+        }
+        else
+        {
+            Assert.Null(repositorio.UltimaSuma);
+            Assert.Empty(mensajes.Exitos);
+            Assert.Equal(("NUE-001", "60"), (vistaModelo.NumeroLote, vistaModelo.PrecioCaja));
+        }
+    }
+
     private static void Elegir(LotesViewModel vistaModelo, int medicamento) =>
         vistaModelo.MedicamentoFicha = vistaModelo.Medicamentos.Single(x => x.IdProducto == medicamento);
 
@@ -638,6 +793,7 @@ public class LotesViewModelPruebas
         vistaModelo.FechaIngreso = Hoy.ToDateTime(TimeOnly.MinValue);
         vistaModelo.Stock = "10";
         vistaModelo.TipoFicha = "Genérico";
+        vistaModelo.PrecioUnidad = "2.50";
     }
 
     private static LotesServicioPruebas.InventarioFalso InventarioConCodigos(
@@ -676,7 +832,8 @@ public class LotesViewModelPruebas
         return vistaModelo;
     }
 
-    private static RemesaConsulta Remesa(EstadoLote estado = EstadoLote.Disponible) =>
+    private static RemesaConsulta Remesa(
+        EstadoLote estado = EstadoLote.Disponible, PreciosRemesa? precios = null, decimal? costo = null) =>
         new()
         {
             IdLote = 10,
@@ -688,5 +845,7 @@ public class LotesViewModelPruebas
             Estado = estado,
             FechaIngreso = Hoy.AddMonths(-2),
             IdProveedor = 1,
+            Precios = precios ?? new PreciosRemesa(2.50m),
+            CostoUnitario = costo,
         };
 }

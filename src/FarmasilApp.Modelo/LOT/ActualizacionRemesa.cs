@@ -21,4 +21,10 @@ public sealed class ActualizacionRemesa
 
     /// <summary>Marca o laboratorio; nula si es un genérico sin marca.</summary>
     public string? Marca { get; init; }
+
+    /// <summary>Precio de la unidad, el blíster y la caja (DEC-135).</summary>
+    public PreciosRemesa Precios { get; init; } = new(0);
+
+    /// <summary>Lo pagado por unidad, ya resuelto: el que se escribió o el que la remesa tenía.</summary>
+    public decimal? CostoUnitario { get; init; }
 }

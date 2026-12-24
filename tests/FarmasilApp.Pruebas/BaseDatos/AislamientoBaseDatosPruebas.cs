@@ -1,3 +1,4 @@
+using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia;
@@ -111,7 +112,7 @@ public sealed class AislamientoBaseDatosPruebas
         Assert.True(lectura.Wait(Limite), "La lectura no terminó.");
         Assert.Null(lectura.Result.Error);
         Assert.True(termino, "La lectura esperó a la eliminación sin confirmar.");
-        Assert.Equal(new[] { new LineaGuardada(remesa, 2, precio) }, lectura.Result.Venta!.Lineas);
+        Assert.Equal(new[] { new LineaGuardada(remesa, Presentacion.Unidad, 1, 2, precio) }, lectura.Result.Venta!.Lineas);
         Assert.Null(LeerVenta(idVenta, todas));
     }
 
@@ -148,7 +149,7 @@ public sealed class AislamientoBaseDatosPruebas
 
         var despues = LeerVenta(idVenta, todas)!;
         Corresponde(despues);
-        Assert.Equal(new[] { new LineaGuardada(remesa, 1, precio) }, despues.Lineas);
+        Assert.Equal(new[] { new LineaGuardada(remesa, Presentacion.Unidad, 1, 1, precio) }, despues.Lineas);
     }
 
     /// <summary>Dos ventas distintas no comparten nada: con SERIALIZABLE, una de las dos se cancelaba (1205).</summary>

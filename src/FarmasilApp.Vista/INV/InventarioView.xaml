@@ -170,17 +170,6 @@
 
                         <StackPanel Margin="0,0,0,10">
 
-                            <TextBlock Text="Precio (S/)"/>
-
-                            <TextBox AutomationProperties.AutomationId="INV-NUM-PRECIO-PRODUCTO"
-                                     Text="{Binding PrecioVentaTexto,
-                                                    UpdateSourceTrigger=PropertyChanged}"
-                                     Margin="0,5,0,0"/>
-
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-
                             <TextBlock Text="Proveedor"/>
 
                             <ComboBox AutomationProperties.AutomationId="INV-CMB-PROVEEDOR"
@@ -234,12 +223,6 @@
                         <DataGridTextColumn Header="Acción terapéutica"
                                             Binding="{Binding AccionTerapeutica}"
                                             Width="*"/>
-
-                        <DataGridTextColumn Header="Precio (S/)"
-                                            HeaderStyle="{StaticResource EstiloCabeceraNumero}"
-                                            ElementStyle="{StaticResource EstiloTextoNumero}"
-                                            Binding="{Binding PrecioVenta, Converter={StaticResource FormatoVisible}, ConverterParameter=Monto}"
-                                            Width="66"/>
 
                         <DataGridTextColumn Header="Estado"
                                             Binding="{Binding EstadoProducto}"

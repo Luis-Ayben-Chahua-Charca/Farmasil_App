@@ -130,7 +130,7 @@ public class CambiosDeVentaViewModelPruebas
     {
         var vm = await EditandoAsync();
         vm.SeleccionarProductoCommand.Execute(vm.Medicamentos.Single(m => m.IdProducto == 1));
-        Assert.Equal(2.00m, vm.RemesaSeleccionada?.PrecioVenta);
+        Assert.Equal("Unidad · S/ 2.00", vm.PresentacionSeleccionada?.Texto);
         vm.Cantidad = "3";
         await vm.AgregarProductoCommand.ExecuteAsync();
         vm.LineaSeleccionada = vm.Lineas.Single(l => l.IdLote == 3);
