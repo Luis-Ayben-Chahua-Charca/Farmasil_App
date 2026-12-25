@@ -13,6 +13,7 @@ using FarmasilApp.Persistencia;
 using FarmasilApp.Vista.Principal;
 using FarmasilApp.Vista.REP;
 using FarmasilApp.VistaModelo.Comun;
+using FarmasilApp.VistaModelo.Configuracion;
 using FarmasilApp.VistaModelo.Principal;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,9 @@ namespace FarmasilApp.Vista;
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>Lo que se espera el aspecto guardado antes de abrir con el predeterminado (DEC-147).</summary>
+    private static readonly TimeSpan PlazoDelAspecto = TimeSpan.FromSeconds(1);
+
     private ServiceProvider? _proveedor;
     private CancellationTokenSource? _cancelacionProcesos;
 
@@ -53,6 +57,7 @@ public partial class App : Application
         servicios.AgregarModelo();
         servicios.AgregarVistaModelo();
         servicios.AddSingleton<IMensajeServicio, MensajeServicio>();
+        servicios.AddSingleton<IAspectoServicio, AspectoServicio>();
         // Issue #84: la interfaz pertenece a VistaModelo; la implementación WPF usa MigraDoc.
         servicios.AddSingleton<IPdfServicio, PdfServicio>();
         servicios.AddSingleton<IEscritorReporte, EscritorReportePdf>();
@@ -61,6 +66,8 @@ public partial class App : Application
         servicios.AddSingleton<MainWindow>();
         _proveedor = servicios.BuildServiceProvider();
 
+        _ = _proveedor.GetRequiredService<AspectoDeLaAplicacion>()
+            .AplicarGuardado(PlazoDelAspecto, accion => Dispatcher.BeginInvoke(accion));
         _proveedor.GetRequiredService<MainWindow>().Show();
         errores.Iniciada = true;
         _proveedor.GetRequiredService<MainViewModel>()

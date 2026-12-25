@@ -2,6 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:vmAlv="clr-namespace:FarmasilApp.VistaModelo.ALV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaAlv="clr-namespace:FarmasilApp.Vista.ALV"
+                    xmlns:vmCfg="clr-namespace:FarmasilApp.VistaModelo.Configuracion;assembly=FarmasilApp.VistaModelo"
+                    xmlns:vistaCfg="clr-namespace:FarmasilApp.Vista.Configuracion"
                     xmlns:vmDev="clr-namespace:FarmasilApp.VistaModelo.DEV;assembly=FarmasilApp.VistaModelo"
                     xmlns:vistaDev="clr-namespace:FarmasilApp.Vista.DEV"
                     xmlns:vmInv="clr-namespace:FarmasilApp.VistaModelo.INV;assembly=FarmasilApp.VistaModelo"
@@ -82,6 +84,11 @@
     <!-- Reportes de ventas: resumen, exportación a PDF y reportes guardados (ESP-0021 a ESP-0024). -->
     <DataTemplate DataType="{x:Type vmRep:ReportesViewModel}">
         <vistaRep:ReportesView />
+    </DataTemplate>
+
+    <!-- Configuración: aspecto de la aplicación (DEC-147). -->
+    <DataTemplate DataType="{x:Type vmCfg:ConfiguracionViewModel}">
+        <vistaCfg:ConfiguracionView />
     </DataTemplate>
 
     <!-- Inicio de sesión: pantalla mínima sin mockup (RNF-0006, condición 1; DEC-080). -->
