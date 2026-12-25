@@ -121,6 +121,14 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Botón cuadrado del pie de la barra, solo con un ícono (DEC-149). -->
+    <Style x:Key="EstiloBotonMenuIcono" TargetType="{x:Type Button}" BasedOn="{StaticResource EstiloBotonMenu}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="4,0,0,2" />
+    </Style>
+
     <Style x:Key="EstiloContenidoPrincipal" TargetType="{x:Type Border}">
         <Setter Property="Background" Value="{DynamicResource PincelSuperficie}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PincelBorde}" />

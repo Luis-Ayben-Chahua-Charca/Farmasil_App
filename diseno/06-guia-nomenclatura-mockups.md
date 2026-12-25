@@ -52,6 +52,8 @@
 | 24/12/2026 | 46.00 | Issue #316 (DEC-138): Lotes tiene dos pestañas, **LOT-PNL-REMESAS** y **LOT-PNL-HISTORIAL**, con **LOT-LBL-REMESA-HISTORIAL** y **LOT-TBL-MOVIMIENTOS**. El modal de la baja pide el motivo con **LOT-CMB-MOTIVO-BAJA** y **LOT-TXT-DETALLE-BAJA**. **LOT-PNL-REMESAS** nombraba las tarjetas retiradas con DEC-096 y ahora es la pestaña. En ALV, **ALV-CMB-FILTRO-ESTADO-VENCIMIENTO** ofrece Vigentes, Por vencer, Retirados y Cerrados, **ALV-BTN-ELIMINAR-ALERTA** conserva su identificador con el rótulo «Cerrar alerta», y la lista y **ALV-CMB-FILTRO-LOTE** muestran la marca. Los mockups no se rehacen (DEC-054). | AUT-0001 |
 | 24/12/2026 | 47.00 | Issue #318 (DEC-144): **LOT-TBL-LOTES** suma «Ganancia por unidad», al final, con la etiqueta «Mayor ganancia», que es contenido de la celda y no lleva identificador propio. | AUT-0001 |
 | 24/12/2026 | 48.00 | Issue #288 (DEC-147): prefijo **CFG** para la pantalla transversal Configuración, con **CFG-MNU-MODULO**, **CFG-FRM-CONFIGURACION**, **CFG-CRD-ESTILO**, **CFG-CHK-MODO-OSCURO**, **CFG-BTN-GUARDAR** y **CFG-BTN-RESTABLECER**. La sección 4.3 pasa de colores fijos a cinco estilos en claro y oscuro. El inicio de sesión lleva el logo y el nombre «Mi Reumed»; sus identificadores no cambian. | AUT-0001 |
+| 25/12/2026 | 49.00 | Issue #336 (DEC-148): **CFG-FRM-CONFIGURACION** avisa y deshabilita sus controles si la base es anterior a la aplicación. Sin identificadores nuevos. | AUT-0001 |
+| 25/12/2026 | 50.00 | Issue #336 (DEC-149): **CFG-MNU-MODULO** deja de ser la última opción del menú y pasa a un botón con el ícono de engranaje, al pie de la barra. El identificador no cambia. | AUT-0001 |
 
 ---
 
@@ -301,12 +303,12 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 
 | Componente | Tipo | Función | Mockup |
 | --- | --- | --- | --- |
-| CFG-FRM-CONFIGURACION | Formulario | Pantalla para elegir el aspecto de la aplicación. Solo del Administrador (DEC-147). | Sin mockup (DEC-147) |
+| CFG-FRM-CONFIGURACION | Formulario | Pantalla para elegir el aspecto de la aplicación. Solo del Administrador (DEC-147). Si a la base le falta la tabla de configuración, lo avisa y deshabilita las tarjetas, el modo oscuro y los dos botones (DEC-148). | Sin mockup (DEC-147) |
 | CFG-CRD-ESTILO | Tarjeta | Cada uno de los cinco estilos, con una miniatura de la ventana en el modo marcado. | Sin mockup (DEC-147) |
 | CFG-CHK-MODO-OSCURO | Checkbox | Usa la variante oscura del estilo elegido. | Sin mockup (DEC-147) |
 | CFG-BTN-GUARDAR | Botón | «Guardar cambios»: guarda el estilo y el modo, y los aplica al momento. | Sin mockup (DEC-147) |
 | CFG-BTN-RESTABLECER | Botón | «Restablecer»: vuelve a Violeta Reumed claro, lo guarda y lo aplica. | Sin mockup (DEC-147) |
-| CFG-MNU-MODULO | Menú | Última opción del menú de la ventana principal. El Técnico la ve deshabilitada (DEC-075). | Sin mockup (DEC-147) |
+| CFG-MNU-MODULO | Menú | Botón cuadrado con el ícono de engranaje, al pie de la barra, a la derecha de **USR-BTN-CERRAR-SESION** (DEC-149). Su nombre accesible y su tooltip son «Configuración». Se marca con la pantalla abierta (DEC-105). El Técnico lo ve deshabilitado, con el motivo (DEC-075). | Sin mockup (DEC-147) |
 
 ### Módulo 10 — Proveedores (PRV) · nuevo
 

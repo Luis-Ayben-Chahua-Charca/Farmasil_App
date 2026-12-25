@@ -2,8 +2,8 @@
 
 | Artefacto | Guía para instalar FARMASIL con datos de prueba en un equipo de la farmacia |
 | --- | --- |
-| Versión | 01.03 |
-| Fecha | 24/12/2026 |
+| Versión | 01.04 |
+| Fecha | 25/12/2026 |
 | Responsable | R1 (Leyni). Preparada por el Codificador alto. |
 
 ## Historial de versiones
@@ -14,6 +14,7 @@
 | 01.01 | 24/12/2026 | Issue #120: un equipo y una persona a la vez, los dos avisos de error nuevos y dónde está el registro de errores (DEC-145). |
 | 01.02 | 24/12/2026 | Issue #306: actualizar desde la 0.9.1 obliga a recrear la base, con el síntoma si no se hace, y la prueba de la actualización a la 0.10.0. |
 | 01.03 | 24/12/2026 | Issue #288: la aplicación y su acceso directo se llaman «Mi Reumed», y actualizar desde la 0.10.0 también pide recrear la base (DEC-147). |
+| 01.04 | 25/12/2026 | Issue #336: el aviso de Configuración cuando la base es de la 0.10.0, y cuándo deja de valer recrear la base (DEC-148). |
 
 ## Para qué sirve
 
@@ -72,7 +73,7 @@ Trabaja siempre desde el USB. No copies la carpeta al equipo, porque contiene el
 | El mismo control está en EVALUACIÓN | FARMASIL funciona, pero dejaría de abrir si Windows lo activa | Anótalo y avisa a la dueña. |
 | «No se pudo iniciar sesión. Inténtelo nuevamente.» | Lo más probable es que esa cuenta de Windows no tenga acceso a la base o que SQL Server esté detenido | Ejecuta `Dar-acceso.cmd` desde la cuenta que instaló SQL Server y comprueba que el servicio **SQL Server (SQLEXPRESS)** esté iniciado. |
 | Se inicia sesión, pero Ventas, Inventario, Devoluciones y Reabastecimiento dicen que no se pudo cargar o consultar | Se actualizó la aplicación y la base quedó con la estructura de la versión anterior | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo (sección 6). |
-| Configuración dice que no se pudo leer el aspecto o no se pudo guardar | La base es de la 0.10.0 y no tiene la tabla de configuración. Lo demás funciona | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo. |
+| Configuración dice «Falta actualizar la base de datos…» y no deja elegir los colores | La base es de la 0.10.0 y no tiene la tabla de configuración. Lo demás funciona | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo. |
 | «Usuario o contraseña incorrectos.» | La cuenta de Mi Reumed, no la de Windows | Revisa el usuario y la contraseña. |
 | «Mi Reumed no pudo iniciarse. Avise a la persona responsable del sistema.» | Falta o está dañado un archivo de la instalación, por ejemplo la configuración | Mira el registro de errores (abajo) y repite el paso 3.5. |
 | «Ocurrió un error inesperado…» | Un error que ninguna pantalla esperaba. La aplicación sigue abierta; si se repite tres veces en un minuto, se cierra | Comprueba si la última operación quedó registrada y pide el registro de errores. |
@@ -86,7 +87,7 @@ No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo re
 
 ## 6. Actualizar y desinstalar
 
-- **Actualizar desde la 0.10.0 o una anterior, con datos de prueba:** la estructura de la base cambió. Cierra FARMASIL en todas las cuentas de Windows y, con el paquete nuevo, repite los pasos 3.3, 3.4 y 3.5, en ese orden. El paso 3.3 **borra todo lo registrado**.
+- **Actualizar desde la 0.10.0 o una anterior, con datos de prueba:** la estructura de la base cambió. Cierra FARMASIL en todas las cuentas de Windows y, con el paquete nuevo, repite los pasos 3.3, 3.4 y 3.5, en ese orden. El paso 3.3 **borra todo lo registrado**. Con los datos reales ya cargados no sirve: el script se niega a borrar la base, y hará falta otra forma de actualizarla (DEC-148).
 - **Actualizar entre versiones con la misma base:** cierra la aplicación y ejecuta `3-Instalar-aplicacion.cmd` del paquete nuevo. No toca la base. Si falla, queda la versión anterior. El `LEEME.txt` de cada paquete dice si la base cambió.
 - **Desinstalar:** ejecuta `Desinstalar.cmd`. Quita la aplicación y sus accesos directos; conserva la base, SQL Server y los documentos.
 

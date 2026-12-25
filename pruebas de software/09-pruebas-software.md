@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 42.00 |
-| Fecha | 24/12/2026 |
+| Versión | 43.00 |
+| Fecha | 25/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 43.00.** Issue #336 (DEC-148): Configuración con una base anterior a la aplicación. Caso nuevo en RNF-0009 (1). El número de casos pasa a 377.
 
 > **Versión 42.00.** Issue #288 (DEC-147): aspecto configurable. Casos nuevos en RNF-0002 (1), RNF-0006 (1) y RNF-0009 (2). La integridad del esquema se verifica con las veintiuna tablas del Diccionario de Datos v24.00. El número de casos pasa a 376.
 
@@ -572,6 +574,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0009 | Registro en archivo | Verificar que cada error quede en el archivo del mes con fecha y hora, que se conserven los tres últimos meses, que no haya contraseñas ni la cadena de conexión y que la aplicación siga igual si no se puede escribir (DEC-145). | T-018 |
 | RNF-0009 | Aspecto al arrancar | Arrancar con el aspecto guardado, con la base inaccesible y con una lectura que tarda más de un segundo: verificar que la aplicación abra siempre, que use el predeterminado mientras no haya otro, que aplique el que llega tarde salvo que ya se haya guardado uno, y que registre el error (DEC-147). | T-006 |
 | RNF-0009 | Fila única del aspecto | Verificar que la base se cree con una sola fila en `TBL_CONFIGURACION`, que no admita otra ni un estilo fuera de los cinco, y que la carga de datos reales no se rechace por esa fila (DEC-147). | T-018 |
+| RNF-0009 | Aspecto con una base anterior | Abrir Configuración con una base sin `TBL_CONFIGURACION`, sin una de sus columnas o sin su fila: verificar que la pantalla lo avise, que no se pueda elegir ni guardar, y que con otro error de lectura sí se pueda (DEC-148). | T-006 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
 | RNF-0010 | Condición 1 — Evaluación de vencimientos | Con remesas que vencen dentro y fuera del umbral, iniciar la aplicación y verificar que el aviso cuente solo las primeras, que no se registren filas de alerta y que se actualice `fecha_ultima_verif`. | T-001 |
@@ -586,7 +589,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 376 |
+| Pruebas definidas | 377 |
 | Especificaciones con al menos una prueba | 56 de 56 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

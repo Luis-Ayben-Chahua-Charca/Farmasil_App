@@ -2,8 +2,8 @@
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 04.00 |
-| Fecha | 24/12/2026 |
+| Versión | 04.01 |
+| Fecha | 25/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -22,6 +22,7 @@
 | 02.07 | 24/12/2026 | Issue #318: Lotes muestra la ganancia por unidad y la etiqueta «Mayor ganancia» (DEC-144). |
 | 03.00 | 24/12/2026 | Issue #123: capítulos de Notas de venta, Alertas de vencimiento, Reportes, Devoluciones, Restricciones, Reabastecimiento y Cotizaciones, y el registro, la consulta y la corrección de ventas. Anexos con mensajes, carpetas y glosario. Issue #122: capturas nuevas de todas las pantallas; Métodos de pago, Usuarios y Proveedores dejan de mencionar las tarjetas, que se quitaron (DEC-096). |
 | 04.00 | 24/12/2026 | Issue #288: la aplicación se llama «Mi Reumed», el inicio de sesión y el menú llevan el logo, y se agrega el capítulo de Configuración (DEC-147). Capturas renovadas. |
+| 04.01 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). Capturas renovadas. |
 
 ## Índice
 
@@ -72,7 +73,7 @@ Para salir, pulsa **Cerrar sesión**, debajo de tu nombre en el menú. Vuelves a
 
 ![Ventana principal con el menú del Administrador](img/ventana-principal.png)
 
-Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu rol y **Cerrar sesión**. Pulsa un módulo para abrirlo a la derecha.
+Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izquierda está el menú con los módulos; debajo, tu nombre de usuario, tu rol, **Cerrar sesión** y un engranaje, que abre **Configuración**. Pulsa un módulo para abrirlo a la derecha.
 
 | Módulo | Administrador | Técnico |
 | --- | --- | --- |
@@ -598,7 +599,7 @@ En la pestaña **Cotizaciones registradas**, selecciona la cotización.
 
 ## Configuración
 
-Aquí se eligen los colores de la aplicación. Solo el Administrador puede abrir esta pantalla, y lo que guarde vale para todas las cuentas.
+Aquí se eligen los colores de la aplicación. Se abre con el engranaje, al pie del menú, junto a **Cerrar sesión**. Solo el Administrador puede abrir esta pantalla, y lo que guarde vale para todas las cuentas.
 
 ![Pantalla de Configuración con los cinco estilos](img/configuracion.png)
 

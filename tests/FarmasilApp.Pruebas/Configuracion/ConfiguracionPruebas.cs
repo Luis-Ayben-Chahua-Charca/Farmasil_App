@@ -173,6 +173,34 @@ public sealed class ConfiguracionPruebas
         Assert.Single(_aspecto.Aplicados);
     }
 
+    /// <summary>DEC-148: con la base sin actualizar no se invita a guardar, y al volver a abrir con la base al día se puede.</summary>
+    [Theory]
+    [Trait("Decision", "DEC-148")]
+    [Trait("Tecnica", "T-006")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SiLaBaseNoEstaActualizadaLoDiceYNoDejaGuardar(bool seSabeAlGuardar)
+    {
+        var sinTabla = new ConfiguracionNoDisponibleException(new InvalidOperationException("sin tabla"));
+        _repositorio.Error = seSabeAlGuardar ? new InvalidOperationException("sin conexión") : sinTabla;
+        var pantalla = await AbrirAsync();
+        Assert.Equal(seSabeAlGuardar, pantalla.PuedeCambiar);
+
+        _repositorio.Error = sinTabla;
+        await pantalla.GuardarCommand.ExecuteAsync();
+
+        Assert.Equal(MensajesConfiguracion.BaseSinActualizar, pantalla.Mensaje);
+        Assert.False(pantalla.PuedeCambiar);
+        Assert.False(pantalla.GuardarCommand.CanExecute(null));
+        Assert.False(pantalla.RestablecerCommand.CanExecute(null));
+        Assert.Empty(_aspecto.Aplicados);
+
+        _repositorio.Error = null;
+        await pantalla.InicializarCommand.ExecuteAsync();
+        Assert.Empty(pantalla.Mensaje);
+        Assert.True(pantalla.GuardarCommand.CanExecute(null));
+    }
+
     private ConfiguracionServicio Servicio(Rol rol = Rol.Administrador) => new(_repositorio, new SesionSimulada(rol));
 
     private AspectoDeLaAplicacion Aplicacion() => new(Servicio(), _aspecto);

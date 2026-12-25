@@ -53,10 +53,28 @@
                 <StackPanel Grid.Row="2">
                     <TextBlock Text="{Binding UsuarioSesion}"
                                Style="{StaticResource EstiloSeccionMenu}" />
-                    <Button AutomationProperties.AutomationId="USR-BTN-CERRAR-SESION"
-                            Content="Cerrar sesión"
-                            Command="{Binding CerrarSesionCommand}"
-                            Style="{StaticResource EstiloBotonMenu}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button AutomationProperties.AutomationId="USR-BTN-CERRAR-SESION"
+                                Content="Cerrar sesión"
+                                Command="{Binding CerrarSesionCommand}"
+                                Style="{StaticResource EstiloBotonMenu}" />
+                        <!-- Configuración no es un módulo: va aquí, con las mismas reglas de rol (DEC-149). El ícono no toma
+                             la cursiva ni la seminegrita con que se distinguen los textos del menú. -->
+                        <Button Grid.Column="1"
+                                DataContext="{Binding Configuracion}"
+                                AutomationProperties.AutomationId="{Binding AutomationId}"
+                                AutomationProperties.Name="{Binding Nombre}"
+                                Command="{Binding AbrirCommand}"
+                                ToolTip="{Binding Ayuda}"
+                                Style="{StaticResource EstiloBotonMenuIcono}">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       FontStyle="Normal" FontWeight="Normal" />
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </Grid>
         </Border>

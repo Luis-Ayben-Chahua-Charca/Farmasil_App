@@ -57,6 +57,9 @@ public sealed class ModuloMenuViewModel : ViewModelBase
     /// <summary>Por qué el rol de la sesión no puede abrir el módulo; <c>null</c> si puede.</summary>
     public string? Motivo { get; }
 
+    /// <summary>Lo que dice al pasar el cursor una opción que solo muestra un ícono: su nombre, o el motivo (DEC-149).</summary>
+    public string Ayuda => Motivo ?? Nombre;
+
     public RelayCommand AbrirCommand { get; }
 
     private static string DescribirRoles(IEnumerable<Rol> roles) =>

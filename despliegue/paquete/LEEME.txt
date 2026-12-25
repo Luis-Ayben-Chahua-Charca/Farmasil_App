@@ -65,8 +65,8 @@ crearla de nuevo.
 3. Ejecuta "3-Instalar-aplicacion.cmd" de este paquete.
 Si solo haces el paso 3 sobre la base de la 0.9.1, la aplicación abre, pero
 Ventas, Inventario, Devoluciones y Reabastecimiento dicen que no se pudo
-cargar o consultar. Sobre la base de la 0.10.0 solo falla Configuración: no
-puede guardar los colores.
+cargar o consultar. Sobre la base de la 0.10.0 solo falla Configuración: dice
+que falta actualizar la base de datos y no deja elegir los colores.
 
 Desde la 0.11.0 basta con cerrar la aplicación y ejecutar
 "3-Instalar-aplicacion.cmd": la reemplaza y no toca la base. Si un paquete

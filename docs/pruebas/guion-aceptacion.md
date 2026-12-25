@@ -2,8 +2,8 @@
 
 | Artefacto | Guion por módulo para que la dueña acepte FARMASIL (T-005) |
 | --- | --- |
-| Versión | 01.01 |
-| Fecha | 24/12/2026 |
+| Versión | 01.02 |
+| Fecha | 25/12/2026 |
 | Responsable | R8 — Calidad y entrega (Leyni). Preparado por el Codificador alto. |
 
 ## Historial de versiones
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 24/12/2026 | Primera versión (issue #132). Los pasos y las cifras se ensayaron en la aplicación con los datos de prueba. |
 | 01.01 | 24/12/2026 | Issue #288: paso de Configuración y nombre «Mi Reumed» (DEC-147). |
+| 01.02 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
 
 ## Cómo se usa
 
@@ -32,7 +33,7 @@
 | N.º | Módulo | Qué hacer | Debe pasar | Resultado |
 | --- | --- | --- | --- | --- |
 | 1 | Inicio de sesión | Entrar como `tecnico_prueba` con una contraseña equivocada y después con la correcta. | Primero, «Usuario o contraseña incorrectos.». Después se abre **Ventas**. |  |
-| 2 | Menú | Pasar el cursor por los módulos que se ven apagados. | Reportes, Usuarios, Proveedores, Devoluciones, Reabastecimiento, Cotizaciones y Configuración están deshabilitados, y dicen por qué. |  |
+| 2 | Menú | Pasar el cursor por los módulos que se ven apagados y por el engranaje de abajo. | Reportes, Usuarios, Proveedores, Devoluciones, Reabastecimiento, Cotizaciones y Configuración (el engranaje) están deshabilitados, y dicen por qué. |  |
 | 3 | Ventas | Elegir Paracetamol, escribir 500 en **Cantidad** y pulsar **Agregar producto**. | No se agrega: supera el stock de la remesa (20 unidades). |  |
 | 4 | Ventas | Agregar un blíster de Paracetamol y una unidad de Loratadina. Elegir Yape y registrar. | El total es S/ 23.00 y aparece «Venta registrada correctamente». |  |
 | 5 | Ventas | Añadir Amoxicilina y agregarla. En el aviso, cancelar. Agregarla otra vez y confirmar. | Al cancelar no se agrega; al confirmar, sí. |  |
@@ -60,7 +61,7 @@
 | 22 | Cotizaciones | Mirar la comparativa. Elegir «Laboratorios del Pacifico SAC» para Omeprazol y Diclofenaco, y también en **Archivo para**. Exportar en PDF y en CSV. | El precio más bajo está en verde. Los dos archivos se abren y tienen los dos medicamentos, con cantidad y precio. |  |
 | 23 | Devoluciones a proveedores | Crear una orden para «Laboratorios del Pacifico SAC» con 2 unidades de AMO-PROX-001. Mirar el stock de Amoxicilina. Después, completar la orden y mirarlo otra vez. | El stock sigue en 12 mientras está pendiente y baja a 10 al completarla. |  |
 | 24 | Reportes de ventas | Elegir el período «Hoy» y exportar el PDF. | Una venta, 10 unidades y S/ 20.00. El PDF dice lo mismo. |  |
-| 25 | Configuración | Elegir «Turquesa», marcar **Modo oscuro** y guardar. Abrir **Ventas** y volver a Configuración. | Los colores cambian al momento y todo se lee. |  |
+| 25 | Configuración | Pulsar el engranaje, al pie del menú. Elegir «Turquesa», marcar **Modo oscuro** y guardar. Abrir **Ventas** y volver a Configuración. | Los colores cambian al momento y todo se lee. |  |
 | 26 | Todos | Cerrar Mi Reumed, reiniciar el equipo y entrar otra vez. Pulsar **Restablecer** en Configuración. | La venta, la orden y los registros de hoy siguen ahí, con el estilo elegido. Al restablecer, vuelve el violeta claro. |  |
 
 ## 4. Observaciones
