@@ -1040,6 +1040,9 @@ public sealed class DevolucionesServicioPruebas
 
     internal sealed class ProveedoresFalso : IProveedores
     {
+        /// <summary>Simula que la base no responde.</summary>
+        public bool Falla { get; set; }
+
         private readonly ProveedorDto[] _proveedores =
         [
             new() { IdProveedor = 1, Ruc = "20100070970", RazonSocial = "Drogueria Andina SAC", Estado = EstadoRegistro.Activo },
@@ -1053,7 +1056,8 @@ public sealed class DevolucionesServicioPruebas
         /// <summary>Proveedores que se dan de baja durante la prueba.</summary>
         public HashSet<int> Inactivos { get; } = new();
 
-        public IReadOnlyList<ProveedorDto> ProveedoresActivos() => _proveedores;
+        public IReadOnlyList<ProveedorDto> ProveedoresActivos() =>
+            Falla ? throw new InvalidOperationException("Falla simulada de la base de datos.") : _proveedores;
 
         public ProveedorDto? ObtenerProveedor(int idProveedor)
         {

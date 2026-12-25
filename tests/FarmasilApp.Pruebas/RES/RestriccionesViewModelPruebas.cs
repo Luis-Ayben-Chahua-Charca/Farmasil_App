@@ -26,6 +26,27 @@ public class RestriccionesViewModelPruebas
         Assert.Null(vistaModelo.Seleccionada);
     }
 
+    /// <summary>OBS-066: si la pantalla se abrió sin base, «Buscar» recarga también las listas cuando la base vuelve.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-002")]
+    public async Task BuscarRecargaLasListasSiFallaronAlAbrir()
+    {
+        var inventario = InventarioPrueba.Crear();
+        inventario.Falla = true;
+        var sesion = new SesionSimulada(Rol.Administrador);
+        var servicio = new RestriccionesServicio(new RepositorioDeRestriccionesFalso(), inventario, sesion);
+        var vistaModelo = new RestriccionesViewModel(servicio, new MensajeServicioFalso(), sesion);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(vistaModelo.Medicamentos);
+
+        inventario.Falla = false;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Single(vistaModelo.Medicamentos);
+        Assert.Equal(MensajesRES.SinResultados, vistaModelo.Mensaje);
+    }
+
     [Fact]
     [Trait("Especificacion", "ESP-0030")]
     [Trait("Tecnica", "T-002")]

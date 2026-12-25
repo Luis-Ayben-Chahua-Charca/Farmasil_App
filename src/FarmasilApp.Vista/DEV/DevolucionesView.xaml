@@ -220,6 +220,12 @@
                                           ItemsSource="{Binding Motivos}"
                                           SelectedItem="{Binding MotivoFicha}"
                                           Margin="0,5,0,0">
+                                    <ComboBox.ItemContainerStyle>
+                                        <!-- Sin esto, un lector de pantalla anuncia el valor guardado y no su rótulo (OBS-067). -->
+                                        <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding Converter={StaticResource EtiquetaDominio}}"/>
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Converter={StaticResource EtiquetaDominio}}"/>

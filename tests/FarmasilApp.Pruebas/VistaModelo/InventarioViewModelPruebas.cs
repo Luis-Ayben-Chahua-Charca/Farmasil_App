@@ -11,6 +11,29 @@ namespace FarmasilApp.Pruebas.VistaModelo;
 
 public class InventarioViewModelPruebas
 {
+    /// <summary>OBS-066: si la pantalla se abrió sin base, «Buscar» recarga también las listas cuando la base vuelve.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-002")]
+    public async Task BuscarRecargaLasListasSiFallaronAlAbrir()
+    {
+        var repositorio = new RepositorioDeInventarioFalso { FallaAlObtenerProveedores = true };
+        repositorio.IdsDeProveedor.Add(1);
+        var vistaModelo = Crear(repositorio);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(vistaModelo.ProveedoresActivos);
+
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Assert.StartsWith("No se pudieron cargar los filtros del inventario.", vistaModelo.Mensaje);
+
+        repositorio.FallaAlObtenerProveedores = false;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(3, vistaModelo.ProveedoresActivos.Count);
+        Assert.Equal(2, vistaModelo.Proveedores.Count);
+        Assert.DoesNotContain("No se pudieron", vistaModelo.Mensaje);
+    }
+
     private static InventarioViewModel Crear(
         RepositorioDeInventarioFalso repositorio,
         Rol rol = Rol.Administrador,
