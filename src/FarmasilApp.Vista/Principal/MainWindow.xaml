@@ -19,15 +19,19 @@
                 Width="224"
                 Visibility="{Binding HaySesion, Converter={StaticResource BooleanAVisibilidad}}"
                 Style="{StaticResource EstiloBarraMenu}">
-            <!-- HAL-066: «FARMASIL» y la sesión quedan fijos y los módulos se desplazan cuando no caben. -->
+            <!-- HAL-066: el logo y la sesión quedan fijos y los módulos se desplazan cuando no caben. -->
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="FARMASIL"
-                           Style="{StaticResource EstiloTituloMenu}" />
+                <StackPanel Margin="10,0,10,14">
+                    <Control Width="150" HorizontalAlignment="Left"
+                             Foreground="{DynamicResource PincelMenuTitulo}"
+                             Style="{StaticResource EstiloLogoMiReumed}" />
+                    <TextBlock Text="Botica Reumed" Style="{StaticResource EstiloLemaMenu}" />
+                </StackPanel>
                 <!-- Cada botón se identifica <MOD>-MNU-MODULO con el prefijo del módulo que abre; la barra no lleva
                      identificador (DEC-105). El botón queda deshabilitado cuando el rol no puede abrir el módulo,
                      porque su comando no se puede ejecutar, y el tooltip muestra el motivo (DEC-075). El del módulo
@@ -57,7 +61,18 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Column="1" Margin="16">
+        <Grid Grid.Column="1">
+            <!-- Sin sesión, el inicio de sesión ocupa toda la ventana (DEC-147). -->
+            <Grid.Style>
+                <Style TargetType="{x:Type Grid}">
+                    <Setter Property="Margin" Value="16" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HaySesion}" Value="False">
+                            <Setter Property="Margin" Value="0" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -78,7 +93,17 @@
                 </DockPanel>
             </Border>
 
-            <Border Grid.Row="1" Style="{StaticResource EstiloContenidoPrincipal}">
+            <Border Grid.Row="1">
+                <Border.Style>
+                    <Style TargetType="{x:Type Border}" BasedOn="{StaticResource EstiloContenidoPrincipal}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HaySesion}" Value="False">
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="CornerRadius" Value="0" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <!-- AUD-PAN-001: lo que no cabe se recorre con la barra y no se pierde. El alto mínimo del contenido
                      sigue al del visor, así la vista llena la ventana cuando cabe y se desplaza cuando no.
                      El ancho queda limitado al visor: ninguna vista debe fijar un ancho mínimo mayor. -->

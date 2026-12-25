@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Logos «mi reumed», del menú, y «botica reumed», del inicio de sesión (DEC-147). Son trazos recreados a partir del
+        letrero de la botica: no dependen de una tipografía instalada. Toman el color de Foreground; el punto celeste no
+        cambia con el estilo. Se usan en un Control con el ancho que haga falta: el alto sale solo.
+    -->
+    <ControlTemplate x:Key="PlantillaReumed" TargetType="{x:Type Control}">
+        <Canvas>
+            <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="36"
+                  Data="M 18,200 V 116 A 62,62 0 0 1 80,54 H 104
+                        M 264,118 A 66,66 0 1 0 247,162
+                        M 338,36 V 118 A 66,66 0 0 0 470,118 V 36
+                        M 549,200 V 118 A 64.25,64.25 0 0 1 677.5,118 V 200 M 677.5,118 A 64.25,64.25 0 0 1 806,118 V 200
+                        M 1009,118 A 66,66 0 1 0 992,162
+                        M 1075,118 A 66,66 0 1 1 1207,118 A 66,66 0 1 1 1075,118 Z M 1207,-34 V 118" />
+            <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="20" Data="M 134,122 H 282 M 879,122 H 1027" />
+            <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="5" Fill="#35B6E6" Data="M 116,-8 A 25,25 0 1 1 166,-8 A 25,25 0 1 1 116,-8 Z" />
+        </Canvas>
+    </ControlTemplate>
+
+    <Style x:Key="EstiloLogoMiReumed" TargetType="{x:Type Control}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Control}">
+                    <Viewbox>
+                        <Canvas Width="1240" Height="396">
+                            <Canvas Canvas.Left="6" Canvas.Top="186">
+                                <Canvas Canvas.Left="517" Canvas.Top="-85">
+                                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="17"
+                                          Data="M 8,48 V -6 A 34,34 0 0 1 76,-6 V 48 M 76,-6 A 34,34 0 0 1 144,-6 V 48 M 182,-48 V 48" />
+                                    <Path Fill="{TemplateBinding Foreground}" Data="M 172,-76 A 10,10 0 1 1 192,-76 A 10,10 0 1 1 172,-76 Z" />
+                                </Canvas>
+                                <Control Template="{StaticResource PlantillaReumed}" Foreground="{TemplateBinding Foreground}" />
+                            </Canvas>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="EstiloLogoBoticaReumed" TargetType="{x:Type Control}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Control}">
+                    <Viewbox>
+                        <Canvas Width="1240" Height="396">
+                            <Canvas Canvas.Left="6" Canvas.Top="186">
+                                <Canvas Canvas.Left="335" Canvas.Top="-85">
+                                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="16"
+                                          Data="M 8,-92 V 0 M 8,0 A 40,40 0 1 1 88,0 A 40,40 0 1 1 8,0 Z M 122,0 A 40,40 0 1 1 202,0 A 40,40 0 1 1 122,0 Z
+                                                M 220,-40 H 292 M 247,-70 V 16 A 24,24 0 0 0 271,40 H 290 M 322,-48 V 48
+                                                M 428.3,-28.3 A 40,40 0 1 0 428.3,28.3 M 466,0 A 40,40 0 1 1 546,0 A 40,40 0 1 1 466,0 Z M 546,0 V 48" />
+                                    <Path Fill="{TemplateBinding Foreground}" Data="M 312,-76 A 10,10 0 1 1 332,-76 A 10,10 0 1 1 312,-76 Z" />
+                                </Canvas>
+                                <Control Template="{StaticResource PlantillaReumed}" Foreground="{TemplateBinding Foreground}" />
+                            </Canvas>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

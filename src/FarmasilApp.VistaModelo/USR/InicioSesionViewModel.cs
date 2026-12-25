@@ -39,7 +39,9 @@ public sealed class InicioSesionViewModel : ViewModelBase
     /// <summary>Se produce cuando la sesión se abrió. Lo escucha la ventana principal.</summary>
     public event EventHandler? SesionIniciada;
 
-    public string Titulo => MensajesSesion.Titulo;
+    public string Titulo => NombreAplicacion.Visible;
+
+    public string Indicacion => MensajesSesion.Indicacion;
 
     /// <summary>USR-TXT-USUARIO-SESION.</summary>
     public string NombreUsuario

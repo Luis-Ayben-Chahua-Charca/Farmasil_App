@@ -5,7 +5,7 @@
     <!--
         Plantillas comunes de los controles (DEC-127): botón, campos, combos, fechas, casillas, tabla, pestañas y barras
         de desplazamiento. Son implícitas: un control de una vista las toma sin indicar nada.
-        Los colores y las formas están en Estilos.xaml. ControlesComunes.xaml incluye este diccionario, para que sus
+        Los colores están en Colores/ y las formas en Estilos.xaml. ControlesComunes.xaml incluye este diccionario, para que sus
         estilos con nombre puedan partir de estos con BasedOn, que no admite DynamicResource.
     -->
 
@@ -14,7 +14,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Control}">
-                    <Border Margin="-3" BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                    <Border Margin="-3" BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                             CornerRadius="{DynamicResource RadioBoton}" />
                 </ControlTemplate>
             </Setter.Value>
@@ -25,7 +25,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Control}">
-                    <Border Margin="-2" BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                    <Border Margin="-2" BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                             CornerRadius="{DynamicResource RadioCampo}" />
                 </ControlTemplate>
             </Setter.Value>
@@ -75,17 +75,17 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Azul lleno: crea, registra, emite o guarda. -->
+    <!-- Color de la marca lleno: crea, registra, emite o guarda. -->
     <Style x:Key="EstiloBotonPrincipal" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource PincelMarca}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PincelMarca}" />
-        <Setter Property="Foreground" Value="{DynamicResource PincelSuperficie}" />
+        <Setter Property="Foreground" Value="{DynamicResource PincelMarcaTexto}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PincelMarcaSobre}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource PincelMarcaFuerte}" />
+                <Setter Property="Background" Value="{DynamicResource PincelMarcaSobre}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -93,10 +93,11 @@
     <!-- Borde rojo: da de baja, elimina, anula o desactiva algo ya guardado. -->
     <Style x:Key="EstiloBotonBaja" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="BorderBrush" Value="{DynamicResource PincelPeligroBorde}" />
-        <Setter Property="Foreground" Value="{DynamicResource PincelPeligro}" />
+        <Setter Property="Foreground" Value="{DynamicResource PincelPeligroTexto}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PincelPeligroSuave}" />
+                <Setter Property="Foreground" Value="{DynamicResource PincelRojoTexto}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PincelRojoFondo}" />
@@ -151,7 +152,7 @@
                                           HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                         </Border>
                         <Border x:Name="Foco" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                                BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                                 CornerRadius="{DynamicResource RadioCampo}" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -203,7 +204,7 @@
                                           HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                         </Border>
                         <Border x:Name="Foco" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                                BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                                 CornerRadius="{DynamicResource RadioCampo}" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -287,7 +288,7 @@
                                  Foreground="{TemplateBinding Foreground}"
                                  IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}" />
                         <Border x:Name="Foco" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                                BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                                 CornerRadius="{DynamicResource RadioCampo}" />
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" Focusable="False"
                                PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}"
@@ -410,9 +411,188 @@
         </Border>
     </ControlTemplate>
 
+    <!-- El calendario que se abre desde la fecha. La plantilla de Windows trae colores claros fijos, que no sirven en modo
+         oscuro (DEC-147). WPF busca las partes por su nombre PART_. -->
+    <Style x:Key="EstiloBotonCabeceraCalendario" TargetType="{x:Type Button}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{DynamicResource PincelTextoFuerte}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Fondo" Background="Transparent" CornerRadius="6" Padding="8,0">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource PincelFondoAplicacion}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="EstiloCuerpoCalendario" TargetType="{x:Type CalendarItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CalendarItem}">
+                    <ControlTemplate.Resources>
+                        <!-- Iniciales de los días de la semana. -->
+                        <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                            <TextBlock Text="{Binding}" Margin="0,6" FontSize="12" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource PincelSecundario}" />
+                        </DataTemplate>
+                    </ControlTemplate.Resources>
+                    <Grid x:Name="PART_Root">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="8"
+                                CornerRadius="{DynamicResource RadioCampo}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="PART_PreviousButton" Style="{StaticResource EstiloBotonCabeceraCalendario}">
+                                    <Path Data="M 5,0 L 0,5 L 5,10" StrokeThickness="1.6"
+                                          Stroke="{DynamicResource PincelTextoPrincipal}" />
+                                </Button>
+                                <Button x:Name="PART_HeaderButton" Grid.Column="1" HorizontalAlignment="Center"
+                                        Style="{StaticResource EstiloBotonCabeceraCalendario}" />
+                                <Button x:Name="PART_NextButton" Grid.Column="2"
+                                        Style="{StaticResource EstiloBotonCabeceraCalendario}">
+                                    <Path Data="M 0,0 L 5,5 L 0,10" StrokeThickness="1.6"
+                                          Stroke="{DynamicResource PincelTextoPrincipal}" />
+                                </Button>
+                                <Grid x:Name="PART_MonthView" Grid.Row="1" Grid.ColumnSpan="3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="28" />
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                                <!-- Meses de un año o años de una década. -->
+                                <Grid x:Name="PART_YearView" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Hidden">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType={x:Type Calendar}}}" Value="Year">
+                            <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType={x:Type Calendar}}}" Value="Decade">
+                            <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="EstiloDiaCalendario" TargetType="{x:Type CalendarDayButton}">
+        <Setter Property="Foreground" Value="{DynamicResource PincelTextoPrincipal}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoPieza}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CalendarDayButton}">
+                    <Border Margin="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- Los días del mes anterior y del siguiente. -->
+            <Trigger Property="IsInactive" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource PincelSecundario}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelSeleccion}" />
+            </Trigger>
+            <Trigger Property="IsToday" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PincelMarcaFuerte}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelMarca}" />
+                <Setter Property="Foreground" Value="{DynamicResource PincelMarcaTexto}" />
+            </Trigger>
+            <Trigger Property="IsBlackedOut" Value="True">
+                <Setter Property="Opacity" Value="0.4" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="EstiloMesCalendario" TargetType="{x:Type CalendarButton}">
+        <Setter Property="Foreground" Value="{DynamicResource PincelTextoPrincipal}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoPieza}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CalendarButton}">
+                    <Border Margin="2" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsInactive" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource PincelSecundario}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelSeleccion}" />
+            </Trigger>
+            <Trigger Property="HasSelectedDays" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PincelMarca}" />
+                <Setter Property="Foreground" Value="{DynamicResource PincelMarcaTexto}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="EstiloCalendario" TargetType="{x:Type Calendar}">
         <Setter Property="Background" Value="{DynamicResource PincelSuperficie}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PincelBordeCampo}" />
+        <Setter Property="Foreground" Value="{DynamicResource PincelTextoPrincipal}" />
+        <Setter Property="CalendarItemStyle" Value="{StaticResource EstiloCuerpoCalendario}" />
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource EstiloDiaCalendario}" />
+        <Setter Property="CalendarButtonStyle" Value="{StaticResource EstiloMesCalendario}" />
     </Style>
 
     <Style TargetType="{x:Type DatePicker}">
@@ -441,7 +621,7 @@
                             </DockPanel>
                         </Border>
                         <Border x:Name="Foco" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                                BorderBrush="{DynamicResource PincelMarcaFuerte}" BorderThickness="2"
                                 CornerRadius="{DynamicResource RadioCampo}" />
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" StaysOpen="False"
                                HorizontalOffset="-8" PlacementTarget="{Binding ElementName=PART_TextBox}" />
@@ -478,7 +658,7 @@
                                 BorderThickness="1" CornerRadius="5">
                             <Grid>
                                 <Path x:Name="Marca" Visibility="Collapsed" Data="M 3.5 8 L 6.8 11.2 L 12.5 4.8"
-                                      Stroke="{DynamicResource PincelSuperficie}" StrokeThickness="2"
+                                      Stroke="{DynamicResource PincelMarcaTexto}" StrokeThickness="2"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                                 <Rectangle x:Name="SinDato" Visibility="Collapsed" Width="8" Height="2" RadiusX="1" RadiusY="1"
                                            Fill="{DynamicResource PincelSecundario}" />
@@ -775,8 +955,12 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
+            <!-- Sin esto, Windows pone en la fila elegida el color de su propio tema, que no se lee en modo oscuro (DEC-147). -->
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource PincelTextoPrincipal}" />
+            </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource PincelMarca}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource PincelMarcaFuerte}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -945,7 +1129,7 @@
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PincelSeleccion}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource PincelMarca}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource PincelMarcaFuerte}" />
             </Trigger>
         </Style.Triggers>
     </Style>

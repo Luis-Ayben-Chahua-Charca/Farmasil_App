@@ -191,7 +191,6 @@ public class ReportesViewModelPruebas
         Assert.All(vm.Lineas, linea => Assert.False(linea.Marcada));
         Assert.Equal(vm.Sectores.Select(sector => sector.Color), vm.Lineas.Select(linea => linea.Color));
         Assert.Empty(vm.Series);
-        Assert.Equal(PaletaGraficos.Principal, vm.ColorTotal);
     }
 
     [Fact]
@@ -210,12 +209,10 @@ public class ReportesViewModelPruebas
         Assert.Equal(20d, serie.Valores[^1]);
         Assert.Equal(0d, serie.Valores[0]);
         Assert.Equal("beto: S/ 20.00", serie.Textos[^1]);
-        Assert.Equal(PaletaGraficos.Total, vm.ColorTotal);
 
         beto.Marcada = false;
 
         Assert.Empty(vm.Series);
-        Assert.Equal(PaletaGraficos.Principal, vm.ColorTotal);
     }
 
     [Fact]

@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Turquesa, en modo claro (DEC-147). -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Claro.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="PincelMarca" Color="#0F766E" />
+    <SolidColorBrush x:Key="PincelMarcaTexto" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelMarcaSobre" Color="#115E59" />
+    <SolidColorBrush x:Key="PincelMarcaFuerte" Color="#115E59" />
+    <SolidColorBrush x:Key="PincelSeleccion" Color="#CFF0EC" />
+    <SolidColorBrush x:Key="PincelSuperficie" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelSuperficieSuave" Color="#F7FBFA" />
+    <SolidColorBrush x:Key="PincelFondoAplicacion" Color="#F1F8F7" />
+    <SolidColorBrush x:Key="PincelBorde" Color="#D8E8E6" />
+    <SolidColorBrush x:Key="PincelBordeCampo" Color="#7B9694" />
+    <SolidColorBrush x:Key="PincelMenuFondo" Color="#115E59" />
+    <SolidColorBrush x:Key="PincelMenuTitulo" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelMenuTexto" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelMenuSobre" Color="#2C716C" />
+    <SolidColorBrush x:Key="PincelMenuPresionado" Color="#2C716C" />
+    <SolidColorBrush x:Key="PincelMenuActivo" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelMenuActivoTexto" Color="#115E59" />
+    <SolidColorBrush x:Key="PincelMenuBorde" Color="#115E59" />
+    <SolidColorBrush x:Key="PincelLetrero" Color="#0B4A46" />
+    <SolidColorBrush x:Key="PincelLetreroBrillo" Color="#17827A" />
+</ResourceDictionary>

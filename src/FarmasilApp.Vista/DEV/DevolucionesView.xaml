@@ -127,7 +127,7 @@
                                     <Run Text=" · Estado: "/>
                                     <Run Text="{Binding EstadoOrden, Mode=OneWay}"/>
                                 </TextBlock>
-                                <TextBlock Style="{StaticResource EstiloTextoTenue}">
+                                <TextBlock>
                                     <Run Text="Fecha: "/>
                                     <Run Text="{Binding FechaCreacion, Mode=OneWay, Converter={StaticResource FormatoVisible}, ConverterParameter=Fecha}"/>
                                 </TextBlock>

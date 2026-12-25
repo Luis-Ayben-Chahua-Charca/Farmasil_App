@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--
-        Identidad visual (DEC-127). Aquí están todos los colores, las formas y los textos comunes; las plantillas de los
-        controles están en Piezas.xaml. App.xaml carga este diccionario primero.
+        Identidad visual (DEC-127, DEC-147). Aquí están las formas y los textos comunes; los colores están en Colores/ y las
+        plantillas de los controles en Piezas.xaml. App.xaml carga este diccionario después del de colores.
         Los recursos se usan con DynamicResource, para poder cambiarlos con la aplicación abierta.
         Ninguna vista fija colores, altos ni márgenes interiores de una pieza.
     -->
@@ -16,48 +16,14 @@
     <CornerRadius x:Key="RadioFicha">12</CornerRadius>
     <CornerRadius x:Key="RadioEstado">10</CornerRadius>
 
-    <!-- Colores de la marca y de las superficies. -->
-    <SolidColorBrush x:Key="PincelFondoAplicacion" Color="#F1F5F9" />
-    <SolidColorBrush x:Key="PincelMarca" Color="#0D6EFD" />
-    <SolidColorBrush x:Key="PincelMarcaSobre" Color="#0B5ED7" />
-    <SolidColorBrush x:Key="PincelMarcaFuerte" Color="#0A58CA" />
-    <SolidColorBrush x:Key="PincelSeleccion" Color="#DBEAFE" />
-    <SolidColorBrush x:Key="PincelSuperficie" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="PincelSuperficieSuave" Color="#F8FAFC" />
-    <SolidColorBrush x:Key="PincelTextoPrincipal" Color="#334155" />
-    <SolidColorBrush x:Key="PincelTextoFuerte" Color="#1E293B" />
-    <SolidColorBrush x:Key="PincelTextoCabecera" Color="#475569" />
-    <SolidColorBrush x:Key="PincelSecundario" Color="#64748B" />
-    <SolidColorBrush x:Key="PincelBorde" Color="#E2E8F0" />
-    <!-- Borde de lo que se puede pulsar o escribir: se distingue del fondo blanco (3,24 a 1). -->
-    <SolidColorBrush x:Key="PincelBordeCampo" Color="#8290A5" />
-    <SolidColorBrush x:Key="PincelVelo" Color="#A60F172A" />
-
-    <!-- Menú de la ventana principal. -->
-    <SolidColorBrush x:Key="PincelMenuFondo" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="PincelMenuTitulo" Color="#0D6EFD" />
-    <SolidColorBrush x:Key="PincelMenuTexto" Color="#334155" />
-    <SolidColorBrush x:Key="PincelMenuSobre" Color="#F1F5F9" />
-    <SolidColorBrush x:Key="PincelMenuPresionado" Color="#E2E8F0" />
-    <SolidColorBrush x:Key="PincelMenuActivo" Color="#DBEAFE" />
-    <SolidColorBrush x:Key="PincelMenuActivoTexto" Color="#0A58CA" />
-
-    <!-- Colores con significado: peligro, aviso y los de los estados (DEC-095). -->
+    <!-- Los colores que cambian con el estilo y con el modo están en Colores/, un diccionario por combinación (DEC-147).
+         AspectoServicio pone el elegido en lugar del primero de App.xaml. Aquí quedan los que nunca cambian: el rojo lleno,
+         que solo confirma una baja, y el velo de los modales. -->
     <SolidColorBrush x:Key="PincelPeligro" Color="#DC2626" />
     <SolidColorBrush x:Key="PincelPeligroSobre" Color="#B91C1C" />
-    <SolidColorBrush x:Key="PincelPeligroBorde" Color="#E86A6A" />
-    <SolidColorBrush x:Key="PincelPeligroSuave" Color="#FEF2F2" />
-    <SolidColorBrush x:Key="PincelAvisoTexto" Color="#78350F" />
-    <SolidColorBrush x:Key="PincelAvisoFondo" Color="#FFFBEB" />
-    <SolidColorBrush x:Key="PincelAvisoBorde" Color="#FDE68A" />
-    <SolidColorBrush x:Key="PincelVerdeTexto" Color="#166534" />
-    <SolidColorBrush x:Key="PincelVerdeFondo" Color="#DCFCE7" />
-    <SolidColorBrush x:Key="PincelGrisTexto" Color="#475569" />
-    <SolidColorBrush x:Key="PincelGrisFondo" Color="#E2E8F0" />
-    <SolidColorBrush x:Key="PincelRojoTexto" Color="#991B1B" />
-    <SolidColorBrush x:Key="PincelRojoFondo" Color="#FEE2E2" />
-    <SolidColorBrush x:Key="PincelAmbarTexto" Color="#92400E" />
-    <SolidColorBrush x:Key="PincelAmbarFondo" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="PincelPeligroFuerte" Color="#991B1B" />
+    <SolidColorBrush x:Key="PincelPeligroContraste" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PincelVelo" Color="#A60F172A" />
 
     <!-- Las dos ventanas de la aplicación. Una ventana no hereda la letra de otra. -->
     <Style x:Key="EstiloVentana" TargetType="{x:Type Window}">
@@ -74,16 +40,15 @@
     <!-- Menú. -->
     <Style x:Key="EstiloBarraMenu" TargetType="{x:Type Border}">
         <Setter Property="Background" Value="{DynamicResource PincelMenuFondo}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource PincelBorde}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PincelMenuBorde}" />
         <Setter Property="BorderThickness" Value="0,0,1,0" />
         <Setter Property="Padding" Value="10,20,4,12" />
     </Style>
 
-    <Style x:Key="EstiloTituloMenu" TargetType="{x:Type TextBlock}">
-        <Setter Property="Foreground" Value="{DynamicResource PincelMenuTitulo}" />
-        <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Margin" Value="10,0,10,14" />
+    <Style x:Key="EstiloLemaMenu" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource PincelMenuTexto}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="0,8,0,0" />
     </Style>
 
     <Style x:Key="EstiloSeccionMenu" TargetType="{x:Type TextBlock}">
@@ -108,7 +73,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type Control}">
-                                <Border BorderBrush="{DynamicResource PincelMarca}" BorderThickness="2"
+                                <Border BorderBrush="{DynamicResource PincelMenuTitulo}" BorderThickness="2"
                                         CornerRadius="{DynamicResource RadioCampo}" />
                             </ControlTemplate>
                         </Setter.Value>
@@ -140,7 +105,8 @@
                 <Setter Property="Background" Value="{DynamicResource PincelMenuPresionado}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{DynamicResource PincelSecundario}" />
+                <!-- El gris de lo deshabilitado no se lee sobre un menú de color: se atenúa el texto del menú (DEC-147). -->
+                <Setter Property="Opacity" Value="0.6" />
                 <Setter Property="FontStyle" Value="Italic" />
             </Trigger>
             <!-- HAL-057 (DEC-105, DEC-127): el módulo en pantalla se distingue por la pastilla, la seminegrita y su
@@ -185,7 +151,7 @@
     </Style>
 
     <Style x:Key="EstiloTextoError" TargetType="{x:Type TextBlock}">
-        <Setter Property="Foreground" Value="{DynamicResource PincelPeligroSobre}" />
+        <Setter Property="Foreground" Value="{DynamicResource PincelPeligroTexto}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 

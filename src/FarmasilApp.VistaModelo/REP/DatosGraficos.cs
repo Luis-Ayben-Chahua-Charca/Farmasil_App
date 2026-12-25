@@ -81,7 +81,7 @@ public static class PaletaGraficos
     public const string Principal = "#257DE0";
 
     /// <summary>
-    /// Color de la línea del total cuando hay líneas de usuario marcadas, para no confundirse con la primera persona.
+    /// Solo en el PDF, que no sigue el estilo de la aplicación (DEC-147): color de la línea del total cuando hay líneas de usuario marcadas, para no confundirse con la primera persona.
     /// Es más oscuro que el gris de quien pasa de la octava posición (DEC-143).
     /// </summary>
     public const string Total = "#1F2937";

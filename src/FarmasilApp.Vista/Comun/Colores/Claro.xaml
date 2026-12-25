@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Modo claro: lo que es igual en los cinco estilos (DEC-147). Los colores de estado, aviso y peligro tienen
+         significado (DEC-095) y no dependen del estilo. -->
+    <SolidColorBrush x:Key="PincelTextoPrincipal" Color="#334155" />
+    <SolidColorBrush x:Key="PincelTextoFuerte" Color="#1E293B" />
+    <SolidColorBrush x:Key="PincelTextoCabecera" Color="#475569" />
+    <SolidColorBrush x:Key="PincelSecundario" Color="#64748B" />
+    <SolidColorBrush x:Key="PincelPeligroTexto" Color="#DC2626" />
+    <SolidColorBrush x:Key="PincelPeligroSuave" Color="#FEF2F2" />
+    <SolidColorBrush x:Key="PincelPeligroBorde" Color="#E86A6A" />
+    <SolidColorBrush x:Key="PincelAvisoTexto" Color="#78350F" />
+    <SolidColorBrush x:Key="PincelAvisoFondo" Color="#FFFBEB" />
+    <SolidColorBrush x:Key="PincelAvisoBorde" Color="#FDE68A" />
+    <SolidColorBrush x:Key="PincelVerdeTexto" Color="#166534" />
+    <SolidColorBrush x:Key="PincelVerdeFondo" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="PincelGrisTexto" Color="#475569" />
+    <SolidColorBrush x:Key="PincelGrisFondo" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="PincelRojoTexto" Color="#991B1B" />
+    <SolidColorBrush x:Key="PincelRojoFondo" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="PincelAmbarTexto" Color="#92400E" />
+    <SolidColorBrush x:Key="PincelAmbarFondo" Color="#FEF3C7" />
+    <!-- Oscurece el fondo del letrero en el inicio de sesión. -->
+    <SolidColorBrush x:Key="PincelLetreroSombra" Color="Transparent" />
+</ResourceDictionary>

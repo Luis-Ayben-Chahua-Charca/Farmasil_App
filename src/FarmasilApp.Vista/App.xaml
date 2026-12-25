@@ -4,9 +4,11 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Primero los colores y estilos, después los controles comunes que los usan y al final
-                     las plantillas de las pantallas. -->
+                <!-- El primero tiene los colores del aspecto elegido: AspectoServicio lo reemplaza (DEC-147). Después van
+                     los estilos, los controles comunes que los usan y al final las plantillas de las pantallas. -->
+                <ResourceDictionary Source="Comun/Colores/VioletaClaro.xaml" />
                 <ResourceDictionary Source="Comun/Estilos.xaml" />
+                <ResourceDictionary Source="Comun/Logos.xaml" />
                 <ResourceDictionary Source="Comun/ControlesComunes.xaml" />
                 <ResourceDictionary Source="Comun/Plantillas.xaml" />
             </ResourceDictionary.MergedDictionaries>

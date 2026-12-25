@@ -110,7 +110,7 @@ public class MainViewModel : ViewModelBase
         AbrirAvisoVencimientosCommand.NotificarPuedeEjecutar();
     }
 
-    public string Titulo => "FARMASIL";
+    public string Titulo => NombreAplicacion.Visible;
 
     private void AlCambiarPantalla(object? emisor, PropertyChangedEventArgs argumentos)
     {
