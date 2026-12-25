@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.ALV;
+using FarmasilApp.Modelo.Configuracion;
 using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.INV;
@@ -46,6 +47,9 @@ public static class RegistroDependencias
         servicios.AddTransient<RestriccionesServicio>();
         servicios.AddTransient<UsuariosServicio>();
         servicios.AddTransient<VentaServicio>();
+
+        // Aspecto de la aplicación (DEC-147): transversal, no es un módulo.
+        servicios.AddTransient<ConfiguracionServicio>();
 
         // El hash no tiene estado: una sola instancia sirve a Usuarios y al inicio de sesión (#88).
         servicios.AddSingleton<IHashContrasenas, HashContrasenasPbkdf2>();

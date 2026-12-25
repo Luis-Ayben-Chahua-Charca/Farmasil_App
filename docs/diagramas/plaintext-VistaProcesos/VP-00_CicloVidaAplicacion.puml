@@ -1,5 +1,5 @@
 @startuml VP-00_CicloVidaAplicacion
-' Vista de procesos FARMASIL_APP — VP-00_CicloVidaAplicacion (v02.00).
+' Vista de procesos FARMASIL_APP — VP-00_CicloVidaAplicacion (v02.01).
 ' Convenciones: DEC-025 (particiones de VL-04, nivel de arquitectura, PlantUML + PNG).
 skinparam shadowing false
 skinparam defaultFontSize 11
@@ -43,9 +43,20 @@ end note
 |Vista y Controlador (hilo de UI)|
 :Abrir el registro de errores en archivo y
 preparar la atención de los errores inesperados;
+|Hilo de fondo|
+:Leer el estilo y el modo guardados;
+|Vista y Controlador (hilo de UI)|
+:Esperar la lectura un segundo como máximo
+y aplicar el aspecto;
+note right
+  Si falla, se registra y se usa el
+  predeterminado. Si llega tarde, se
+  aplica al llegar, salvo que ya se
+  haya guardado otro.
+end note
 if (¿La ventana principal se pudo preparar?) then (no)
   :Registrar el error y avisar que
-  FARMASIL no pudo iniciarse;
+  la aplicación no pudo iniciarse;
   stop
 else (sí)
 endif
@@ -135,6 +146,6 @@ legend right
   Los de otros hilos solo se registran.
   Trazabilidad: RNF-0001, RNF-0003, RNF-0006 (cond. 1 a 4), RNF-0010 ·
   VL-03: ProcesoProgramado, EvaluacionVencimientos,
-  GeneracionListaReabastecimiento · VL-04: ISesion · Tabla: TBL_USUARIOS
+  GeneracionListaReabastecimiento · VL-04: ISesion · Tablas: TBL_USUARIOS, TBL_CONFIGURACION
 endlegend
 @enduml

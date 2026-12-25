@@ -4,6 +4,7 @@ using FarmasilApp.Modelo.Comun;
 using FarmasilApp.Modelo.REP;
 using FarmasilApp.Modelo.Seguridad;
 using FarmasilApp.Persistencia;
+using FarmasilApp.Pruebas.Configuracion;
 using FarmasilApp.Pruebas.COT;
 using FarmasilApp.Pruebas.REP;
 using FarmasilApp.VistaModelo.Comun;
@@ -32,7 +33,7 @@ public sealed class FalloDeLaBasePruebas
     {
         using var proveedor = CrearProveedor();
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
-        Assert.Equal(13, modulos.Length);
+        Assert.Equal(14, modulos.Length);
 
         var escapes = await Task.WhenAll(modulos.Select(modulo => Task.Run(() => ErroresQueEscapan(proveedor, modulo))));
 
@@ -92,6 +93,7 @@ public sealed class FalloDeLaBasePruebas
         servicios.AgregarVistaModelo();
         servicios.AddSingleton<ISesion>(new SesionSimulada());
         servicios.AddSingleton<IMensajeServicio, MensajeServicioFalso>();
+        servicios.AddSingleton<IAspectoServicio, AspectoServicioFalso>();
         servicios.AddSingleton<IPdfServicio, PdfServicioFalso>();
         servicios.AddSingleton<IAperturaArchivos, AperturaArchivosFalsa>();
         servicios.AddSingleton<IEscritorReporte>(new EscenarioReportes());

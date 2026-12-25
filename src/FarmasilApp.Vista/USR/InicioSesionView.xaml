@@ -1,5 +1,6 @@
 <!--
-    Pantalla mínima de inicio de sesión (RNF-0006, condición 1; DEC-012; DEC-080). No tiene mockup aprobado.
+    Pantalla de inicio de sesión (RNF-0006, condición 1; DEC-012; DEC-080): los campos en una tarjeta sobre el fondo del
+    letrero de la botica (DEC-147).
     Cada componente lleva en AutomationProperties.AutomationId el identificador de la guía de nomenclatura (DEC-060).
     La pantalla no tiene lógica: todo se enlaza con InicioSesionViewModel y el code-behind solo tiene el constructor.
 -->
@@ -9,93 +10,118 @@
              xmlns:comun="clr-namespace:FarmasilApp.Vista.Comun"
              AutomationProperties.AutomationId="USR-FRM-INICIO-SESION">
     <!-- El identificador del formulario va en el UserControl: un StackPanel no se ve en UI Automation (AUD-PAN-003). -->
-    <Grid>
-        <!-- Durante la verificación todo el formulario queda inhabilitado: lo escrito no puede cambiar el intento en curso. -->
-        <StackPanel IsEnabled="{Binding PuedeEditar}"
-                    Width="340"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center">
-            <TextBlock Text="{Binding Titulo}" Style="{StaticResource EstiloTituloPantalla}" Margin="0,0,0,20"/>
+    <Grid ClipToBounds="True">
+        <!-- Fondo del letrero: el color base y dos resplandores; en modo oscuro, una sombra encima (DEC-147). -->
+        <Rectangle Fill="{DynamicResource PincelLetrero}"/>
+        <Rectangle Fill="{DynamicResource PincelLetreroBrillo}">
+            <Rectangle.OpacityMask>
+                <RadialGradientBrush Center="0.22,0.62" GradientOrigin="0.22,0.62" RadiusX="0.4" RadiusY="0.68">
+                    <GradientStop Offset="0" Color="#FFFFFFFF"/>
+                    <GradientStop Offset="1" Color="#00FFFFFF"/>
+                </RadialGradientBrush>
+            </Rectangle.OpacityMask>
+        </Rectangle>
+        <Rectangle Fill="{DynamicResource PincelLetreroBrillo}">
+            <Rectangle.OpacityMask>
+                <RadialGradientBrush Center="0.82,0.78" GradientOrigin="0.82,0.78" RadiusX="0.4" RadiusY="0.68">
+                    <GradientStop Offset="0" Color="#FFFFFFFF"/>
+                    <GradientStop Offset="1" Color="#00FFFFFF"/>
+                </RadialGradientBrush>
+            </Rectangle.OpacityMask>
+        </Rectangle>
+        <Rectangle Fill="{DynamicResource PincelLetreroSombra}"/>
 
-            <TextBlock Text="Nombre de usuario"/>
-            <TextBox AutomationProperties.AutomationId="USR-TXT-USUARIO-SESION"
-                     Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
-                     MaxLength="50"
-                     Margin="0,5,0,10"/>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,20">
+            <Control Width="300" Foreground="White" Style="{StaticResource EstiloLogoBoticaReumed}" Margin="0,0,0,56"/>
 
-            <TextBlock Text="Contraseña"/>
-            <!-- La contraseña está enmascarada; el botón del ojo alterna a un TextBox con el mismo contenido
-                 (RNF-0006, condición 5: el campo que la captura enmascara su contenido por defecto). -->
-            <Grid Margin="0,5,0,10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <Border Width="400" Padding="32,26,32,30" Margin="0" Style="{StaticResource EstiloFicha}" BorderThickness="0">
+                <!-- Durante la verificación todo el formulario queda inhabilitado: lo escrito no puede cambiar el intento en curso. -->
+                <StackPanel IsEnabled="{Binding PuedeEditar}">
+                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource EstiloTituloPantalla}"/>
+                    <TextBlock Text="{Binding Indicacion}" Style="{StaticResource EstiloTextoTenue}" Margin="0,2,0,16"/>
 
-                <PasswordBox Grid.Column="0"
-                             AutomationProperties.AutomationId="USR-PWD-CONTRASENA-SESION"
-                             comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
-                             comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}">
-                    <PasswordBox.Style>
-                        <Style TargetType="{x:Type PasswordBox}" BasedOn="{StaticResource {x:Type PasswordBox}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
+                    <TextBlock Text="Nombre de usuario"/>
+                    <TextBox AutomationProperties.AutomationId="USR-TXT-USUARIO-SESION"
+                             Text="{Binding NombreUsuario, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="50"
+                             Margin="0,5,0,10"/>
+
+                    <TextBlock Text="Contraseña"/>
+                    <!-- La contraseña está enmascarada; el botón del ojo alterna a un TextBox con el mismo contenido
+                         (RNF-0006, condición 5: el campo que la captura enmascara su contenido por defecto). -->
+                    <Grid Margin="0,5,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <PasswordBox Grid.Column="0"
+                                     AutomationProperties.AutomationId="USR-PWD-CONTRASENA-SESION"
+                                     comun:ContrasenaEnlazada.Contrasena="{Binding Contrasena, Mode=TwoWay}"
+                                     comun:FocoSolicitado.Cuando="{Binding EnfocarContrasena}">
+                            <PasswordBox.Style>
+                                <Style TargetType="{x:Type PasswordBox}" BasedOn="{StaticResource {x:Type PasswordBox}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </PasswordBox.Style>
+                        </PasswordBox>
+
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding Contrasena, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </PasswordBox.Style>
-                </PasswordBox>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
 
-                <TextBox Grid.Column="0"
-                         Text="{Binding Contrasena, UpdateSourceTrigger=PropertyChanged}">
-                    <TextBox.Style>
-                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBox.Style>
-                </TextBox>
+                        <ToggleButton Grid.Column="1"
+                                      AutomationProperties.AutomationId="USR-BTN-VER-CONTRASENA-SESION"
+                                      AutomationProperties.Name="Mostrar u ocultar la contraseña"
+                                      IsChecked="{Binding ContrasenaVisible, Mode=TwoWay}"
+                                      ToolTip="Mostrar u ocultar la contraseña"
+                                      Style="{StaticResource EstiloBotonAlternar}"
+                                      Margin="4,0,0,0"
+                                      Focusable="False">
+                            <!-- Ojo abierto (E7B3) cuando está oculta; ojo tachado (ED1A) cuando se ve. -->
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Text" Value="&#xE7B3;"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
+                                                <Setter Property="Text" Value="&#xED1A;"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </ToggleButton>
+                    </Grid>
 
-                <ToggleButton Grid.Column="1"
-                              AutomationProperties.AutomationId="USR-BTN-VER-CONTRASENA-SESION"
-                              AutomationProperties.Name="Mostrar u ocultar la contraseña"
-                              IsChecked="{Binding ContrasenaVisible, Mode=TwoWay}"
-                              ToolTip="Mostrar u ocultar la contraseña"
-                              Style="{StaticResource EstiloBotonAlternar}"
-                              Margin="4,0,0,0"
-                              Focusable="False">
-                    <!-- Ojo abierto (E7B3) cuando está oculta; ojo tachado (ED1A) cuando se ve. -->
-                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16">
-                        <TextBlock.Style>
-                            <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="Text" Value="&#xE7B3;"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ContrasenaVisible}" Value="True">
-                                        <Setter Property="Text" Value="&#xED1A;"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </ToggleButton>
-            </Grid>
+                    <TextBlock AutomationProperties.AutomationId="USR-LBL-ERROR-SESION"
+                               Style="{StaticResource EstiloTextoError}"
+                               Text="{Binding Mensaje}"
+                               MinHeight="20"
+                               Margin="0,0,0,10"/>
 
-            <TextBlock AutomationProperties.AutomationId="USR-LBL-ERROR-SESION"
-                       Style="{StaticResource EstiloTextoError}"
-                       Text="{Binding Mensaje}"
-                       MinHeight="20"
-                       Margin="0,0,0,10"/>
-
-            <Button AutomationProperties.AutomationId="USR-BTN-INICIAR-SESION"
-                    Style="{StaticResource EstiloBotonPrincipal}"
-                    Content="Iniciar sesión"
-                    Command="{Binding IniciarSesionCommand}"
-                    IsDefault="True"/>
+                    <Button AutomationProperties.AutomationId="USR-BTN-INICIAR-SESION"
+                            Style="{StaticResource EstiloBotonPrincipal}"
+                            Height="40"
+                            Content="Iniciar sesión"
+                            Command="{Binding IniciarSesionCommand}"
+                            IsDefault="True"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </Grid>
 </UserControl>

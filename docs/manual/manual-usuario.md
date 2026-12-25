@@ -1,8 +1,8 @@
-# Manual de usuario de FARMASIL
+# Manual de usuario de Mi Reumed
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 03.00 |
+| Versión | 04.00 |
 | Fecha | 24/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
@@ -21,6 +21,7 @@
 | 02.06 | 24/12/2026 | Issue #316: el técnico registra y actualiza remesas, la baja pide un motivo y Lotes tiene la pestaña «Historial» (DEC-138). La consulta de Lotes deja de mencionar las tarjetas (DEC-096). |
 | 02.07 | 24/12/2026 | Issue #318: Lotes muestra la ganancia por unidad y la etiqueta «Mayor ganancia» (DEC-144). |
 | 03.00 | 24/12/2026 | Issue #123: capítulos de Notas de venta, Alertas de vencimiento, Reportes, Devoluciones, Restricciones, Reabastecimiento y Cotizaciones, y el registro, la consulta y la corrección de ventas. Anexos con mensajes, carpetas y glosario. Issue #122: capturas nuevas de todas las pantallas; Métodos de pago, Usuarios y Proveedores dejan de mencionar las tarjetas, que se quitaron (DEC-096). |
+| 04.00 | 24/12/2026 | Issue #288: la aplicación se llama «Mi Reumed», el inicio de sesión y el menú llevan el logo, y se agrega el capítulo de Configuración (DEC-147). Capturas renovadas. |
 
 ## Índice
 
@@ -40,17 +41,18 @@
 14. [Lotes (LOT)](#lotes-lot)
 15. [Reabastecimiento (REA)](#reabastecimiento-rea)
 16. [Cotizaciones (COT)](#cotizaciones-cot)
-17. [Anexos](#anexos)
+17. [Configuración](#configuración)
+18. [Anexos](#anexos)
 
 ## Introducción
 
-FARMASIL es la aplicación de escritorio de la botica para registrar ventas, controlar el inventario y sus remesas, y llevar los datos de apoyo: proveedores, métodos de pago y cuentas de usuario.
+Mi Reumed es la aplicación de escritorio de la botica para registrar ventas, controlar el inventario y sus remesas, y llevar los datos de apoyo: proveedores, métodos de pago y cuentas de usuario.
 
 Hay dos roles:
 
 | Rol | Qué puede hacer |
 | --- | --- |
-| Administrador | Todo: consultar y también registrar, modificar y dar de baja. Es el único que gestiona usuarios y proveedores. |
+| Administrador | Todo: consultar y también registrar, modificar y dar de baja. Es el único que gestiona usuarios y proveedores, y el que elige los colores. |
 | Técnico | Atender: registrar y consultar ventas, generar notas de venta, registrar y actualizar remesas, y consultar el inventario, las alertas y los métodos de pago. |
 
 Lo que tu rol no permite se ve deshabilitado. Si pasas el cursor por encima, dice por qué, por ejemplo: «Solo disponible para el Administrador.».
@@ -87,6 +89,7 @@ Al iniciar sesión se abre **Ventas**, con cualquiera de los dos roles. A la izq
 | Reabastecimiento | Sí | No |
 | Cotizaciones | Sí | No |
 | Reportes de ventas | Sí | No |
+| Configuración | Sí | No |
 
 Si hay remesas próximas a vencer, sobre la pantalla aparece un aviso con la cantidad y la fecha límite. Pulsa **Ver alertas** para abrirlas.
 
@@ -233,7 +236,7 @@ El sistema asigna el número (por ejemplo, NV-000003) y la fecha. Puede faltar a
 ### Entregar la nota
 
 1. Selecciona la nota en **Notas generadas** y pulsa **Descargar PDF**. Se guarda en `Documentos/FarmasilApp/PDF`.
-2. Pulsa **Abrir carpeta** para imprimirla o enviarla. FARMASIL no la envía por ti.
+2. Pulsa **Abrir carpeta** para imprimirla o enviarla. Mi Reumed no la envía por ti.
 
 Puedes descargar la misma nota las veces que quieras. Si aparece que no se pudo guardar, cierra el PDF y vuelve a intentarlo.
 
@@ -395,7 +398,7 @@ Son los avisos que aparecen al vender un medicamento a ciertos clientes: gestant
 
 ## Usuarios (USR)
 
-Aquí se gestionan las cuentas con las que se entra a FARMASIL. Solo el Administrador puede abrir este módulo. Las contraseñas nunca se muestran en la lista.
+Aquí se gestionan las cuentas con las que se entra a Mi Reumed. Solo el Administrador puede abrir este módulo. Las contraseñas nunca se muestran en la lista.
 
 ![Pantalla de Usuarios](img/usuarios-consulta.png)
 
@@ -593,6 +596,20 @@ En la pestaña **Cotizaciones registradas**, selecciona la cotización.
 - **Actualizar:** se abre en la ficha. Cambia el precio, la fecha o la promoción y pulsa **Guardar cambios**.
 - **Eliminar:** después de confirmar, se pierde del historial de precios.
 
+## Configuración
+
+Aquí se eligen los colores de la aplicación. Solo el Administrador puede abrir esta pantalla, y lo que guarde vale para todas las cuentas.
+
+![Pantalla de Configuración con los cinco estilos](img/configuracion.png)
+
+1. Elige una tarjeta: **Gris**, **Azul y blanco**, **Violeta Reumed**, **Turquesa** o **Marrón**. El dibujo muestra cómo se verá.
+2. Marca **Modo oscuro** si prefieres fondos oscuros. Los dibujos cambian para mostrarlo.
+3. Pulsa **Guardar cambios**. Los colores cambian al momento, sin cerrar la aplicación.
+
+**Restablecer** vuelve a Violeta Reumed en modo claro y lo guarda.
+
+Los colores que avisan de algo, como el rojo de las bajas o el verde de «Disponible», significan lo mismo en todos los estilos. Los PDF no cambian.
+
 ## Anexos
 
 ### Mensajes que pueden aparecer en cualquier pantalla
@@ -600,10 +617,10 @@ En la pestaña **Cotizaciones registradas**, selecciona la cotización.
 | Mensaje | Qué hacer |
 | --- | --- |
 | «Solo disponible para el Administrador.» | Tu cuenta no tiene ese permiso. Pídelo a quien administra el sistema. |
-| «No se pudo … Inténtelo nuevamente.» | Vuelve a intentarlo. Si se repite, cierra FARMASIL, ábrelo otra vez y comprueba si la última operación quedó registrada. |
+| «No se pudo … Inténtelo nuevamente.» | Vuelve a intentarlo. Si se repite, cierra Mi Reumed, ábrelo otra vez y comprueba si la última operación quedó registrada. |
 | «Ocurrió un error inesperado…» | Comprueba si la última operación quedó registrada antes de repetirla. Anota la hora y avisa a la persona responsable del sistema. |
-| «El error se repite y FARMASIL se cerrará…» | Ábrelo otra vez, revisa la última operación y avisa a la persona responsable. |
-| «FARMASIL no pudo iniciarse. Avise a la persona responsable del sistema.» | No lo reinstales por tu cuenta: avisa. |
+| «El error se repite y Mi Reumed se cerrará…» | Ábrelo otra vez, revisa la última operación y avisa a la persona responsable. |
+| «Mi Reumed no pudo iniciarse. Avise a la persona responsable del sistema.» | No lo reinstales por tu cuenta: avisa. |
 
 ### Dónde se guardan los archivos
 
@@ -617,7 +634,7 @@ Todo queda en la carpeta **Documentos** de la cuenta de Windows que lo exportó.
 
 ### Glosario
 
-| Palabra | Qué significa en FARMASIL |
+| Palabra | Qué significa en Mi Reumed |
 | --- | --- |
 | Acción terapéutica | Para qué sirve el medicamento: analgésico, antibiótico… |
 | Lote | El número que trae impreso la caja. |

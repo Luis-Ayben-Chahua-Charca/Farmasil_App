@@ -15,6 +15,13 @@ namespace FarmasilApp.Vista.REP;
 /// </summary>
 public abstract class GraficoBase : FrameworkElement
 {
+    // Los colores que siguen al estilo de la aplicación (DEC-147). Al cambiarlo, el gráfico se vuelve a dibujar.
+    private static readonly DependencyProperty PincelRotulosProperty = RegistrarPincel(nameof(PincelRotulos));
+    private static readonly DependencyProperty PincelGuiasProperty = RegistrarPincel(nameof(PincelGuias));
+    private static readonly DependencyProperty PincelFondoProperty = RegistrarPincel(nameof(PincelFondo));
+    private static readonly DependencyProperty PincelTotalProperty = RegistrarPincel(nameof(PincelTotal));
+    private static readonly DependencyProperty PincelSenalProperty = RegistrarPincel(nameof(PincelSenal));
+
     private const double DistanciaAlCursor = 16;
 
     private readonly ToolTip _etiqueta;
@@ -24,13 +31,26 @@ public abstract class GraficoBase : FrameworkElement
     {
         _etiqueta = new ToolTip { Placement = PlacementMode.Relative, PlacementTarget = this, IsHitTestVisible = false };
         Unloaded += (_, _) => Senalar(-1, default);
+        SetResourceReference(PincelRotulosProperty, "PincelSecundario");
+        SetResourceReference(PincelGuiasProperty, "PincelBorde");
+        SetResourceReference(PincelFondoProperty, "PincelSuperficie");
+        SetResourceReference(PincelTotalProperty, "PincelTextoFuerte");
+        SetResourceReference(PincelSenalProperty, "PincelBordeCampo");
     }
 
-    protected static Brush PincelTexto { get; } = Pincel("#334155");
+    /// <summary>Texto de los ejes.</summary>
+    protected Brush PincelRotulos => (Brush)GetValue(PincelRotulosProperty);
 
-    protected static Brush PincelTextoSecundario { get; } = Pincel("#64748B");
+    protected Brush PincelGuias => (Brush)GetValue(PincelGuiasProperty);
 
-    protected static Pen LapizGuia { get; } = Lapiz("#E2E8F0", 1);
+    /// <summary>Superficie sobre la que se dibuja: separa los sectores y rodea los puntos.</summary>
+    protected Brush PincelFondo => (Brush)GetValue(PincelFondoProperty);
+
+    /// <summary>Línea del total cuando hay líneas de usuario (DEC-143).</summary>
+    protected Brush PincelTotal => (Brush)GetValue(PincelTotalProperty);
+
+    /// <summary>Línea vertical del elemento señalado.</summary>
+    protected Brush PincelSenal => (Brush)GetValue(PincelSenalProperty);
 
     /// <summary>Elemento bajo el mouse, o -1.</summary>
     protected int ElementoSenalado => _elementoSenalado;
@@ -48,9 +68,9 @@ public abstract class GraficoBase : FrameworkElement
         return pincel;
     }
 
-    protected static Pen Lapiz(string color, double grosor)
+    protected static Pen Lapiz(Brush pincel, double grosor)
     {
-        var lapiz = new Pen(Pincel(color), grosor)
+        var lapiz = new Pen(pincel, grosor)
         {
             LineJoin = PenLineJoin.Round,
             StartLineCap = PenLineCap.Round,
@@ -87,6 +107,12 @@ public abstract class GraficoBase : FrameworkElement
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ParGrafico(this);
+
+    private static DependencyProperty RegistrarPincel(string nombre) => DependencyProperty.Register(
+        nombre,
+        typeof(Brush),
+        typeof(GraficoBase),
+        new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
 
     private void Senalar(int elemento, Point posicion)
     {

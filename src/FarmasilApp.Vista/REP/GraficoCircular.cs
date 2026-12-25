@@ -19,8 +19,6 @@ public sealed class GraficoCircular : GraficoBase
     // Desde aquí, un arco empieza y termina en el mismo punto y no se dibujaría: es el círculo completo.
     private const double CasiTodo = 0.9999;
 
-    private static readonly Pen LapizSeparacion = Lapiz("#FFFFFF", 2);
-
     public IReadOnlyList<SectorPersonal>? Sectores
     {
         get => (IReadOnlyList<SectorPersonal>?)GetValue(SectoresProperty);
@@ -39,6 +37,7 @@ public sealed class GraficoCircular : GraficoBase
             return;
         }
 
+        var separacion = Lapiz(PincelFondo, 2);
         var inicio = 0d;
         for (var i = 0; i < sectores.Count; i++)
         {
@@ -50,7 +49,7 @@ public sealed class GraficoCircular : GraficoBase
             }
             else if (parte > 0)
             {
-                dibujo.DrawGeometry(Pincel(sectores[i].Color), LapizSeparacion, Sector(inicio, parte, radio));
+                dibujo.DrawGeometry(Pincel(sectores[i].Color), separacion, Sector(inicio, parte, radio));
             }
 
             inicio += parte;

@@ -51,6 +51,7 @@
 | 23/12/2026 | 45.00 | Issue #315 (DEC-136): Inventario tiene dos pestañas, **INV-PNL-PRODUCTOS** e **INV-PNL-ACCIONES-TERAPEUTICAS**. Las acciones de un producto se marcan en **INV-PNL-ACCIONES-PRODUCTO** con **INV-CHK-ACCION-PRODUCTO**, y se retira **INV-TXT-ACCION-TERAPEUTICA**. La pestaña nueva registra **INV-CMB-FILTRO-ESTADO-ACCION**, **INV-SRH-ACCION**, **INV-BTN-LEER-ACCION**, **INV-TBL-ACCIONES-TERAPEUTICAS**, **INV-TXT-NOMBRE-ACCION**, **INV-CMB-ESTADO-ACCION**, **INV-BTN-CREAR-ACCION**, **INV-BTN-ACTUALIZAR-ACCION**, **INV-BTN-CONFIRMAR-ACTUALIZACION-ACCION**, **INV-BTN-ELIMINAR-ACCION** y **INV-BTN-LIMPIAR-ACCION**. **INV-CMB-FILTRO-ACCION-TERAPEUTICA** y **VEN-CMB-FILTRO-ACCION-TERAPEUTICA** encuentran el medicamento por cualquiera de sus acciones. El mockup no se rehace (DEC-054). | AUT-0001 |
 | 24/12/2026 | 46.00 | Issue #316 (DEC-138): Lotes tiene dos pestañas, **LOT-PNL-REMESAS** y **LOT-PNL-HISTORIAL**, con **LOT-LBL-REMESA-HISTORIAL** y **LOT-TBL-MOVIMIENTOS**. El modal de la baja pide el motivo con **LOT-CMB-MOTIVO-BAJA** y **LOT-TXT-DETALLE-BAJA**. **LOT-PNL-REMESAS** nombraba las tarjetas retiradas con DEC-096 y ahora es la pestaña. En ALV, **ALV-CMB-FILTRO-ESTADO-VENCIMIENTO** ofrece Vigentes, Por vencer, Retirados y Cerrados, **ALV-BTN-ELIMINAR-ALERTA** conserva su identificador con el rótulo «Cerrar alerta», y la lista y **ALV-CMB-FILTRO-LOTE** muestran la marca. Los mockups no se rehacen (DEC-054). | AUT-0001 |
 | 24/12/2026 | 47.00 | Issue #318 (DEC-144): **LOT-TBL-LOTES** suma «Ganancia por unidad», al final, con la etiqueta «Mayor ganancia», que es contenido de la celda y no lleva identificador propio. | AUT-0001 |
+| 24/12/2026 | 48.00 | Issue #288 (DEC-147): prefijo **CFG** para la pantalla transversal Configuración, con **CFG-MNU-MODULO**, **CFG-FRM-CONFIGURACION**, **CFG-CRD-ESTILO**, **CFG-CHK-MODO-OSCURO**, **CFG-BTN-GUARDAR** y **CFG-BTN-RESTABLECER**. La sección 4.3 pasa de colores fijos a cinco estilos en claro y oscuro. El inicio de sesión lleva el logo y el nombre «Mi Reumed»; sus identificadores no cambian. | AUT-0001 |
 
 ---
 
@@ -103,6 +104,8 @@ En la interfaz WPF, cada componente lleva el identificador exacto de esta guía 
 
 El inicio y cierre de sesión no constituyen un módulo funcional: están cubiertos por RNF-0006. Las pantallas de autenticación que se diseñen usan el prefijo **USR**, por operar sobre la misma entidad.
 
+La pantalla **Configuración** tampoco es un módulo funcional: es transversal y usa el prefijo **CFG**, sin educción (DEC-147). Los módulos siguen siendo trece.
+
 ---
 
 ## 3. Tipos de componente
@@ -132,7 +135,7 @@ Tres tipos se incorporan en esta versión. **FEC** ya se usaba en `DOC-FEC-FECHA
 
 **LBL** se reserva para valores calculados o generados por el sistema que el usuario no edita, como `VEN-LBL-MONTO-TOTAL` o `INV-LBL-ID-PRODUCTO`.
 
-**MNU** identifica cada botón del menú de la ventana principal como `<MOD>-MNU-MODULO`, con el prefijo oficial del módulo que abre (DEC-105). La barra de módulos no lleva identificador y la ventana principal no tiene prefijo propio (DEC-103). El botón del módulo abierto se marca con fondo más oscuro, barra blanca a la izquierda, texto en negrita y el estado «Abierto» para UI Automation.
+**MNU** identifica cada botón del menú de la ventana principal como `<MOD>-MNU-MODULO`, con el prefijo oficial del módulo que abre (DEC-105). La barra de módulos no lleva identificador y la ventana principal no tiene prefijo propio (DEC-103). El botón del módulo abierto se marca con el fondo y el texto que fija el estilo (sección 4.3), en negrita, y con el estado «Abierto» para UI Automation.
 
 ### 3.1 Regla de correspondencia con el tipo del dato
 
@@ -200,21 +203,29 @@ Un **asterisco** en un identificador del mockup significa «ID propuesto por dis
 
 Los PNG están en `diseno/Mockups/` y las fuentes HTML en `diseno/Mockups/fuente/`; cada fuente se llama igual que su PNG. El PNG manda en lo aprobado, el HTML manda en la grafía de los identificadores y la especificación manda sobre ambos. Las diferencias entre PNG y HTML no obligan a rehacer ninguno.
 
-### 4.3 Identidad visual (DEC-127)
+### 4.3 Identidad visual (DEC-127, DEC-147)
 
-Los mockups mandan en la disposición y el contenido de cada pantalla; esta sección manda en el aspecto, los títulos y el rótulo «Actualizar». El aspecto está en `src/FarmasilApp.Vista/Comun/`: `Estilos.xaml` tiene los colores y las medidas, y `Piezas.xaml`, la forma de cada pieza. Una vista usa las piezas sin fijar colores, altos ni márgenes propios de ellas.
+Los mockups mandan en la disposición y el contenido de cada pantalla; esta sección manda en el aspecto, los títulos y el rótulo «Actualizar». El aspecto está en `src/FarmasilApp.Vista/Comun/`: `Colores/` tiene los colores de cada estilo; `Estilos.xaml`, las medidas; `Piezas.xaml`, la forma de cada pieza, y `Logos.xaml`, los dos logos. Una vista usa las piezas sin fijar colores, altos ni márgenes propios de ellas.
 
 **Colores**
 
-| Uso | Valor |
-| --- | --- |
-| Marca: botón principal, foco y «FARMASIL» | `#0D6EFD` |
-| Texto del módulo y la pestaña abiertos | `#0A58CA` |
-| Fondo del módulo abierto y de la fila seleccionada | `#DBEAFE` |
-| Baja y eliminación | `#DC2626` |
-| Borde de un campo | `#8290A5` |
-| Texto secundario y deshabilitado | `#64748B` |
-| Estados: verde, gris, ámbar y rojo | Los de DEC-095, solo en `EstiloTextoEstado` |
+Hay cinco estilos: Gris, Azul y blanco, Violeta Reumed, Turquesa y Marrón, cada uno en claro y en oscuro. El predeterminado es Violeta Reumed claro. La tabla muestra los pinceles principales en claro / oscuro; todos los valores están en `Colores/`.
+
+| Uso | Pincel | Gris | Azul y blanco | Violeta Reumed | Turquesa | Marrón |
+| --- | --- | --- | --- | --- | --- | --- |
+| Botón principal | `PincelMarca` | `#475569` / `#CBD5E1` | `#0D6EFD` / `#2563EB` | `#6D28D9` / `#7C3AED` | `#0F766E` / `#0D8078` | `#8A4B1F` / `#A65F2B` |
+| Foco, pestaña abierta y borde de lo elegido | `PincelMarcaFuerte` | `#334155` / `#E2E8F0` | `#0A58CA` / `#93C5FD` | `#5B21B6` / `#C4B5FD` | `#115E59` / `#7FE3D8` | `#6F3A16` / `#EBBE98` |
+| Fila o tarjeta elegida | `PincelSeleccion` | `#DDE2EA` / `#3D4757` | `#DBEAFE` / `#1F3B68` | `#EDE4FF` / `#3E2E66` | `#CFF0EC` / `#174A47` | `#F3E4D6` / `#523925` |
+| Borde de un campo | `PincelBordeCampo` | `#7F8998` / `#8791A1` | `#8290A5` / `#7C8CA5` | `#8E84A6` / `#8D82A8` | `#7B9694` / `#76908F` | `#9A8573` / `#957F6D` |
+| Menú | `PincelMenuFondo` | `#DDE1E7` / `#111419` | `#0A58CA` / `#0C1C38` | `#4C1D95` / `#1D1136` | `#115E59` / `#0A2524` | `#5C3317` / `#24160C` |
+
+Reglas:
+
+- Los colores de estado, solo en `EstiloTextoEstado` (DEC-095), y los de peligro son iguales en los cinco estilos; en oscuro solo cambia su tono. El rojo lleno, `#DC2626`, no cambia.
+- Los pinceles se piden con `DynamicResource`, para que la pantalla cambie sin reiniciar. Los diez diccionarios definen las mismas claves.
+- Todo texto cumple un contraste de 4,5:1, salvo el de lo deshabilitado.
+- Las series de los gráficos y los PDF no siguen el estilo.
+- El punto celeste de los logos no cambia.
 
 **Medidas:** Segoe UI 13; título de pantalla 24 y de ficha 16; botones y campos de 34 de alto; ficha, tabla y modal con esquinas de 12, y campos de 8.
 
@@ -277,7 +288,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 | USR-TXT-MSJ | Campo de texto | Mensaje del modal. | ART-MKP-USR-0001 |
 | USR-BTN-CONFIRMAR-SI | Botón | Confirma la baja. | ART-MKP-USR-0001 |
 | USR-BTN-CONFIRMAR-NO | Botón | Cancela la baja. | ART-MKP-USR-0001 |
-| USR-FRM-INICIO-SESION | Formulario | Pantalla de inicio de sesión (RNF-0006, condición 1; DEC-012). Contiene el usuario, la contraseña, el motivo del rechazo y el botón de ingreso. | Sin mockup (pantalla mínima, DEC-080) |
+| USR-FRM-INICIO-SESION | Formulario | Pantalla de inicio de sesión (RNF-0006, condición 1; DEC-012). Contiene el logo «botica reumed» sobre el fondo del estilo y una tarjeta con el título «Mi Reumed», el usuario, la contraseña, el motivo del rechazo y el botón de ingreso (DEC-147). | Sin mockup (pantalla mínima, DEC-080) |
 | USR-TXT-USUARIO-SESION | Campo de texto | Nombre de usuario con el que se inicia sesión. Es distinto de **USR-TXT-NOMBRE-USUARIO**, que es el campo de la ficha de cuentas. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-PWD-CONTRASENA-SESION | Campo de contraseña | Contraseña con la que se inicia sesión, con el contenido enmascarado. Es distinta de **USR-PWD-CONTRASENA**, que es la de la ficha. Se borra después de cada intento. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-BTN-INICIAR-SESION | Botón | Verifica el usuario y la contraseña contra el hash con sal y el estado de la cuenta, y abre la sesión con el rol de la cuenta. | Sin mockup (pantalla mínima, DEC-080) |
@@ -285,6 +296,17 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 | USR-BTN-VER-CONTRASENA-SESION | Botón | Botón del ojo junto a **USR-PWD-CONTRASENA-SESION**: alterna entre la contraseña enmascarada y en claro. Por defecto está enmascarada y vuelve a enmascararse después de cada intento. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-BTN-CERRAR-SESION | Botón | Borra la sesión, vacía el menú y vuelve a la pantalla de inicio de sesión. Está en la barra de menú de la ventana principal y solo se ve con sesión. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-MNU-MODULO | Menú | Botón del menú de la ventana principal que abre el módulo; visible según el rol (DEC-075). El del módulo abierto se marca (DEC-105) | Ventana principal (sin mockup) |
+
+### Configuración (CFG) · transversal
+
+| Componente | Tipo | Función | Mockup |
+| --- | --- | --- | --- |
+| CFG-FRM-CONFIGURACION | Formulario | Pantalla para elegir el aspecto de la aplicación. Solo del Administrador (DEC-147). | Sin mockup (DEC-147) |
+| CFG-CRD-ESTILO | Tarjeta | Cada uno de los cinco estilos, con una miniatura de la ventana en el modo marcado. | Sin mockup (DEC-147) |
+| CFG-CHK-MODO-OSCURO | Checkbox | Usa la variante oscura del estilo elegido. | Sin mockup (DEC-147) |
+| CFG-BTN-GUARDAR | Botón | «Guardar cambios»: guarda el estilo y el modo, y los aplica al momento. | Sin mockup (DEC-147) |
+| CFG-BTN-RESTABLECER | Botón | «Restablecer»: vuelve a Violeta Reumed claro, lo guarda y lo aplica. | Sin mockup (DEC-147) |
+| CFG-MNU-MODULO | Menú | Última opción del menú de la ventana principal. El Técnico la ve deshabilitada (DEC-075). | Sin mockup (DEC-147) |
 
 ### Módulo 10 — Proveedores (PRV) · nuevo
 

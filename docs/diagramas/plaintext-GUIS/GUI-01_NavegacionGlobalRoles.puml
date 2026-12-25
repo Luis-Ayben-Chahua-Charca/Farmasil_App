@@ -1,11 +1,12 @@
 @startuml GUI-01_NavegacionGlobalRoles
-' FARMASIL_APP | GUIs | v01.02 | 23/12/2026 | paquete B aprobado.
+' FARMASIL_APP | GUIs | v01.03 | 24/12/2026 | paquete B aprobado.
 ' Fuentes: RNF-0006, matriz de permisos, DEC-042/075/080, MainWindow y MainViewModel.
 ' Convención propia de navegación: cajas = destinos; grupos = opciones del menú.
 ' Las flechas hacia un grupo resumen la apertura de uno de sus destinos.
 ' No son llamadas entre servicios ni asignan AutomationId (PEN-037).
 ' v01.01: las referencias de seguimiento salen de las leyendas visibles y quedan solo en comentarios: DEC-075, DEC-080, PEN-037.
 ' v01.02: issue #317, DEC-139. Comprobantes pasa a llamarse Notas de venta.
+' v01.03: issue #288, DEC-147. Se agrega Configuración, transversal. La leyenda recoge que T registra y actualiza remesas (DEC-138).
 skinparam defaultFontName Arial
 skinparam defaultFontSize 16
 skinparam shadowing false
@@ -55,20 +56,22 @@ package "Destinos exclusivos de A" as ADMIN {
   rectangle "Proveedores (PRV)\nART-MKP-PRV-0001" as PRV #F0F0F0
   rectangle "Reabastecimiento (REA)\nART-MKP-REA-0001" as REA #F0F0F0
   rectangle "Cotizaciones (COT)\nART-MKP-COT-0001" as COT #F0F0F0
+  rectangle "Configuración (CFG)\ntransversal, sin mockup" as CFG #F0F0F0
   REP -[hidden]right- DEV
   DEV -[hidden]right- USR
   REP -[hidden]down- PRV
   DEV -[hidden]down- REA
   USR -[hidden]down- COT
+  PRV -[hidden]down- CFG
 }
 MAIN --> COMUN : seleccionar destino\n[sesión activa, A o T]
 MAIN --> ADMIN : seleccionar destino\n[sesión activa, A]
 COMUN -[hidden]right- ADMIN
 
 legend bottom
-  T: crear/consultar VEN y DOC; consultar/registrar ALV; solo consultar INV, PAG, RES y LOT.
-  REP, DEV, USR, PRV, REA y COT permanecen visibles pero deshabilitados para T.
-  Cada destino es una pantalla 0001; sus operaciones no crean pantallas 0002-0004.
+  T: crear/consultar VEN y DOC; consultar/registrar ALV; consultar/registrar/actualizar LOT; solo consultar INV, PAG y RES.
+  REP, DEV, USR, PRV, REA, COT y CFG permanecen visibles pero deshabilitados para T.
+  Cada módulo es una pantalla 0001; sus operaciones no crean pantallas 0002-0004.
   USR-BTN-CERRAR-SESION cierra la sesión y vuelve al ingreso.
   Sin sesión no hay menú.
   El cambio de módulo mantiene la ventana principal y sustituye su contenido.

@@ -9,17 +9,19 @@ namespace FarmasilApp.VistaModelo.Comun;
 /// <remarks>Se usa siempre desde el hilo de la interfaz.</remarks>
 public sealed class AtencionErrores
 {
-    public const string Titulo = "FARMASIL";
+    public const string Titulo = NombreAplicacion.Visible;
 
     /// <summary>No dice que la operación falló: el error puede salir después de guardar.</summary>
     public const string Inesperado =
         "Ocurrió un error inesperado. Antes de repetir la operación, revise si quedó registrada. " +
-        "Si el error vuelve a aparecer, cierre FARMASIL y ábralo otra vez.";
+        "Si el error vuelve a aparecer, cierre " + NombreAplicacion.Visible + " y vuelva a abrir la aplicación.";
 
     public const string Repetido =
-        "El error se repite y FARMASIL se cerrará. Al abrirlo otra vez, revise si la última operación quedó registrada.";
+        "El error se repite y " + NombreAplicacion.Visible +
+        " se cerrará. Al volver a abrir la aplicación, revise si la última operación quedó registrada.";
 
-    public const string SinIniciar = "FARMASIL no pudo iniciarse. Avise a la persona responsable del sistema.";
+    public const string SinIniciar =
+        NombreAplicacion.Visible + " no pudo iniciarse. Avise a la persona responsable del sistema.";
 
     private const int ErroresParaCerrar = 3;
     private static readonly TimeSpan Plazo = TimeSpan.FromMinutes(1);

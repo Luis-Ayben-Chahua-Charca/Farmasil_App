@@ -2,7 +2,7 @@
 
 | Artefacto | Guía para instalar FARMASIL con datos de prueba en un equipo de la farmacia |
 | --- | --- |
-| Versión | 01.02 |
+| Versión | 01.03 |
 | Fecha | 24/12/2026 |
 | Responsable | R1 (Leyni). Preparada por el Codificador alto. |
 
@@ -13,12 +13,15 @@
 | 01.00 | 23/12/2026 | Primera versión (issue #306), escrita después de la primera visita con lo que entrega el #124. |
 | 01.01 | 24/12/2026 | Issue #120: un equipo y una persona a la vez, los dos avisos de error nuevos y dónde está el registro de errores (DEC-145). |
 | 01.02 | 24/12/2026 | Issue #306: actualizar desde la 0.9.1 obliga a recrear la base, con el síntoma si no se hace, y la prueba de la actualización a la 0.10.0. |
+| 01.03 | 24/12/2026 | Issue #288: la aplicación y su acceso directo se llaman «Mi Reumed», y actualizar desde la 0.10.0 también pide recrear la base (DEC-147). |
 
 ## Para qué sirve
 
 FARMASIL es para **un equipo y una persona a la vez** (RNF-0003). La aplicación no impide abrirla dos veces: antes de conectar un segundo FARMASIL a la misma base, desde otro equipo o desde otra sesión de Windows, hay que revisar OBS-057 y OBS-064.
 
-Es para quien instala, no para quien usa FARMASIL. Cubre la instalación con **datos de prueba**. La base definitiva y la carga de los datos reales son del #129 y del #121.
+La aplicación se ve con el nombre **Mi Reumed**. FARMASIL sigue siendo el nombre del paquete, de la base y de las carpetas (DEC-147).
+
+Es para quien instala, no para quien usa la aplicación. Cubre la instalación con **datos de prueba**. La base definitiva y la carga de los datos reales son del #129 y del #121.
 
 El paquete trae su propio `LEEME.txt` con los mismos pasos en breve. Si los dos difieren, vale el `LEEME.txt` del paquete que se está instalando.
 
@@ -48,8 +51,8 @@ Trabaja siempre desde el USB. No copies la carpeta al equipo, porque contiene el
 | 3.2 | Abre `SQLEXPR_x64_ENU.exe`. Elige una instalación nueva, solo con **Database Engine Services**, la instancia **SQLEXPRESS** y la autenticación de Windows, con tu cuenta como administradora. | Termina sin errores. Suele tardar unos minutos; sin internet y con el control de aplicaciones en evaluación puede pasar de una hora. Si avanza, no lo canceles. |
 | 3.3 | Doble clic en `2-Crear-base-de-prueba.cmd` y escribe `CREAR`. | Crea `DB_FARMASIL` con los datos de prueba. **Si ya había una base, la borra.** Solo se niega si tiene los datos reales. |
 | 3.4 | En la misma ventana, escribe las cuentas de Windows que usarán FARMASIL. | Confirma cada cuenta. Solo reciben permiso para leer y escribir datos. |
-| 3.5 | Doble clic en `3-Instalar-aplicacion.cmd` y acepta el permiso de administrador. | Muestra «Instalado», la versión y «La base de datos no se tocó.». Deja el acceso directo en el escritorio y en el menú Inicio. |
-| 3.6 | Abre FARMASIL e inicia sesión con `admin_prueba`. La contraseña de prueba está al inicio de `database\002_datos_prueba.sql`. | Se abre **Ventas**. |
+| 3.5 | Doble clic en `3-Instalar-aplicacion.cmd` y acepta el permiso de administrador. | Muestra «Instalado», la versión y «La base de datos no se tocó.». Deja el acceso directo «Mi Reumed» en el escritorio y en el menú Inicio, y quita el anterior, «FARMASIL». |
+| 3.6 | Abre Mi Reumed e inicia sesión con `admin_prueba`. La contraseña de prueba está al inicio de `database\002_datos_prueba.sql`. | Se abre **Ventas**. |
 
 ## 4. Comprobación final
 
@@ -69,8 +72,9 @@ Trabaja siempre desde el USB. No copies la carpeta al equipo, porque contiene el
 | El mismo control está en EVALUACIÓN | FARMASIL funciona, pero dejaría de abrir si Windows lo activa | Anótalo y avisa a la dueña. |
 | «No se pudo iniciar sesión. Inténtelo nuevamente.» | Lo más probable es que esa cuenta de Windows no tenga acceso a la base o que SQL Server esté detenido | Ejecuta `Dar-acceso.cmd` desde la cuenta que instaló SQL Server y comprueba que el servicio **SQL Server (SQLEXPRESS)** esté iniciado. |
 | Se inicia sesión, pero Ventas, Inventario, Devoluciones y Reabastecimiento dicen que no se pudo cargar o consultar | Se actualizó la aplicación y la base quedó con la estructura de la versión anterior | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo (sección 6). |
-| «Usuario o contraseña incorrectos.» | La cuenta de FARMASIL, no la de Windows | Revisa el usuario y la contraseña. |
-| «FARMASIL no pudo iniciarse. Avise a la persona responsable del sistema.» | Falta o está dañado un archivo de la instalación, por ejemplo la configuración | Mira el registro de errores (abajo) y repite el paso 3.5. |
+| Configuración dice que no se pudo leer el aspecto o no se pudo guardar | La base es de la 0.10.0 y no tiene la tabla de configuración. Lo demás funciona | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo. |
+| «Usuario o contraseña incorrectos.» | La cuenta de Mi Reumed, no la de Windows | Revisa el usuario y la contraseña. |
+| «Mi Reumed no pudo iniciarse. Avise a la persona responsable del sistema.» | Falta o está dañado un archivo de la instalación, por ejemplo la configuración | Mira el registro de errores (abajo) y repite el paso 3.5. |
 | «Ocurrió un error inesperado…» | Un error que ninguna pantalla esperaba. La aplicación sigue abierta; si se repite tres veces en un minuto, se cierra | Comprueba si la última operación quedó registrada y pide el registro de errores. |
 | SQL Server rechaza el idioma o el formato regional | Es el instalador en español | Usa `SQLEXPR_x64_ENU.exe`. |
 | Aviso de sectores de más de 4096 bytes | SQL Server no admite ese disco sin un ajuste | Sigue «Disco con sectores grandes» en `LEEME.txt` y reinicia. |
@@ -82,8 +86,8 @@ No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo re
 
 ## 6. Actualizar y desinstalar
 
-- **Actualizar desde la 0.9.1 o una anterior, con datos de prueba:** la estructura de la base cambió. Cierra FARMASIL en todas las cuentas de Windows y, con el paquete nuevo, repite los pasos 3.3, 3.4 y 3.5, en ese orden. El paso 3.3 **borra todo lo registrado**.
-- **Actualizar desde la 0.10.0:** cierra FARMASIL y ejecuta `3-Instalar-aplicacion.cmd` del paquete nuevo. No toca la base. Si falla, queda la versión anterior. El `LEEME.txt` de cada paquete dice si hace falta algo más.
+- **Actualizar desde la 0.10.0 o una anterior, con datos de prueba:** la estructura de la base cambió. Cierra FARMASIL en todas las cuentas de Windows y, con el paquete nuevo, repite los pasos 3.3, 3.4 y 3.5, en ese orden. El paso 3.3 **borra todo lo registrado**.
+- **Actualizar entre versiones con la misma base:** cierra la aplicación y ejecuta `3-Instalar-aplicacion.cmd` del paquete nuevo. No toca la base. Si falla, queda la versión anterior. El `LEEME.txt` de cada paquete dice si la base cambió.
 - **Desinstalar:** ejecuta `Desinstalar.cmd`. Quita la aplicación y sus accesos directos; conserva la base, SQL Server y los documentos.
 
 ## 7. Qué se ha probado

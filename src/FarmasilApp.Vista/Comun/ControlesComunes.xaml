@@ -59,13 +59,13 @@
     <Style x:Key="EstiloBotonConfirmarSi" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource PincelPeligro}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource PincelPeligro}"/>
-        <Setter Property="Foreground" Value="{DynamicResource PincelSuperficie}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PincelPeligroContraste}"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource PincelPeligroSobre}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource PincelRojoTexto}"/>
+                <Setter Property="Background" Value="{DynamicResource PincelPeligroFuerte}"/>
             </Trigger>
         </Style.Triggers>
     </Style>

@@ -23,12 +23,6 @@ public sealed class GraficoLineas : GraficoBase
         typeof(GraficoLineas),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, AlCambiarDatos));
 
-    public static readonly DependencyProperty ColorTotalProperty = DependencyProperty.Register(
-        nameof(ColorTotal),
-        typeof(string),
-        typeof(GraficoLineas),
-        new FrameworkPropertyMetadata(PaletaGraficos.Principal, FrameworkPropertyMetadataOptions.AffectsRender));
-
     private const double MargenDerecho = 14;
     private const double MargenSuperior = 10;
     private const double MargenInferior = 22;
@@ -37,8 +31,6 @@ public sealed class GraficoLineas : GraficoBase
 
     // Con más puntos, un círculo en cada uno taparía la línea: se marcan solo con el mouse encima.
     private const int MaximoPuntosMarcados = 31;
-
-    private static readonly Pen LapizSenal = Lapiz("#9AA1AB", 1);
 
     private Rect _area = Rect.Empty;
 
@@ -52,12 +44,6 @@ public sealed class GraficoLineas : GraficoBase
     {
         get => (IReadOnlyList<SerieGrafico>?)GetValue(SeriesProperty);
         set => SetValue(SeriesProperty, value);
-    }
-
-    public string ColorTotal
-    {
-        get => (string)GetValue(ColorTotalProperty);
-        set => SetValue(ColorTotalProperty, value);
     }
 
     protected override void OnRender(DrawingContext dibujo)
@@ -77,7 +63,7 @@ public sealed class GraficoLineas : GraficoBase
             .Select(i => Texto(
                 $"{FormatoVisible.SimboloMoneda} {(i * escala.Paso).ToString("0.##", FormatoVisible.Cultura)}",
                 TamanoTexto,
-                PincelTextoSecundario))
+                PincelRotulos))
             .ToArray();
 
         var izquierda = rotulos.Max(rotulo => rotulo.Width) + 8;
@@ -89,10 +75,11 @@ public sealed class GraficoLineas : GraficoBase
         }
 
         _area = new Rect(izquierda, MargenSuperior, ancho, alto);
+        var guia = Lapiz(PincelGuias, 1);
         for (var i = 0; i <= divisiones; i++)
         {
             var y = Math.Round(_area.Bottom - (alto * i / divisiones)) + 0.5;
-            dibujo.DrawLine(LapizGuia, new Point(_area.Left, y), new Point(_area.Right, y));
+            dibujo.DrawLine(guia, new Point(_area.Left, y), new Point(_area.Right, y));
             dibujo.DrawText(rotulos[i], new Point(izquierda - 8 - rotulos[i].Width, y - (rotulos[i].Height / 2)));
         }
 
@@ -100,28 +87,32 @@ public sealed class GraficoLineas : GraficoBase
         if (ElementoSenalado >= 0 && ElementoSenalado < puntos.Count)
         {
             var x = Math.Round(Horizontal(ElementoSenalado, puntos.Count)) + 0.5;
-            dibujo.DrawLine(LapizSenal, new Point(x, _area.Top), new Point(x, _area.Bottom));
+            dibujo.DrawLine(Lapiz(PincelSenal, 1), new Point(x, _area.Top), new Point(x, _area.Bottom));
         }
 
-        // El total va al final, encima de las demás.
-        foreach (var serie in Series ?? Array.Empty<SerieGrafico>())
+        // El total va al final, encima de las demás. Solo cambia de color si hay otras con las que confundirse (DEC-143).
+        var series = Series ?? Array.Empty<SerieGrafico>();
+        foreach (var serie in series)
         {
             // Mientras cambian los datos, una serie puede llegar antes que sus puntos.
             if (serie.Valores.Count == puntos.Count)
             {
-                DibujarLinea(dibujo, serie.Valores, serie.Color, escala.Maximo);
+                DibujarLinea(dibujo, serie.Valores, Pincel(serie.Color), escala.Maximo);
             }
         }
 
-        DibujarLinea(dibujo, puntos.Select(punto => punto.Valor).ToArray(), ColorTotal, escala.Maximo);
+        DibujarLinea(
+            dibujo,
+            puntos.Select(punto => punto.Valor).ToArray(),
+            series.Count == 0 ? Pincel(PaletaGraficos.Principal) : PincelTotal,
+            escala.Maximo);
     }
 
-    private void DibujarLinea(DrawingContext dibujo, IReadOnlyList<double> valores, string color, double maximo)
+    private void DibujarLinea(DrawingContext dibujo, IReadOnlyList<double> valores, Brush pincel, double maximo)
     {
         var posiciones = valores
             .Select((valor, i) => new Point(Horizontal(i, valores.Count), _area.Bottom - (_area.Height * valor / maximo)))
             .ToArray();
-        var pincel = Pincel(color);
 
         var linea = new StreamGeometry();
         using (var trazo = linea.Open())
@@ -131,7 +122,7 @@ public sealed class GraficoLineas : GraficoBase
         }
 
         linea.Freeze();
-        dibujo.DrawGeometry(null, Lapiz(color, 2), linea);
+        dibujo.DrawGeometry(null, Lapiz(pincel, 2), linea);
 
         for (var i = 0; i < posiciones.Length; i++)
         {
@@ -174,19 +165,19 @@ public sealed class GraficoLineas : GraficoBase
         return (punto.Titulo, lineas);
     }
 
-    private static void DibujarPunto(DrawingContext dibujo, Brush pincel, Point centro, double radio)
+    private void DibujarPunto(DrawingContext dibujo, Brush pincel, Point centro, double radio)
     {
-        dibujo.DrawEllipse(Brushes.White, null, centro, radio + 2, radio + 2);
+        dibujo.DrawEllipse(PincelFondo, null, centro, radio + 2, radio + 2);
         dibujo.DrawEllipse(pincel, null, centro, radio, radio);
     }
 
     private void DibujarRotulosHorizontales(DrawingContext dibujo, IReadOnlyList<PuntoGrafico> puntos)
     {
-        var anchoRotulo = Texto(puntos[^1].Etiqueta, TamanoTexto, PincelTextoSecundario).Width + SeparacionRotulos;
+        var anchoRotulo = Texto(puntos[^1].Etiqueta, TamanoTexto, PincelRotulos).Width + SeparacionRotulos;
         var salto = EscalaGrafico.SaltoDeRotulos(puntos.Count, (int)(_area.Width / anchoRotulo));
         for (var i = 0; i < puntos.Count; i += salto)
         {
-            var rotulo = Texto(puntos[i].Etiqueta, TamanoTexto, PincelTextoSecundario);
+            var rotulo = Texto(puntos[i].Etiqueta, TamanoTexto, PincelRotulos);
             var x = Horizontal(i, puntos.Count) - (rotulo.Width / 2);
             dibujo.DrawText(rotulo, new Point(Math.Clamp(x, 0, Math.Max(0, ActualWidth - rotulo.Width)), _area.Bottom + 6));
         }

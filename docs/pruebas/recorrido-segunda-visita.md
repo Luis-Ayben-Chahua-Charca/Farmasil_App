@@ -2,7 +2,7 @@
 
 | Artefacto | Hoja para actualizar FARMASIL, hacer la prueba de usabilidad, mostrar lo que cambió y cerrar las preguntas abiertas |
 | --- | --- |
-| Versión | 01.00 |
+| Versión | 01.01 |
 | Fecha | 24/12/2026 |
 | Responsable | R1 (Leyni). Preparado por el Codificador alto. |
 
@@ -11,12 +11,13 @@
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 01.00 | 24/12/2026 | Primera versión (issue #306), ensayada con los datos de prueba de la 0.10.0. |
+| 01.01 | 24/12/2026 | Issue #288: se lleva la 0.11.0, con el nombre «Mi Reumed», el logo y Configuración (DEC-147). Cambian las preguntas del nombre y de los colores. |
 
 El [recorrido de la primera visita](recorrido-visita.md) describe las pantallas de la 0.9.1: Ventas, Lotes, comprobantes y Cotizaciones ya cambiaron. Para esta visita vale esta hoja.
 
 ## 1. Qué llevar
 
-- La carpeta `FARMASIL-0.10.0`, descomprimida en el USB. SQL Server ya está instalado en la laptop.
+- La carpeta `FARMASIL-0.11.0`, descomprimida en el USB. Lleva también la 0.10.0, por si la nueva falla. SQL Server ya está instalado en la laptop.
 - Esta hoja y el anexo D de la [entrevista](entrevista-duena.md), la hoja de observación.
 - Un reloj o el celular para medir el tiempo.
 
@@ -28,10 +29,10 @@ Hazlo el mismo día: las fechas de vencimiento de los datos de prueba se calcula
 2. Cierra FARMASIL en todas las cuentas de Windows.
 3. Doble clic en `2-Crear-base-de-prueba.cmd`, escribe `CREAR` y luego las cuentas de Windows que usarán FARMASIL.
 4. Doble clic en `3-Instalar-aplicacion.cmd`.
-5. Comprueba que `C:\Program Files\FARMASIL\version.txt` diga 0.10.0.
+5. Comprueba que `C:\Program Files\FARMASIL\version.txt` diga 0.11.0 y que el acceso directo se llame «Mi Reumed».
 6. Inicia sesión con `admin_prueba` y con `tecnico_prueba`. La contraseña está al inicio de `database\002_datos_prueba.sql`.
 
-No registres ninguna venta todavía: la prueba de la sección 3 cuenta con el stock inicial. Si la 0.10.0 no funciona, usa tu laptop.
+No registres ninguna venta todavía: la prueba de la sección 3 cuenta con el stock inicial. Si la 0.11.0 no funciona, repite los pasos 3 a 5 con la 0.10.0; si tampoco, usa tu laptop.
 
 ## 3. Prueba de usabilidad (T-016, RNF-0002)
 
@@ -66,6 +67,8 @@ Con la dueña y con `admin_prueba`. Son los cambios que salieron de la primera v
 | 4.10 | En **Reabastecimiento**, mira Diclofenaco. | Está como **Urgente** porque no queda nada para vender. |
 | 4.11 | En **Cotizaciones**, elige un proveedor en **Proveedor elegido**, deja **Todos** en «Archivo para» y pulsa **Exportar PDF**. | El pedido en PDF. También sigue en CSV. |
 | 4.12 | En **Reportes de ventas**, marca `tecnico_prueba` encima del gráfico. | Su línea de ventas junto a la del total. |
+| 4.13 | Muestra el inicio de sesión y el menú. | El nombre «Mi Reumed» y el logo del letrero, adaptado. |
+| 4.14 | En **Configuración**, deja que ella elija un estilo, pruebe el **Modo oscuro** y pulse **Guardar cambios**. | Los colores cambian al momento, para todas las cuentas. **Restablecer** vuelve al violeta claro. |
 
 Entra después con `tecnico_prueba`: ahora registra y actualiza remesas, pero no las da de baja ni ve el historial.
 
@@ -75,8 +78,9 @@ Entra después con `tecnico_prueba`: ahora registra y actualiza remesas, pero no
 | --- | --- | --- |
 | ¿Cada cuánto se guarda la copia de seguridad, quiere poder cambiarlo ella, dónde se guarda y quién se lleva una copia fuera del equipo? **Sin esta respuesta no se pueden cargar los datos reales.** | PEN-046, C11.5 |  |
 | ¿Quiere que el sistema arme de nuevo toda la lista de lo que falta cuando ella lo pida, o le basta con la automática y con agregar uno a uno? | PEN-033 |  |
-| ¿El nombre «Reumed» debe salir en la aplicación y en los documentos que se dan al cliente? ¿Tiene el logo en un archivo? | #288, PEN-045 |  |
-| ¿Quiere elegir ella los colores de la aplicación, o le basta con que lleve los de Reumed? | #288 |  |
+| ¿Le parece bien el logo «mi reumed», hecho a partir del letrero? ¿Tiene el logo original en un archivo? | PEN-045 |  |
+| ¿El nombre «Reumed» debe salir en los documentos que se dan al cliente? | PEN-045 |  |
+| ¿Con qué estilo se queda? | #288 |  |
 | ¿Hay ya un equipo definitivo? Anotar la versión de Windows y el estado del Control inteligente de aplicaciones. | PEN-043, #129 |  |
 | ¿Qué fechas le acomodan para la capacitación y la aceptación? | C11.6, #130, #132 |  |
 

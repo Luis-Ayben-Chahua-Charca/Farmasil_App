@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.Configuracion;
 using FarmasilApp.Modelo.DEV;
 
 namespace FarmasilApp.VistaModelo.Comun;
@@ -32,6 +33,9 @@ public static class EtiquetasDominio
         [Presentacion.Caja] = "Caja",
         [OrigenReabastecimiento.Automatico] = "Automático",
         [OrigenReabastecimiento.Manual] = "Manual",
+        [EstiloAspecto.Azul] = "Azul y blanco",
+        [EstiloAspecto.Violeta] = "Violeta Reumed",
+        [EstiloAspecto.Marron] = "Marrón",
     };
 
     /// <summary>Rótulo de un valor de dominio. Un valor sin rótulo propio se muestra con su nombre.</summary>

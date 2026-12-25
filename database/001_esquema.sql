@@ -4,7 +4,8 @@
     Base de datos: DB_FARMASIL
 
     Este archivo crea:
-    - 20 tablas
+    - 21 tablas
+    - la única fila de TBL_CONFIGURACION, que también necesita la base real (DEC-147)
     - claves primarias y foráneas
     - restricciones CHECK y UNIQUE
     - índices
@@ -882,6 +883,33 @@ ON dbo.TBL_COTIZACIONES_PROVEEDOR
     fecha_cotizacion DESC,
     id_cotizacion DESC
 );
+GO
+
+
+/* =========================================================
+   21. TBL_CONFIGURACION (DEC-147)
+   ========================================================= */
+CREATE TABLE dbo.TBL_CONFIGURACION
+(
+    id_configuracion TINYINT NOT NULL
+        CONSTRAINT DF_TBL_CONFIGURACION_id_configuracion DEFAULT 1,
+    estilo NVARCHAR(20) NOT NULL
+        CONSTRAINT DF_TBL_CONFIGURACION_estilo DEFAULT 'Violeta',
+    modo_oscuro BIT NOT NULL
+        CONSTRAINT DF_TBL_CONFIGURACION_modo_oscuro DEFAULT 0,
+
+    CONSTRAINT PK_TBL_CONFIGURACION
+        PRIMARY KEY (id_configuracion),
+
+    CONSTRAINT CK_TBL_CONFIGURACION_una_fila
+        CHECK (id_configuracion = 1),
+
+    CONSTRAINT CK_TBL_CONFIGURACION_estilo
+        CHECK (estilo IN ('Gris', 'Azul', 'Violeta', 'Turquesa', 'Marron'))
+);
+GO
+
+INSERT INTO dbo.TBL_CONFIGURACION DEFAULT VALUES;
 GO
 
 

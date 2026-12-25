@@ -1,10 +1,10 @@
 @startuml ACD-01_RepositorioAgentes
-' Arquitectura centrada en datos FARMASIL_APP — ACD-01 Repositorio y agentes (nivel 1) — v01.03 — 24/12/2026 (issue #313: TBL_CODIGOS_BARRAS, DEC-137; issue #315: acciones terapéuticas, DEC-136; issue #316: TBL_MOVIMIENTOS_LOTE, DEC-138)
+' Arquitectura centrada en datos FARMASIL_APP — ACD-01 Repositorio y agentes (nivel 1) — v01.04 — 24/12/2026 (issue #313: TBL_CODIGOS_BARRAS, DEC-137; issue #315: acciones terapéuticas, DEC-136; issue #316: TBL_MOVIMIENTOS_LOTE, DEC-138; issue #288: TBL_CONFIGURACION, DEC-147)
 ' Estilo: repositorio (ArquitecturaSoftware.pdf, "Arquitectura de software centrada en el dato"), combinado
 ' con invocación explícita: los módulos comparten el repositorio DB_FARMASIL y además se invocan por las
 ' 18 dependencias de la arquitectura genérica (VL-04: IVentas, ILotes, IPagos, IRestricciones...).
 ' Cada tabla la escribe solo su módulo dueño (DEC-055).
-' Fuentes: Diccionario de Datos v23.00 (20 tablas y 2 vistas), Contexto de arquitectura §2-§4, RNF-0001,
+' Fuentes: Diccionario de Datos v24.00 (21 tablas y 2 vistas), Contexto de arquitectura §2-§4, RNF-0001,
 ' RNF-0003, RNF-0006, RNF-0007, RNF-0010, VF-01, VL-04, DEC-021, DEC-055, DEC-056.
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -64,6 +64,7 @@ package "Agentes interactivos (los inicia el usuario desde la interfaz WPF)" as 
 }
 
 component "Usuarios (USR)\n<<agente transversal>>\nsesión, rol y autoría" as USR #F5F5F5
+component "Configuración (CFG)\n<<agente transversal>>\nestilo y modo oscuro" as CFG #F5F5F5
 
 package "Agentes autónomos (hilo de fondo, RNF-0010)" as AA {
   component "Evaluación de vencimientos\n<<proceso programado>>\nmódulo ALV, al iniciar y cada 24 h" as EV
@@ -72,11 +73,11 @@ package "Agentes autónomos (hilo de fondo, RNF-0010)" as AA {
 
 component "Respaldo\n<<agente de mantenimiento>>\nscript T-SQL (sqlcmd)\nProgramador de tareas" as BK #F5F5F5
 
-database "DB_FARMASIL\n<<repositorio>>\nSQL Server 2025 Express\n20 tablas y 2 vistas" as DB {
+database "DB_FARMASIL\n<<repositorio>>\nSQL Server 2025 Express\n21 tablas y 2 vistas" as DB {
   rectangle "Catálogos\nUSUARIOS · PROVEEDORES\nMETODOS_PAGO · PRODUCTOS\nCODIGOS_BARRAS · ACCIONES_TERAPEUTICAS\nPRODUCTOS_ACCIONES\nRESTRICCIONES_VENTA" as Z1
   rectangle "Existencias (Lotes)\nLOTES · MOVIMIENTOS_LOTE\nVW_STOCK_FISICO · VW_STOCK_VENDIBLE" as Z2 #FFE4E1
   rectangle "Transacciones\nREGISTRO_VENTAS · DETALLE_VENTAS\nCOMPROBANTES_TRIBUTARIOS\nORDENES_DEVOLUCION · DETALLE_DEVOLUCION" as Z3
-  rectangle "Control y salidas\nALERTAS_VENCIMIENTO · PRODUCTOS_RETIRADOS\nREPORTES_VENTAS · LISTA_REABASTECIMIENTO\nCOTIZACIONES_PROVEEDOR" as Z4
+  rectangle "Control y salidas\nALERTAS_VENCIMIENTO · PRODUCTOS_RETIRADOS\nREPORTES_VENTAS · LISTA_REABASTECIMIENTO\nCOTIZACIONES_PROVEEDOR · CONFIGURACION" as Z4
   rectangle "Reglas del repositorio\nPK · FK NO ACTION · CHECK\nUNIQUE · índices únicos filtrados" as Z5 #F5F5F5
 }
 
@@ -88,13 +89,15 @@ USR .. AI : sesión activa y\nautoría (id_usuario)
 
 AI ==> DB : cada módulo escribe sus tablas;\nlee las ajenas por interfaz o,\nen H1-H4, para verificar (DEC-055)
 USR --> DB : lee / escribe\nTBL_USUARIOS
+ACT1 ..> CFG : elige el aspecto
+CFG --> DB : lee / escribe\nTBL_CONFIGURACION
 AA ==> DB : lee / escribe
 BK --> DB : BACKUP DATABASE\n(lectura completa)
 
 EV ..> AI : evento «aviso de vencimientos»\n(invocación implícita sin buffer, DEC-021)
 
 note as N1
-  Repositorio pasivo y único: las 20 tablas viven
+  Repositorio pasivo y único: las 21 tablas viven
   en un solo nodo (RNF-0007) y operan sin internet
   (RNF-0001). Lo usa una persona a la vez (RNF-0003);
   la única concurrencia es la de los dos procesos

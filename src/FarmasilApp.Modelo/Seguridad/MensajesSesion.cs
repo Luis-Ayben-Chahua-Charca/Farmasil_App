@@ -10,8 +10,8 @@ namespace FarmasilApp.Modelo.Seguridad;
 /// </remarks>
 public static class MensajesSesion
 {
-    /// <summary>Título de la pantalla de inicio de sesión.</summary>
-    public const string Titulo = "Inicio de sesión";
+    /// <summary>Texto bajo el título de la pantalla de inicio de sesión, que es el nombre de la aplicación (DEC-147).</summary>
+    public const string Indicacion = "Escriba su usuario y su contraseña.";
 
     /// <summary>Usuario inexistente o contraseña errónea: el mismo texto para ambos, para no revelar qué usuarios existen.</summary>
     public const string CredencialesIncorrectas = "Usuario o contraseña incorrectos.";

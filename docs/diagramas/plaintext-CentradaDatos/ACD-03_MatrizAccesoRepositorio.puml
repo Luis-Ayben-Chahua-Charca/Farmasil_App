@@ -1,10 +1,11 @@
 @startuml ACD-03_MatrizAccesoRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.05
+' Arquitectura centrada en datos FARMASIL_APP — ACD-03 Matriz de acceso de los módulos al repositorio (nivel 2) — v01.06
 ' Acceso de cada módulo a cada tabla o vista de DB_FARMASIL, extraído de la precondición y el procedimiento de las
 ' 57 especificaciones (catalogo/03-especificaciones.md) y de RNF-0010 v04.00, con las decisiones DEC-055 a DEC-057.
 ' C crear, R leer, U actualizar, D eliminar. No se incluye la lectura de TBL_USUARIOS por la sesión (transversal,
 ' RNF-0006) ni el respaldo, que lee la base completa.
 ' Tampoco se dibuja la resolución del nombre del autor en ESP-0013, ESP-0021, ESP-0023 y ESP-0057, que es transversal como la sesión (DEC-059).
+' v01.06 (issue #288, DEC-147): se anota que TBL_CONFIGURACION queda fuera de la matriz.
 ' v01.05 (issue #316, DEC-138): LOT incluye TBL_MOVIMIENTOS_LOTE; ni las remesas ni los retiros se borran.
 ' v01.04 (issue #315, DEC-136): ACT, las dos tablas de acciones terapéuticas, de Inventario; Lotes las lee con H5.
 ' v01.03 (issue #313, DEC-137): TBL_CODIGOS_BARRAS, de Inventario; Lotes busca y registra códigos por IInventario.
@@ -55,5 +56,6 @@ H5: Lotes lee TBL_PRODUCTOS y los nombres de sus acciones terapéuticas para mos
 Una acción terapéutica no se borra: se desactiva (ESP-0056). Una remesa tampoco: queda en 0 (ESP-0044). Un retiro se cierra (ESP-0016).
 Devoluciones y Ventas no leen TBL_PRODUCTOS: el nombre del medicamento les llega por ILotes (DEC-057).
 Tampoco se dibuja la resolución del nombre del autor en ESP-0013, ESP-0021, ESP-0023 y ESP-0057, que es transversal como la sesión (DEC-059).
+TBL_CONFIGURACION no está en la matriz: la lee al arrancar y la escribe la pantalla Configuración, que es transversal y no un módulo (DEC-147).
 endlegend
 @enduml

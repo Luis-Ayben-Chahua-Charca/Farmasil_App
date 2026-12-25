@@ -40,7 +40,9 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $Ejecutable = "FarmasilApp.exe"
-$NombreAcceso = "FARMASIL.lnk"
+$NombreAcceso = "Mi Reumed.lnk"
+# El nombre que tenía hasta la versión 0.10.0 (DEC-147). Se retira al instalar y al desinstalar.
+$NombreAccesoAnterior = "FARMASIL.lnk"
 $Servicio = 'MSSQL$SQLEXPRESS'
 $SectorMaximo = 4096
 
@@ -220,9 +222,20 @@ function Install-Aplicacion {
         $acceso.Save()
     }
 
+    Remove-Acceso $NombreAccesoAnterior
+
     Write-Host "Instalado: $(Get-Version $Destino)"
     Write-Host "Carpeta:   $Destino"
     Write-Host "La base de datos no se tocó."
+}
+
+function Remove-Acceso([string]$Nombre) {
+    foreach ($carpeta in $CarpetasAccesos) {
+        $acceso = Join-Path $carpeta $Nombre
+        if (Test-Path -LiteralPath $acceso) {
+            Remove-Item -LiteralPath $acceso -Force
+        }
+    }
 }
 
 function Uninstall-Aplicacion {
@@ -233,12 +246,8 @@ function Uninstall-Aplicacion {
     Assert-CarpetaPropia
     Assert-AplicacionCerrada
 
-    foreach ($carpeta in $CarpetasAccesos) {
-        $acceso = Join-Path $carpeta $NombreAcceso
-        if (Test-Path -LiteralPath $acceso) {
-            Remove-Item -LiteralPath $acceso -Force
-        }
-    }
+    Remove-Acceso $NombreAcceso
+    Remove-Acceso $NombreAccesoAnterior
 
     Remove-Carpeta $Destino
     Remove-Carpeta "$Destino.nueva"

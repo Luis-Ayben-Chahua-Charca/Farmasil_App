@@ -1,5 +1,6 @@
 @startuml VL-01_Paquetes
-' Vista lógica FARMASIL_APP — Diagrama de paquetes (v01.01)
+' Vista lógica FARMASIL_APP — Diagrama de paquetes (v01.02)
+' v01.02 (24/12/2026, issue #288, DEC-147): paquete transversal Configuracion.
 ' v01.01 (24/12/2026, issue #316, DEC-138): MovimientoLote en Lotes.
 ' Cada componente de la arquitectura genérica se convierte en un paquete lógico.
 ' Las 18 dependencias son exactamente las aristas de la arquitectura genérica cerrada.
@@ -21,6 +22,10 @@ skinparam class {
 
 package "Seguridad\n(transversal)" as USR <<aspecto>> #F5F5F5 {
     class "Usuario" as USR_0
+}
+
+package "Configuracion\n(transversal)" as CFG <<aspecto>> #F5F5F5 {
+    class "Aspecto" as CFG_0
 }
 
 package "Comun" as COM <<transversal>> #F5F5F5 {
@@ -116,9 +121,12 @@ note as N1
   paquetes de negocio. No se dibujan esas flechas:
   autoría y control de acceso (RNF-0006) son
   aspectos transversales, no lógica de negocio.
+  <b>Configuracion</b> (estilo y modo oscuro) también
+  es transversal: ningún paquete de negocio la usa.
 end note
 N1 .. USR
 N1 .. COM
+N1 .. CFG
 
 note as N2
   Restricción: el grafo de dependencias

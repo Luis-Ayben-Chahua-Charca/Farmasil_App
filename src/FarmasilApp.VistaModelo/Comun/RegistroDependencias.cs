@@ -1,5 +1,6 @@
 using FarmasilApp.Modelo.Comun;
 using FarmasilApp.VistaModelo.ALV;
+using FarmasilApp.VistaModelo.Configuracion;
 using FarmasilApp.VistaModelo.DEV;
 using FarmasilApp.VistaModelo.INV;
 using FarmasilApp.VistaModelo.LOT;
@@ -29,6 +30,7 @@ public static class RegistroDependencias
 
         servicios.AddSingleton<MainViewModel>();
         servicios.AddTransient<InicioSesionViewModel>();
+        servicios.AddSingleton<AspectoDeLaAplicacion>();
 
         // Menú por rol: un módulo por línea, en el orden del catálogo, con su prefijo oficial (DEC-105) y los roles
         // que la matriz de permisos le concede para abrirlo. Los demás roles lo ven deshabilitado, con el motivo (DEC-075).
@@ -45,6 +47,8 @@ public static class RegistroDependencias
         servicios.AgregarModuloNavegable<DevolucionesViewModel>("DEV", "Devoluciones a proveedores", Rol.Administrador);
         servicios.AgregarModuloNavegable<ReabastecimientoViewModel>("REA", "Reabastecimiento", Rol.Administrador);
         servicios.AgregarModuloNavegable<CotizacionesViewModel>("COT", "Cotizaciones", Rol.Administrador);
+        // Última del menú. No es un módulo: es transversal, como el inicio de sesión (DEC-147).
+        servicios.AgregarModuloNavegable<ConfiguracionViewModel>("CFG", "Configuración", Rol.Administrador);
 
         return servicios;
     }

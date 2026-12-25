@@ -371,6 +371,20 @@ La suma de `unidades` de una remesa es igual a su `stock_actual`. Lo mantiene Lo
 
 *Educción asociada: EDU-0015. Ilación: ILA-0057. Es de Lotes.*
 
+## 21. TBL_CONFIGURACION
+
+Aspecto de la aplicación: el estilo de color y el modo, iguales para todas las cuentas (DEC-147).
+
+| Campo | Tipo de dato | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| id_configuracion | TINYINT | PK, DEFAULT 1, CHECK (id_configuracion = 1) | Siempre 1. |
+| estilo | NVARCHAR(20) | NOT NULL, DEFAULT 'Violeta', CHECK (estilo IN ('Gris', 'Azul', 'Violeta', 'Turquesa', 'Marron')) | Estilo elegido. |
+| modo_oscuro | BIT | NOT NULL, DEFAULT 0 | 1 si se usa el modo oscuro. |
+
+Tiene una sola fila. La inserta `001_esquema.sql`, no los datos de prueba, porque la base real también la necesita. La aplicación solo la lee y la actualiza.
+
+*Sin educción ni ilaciones: es transversal, como el inicio de sesión (DEC-080). La escribe la pantalla Configuración, solo con el rol 'Administrador'.*
+
 ---
 
 ## Correspondencia de tipos entre base de datos, código e interfaz
@@ -429,7 +443,7 @@ Esta tabla es el criterio único para decidir el tipo de un campo en las tres ca
 | `TBL_LOTES` → `TBL_MOVIMIENTOS_LOTE` | No identificadora obligatoria, 1:N | Nueva en v23.00. Una remesa tiene al menos un movimiento, el de su ingreso. |
 | `TBL_USUARIOS` → `TBL_MOVIMIENTOS_LOTE` | No identificadora obligatoria, 1:N | Nueva en v23.00. Un usuario hace muchos cambios de stock. |
 
-`TBL_ALERTAS_VENCIMIENTO` y `TBL_REPORTES_VENTAS` no participan en relaciones foráneas, por las razones documentadas en cada tabla.
+`TBL_ALERTAS_VENCIMIENTO`, `TBL_REPORTES_VENTAS` y `TBL_CONFIGURACION` no participan en relaciones foráneas, por las razones documentadas en cada tabla.
 
 ---
 
@@ -538,10 +552,12 @@ Estos puntos no se modificaron porque implican decisiones de alcance, no correcc
 5. **Gestión de la configuración de alertas.** `TBL_ALERTAS_VENCIMIENTO` no tiene ninguna educción que la administre: el umbral es hoy un valor fijo que nadie puede cambiar desde el sistema, y la fila inicial la carga el script de datos iniciales (PEN-009, PEN-011, DEC-032).
 
 
-**Versión:** 23.00
+**Versión:** 24.00
 **Fecha:** 24/12/2026
 **Autor:** AUT-0001
 **Origen:** Diccionario de Datos v02.00, `Cambios_Modelo_ER_DB_FARMASIL.md` y Entrevista 3 (v05.00) y auditorías de la base de datos (`seguimiento/13-auditoria-bd-claude.md` y `seguimiento/13-auditoria-bd-gpt.md`, issue #63)
+
+> **Aplicado en v24.00 (24/12/2026, issue #288):** tabla 21, `TBL_CONFIGURACION`, transversal y de una sola fila, con el aspecto de la aplicación (DEC-147). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 
 > **Aplicado en v23.00 (24/12/2026, issue #316):** tabla 20, `TBL_MOVIMIENTOS_LOTE`, de Lotes, y su índice. `TBL_PRODUCTOS_RETIRADOS` gana `marca`, `fecha_cierre` e `id_usuario_cierre`, y su `id_lote` pasa a `NOT NULL` (DEC-138). No hay migración: la base se vuelve a crear con `recrear.ps1`.
 

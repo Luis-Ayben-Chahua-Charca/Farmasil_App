@@ -498,7 +498,7 @@
                                 <TextBlock Text="!"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Foreground="{DynamicResource PincelSuperficie}"
+                                    Foreground="{DynamicResource PincelPeligroContraste}"
                                     FontSize="18"
                                     FontWeight="Bold" />
                             </Border>

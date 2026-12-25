@@ -64,6 +64,7 @@ Comparación Precios → Inventario, Proveedores, Reabastecimiento
 - `TBL_REPORTES_VENTAS` **no tiene `id_usuario` ni ninguna otra FK**. El `usuario_responsable` que exige EDU-0010 es un valor calculado: ESP-0021 lo obtiene al generar el reporte uniendo `TBL_REGISTRO_VENTAS.id_usuario` con `TBL_USUARIOS`; se muestra en pantalla y, si se marca, en el PDF. Tampoco es FK `id_producto`, el medicamento del reporte (DEC-124). No agregues esa columna a la tabla.
 - Mostrar el nombre de quien hizo una operación (el usuario responsable de ESP-0021 y ESP-0023, «Vendido por» de ESP-0002, el historial de ESP-0057 y el cierre de una alerta en ESP-0013) usa `IUsuarios.NombresDeUsuario(ids)`, la consulta transversal de Usuarios, de solo lectura (DEC-123). No es una regla de negocio ni una lectura H (DEC-059).
 - Control de acceso por rol (Dueña vs. Técnica, columna "Accede" de la Sección 2) es una preocupación transversal de autorización (RNF-0006), no de dominio — impleméntalo como middleware/guard, no como dependencia entre módulos.
+- **Configuración (#288, DEC-147)** también es transversal y no es un módulo: prefijo CFG, sin EDU, ILA ni ESP y sin aristas en el grafo. `Modelo/Configuracion` lee y guarda el estilo y el modo oscuro en `TBL_CONFIGURACION`; guardar exige el rol 'Administrador' y leer no exige sesión. La Vista aplica los colores con `IAspectoServicio`. Ningún módulo de negocio la consulta.
 
 ---
 

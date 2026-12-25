@@ -26,7 +26,7 @@ public sealed class InstalacionPruebas : IDisposable
         _origen = Path.Combine(_raiz, "paquete", "aplicacion");
         _destino = Path.Combine(_raiz, "Archivos de programa", "FARMASIL");
         _accesos = Path.Combine(_raiz, "escritorio");
-        _acceso = Path.Combine(_accesos, "FARMASIL.lnk");
+        _acceso = Path.Combine(_accesos, "Mi Reumed.lnk");
 
         Directory.CreateDirectory(Path.Combine(_origen, "es"));
         Directory.CreateDirectory(Path.GetDirectoryName(_destino)!);
@@ -63,6 +63,24 @@ public sealed class InstalacionPruebas : IDisposable
         Assert.Equal("nueva", Leer("FarmasilApp.exe"));
         Assert.False(File.Exists(Path.Combine(_destino, "retirada.dll")));
         Assert.Equal([_destino], Directory.GetDirectories(Path.GetDirectoryName(_destino)!));
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-147")]
+    [InlineData("", true)]
+    [InlineData("-Desinstalar", false)]
+    public void ElAccesoConElNombreAnteriorSeRetira(string opcion, bool quedaElNuevo)
+    {
+        ConVersionAnterior();
+        Directory.CreateDirectory(_accesos);
+        var anterior = Path.Combine(_accesos, "FARMASIL.lnk");
+        File.WriteAllText(anterior, "acceso");
+
+        var (codigo, salida) = Instalar(opcion);
+
+        Assert.True(codigo == 0, salida);
+        Assert.False(File.Exists(anterior));
+        Assert.Equal(quedaElNuevo, File.Exists(_acceso));
     }
 
     [Fact]

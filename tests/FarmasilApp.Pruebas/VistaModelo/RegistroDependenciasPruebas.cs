@@ -1,7 +1,9 @@
 using FarmasilApp.Modelo.ALV;
 using FarmasilApp.Modelo.Comun;
+using FarmasilApp.Modelo.Configuracion;
 using FarmasilApp.Modelo.COT;
 using FarmasilApp.Modelo.REP;
+using FarmasilApp.Pruebas.Configuracion;
 using FarmasilApp.Pruebas.COT;
 using FarmasilApp.Pruebas.REP;
 using FarmasilApp.VistaModelo.COT;
@@ -25,6 +27,7 @@ using FarmasilApp.Pruebas.USR;
 using FarmasilApp.Pruebas.VEN;
 using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
+using FarmasilApp.VistaModelo.Configuracion;
 using FarmasilApp.VistaModelo.DEV;
 using FarmasilApp.VistaModelo.INV;
 using FarmasilApp.VistaModelo.LOT;
@@ -75,6 +78,8 @@ public class RegistroDependenciasPruebas
         servicios.AddSingleton<IRestriccionesRepositorio, RepositorioDeRestriccionesFalso>();
         // La Vista registra el servicio real de mensajes al arrancar (App.xaml.cs); aquí basta uno de prueba.
         servicios.AddSingleton<IMensajeServicio, MensajeServicioFalso>();
+        servicios.AddSingleton<IConfiguracionRepositorio, RepositorioDeConfiguracionFalso>();
+        servicios.AddSingleton<IAspectoServicio, AspectoServicioFalso>();
         // La Vista registra el servicio real de PDF al arrancar (App.xaml.cs); aquí basta uno de prueba.
         servicios.AddSingleton<IPdfServicio, PdfServicioFalso>();
         servicios.AgregarVistaModelo();
@@ -126,7 +131,8 @@ public class RegistroDependenciasPruebas
     "Proveedores",
     "Devoluciones a proveedores",
     "Reabastecimiento",
-    "Cotizaciones"
+    "Cotizaciones",
+    "Configuración"
     },
     modulos);
     }
@@ -151,12 +157,14 @@ public class RegistroDependenciasPruebas
             [typeof(DevolucionesViewModel)] = "DEV",
             [typeof(ReabastecimientoViewModel)] = "REA",
             [typeof(CotizacionesViewModel)] = "COT",
+            [typeof(ConfiguracionViewModel)] = "CFG",
         };
         using var proveedor = CrearProveedor();
 
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
 
-        Assert.Equal(13, modulos.Length);
+        // Los trece módulos y Configuración, que es transversal (DEC-147).
+        Assert.Equal(14, modulos.Length);
         Assert.All(modulos, modulo =>
         {
             Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);
@@ -173,7 +181,9 @@ public class RegistroDependenciasPruebas
 
         var principal = proveedor.GetRequiredService<MainViewModel>();
 
-        Assert.IsType<InicioSesionViewModel>(principal.Navegacion.Actual);
+        var inicio = Assert.IsType<InicioSesionViewModel>(principal.Navegacion.Actual);
+        Assert.Equal("Mi Reumed", principal.Titulo);
+        Assert.Equal("Mi Reumed", inicio.Titulo);
         Assert.False(principal.HaySesion);
     }
 

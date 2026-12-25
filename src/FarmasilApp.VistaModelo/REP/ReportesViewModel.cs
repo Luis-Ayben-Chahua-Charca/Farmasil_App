@@ -236,17 +236,8 @@ public sealed class ReportesViewModel : ViewModelBase
     public IReadOnlyList<SerieGrafico> Series
     {
         get => _series;
-        private set
-        {
-            if (Establecer(ref _series, value))
-            {
-                Notificar(nameof(ColorTotal));
-            }
-        }
+        private set => Establecer(ref _series, value);
     }
-
-    /// <summary>Color de la línea del total: cambia mientras haya alguna línea de usuario.</summary>
-    public string ColorTotal => Series.Count == 0 ? PaletaGraficos.Principal : PaletaGraficos.Total;
 
     /// <summary>Al modificar un reporte guardado, el PDF lleva solo el total y las casillas no se usan.</summary>
     public bool LineasEditables => !Editando;

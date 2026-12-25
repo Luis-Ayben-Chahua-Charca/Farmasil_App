@@ -1,7 +1,7 @@
 @startuml ACD-02_EsquemaRepositorio
-' Arquitectura centrada en datos FARMASIL_APP — ACD-02 Esquema del repositorio DB_FARMASIL — v01.06 — 24/12/2026 (issue #118: id_producto del reporte; issue #317: notas de venta, DEC-139; issue #313: tipo, marca y códigos de barras, DEC-137; issue #314: precio, presentaciones y costo por remesa, DEC-135; issue #315: acciones terapéuticas, DEC-136; issue #316: movimientos de la remesa y cierre de alertas, DEC-138)
-' Estructura del almacenamiento central: 20 tablas agrupadas por el agente que es dueño de cada una,
-' y sus 2 vistas, con las 24 claves foráneas del Diccionario de Datos v23.00 (resumen de relaciones). Notación pata de gallo.
+' Arquitectura centrada en datos FARMASIL_APP — ACD-02 Esquema del repositorio DB_FARMASIL — v01.07 — 24/12/2026 (issue #118: id_producto del reporte; issue #317: notas de venta, DEC-139; issue #313: tipo, marca y códigos de barras, DEC-137; issue #314: precio, presentaciones y costo por remesa, DEC-135; issue #315: acciones terapéuticas, DEC-136; issue #316: movimientos de la remesa y cierre de alertas, DEC-138; issue #288: aspecto de la aplicación, DEC-147)
+' Estructura del almacenamiento central: 21 tablas agrupadas por el agente que es dueño de cada una,
+' y sus 2 vistas, con las 24 claves foráneas del Diccionario de Datos v24.00 (resumen de relaciones). Notación pata de gallo.
 ' Leyenda de columnas: PK clave primaria, FK clave foránea, UQ única, UQ1 parte de una UNIQUE compuesta,
 ' UX índice único filtrado, CK restricción CHECK, NULL anulable (las demás son NOT NULL).
 skinparam shadowing false
@@ -21,7 +21,7 @@ skinparam package {
 }
 skinparam noteBackgroundColor #FFF8DC
 skinparam noteBorderColor #999999
-title ACD-02 Esquema del repositorio DB_FARMASIL (20 tablas y 2 vistas, Diccionario de Datos v23.00)
+title ACD-02 Esquema del repositorio DB_FARMASIL (21 tablas y 2 vistas, Diccionario de Datos v24.00)
 package "Catálogo base y seguridad" {
   entity "TBL_USUARIOS" as TBL_USUARIOS <<USR>> {
     * id_usuario : INT <<PK>>
@@ -44,6 +44,12 @@ package "Catálogo base y seguridad" {
     --
     * nombre_metodo : NVARCHAR(50) <<UQ>>
     * estado : NVARCHAR(10) <<CK>>
+  }
+  entity "TBL_CONFIGURACION" as TBL_CONFIGURACION <<CFG>> {
+    * id_configuracion : TINYINT <<PK, CK una fila>>
+    --
+    * estilo : NVARCHAR(20) <<CK>>
+    * modo_oscuro : BIT
   }
 }
 package "Inventario físico" {
@@ -252,5 +258,5 @@ TBL_PROVEEDORES ||--o{ TBL_COTIZACIONES_PROVEEDOR
 TBL_USUARIOS ||--o{ TBL_COTIZACIONES_PROVEEDOR
 VW_STOCK_FISICO ..> TBL_LOTES : suma stock_actual
 VW_STOCK_VENDIBLE ..> TBL_LOTES : suma Disponible\nno vencidas
-note "El estereotipo de cada tabla indica el módulo dueño, el único que la escribe (DEC-055).\nTBL_LOTES (rosado) es el dato más usado: solo Lotes la escribe; Ventas, Devoluciones y Alertas\nle piden descontar, restituir o bloquear por ILotes, con la regla única de DEC-034.\nCada cambio de stock deja una fila en TBL_MOVIMIENTOS_LOTE, en la misma transacción (DEC-138).\nLas vistas de stock son de solo lectura y no agregan columnas (DEC-040, DEC-056).\nTBL_ALERTAS_VENCIMIENTO y TBL_REPORTES_VENTAS no tienen claves foráneas.\nTodas las FK son ON DELETE NO ACTION, salvo las de TBL_CODIGOS_BARRAS y TBL_PRODUCTOS_ACCIONES\na TBL_PRODUCTOS (CASCADE, DEC-137, DEC-136)." as NE
+note "El estereotipo de cada tabla indica el módulo dueño, el único que la escribe (DEC-055).\nTBL_LOTES (rosado) es el dato más usado: solo Lotes la escribe; Ventas, Devoluciones y Alertas\nle piden descontar, restituir o bloquear por ILotes, con la regla única de DEC-034.\nCada cambio de stock deja una fila en TBL_MOVIMIENTOS_LOTE, en la misma transacción (DEC-138).\nLas vistas de stock son de solo lectura y no agregan columnas (DEC-040, DEC-056).\nTBL_ALERTAS_VENCIMIENTO, TBL_REPORTES_VENTAS y TBL_CONFIGURACION no tienen claves foráneas.\nTBL_CONFIGURACION es transversal: tiene una sola fila y no es de ningún módulo (DEC-147).\nTodas las FK son ON DELETE NO ACTION, salvo las de TBL_CODIGOS_BARRAS y TBL_PRODUCTOS_ACCIONES\na TBL_PRODUCTOS (CASCADE, DEC-137, DEC-136)." as NE
 @enduml
