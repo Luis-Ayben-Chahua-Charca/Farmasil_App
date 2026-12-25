@@ -22,7 +22,7 @@
 | 02.07 | 24/12/2026 | Issue #318: Lotes muestra la ganancia por unidad y la etiqueta «Mayor ganancia» (DEC-144). |
 | 03.00 | 24/12/2026 | Issue #123: capítulos de Notas de venta, Alertas de vencimiento, Reportes, Devoluciones, Restricciones, Reabastecimiento y Cotizaciones, y el registro, la consulta y la corrección de ventas. Anexos con mensajes, carpetas y glosario. Issue #122: capturas nuevas de todas las pantallas; Métodos de pago, Usuarios y Proveedores dejan de mencionar las tarjetas, que se quitaron (DEC-096). |
 | 04.00 | 24/12/2026 | Issue #288: la aplicación se llama «Mi Reumed», el inicio de sesión y el menú llevan el logo, y se agrega el capítulo de Configuración (DEC-147). Capturas renovadas. |
-| 04.01 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
+| 04.01 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). Capturas renovadas. |
 
 ## Índice
 
