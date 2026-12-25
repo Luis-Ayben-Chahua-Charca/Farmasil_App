@@ -1114,6 +1114,9 @@ public class LotesServicioPruebas
 
     internal sealed class ProveedoresFalso : IProveedores
     {
+        /// <summary>Simula que la base no responde.</summary>
+        public bool Falla { get; set; }
+
         private readonly ProveedorDto[] _proveedores =
         {
             new()
@@ -1141,7 +1144,7 @@ public class LotesServicioPruebas
 
         public IReadOnlyList<ProveedorDto>
             ProveedoresActivos() =>
-            _proveedores;
+            Falla ? throw new InvalidOperationException("Falla simulada de la base de datos.") : _proveedores;
 
         public ProveedorDto? ObtenerProveedor(
             int idProveedor) =>

@@ -2,7 +2,7 @@
 
 | Artefacto | Hallazgos de uso |
 | --- | --- |
-| Versión | 37.00 |
+| Versión | 38.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -47,6 +47,7 @@
 | 35.00 | 23/12/2026 | Issue #313: se registra HAL-078. |
 | 36.00 | 23/12/2026 | Issue #325: se cierra como Corregido HAL-078. No quedan hallazgos abiertos. |
 | 37.00 | 24/12/2026 | Issue #120: se registran y se cierran como Corregidos HAL-079 a HAL-083, encontrados en la integración final. No quedan hallazgos abiertos. |
+| 38.00 | 24/12/2026 | Issue #122: se registra y se cierra como Corregido HAL-084, encontrado al ensayar el guion de la prueba de aceptación. No quedan hallazgos abiertos. |
 
 ## 1. Para qué existe
 
@@ -178,6 +179,7 @@ No sustituye a otros documentos:
 | HAL-081 | En Devoluciones, el motivo se lee «Por Depuracion de Error», sin tilde, en la lista, en las tarjetas, en el rótulo del comentario y en dos mensajes. | Corregido | 24/12/2026 | PR del #120: se muestra «Por Depuración de Error». El valor guardado no cambia (DEC-031, DEC-049). |
 | HAL-082 | Con un catálogo de 3000 medicamentos, Ventas tarda casi 4 segundos en abrir y en recargarse después de cada venta, porque dibuja todas las tarjetas; roza el límite de RNF-0005. Reportes tarda parecido: su tabla era la única sin alto máximo y dibujaba todas las filas. | Corregido | 24/12/2026 | PR del #120: Ventas crea solo las tarjetas que se ven, como Notas de venta (DEC-116), y la tabla de Reportes lleva el alto máximo de las demás. Medido: Ventas 0,1 s y el reporte de un año 0,4 s. |
 | HAL-083 | Al filtrar las tarjetas de Ventas o de Notas de venta con la lista desplazada, se conserva la posición y el primer resultado queda fuera de la vista. | Corregido | 24/12/2026 | PR del #120: la lista vuelve al inicio cada vez que se carga. |
+| HAL-084 | Con un período de un solo día, como «Hoy», «Exportar PDF» siempre responde «No se pudo generar el reporte. Inténtelo nuevamente.» si hubo ventas. El gráfico de línea del PDF necesita al menos dos puntos. | Corregido | 24/12/2026 | PR del #122: con un solo punto el PDF usa columnas. Comprobado en la aplicación con «Hoy», «Este mes» y «Este año». |
 
 ## 6. Origen de los hallazgos de esta versión
 
@@ -212,3 +214,5 @@ HAL-075 a HAL-077 los vio la dueña o el personal en la primera visita a la farm
 HAL-078 lo registró el agente el 23/12/2026 al comprobar en pantalla el #313, sobre `DB_FARMASIL_INTEGRACION` con `admin_prueba`: al pasar de Amoxicilina 500 mg a Ibuprofeno 400 mg el proveedor no cambia. `LotesViewModel.cs` solo propone el proveedor habitual al preparar una ficha vacía. Ya ocurría antes del #313.
 
 HAL-079 a HAL-083 los registró el agente el 24/12/2026 en la integración final (#120). HAL-079 y HAL-080 salieron de abrir los trece módulos con la base inaccesible y con resultados vacíos. HAL-081 a HAL-083, de recorrer la aplicación con las dos cuentas de prueba sobre `DB_FARMASIL_INTEGRACION`; los dos últimos, con 3007 productos, 6008 remesas y 36 503 ventas generadas. Leyni aprobó corregirlos en el mismo issue. El detalle está en [18-revision-coherencia.md](18-revision-coherencia.md).
+
+HAL-084 lo registró el agente el 24/12/2026 al ensayar el guion de aceptación (#132) con las cuentas de prueba.

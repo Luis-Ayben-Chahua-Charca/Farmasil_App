@@ -116,8 +116,10 @@ public sealed class EscritorReportePdf : IEscritorReporte
         }
 
         var escala = EscalaGrafico.Para((double)resumen.Periodo.Max(punto => punto.Total));
-        var grafico = seccion.AddChart(ChartType.Line);
-        grafico.Width = Unit.FromCentimeter(16.5);
+        // Una línea necesita al menos dos puntos: con un solo día, el PDF no se podía generar (HAL-084).
+        var esUnSoloPunto = resumen.Periodo.Count == 1;
+        var grafico = seccion.AddChart(esUnSoloPunto ? ChartType.Column2D : ChartType.Line);
+        grafico.Width = Unit.FromCentimeter(esUnSoloPunto ? 6 : 16.5);
         grafico.Height = Unit.FromCentimeter(6.2);
         grafico.XAxis.MajorTickMark = TickMarkType.None;
         grafico.XAxis.TickLabels.Font.Size = 8;
@@ -140,10 +142,10 @@ public sealed class EscritorReportePdf : IEscritorReporte
         var colorTotal = marcados.Length == 0 ? PaletaGraficos.Principal : PaletaGraficos.Total;
         foreach (var (persona, color) in marcados)
         {
-            AgregarLinea(grafico, resumen, persona.Periodo, color);
+            AgregarSerie(grafico, resumen, persona.Periodo, color);
         }
 
-        AgregarLinea(grafico, resumen, resumen.Periodo, colorTotal);
+        AgregarSerie(grafico, resumen, resumen.Periodo, colorTotal);
 
         // Los rótulos que no caben se dejan en blanco para que no se encimen.
         var salto = EscalaGrafico.SaltoDeRotulos(resumen.Periodo.Count, MaximoRotulosDelEje);
@@ -167,12 +169,18 @@ public sealed class EscritorReportePdf : IEscritorReporte
         }
     }
 
-    private static void AgregarLinea(
+    private static void AgregarSerie(
         Chart grafico, ResumenVentas resumen, IReadOnlyList<PuntoPeriodo> puntos, string color)
     {
         var pintura = Color.Parse(color);
         var serie = grafico.SeriesCollection.AddSeries();
         serie.Add(puntos.Select(punto => (double)punto.Total).ToArray());
+        if (resumen.Periodo.Count == 1)
+        {
+            serie.FillFormat.Color = pintura;
+            return;
+        }
+
         serie.LineFormat.Color = pintura;
         serie.LineFormat.Width = Unit.FromPoint(1.5);
         serie.MarkerStyle = MarkerStyle.Circle;

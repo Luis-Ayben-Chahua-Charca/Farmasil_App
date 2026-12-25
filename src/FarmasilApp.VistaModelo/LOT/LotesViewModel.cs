@@ -67,6 +67,9 @@ public sealed class LotesViewModel : ViewModelBase
     private IReadOnlyDictionary<int, IReadOnlyList<string>> _marcasPorMedicamento =
         new Dictionary<int, IReadOnlyList<string>>();
     private bool _proveedorFijoPorDevolucion;
+
+    // La última carga de las listas falló: «Buscar» vuelve a intentarla, para no obligar a salir y entrar (OBS-066).
+    private bool _faltanListas;
     private string _mensaje = string.Empty;
 
     // Medicamento descontinuado o proveedor dado de baja de la remesa seleccionada: la ficha los muestra aunque no se
@@ -100,7 +103,7 @@ public sealed class LotesViewModel : ViewModelBase
             new AsyncRelayCommand(InicializarAsync);
 
         BuscarCommand =
-            new AsyncRelayCommand(ConsultarAsync);
+            new AsyncRelayCommand(BuscarAsync);
 
         CrearCommand =
             new AsyncRelayCommand(
@@ -397,10 +400,18 @@ public sealed class LotesViewModel : ViewModelBase
     public bool EsNueva =>
         IdLoteFicha is null;
 
-    private async Task InicializarAsync()
+    private Task InicializarAsync()
+    {
+        CargarEstados();
+        return CargarListasYConsultarAsync();
+    }
+
+    private Task BuscarAsync() =>
+        _faltanListas ? CargarListasYConsultarAsync() : ConsultarAsync();
+
+    private async Task CargarListasYConsultarAsync()
     {
         var listasCargadas = await CargarCatalogosAsync();
-        CargarEstados();
         PrepararNueva();
         await ConsultarAsync();
 
@@ -461,6 +472,7 @@ public sealed class LotesViewModel : ViewModelBase
                 Proveedores.Add(proveedor);
             }
 
+            _faltanListas = false;
             return true;
         }
         catch (Exception ex)
@@ -468,6 +480,8 @@ public sealed class LotesViewModel : ViewModelBase
             RegistrarError(
                 "Carga de las listas",
                 ex);
+
+            _faltanListas = true;
 
             if (MedicamentosFiltro.Count == 0)
             {

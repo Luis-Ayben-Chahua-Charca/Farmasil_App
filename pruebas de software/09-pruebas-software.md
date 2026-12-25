@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 40.00 |
+| Versión | 41.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 41.00.** Issue #122: «Buscar» recarga las listas que fallaron al abrir la pantalla (OBS-066). El PDF de un solo día se genera (HAL-084). Casos nuevos en ESP-0021 (1) y RNF-0009 (1). El número de casos pasa a 372.
 
 > **Versión 40.00.** Issue #120: integración final. Las filas de ESP-0050 nombran la búsqueda, el selector de proveedor y la cantidad sugerida (OBS-039). Casos nuevos en ESP-0001 (1), el módulo 2 (1), ESP-0043 (1), ESP-0046 (1), RNF-0005 (1) y RNF-0009 (3). El número de casos pasa a 370.
 
@@ -301,6 +303,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | Clave | Requisito (Nombre / Operación) | Descripción de la prueba | Tipo |
 | --- | --- | --- | --- |
 | ESP-0021 | Generación de reportes de ventas (Crear) | Camino básico: elegir el período y exportar el PDF; verificar el archivo, su registro y que se abra. | T-002 |
+|  |  | Exportar el PDF de un solo día con ventas, con y sin líneas de usuario; verificar que se genere y que el gráfico muestre el total de ese día. | T-001 |
 |  |  | Consultar el resumen con cualquier filtro y verificar que no se cree ningún archivo ni registro. | T-007 |
 |  |  | Valores límite sobre el intervalo: inicio igual al fin, inicio posterior al fin, fecha vacía, intervalo sin ventas e intervalo de un año. | T-001 |
 |  |  | Consultar con ventas registradas el último día del intervalo, incluidas las posteriores a la medianoche, y verificar que entren en el total vendido. | T-001 |
@@ -560,6 +563,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0009 | Integridad del esquema | Verificar que las veinte tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
 | RNF-0009 | Atomicidad de las operaciones | Interrumpir cada una de las operaciones transaccionales del catálogo a mitad de ejecución y verificar que ninguna deje datos parciales. | T-012 |
 | RNF-0009 | Base inaccesible | Abrir los trece módulos con la base inaccesible y ejecutar las acciones disponibles al abrirlos: verificar que cada uno avise y que ninguno cierre la aplicación. | T-006 |
+| RNF-0009 | La base vuelve | Abrir Inventario, Lotes, Devoluciones y Restricciones con la base inaccesible, recuperarla y pulsar «Buscar»: verificar que se carguen los resultados y también las listas de la ficha y de los filtros. | T-002 |
 | RNF-0009 | Errores que ninguna pantalla controló | Provocar un error no controlado y verificar el aviso sin texto técnico y que la aplicación siga abierta; al tercero en un minuto, que avise y se cierre; antes de mostrar la ventana, que avise que no pudo iniciarse (DEC-145). | T-012 |
 | RNF-0009 | Registro en archivo | Verificar que cada error quede en el archivo del mes con fecha y hora, que se conserven los tres últimos meses, que no haya contraseñas ni la cadena de conexión y que la aplicación siga igual si no se puede escribir (DEC-145). | T-018 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
@@ -576,7 +580,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 370 |
+| Pruebas definidas | 372 |
 | Especificaciones con al menos una prueba | 56 de 56 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

@@ -51,9 +51,20 @@ CUENTAS DE WINDOWS
 
 ACTUALIZAR
 ----------
-Cierra FARMASIL y ejecuta "3-Instalar-aplicacion.cmd" del paquete nuevo.
-Reemplaza la aplicación y no toca la base. La versión instalada está en
-C:\Program Files\FARMASIL\version.txt.
+La versión instalada está en C:\Program Files\FARMASIL\version.txt.
+
+Desde la 0.9.1 o una anterior, con datos de PRUEBA: la base cambió y hay que
+crearla de nuevo.
+1. Cierra FARMASIL en todas las cuentas de Windows.
+2. Ejecuta "2-Crear-base-de-prueba.cmd" de este paquete. BORRA todo lo que se
+   registró. Vuelve a escribir las cuentas de Windows que usarán FARMASIL.
+3. Ejecuta "3-Instalar-aplicacion.cmd" de este paquete.
+Si solo haces el paso 3, FARMASIL abre, pero Ventas, Inventario, Devoluciones
+y Reabastecimiento dicen que no se pudo cargar o consultar.
+
+Desde la 0.10.0 basta con cerrar FARMASIL y ejecutar
+"3-Instalar-aplicacion.cmd": reemplaza la aplicación y no toca la base. Si un
+paquete posterior vuelve a cambiar la base, lo dirá aquí.
 
 
 DESINSTALAR

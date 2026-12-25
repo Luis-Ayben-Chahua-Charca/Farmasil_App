@@ -33,6 +33,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
     private readonly ISesion _sesion;
 
     private bool _cargandoFicha;
+
+    // La última carga de las listas falló: «Buscar» vuelve a intentarla, para no obligar a salir y entrar (OBS-066).
+    private bool _faltanListas;
     private int _versionSeleccion;
     private int _versionCargaRemesas;
     private int? _idDevolucionEnEdicion;
@@ -70,7 +73,7 @@ public sealed class DevolucionesViewModel : ViewModelBase
         };
 
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
-        BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
+        BuscarCommand = new AsyncRelayCommand(BuscarAsync);
         SeleccionarOrdenCommand = new RelayCommand<OrdenDevolucion>(SeleccionarOrden, orden => orden is not null);
         AgregarLineaCommand = new AsyncRelayCommand(AgregarLineaAsync, () => Ficha.Editable);
         QuitarLineaCommand = new RelayCommand(QuitarLinea, () => Ficha.Editable && LineaSeleccionada is not null);
@@ -280,6 +283,9 @@ public sealed class DevolucionesViewModel : ViewModelBase
         await ConsultarAsync();
     }
 
+    private Task BuscarAsync() =>
+        _faltanListas ? InicializarAsync() : ConsultarAsync();
+
     private async Task CargarCatalogosAsync()
     {
         try
@@ -306,10 +312,12 @@ public sealed class DevolucionesViewModel : ViewModelBase
 
             ProveedorFiltro = ProveedoresFiltro.FirstOrDefault(p => p.IdProveedor == idFiltroPrevio)
                 ?? ProveedoresFiltro.FirstOrDefault();
+            _faltanListas = false;
         }
         catch (Exception ex)
         {
             RegistrarError("Carga de proveedores", ex);
+            _faltanListas = true;
             Mensaje = MensajesDevolucion.ErrorConsulta;
         }
     }

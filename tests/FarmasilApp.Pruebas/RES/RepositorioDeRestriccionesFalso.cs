@@ -110,7 +110,11 @@ internal sealed class InventarioDeRestriccionesFalso : IInventario
 {
     public List<MedicamentoDto> Productos { get; } = new();
 
-    public IReadOnlyList<MedicamentoDto> Medicamentos() => Productos.ToArray();
+    /// <summary>Simula que la base no responde.</summary>
+    public bool Falla { get; set; }
+
+    public IReadOnlyList<MedicamentoDto> Medicamentos() =>
+        Falla ? throw new InvalidOperationException("Falla simulada de la base de datos.") : Productos.ToArray();
 
     public MedicamentoDto? ObtenerMedicamento(int idProducto) =>
         Productos.SingleOrDefault(producto => producto.IdProducto == idProducto);

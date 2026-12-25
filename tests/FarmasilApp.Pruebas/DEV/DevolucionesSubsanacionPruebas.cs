@@ -329,6 +329,30 @@ public sealed class DevolucionesSubsanacionPruebas
         Assert.Empty(mensajes.Exitos);
     }
 
+    /// <summary>OBS-066: si la pantalla se abrió sin base, «Buscar» recarga también las listas cuando la base vuelve.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-002")]
+    public async Task BuscarRecargaLasListasSiFallaronAlAbrir()
+    {
+        var hoy = new DateOnly(2026, 11, 28);
+        var proveedores = new ProveedoresFalso { Falla = true };
+        var sesion = new SesionSimulada(Rol.Administrador);
+        var servicio = new DevolucionesServicio(
+            new RepositorioDevolucionesFalso(), new LotesFalso(), proveedores, sesion, new RelojFijo(hoy));
+        var vistaModelo = new DevolucionesViewModel(servicio, new MensajeServicioFalso(), sesion);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(vistaModelo.Proveedores);
+
+        proveedores.Falla = false;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(2, vistaModelo.Proveedores.Count);
+        Assert.Equal(3, vistaModelo.ProveedoresFiltro.Count);
+        Assert.NotNull(vistaModelo.ProveedorFicha);
+        Assert.NotEmpty(vistaModelo.RemesasDisponibles);
+    }
+
     private static async Task<(
         DevolucionesViewModel VistaModelo,
         RepositorioDevolucionesFalso Repositorio,

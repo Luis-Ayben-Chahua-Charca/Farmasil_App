@@ -26,6 +26,9 @@ public sealed class RestriccionesViewModel : ViewModelBase
     private readonly IMensajeServicio _mensajes;
     private readonly ISesion _sesion;
 
+    // La última carga de las listas falló: «Buscar» vuelve a intentarla, para no obligar a salir y entrar (OBS-066).
+    private bool _faltanListas;
+
     private string? _busqueda;
     private string _tipoFiltro = Todos;
     private string _estadoFiltro = Todos;
@@ -56,7 +59,7 @@ public sealed class RestriccionesViewModel : ViewModelBase
         };
 
         InicializarCommand = new AsyncRelayCommand(InicializarAsync);
-        BuscarCommand = new AsyncRelayCommand(ConsultarAsync);
+        BuscarCommand = new AsyncRelayCommand(BuscarAsync);
         CrearCommand = new AsyncRelayCommand(CrearAsync, () => Ficha.PuedeCrear);
         ActualizarCommand = new RelayCommand(IniciarEdicion, () => Ficha.PuedeIniciarEdicion);
         ConfirmarActualizacionCommand = new AsyncRelayCommand(ConfirmarActualizacionAsync, () => Ficha.PuedeGuardarCambios);
@@ -185,15 +188,20 @@ public sealed class RestriccionesViewModel : ViewModelBase
                 Medicamentos.Add(medicamento);
             }
 
+            _faltanListas = false;
             CargarFicha(null);
             await ConsultarAsync();
         }
         catch (Exception ex)
         {
             RegistrarError("Inicialización", ex);
+            _faltanListas = true;
             Mensaje = MensajesRES.ErrorConsulta;
         }
     }
+
+    private Task BuscarAsync() =>
+        _faltanListas ? InicializarAsync() : ConsultarAsync();
 
     private async Task ConsultarAsync()
     {

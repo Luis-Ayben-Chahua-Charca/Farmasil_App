@@ -817,6 +817,39 @@ public class LotesViewModelPruebas
         return inventario;
     }
 
+    /// <summary>OBS-066: si la pantalla se abrió sin base, «Buscar» recarga también las listas cuando la base vuelve.</summary>
+    [Fact]
+    [Trait("Especificacion", "RNF-0009")]
+    [Trait("Tecnica", "T-002")]
+    public async Task BuscarRecargaLasListasSiFallaronAlAbrir()
+    {
+        var proveedores = new LotesServicioPruebas.ProveedoresFalso { Falla = true };
+        var sesion = new SesionSimulada(Rol.Administrador);
+        var servicio = new LotesServicio(
+            new LotesServicioPruebas.RepositorioLotesFalso { RemesaActual = Remesa() },
+            new LotesServicioPruebas.InventarioFalso(),
+            proveedores,
+            new UsuariosSimulado(),
+            sesion,
+            new RelojFijo(Hoy));
+        var vistaModelo = new LotesViewModel(servicio, new MensajeServicioFalso(), sesion);
+        await vistaModelo.InicializarCommand.ExecuteAsync();
+        Assert.Empty(vistaModelo.Proveedores);
+        vistaModelo.EstadoFiltro = "Disponible";
+
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+        Assert.StartsWith("No se pudieron cargar las listas de la ficha.", vistaModelo.Mensaje);
+
+        proveedores.Falla = false;
+        await vistaModelo.BuscarCommand.ExecuteAsync();
+
+        Assert.Equal(2, vistaModelo.Proveedores.Count);
+        Assert.NotEmpty(vistaModelo.Medicamentos);
+        Assert.NotNull(vistaModelo.MedicamentoFicha);
+        Assert.Equal("Disponible", vistaModelo.EstadoFiltro);
+        Assert.Equal("Remesas encontradas: 1.", vistaModelo.Mensaje);
+    }
+
     private static async Task<LotesViewModel> CrearAsync(
         LotesServicioPruebas.RepositorioLotesFalso repositorio,
         Rol rol = Rol.Administrador,

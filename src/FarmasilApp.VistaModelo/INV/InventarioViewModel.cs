@@ -49,6 +49,9 @@ public sealed class InventarioViewModel : ViewModelBase
     // La tabla se está recargando sin tocar la ficha: se ignora que la tabla pierda su selección.
     private bool _recargandoProductos;
 
+    // La última carga de las listas falló: «Buscar» vuelve a intentarla, para no obligar a salir y entrar (OBS-066).
+    private bool _faltanListas;
+
     private CodigoBarrasDto? _codigoSeleccionado;
     private string _codigoTexto = string.Empty;
     private string? _tipoCodigo;
@@ -87,7 +90,7 @@ public sealed class InventarioViewModel : ViewModelBase
             new AsyncRelayCommand(InicializarAsync);
 
         BuscarCommand =
-            new AsyncRelayCommand(ConsultarAsync);
+            new AsyncRelayCommand(BuscarAsync);
 
         CrearCommand =
             new AsyncRelayCommand(
@@ -327,6 +330,9 @@ public sealed class InventarioViewModel : ViewModelBase
         }
     }
 
+    private Task BuscarAsync() =>
+        _faltanListas ? InicializarAsync() : ConsultarAsync();
+
     private async Task<bool> CargarFiltrosYProveedoresAsync()
     {
         try
@@ -363,11 +369,14 @@ public sealed class InventarioViewModel : ViewModelBase
                 Proveedores.FirstOrDefault(p => p.IdProveedor == proveedorElegido)
                 ?? ProveedorFiltro.Todos;
 
+            _faltanListas = false;
             return true;
         }
         catch (Exception ex)
         {
             RegistrarError("Carga de filtros", ex);
+
+            _faltanListas = true;
 
             Proveedores.Clear();
             Proveedores.Add(ProveedorFiltro.Todos);

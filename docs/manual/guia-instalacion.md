@@ -2,7 +2,7 @@
 
 | Artefacto | Guía para instalar FARMASIL con datos de prueba en un equipo de la farmacia |
 | --- | --- |
-| Versión | 01.01 |
+| Versión | 01.02 |
 | Fecha | 24/12/2026 |
 | Responsable | R1 (Leyni). Preparada por el Codificador alto. |
 
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 23/12/2026 | Primera versión (issue #306), escrita después de la primera visita con lo que entrega el #124. |
 | 01.01 | 24/12/2026 | Issue #120: un equipo y una persona a la vez, los dos avisos de error nuevos y dónde está el registro de errores (DEC-145). |
+| 01.02 | 24/12/2026 | Issue #306: actualizar desde la 0.9.1 obliga a recrear la base, con el síntoma si no se hace, y la prueba de la actualización a la 0.10.0. |
 
 ## Para qué sirve
 
@@ -27,7 +28,7 @@ El paquete trae su propio `LEEME.txt` con los mismos pasos en breve. Si los dos 
 | --- | --- |
 | La carpeta `FARMASIL-X.Y.Z`, ya descomprimida | `despliegue/armar_paquete.ps1` ([README](../../README.md)). Incluye la aplicación, los scripts de la base, `sqlcmd` y la plantilla de Excel. |
 | `SQLEXPR_x64_ENU.exe` | Instalador completo de SQL Server 2025 Express, **en inglés**, de la página de Microsoft. El instalador en español se niega si Windows usa el formato regional de Perú o de México. |
-| La entrevista y el recorrido | [`entrevista-duena.md`](../pruebas/entrevista-duena.md) y [`recorrido-visita.md`](../pruebas/recorrido-visita.md) |
+| La entrevista y el recorrido | [`entrevista-duena.md`](../pruebas/entrevista-duena.md) y [`recorrido-segunda-visita.md`](../pruebas/recorrido-segunda-visita.md), para la visita del 30/12/2026 |
 
 La instalación no necesita internet.
 
@@ -67,6 +68,7 @@ Trabaja siempre desde el USB. No copies la carpeta al equipo, porque contiene el
 | El «Control inteligente de aplicaciones» está ACTIVADO y el paquete se detiene | Windows bloquea los programas sin firma digital | No lo apagues sin que lo decida la dueña: quita una protección y en algunos equipos no se puede volver a activar sin reinstalar Windows. Usa otro equipo. |
 | El mismo control está en EVALUACIÓN | FARMASIL funciona, pero dejaría de abrir si Windows lo activa | Anótalo y avisa a la dueña. |
 | «No se pudo iniciar sesión. Inténtelo nuevamente.» | Lo más probable es que esa cuenta de Windows no tenga acceso a la base o que SQL Server esté detenido | Ejecuta `Dar-acceso.cmd` desde la cuenta que instaló SQL Server y comprueba que el servicio **SQL Server (SQLEXPRESS)** esté iniciado. |
+| Se inicia sesión, pero Ventas, Inventario, Devoluciones y Reabastecimiento dicen que no se pudo cargar o consultar | Se actualizó la aplicación y la base quedó con la estructura de la versión anterior | Con datos de prueba, repite los pasos 3.3 y 3.4 con el paquete nuevo (sección 6). |
 | «Usuario o contraseña incorrectos.» | La cuenta de FARMASIL, no la de Windows | Revisa el usuario y la contraseña. |
 | «FARMASIL no pudo iniciarse. Avise a la persona responsable del sistema.» | Falta o está dañado un archivo de la instalación, por ejemplo la configuración | Mira el registro de errores (abajo) y repite el paso 3.5. |
 | «Ocurrió un error inesperado…» | Un error que ninguna pantalla esperaba. La aplicación sigue abierta; si se repite tres veces en un minuto, se cierra | Comprueba si la última operación quedó registrada y pide el registro de errores. |
@@ -80,7 +82,8 @@ No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo re
 
 ## 6. Actualizar y desinstalar
 
-- **Actualizar:** cierra FARMASIL y ejecuta `3-Instalar-aplicacion.cmd` del paquete nuevo. No toca la base. Si falla, queda la versión anterior. Un paquete que cambie la estructura de la base necesita además recrearla; con datos de prueba basta repetir los pasos 3.3 y 3.4.
+- **Actualizar desde la 0.9.1 o una anterior, con datos de prueba:** la estructura de la base cambió. Cierra FARMASIL en todas las cuentas de Windows y, con el paquete nuevo, repite los pasos 3.3, 3.4 y 3.5, en ese orden. El paso 3.3 **borra todo lo registrado**.
+- **Actualizar desde la 0.10.0:** cierra FARMASIL y ejecuta `3-Instalar-aplicacion.cmd` del paquete nuevo. No toca la base. Si falla, queda la versión anterior. El `LEEME.txt` de cada paquete dice si hace falta algo más.
 - **Desinstalar:** ejecuta `Desinstalar.cmd`. Quita la aplicación y sus accesos directos; conserva la base, SQL Server y los documentos.
 
 ## 7. Qué se ha probado
@@ -89,5 +92,6 @@ No uses `2-Crear-base-de-prueba.cmd` para arreglar un problema: borra todo lo re
 | --- | --- |
 | Windows Sandbox, sin red ni herramientas de desarrollo (#124, 22/12/2026) | Instalación, uso con una cuenta estándar, actualización y desinstalación. SQL Server se instaló por comandos. |
 | Laptop provisional de la farmacia, versión 0.9.1 (primera visita, #306, 22/12/2026) | Leyni siguió los tres pasos del paquete e instaló SQL Server Express sin fallos. La aplicación quedó en uso con datos de prueba. |
+| Equipo de desarrollo, de la 0.9.1 a la 0.10.0 (#306, 24/12/2026) | La aplicación se reemplaza entera. Con la base de la 0.9.1 fallan cuatro módulos; recreada con el paquete, los trece abren sin errores con `admin_prueba`, y los siete permitidos con `tecnico_prueba`. Se usó una carpeta y una base de prueba, no la instalación con permiso de administrador. |
 
 La guía se escribió después de la visita, así que no se siguió como documento. Falta probarla de principio a fin en el equipo definitivo (#129), que la farmacia todavía no tiene.
