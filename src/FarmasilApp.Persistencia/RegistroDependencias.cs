@@ -1,4 +1,5 @@
 using FarmasilApp.Modelo.ALV;
+using FarmasilApp.Modelo.Configuracion;
 using FarmasilApp.Modelo.DEV;
 using FarmasilApp.Modelo.DOC;
 using FarmasilApp.Modelo.INV;
@@ -12,6 +13,7 @@ using FarmasilApp.Modelo.RES;
 using FarmasilApp.Modelo.USR;
 using FarmasilApp.Modelo.VEN;
 using FarmasilApp.Persistencia.ALV;
+using FarmasilApp.Persistencia.Configuracion;
 using FarmasilApp.Persistencia.DEV;
 using FarmasilApp.Persistencia.DOC;
 using FarmasilApp.Persistencia.INV;
@@ -50,6 +52,7 @@ public static class RegistroDependencias
         servicios.AddSingleton<ContextoTransaccionSql>();
         servicios.AddTransient<IAlertasRepositorio, AlertasRepositorio>();
         servicios.AddTransient<IComprobanteRepositorio, ComprobanteRepositorio>();
+        servicios.AddTransient<IConfiguracionRepositorio, ConfiguracionRepositorio>();
         servicios.AddTransient<IDevolucionesRepositorio, DevolucionesRepositorio>();
         servicios.AddTransient<IAccionesTerapeuticasRepositorio, AccionesTerapeuticasRepositorio>();
         servicios.AddTransient<IInventarioRepositorio, InventarioRepositorio>();

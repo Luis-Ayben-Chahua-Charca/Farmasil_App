@@ -5,7 +5,7 @@
 .DESCRIPTION
     Lee la plantilla de Excel que llenó la dueña, valida todas las filas con las reglas de alta de las
     especificaciones e informa todos los errores con su hoja y fila. Solo escribe si no hay ninguno y si
-    todas las tablas de la base están vacías; lo hace en una transacción: entra todo o no entra nada.
+    todas las tablas de la base están vacías, salvo la configuración que crea el esquema; lo hace en una transacción: entra todo o no entra nada.
     Nunca borra. No necesita Excel instalado.
 
 .EXAMPLE
@@ -736,13 +736,14 @@ function Invoke-Escalar($Conexion, $Transaccion, [string]$Sql, [hashtable]$Param
     }
 }
 
-# La carga solo entra en una base recién creada: sus tablas existen y están todas vacías.
+# La carga solo entra en una base recién creada: sus tablas existen y están todas vacías. TBL_CONFIGURACION no cuenta:
+# 001_esquema.sql la crea con su única fila (DEC-147).
 function Assert-BaseVacia($Conexion, $Transaccion) {
     $lista = Invoke-Escalar $Conexion $Transaccion @"
 SELECT STRING_AGG(CAST(QUOTENAME(s.name) + N'.' + QUOTENAME(t.name) AS NVARCHAR(MAX)), N'|')
 FROM sys.tables AS t
 INNER JOIN sys.schemas AS s ON s.schema_id = t.schema_id
-WHERE t.is_ms_shipped = 0;
+WHERE t.is_ms_shipped = 0 AND t.name <> N'TBL_CONFIGURACION';
 "@
 
     if ($lista -is [DBNull]) {
