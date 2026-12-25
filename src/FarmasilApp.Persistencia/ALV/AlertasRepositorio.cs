@@ -215,9 +215,11 @@ public sealed class AlertasRepositorio : IAlertasRepositorio
 
         public int ContarRetirosAbiertos(int idLote)
         {
-            // Sin pistas de bloqueo: la remesa ya está reservada por quien llama (DEC-125).
+            // Sin pistas de bloqueo: la remesa ya está reservada por quien llama (DEC-125). FORCESEEK obliga a buscar por
+            // IX_TBL_PRODUCTOS_RETIRADOS_Lote: con pocas filas, SQL Server recorría la tabla entera y dos cierres
+            // simultáneos de remesas distintas se interbloqueaban (OBS-068).
             const string sql = """
-                SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS
+                SELECT COUNT(*) FROM dbo.TBL_PRODUCTOS_RETIRADOS WITH (FORCESEEK)
                 WHERE id_lote = @lote AND fecha_cierre IS NULL;
                 """;
             using var cmd = Comando(sql);
