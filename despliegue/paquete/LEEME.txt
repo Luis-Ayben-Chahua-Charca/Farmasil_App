@@ -1,6 +1,9 @@
 ﻿FARMASIL - Instalación en el equipo de la farmacia
 ==================================================
 
+La aplicación se ve con el nombre "Mi Reumed". FARMASIL es el nombre del
+paquete, de la base y de las carpetas.
+
 Nada de esto necesita internet. Sirve para Windows 11, o Windows 10
 actualizado, de 64 bits con procesador Intel o AMD.
 
@@ -31,9 +34,10 @@ ORDEN
    prueba y pregunta qué cuentas de Windows usarán FARMASIL.
 
 5. Doble clic en "3-Instalar-aplicacion.cmd". Pide permiso de administrador
-   y deja el acceso directo FARMASIL en el escritorio y en el menú Inicio.
+   y deja el acceso directo "Mi Reumed" en el escritorio y en el menú Inicio.
+   Si estaba el anterior, "FARMASIL", lo quita.
 
-6. Abre FARMASIL e inicia sesión con admin_prueba. La contraseña de prueba
+6. Abre Mi Reumed e inicia sesión con admin_prueba. La contraseña de prueba
    está al inicio de database\002_datos_prueba.sql.
 
 
@@ -53,18 +57,20 @@ ACTUALIZAR
 ----------
 La versión instalada está en C:\Program Files\FARMASIL\version.txt.
 
-Desde la 0.9.1 o una anterior, con datos de PRUEBA: la base cambió y hay que
+Desde la 0.10.0 o una anterior, con datos de PRUEBA: la base cambió y hay que
 crearla de nuevo.
 1. Cierra FARMASIL en todas las cuentas de Windows.
 2. Ejecuta "2-Crear-base-de-prueba.cmd" de este paquete. BORRA todo lo que se
    registró. Vuelve a escribir las cuentas de Windows que usarán FARMASIL.
 3. Ejecuta "3-Instalar-aplicacion.cmd" de este paquete.
-Si solo haces el paso 3, FARMASIL abre, pero Ventas, Inventario, Devoluciones
-y Reabastecimiento dicen que no se pudo cargar o consultar.
+Si solo haces el paso 3 sobre la base de la 0.9.1, la aplicación abre, pero
+Ventas, Inventario, Devoluciones y Reabastecimiento dicen que no se pudo
+cargar o consultar. Sobre la base de la 0.10.0 solo falla Configuración: no
+puede guardar los colores.
 
-Desde la 0.10.0 basta con cerrar FARMASIL y ejecutar
-"3-Instalar-aplicacion.cmd": reemplaza la aplicación y no toca la base. Si un
-paquete posterior vuelve a cambiar la base, lo dirá aquí.
+Desde la 0.11.0 basta con cerrar la aplicación y ejecutar
+"3-Instalar-aplicacion.cmd": la reemplaza y no toca la base. Si un paquete
+posterior vuelve a cambiar la base, lo dirá aquí.
 
 
 DESINSTALAR
