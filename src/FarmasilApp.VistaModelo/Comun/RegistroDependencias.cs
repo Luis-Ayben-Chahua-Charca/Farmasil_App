@@ -47,8 +47,9 @@ public static class RegistroDependencias
         servicios.AgregarModuloNavegable<DevolucionesViewModel>("DEV", "Devoluciones a proveedores", Rol.Administrador);
         servicios.AgregarModuloNavegable<ReabastecimientoViewModel>("REA", "Reabastecimiento", Rol.Administrador);
         servicios.AgregarModuloNavegable<CotizacionesViewModel>("COT", "Cotizaciones", Rol.Administrador);
-        // Última del menú. No es un módulo: es transversal, como el inicio de sesión (DEC-147).
-        servicios.AgregarModuloNavegable<ConfiguracionViewModel>("CFG", "Configuración", Rol.Administrador);
+
+        // No es un módulo: es transversal, como el inicio de sesión (DEC-147), y va al pie de la barra (DEC-149).
+        servicios.AgregarOpcion<ConfiguracionViewModel>("CFG", "Configuración", alPie: true, Rol.Administrador);
 
         return servicios;
     }
@@ -64,6 +65,15 @@ public static class RegistroDependencias
         string prefijo,
         string nombre,
         params Rol[] rolesPermitidos)
+        where TViewModel : ViewModelBase =>
+        servicios.AgregarOpcion<TViewModel>(prefijo, nombre, alPie: false, rolesPermitidos);
+
+    private static IServiceCollection AgregarOpcion<TViewModel>(
+        this IServiceCollection servicios,
+        string prefijo,
+        string nombre,
+        bool alPie,
+        params Rol[] rolesPermitidos)
         where TViewModel : ViewModelBase
     {
         ArgumentNullException.ThrowIfNull(servicios);
@@ -75,7 +85,10 @@ public static class RegistroDependencias
                 nombre,
                 typeof(TViewModel),
                 () => proveedor.GetRequiredService<INavegacionServicio>().NavegarA<TViewModel>(),
-                rolesPermitidos));
+                rolesPermitidos)
+            {
+                AlPie = alPie,
+            });
 
         return servicios;
     }

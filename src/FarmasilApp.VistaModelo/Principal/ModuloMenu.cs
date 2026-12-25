@@ -54,6 +54,9 @@ public sealed class ModuloMenu
 
     public string Nombre { get; }
 
+    /// <summary>Si va al pie de la barra, junto a «Cerrar sesión», y no entre los módulos (DEC-149).</summary>
+    public bool AlPie { get; init; }
+
     /// <summary>Tipo de la VistaModelo que abre el módulo: con él se sabe si es el módulo en pantalla (HAL-057).</summary>
     public Type Pantalla { get; }
 

@@ -27,6 +27,7 @@ public class MainViewModel : ViewModelBase
     private readonly IReadOnlyList<ModuloMenu> _modulosRegistrados;
 
     private IReadOnlyList<ModuloMenuViewModel> _modulos = SinModulos;
+    private ModuloMenuViewModel? _configuracion;
     private string _usuarioSesion = string.Empty;
     private SynchronizationContext? _contextoInterfaz;
     private AvisoVencimientos? _ultimoAviso;
@@ -69,6 +70,13 @@ public class MainViewModel : ViewModelBase
     {
         get => _modulos;
         private set => Establecer(ref _modulos, value);
+    }
+
+    /// <summary>La opción del pie de la barra, con las mismas reglas que un módulo (DEC-149); <c>null</c> sin sesión.</summary>
+    public ModuloMenuViewModel? Configuracion
+    {
+        get => _configuracion;
+        private set => Establecer(ref _configuracion, value);
     }
 
     /// <summary>Texto «usuario · rol» de la sesión, para mostrar en la barra de menú; vacío sin sesión.</summary>
@@ -130,6 +138,8 @@ public class MainViewModel : ViewModelBase
         {
             modulo.MarcarSegun(Navegacion.Actual);
         }
+
+        Configuracion?.MarcarSegun(Navegacion.Actual);
     }
 
     private void MostrarInicioSesion()
@@ -157,8 +167,12 @@ public class MainViewModel : ViewModelBase
         }
 
         Modulos = _modulosRegistrados
+            .Where(modulo => !modulo.AlPie)
             .Select(modulo => new ModuloMenuViewModel(modulo, usuario.Rol))
             .ToArray();
+        Configuracion = _modulosRegistrados.SingleOrDefault(modulo => modulo.AlPie) is { } alPie
+            ? new ModuloMenuViewModel(alPie, usuario.Rol)
+            : null;
         UsuarioSesion = $"{usuario.NombreUsuario} · {EtiquetasDominio.Rotulo(usuario.Rol)}";
         MarcarModuloAbierto();
         NotificarSesion();
@@ -172,6 +186,7 @@ public class MainViewModel : ViewModelBase
         _autenticacion.CerrarSesion();
 
         Modulos = SinModulos;
+        Configuracion = null;
         UsuarioSesion = string.Empty;
         NotificarSesion();
 

@@ -163,8 +163,9 @@ public class RegistroDependenciasPruebas
 
         var modulos = proveedor.GetServices<ModuloMenu>().ToArray();
 
-        // Los trece módulos y Configuración, que es transversal (DEC-147).
+        // Los trece módulos y Configuración, que es transversal (DEC-147) y la única al pie de la barra (DEC-149).
         Assert.Equal(14, modulos.Length);
+        Assert.Equal(typeof(ConfiguracionViewModel), Assert.Single(modulos, modulo => modulo.AlPie).Pantalla);
         Assert.All(modulos, modulo =>
         {
             Assert.Matches("^[A-Z]{3}-MNU-MODULO$", modulo.AutomationId);

@@ -2,8 +2,8 @@
 
 | Artefacto | Hoja para actualizar FARMASIL, hacer la prueba de usabilidad, mostrar lo que cambió y cerrar las preguntas abiertas |
 | --- | --- |
-| Versión | 01.01 |
-| Fecha | 24/12/2026 |
+| Versión | 01.02 |
+| Fecha | 25/12/2026 |
 | Responsable | R1 (Leyni). Preparado por el Codificador alto. |
 
 ## Historial de versiones
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 24/12/2026 | Primera versión (issue #306), ensayada con los datos de prueba de la 0.10.0. |
 | 01.01 | 24/12/2026 | Issue #288: se lleva la 0.11.0, con el nombre «Mi Reumed», el logo y Configuración (DEC-147). Cambian las preguntas del nombre y de los colores. |
+| 01.02 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
 
 El [recorrido de la primera visita](recorrido-visita.md) describe las pantallas de la 0.9.1: Ventas, Lotes, comprobantes y Cotizaciones ya cambiaron. Para esta visita vale esta hoja.
 
@@ -68,7 +69,7 @@ Con la dueña y con `admin_prueba`. Son los cambios que salieron de la primera v
 | 4.11 | En **Cotizaciones**, elige un proveedor en **Proveedor elegido**, deja **Todos** en «Archivo para» y pulsa **Exportar PDF**. | El pedido en PDF. También sigue en CSV. |
 | 4.12 | En **Reportes de ventas**, marca `tecnico_prueba` encima del gráfico. | Su línea de ventas junto a la del total. |
 | 4.13 | Muestra el inicio de sesión y el menú. | El nombre «Mi Reumed» y el logo del letrero, adaptado. |
-| 4.14 | En **Configuración**, deja que ella elija un estilo, pruebe el **Modo oscuro** y pulse **Guardar cambios**. | Los colores cambian al momento, para todas las cuentas. **Restablecer** vuelve al violeta claro. |
+| 4.14 | En **Configuración** (el engranaje, al pie del menú), deja que ella elija un estilo, pruebe el **Modo oscuro** y pulse **Guardar cambios**. | Los colores cambian al momento, para todas las cuentas. **Restablecer** vuelve al violeta claro. |
 
 Entra después con `tecnico_prueba`: ahora registra y actualiza remesas, pero no las da de baja ni ve el historial.
 

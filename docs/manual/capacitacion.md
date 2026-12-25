@@ -2,8 +2,8 @@
 
 | Artefacto | Sesiones, ejercicios y guías rápidas para capacitar a la dueña y a las técnicas |
 | --- | --- |
-| Versión | 01.01 |
-| Fecha | 24/12/2026 |
+| Versión | 01.02 |
+| Fecha | 25/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y manual (Leyni). Preparado por el Codificador alto. |
 
 ## Historial de versiones
@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 01.00 | 24/12/2026 | Primera versión (issue #123), para la capacitación del #130. |
 | 01.01 | 24/12/2026 | Issue #288: nombre «Mi Reumed» y tema de Configuración (DEC-147). |
+| 01.02 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
 
 ## Cómo se usa
 
@@ -48,7 +49,7 @@ Cuenta: `admin_prueba`. Se hace después de la sesión 1.
 | 10 | Devolver al proveedor | Crear una orden y completarla. | Sabe que el stock baja al completarla, no antes. |
 | 5 | Reportes | Ver las ventas de hoy y exportar el PDF. | Encuentra el archivo en **Documentos**. |
 | 5 | Cuentas | Crear una cuenta de Técnico y darla de baja. | Sabe que cada persona usa la suya. |
-| 5 | Colores | En **Configuración**, elegir otro estilo, guardarlo y restablecerlo. | Sabe que cambia para todas las cuentas. |
+| 5 | Colores | En **Configuración** (el engranaje, al pie del menú), elegir otro estilo, guardarlo y restablecerlo. | Sabe que cambia para todas las cuentas. |
 | 5 | Si algo falla | Leer juntas la guía rápida. | Sabe a quién avisar y qué anotar. |
 
 El respaldo de la base se agrega a esta sesión cuando se decida cómo se hará (PEN-046).
@@ -100,7 +101,7 @@ La hoja con nombres no se sube al repositorio.
 | Comparar precios y armar el pedido | **Cotizaciones** → **Proveedor elegido** → **Exportar PDF** |
 | Ver cuánto se vendió | **Reportes de ventas** |
 | Crear o quitar una cuenta | **Usuarios** |
-| Cambiar los colores | **Configuración** → **Guardar cambios** |
+| Cambiar los colores | Engranaje, junto a **Cerrar sesión** → **Guardar cambios** |
 
 **Si algo falla**
 

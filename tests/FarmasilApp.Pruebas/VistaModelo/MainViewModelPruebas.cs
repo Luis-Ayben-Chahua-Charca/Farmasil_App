@@ -7,6 +7,7 @@ using FarmasilApp.Modelo.USR;
 using FarmasilApp.Pruebas.USR;
 using FarmasilApp.VistaModelo.ALV;
 using FarmasilApp.VistaModelo.Comun;
+using FarmasilApp.VistaModelo.Configuracion;
 using FarmasilApp.VistaModelo.DOC;
 using FarmasilApp.VistaModelo.INV;
 using FarmasilApp.VistaModelo.LOT;
@@ -41,8 +42,7 @@ public class MainViewModelPruebas
         "Proveedores",
         "Devoluciones a proveedores",
         "Reabastecimiento",
-        "Cotizaciones",
-        "Configuración"
+        "Cotizaciones"
     };
 
     [Fact]
@@ -113,6 +113,7 @@ public class MainViewModelPruebas
         Assert.IsType<InicioSesionViewModel>(navegacion.Actual);
         Assert.False(principal.HaySesion);
         Assert.Empty(principal.Modulos);
+        Assert.Null(principal.Configuracion);
         Assert.Equal(string.Empty, principal.UsuarioSesion);
         Assert.False(principal.CerrarSesionCommand.CanExecute(null));
     }
@@ -220,6 +221,7 @@ public class MainViewModelPruebas
         Assert.False(proveedor.GetRequiredService<IAutenticacion>().HaySesion);
         Assert.Throws<AccesoDenegadoException>(() => proveedor.GetRequiredService<ISesion>().UsuarioActual);
         Assert.Empty(principal.Modulos);
+        Assert.Null(principal.Configuracion);
         Assert.Equal(string.Empty, principal.UsuarioSesion);
         var inicio = Assert.IsType<InicioSesionViewModel>(navegacion.Actual);
         Assert.Equal(string.Empty, inicio.NombreUsuario);
@@ -342,6 +344,36 @@ public class MainViewModelPruebas
 
         Assert.Equal("VEN-MNU-MODULO", Assert.Single(principal.Modulos, m => m.Nombre == "Ventas").AutomationId);
         Assert.Equal("USR-MNU-MODULO", Assert.Single(principal.Modulos, m => m.Nombre == "Usuarios").AutomationId);
+    }
+
+    [Theory]
+    [Trait("Decision", "DEC-149")]
+    [Trait("Especificacion", "RNF-0006")]
+    [Trait("Tecnica", "T-016")]
+    [InlineData("admin", true, "Configuración", typeof(ConfiguracionViewModel))]
+    [InlineData("tecnico", false, "Solo disponible para el Administrador.", typeof(VentaViewModel))]
+    public async Task ConfiguracionVaAlPieYSoloLaAbreElAdministrador(
+        string usuario, bool habilitada, string ayuda, Type destino)
+    {
+        using var proveedor = CrearProveedor(out var navegacion);
+        var principal = proveedor.GetRequiredService<MainViewModel>();
+        await IniciarSesionAsync(principal, usuario);
+
+        var configuracion = Assert.IsType<ModuloMenuViewModel>(principal.Configuracion);
+        Assert.Equal("CFG-MNU-MODULO", configuracion.AutomationId);
+        Assert.Equal("Configuración", configuracion.Nombre);
+        Assert.Equal(ayuda, configuracion.Ayuda);
+        Assert.Equal(habilitada, configuracion.AbrirCommand.CanExecute(null));
+        Assert.False(configuracion.Abierto);
+
+        configuracion.AbrirCommand.Execute(null);
+
+        Assert.Equal(destino, navegacion.Destino);
+        Assert.Equal(habilitada, configuracion.Abierto);
+        Assert.Equal(habilitada ? [] : ["Ventas"], Abiertos(principal));
+
+        Assert.Single(principal.Modulos, m => m.Nombre == "Lotes").AbrirCommand.Execute(null);
+        Assert.False(configuracion.Abierto);
     }
 
     [Theory]
