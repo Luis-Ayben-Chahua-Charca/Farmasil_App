@@ -2,7 +2,7 @@
 
 | Artefacto | Observaciones de revisión |
 | --- | --- |
-| Versión | 42.00 |
+| Versión | 43.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
 
@@ -52,6 +52,7 @@
 | 40.00 | 23/12/2026 | Issue #315: se agrega OBS-064, el interbloqueo entre las lecturas de remesas vendibles y una venta que agota una. Se corrige en el catálogo de Ventas y queda abierta por `SugerirFefo`. |
 | 41.00 | 24/12/2026 | Issue #316: OBS-062 se cierra como Corregido, porque la baja de una remesa ya no la borra (DEC-138). |
 | 42.00 | 24/12/2026 | Issue #120: OBS-039, OBS-061 y OBS-065, nueva, se cierran como Corregidas. OBS-057 y OBS-064 se cierran como Descartadas, por RNF-0003. No quedan observaciones abiertas. |
+| 43.00 | 24/12/2026 | Issue #122: se agregan y se cierran como Corregido OBS-066 y OBS-067, de la revisión del PR #333, y OBS-068, encontrada al ejecutar las pruebas. No quedan observaciones abiertas. |
 
 ## 1. Para qué existe
 
@@ -164,6 +165,9 @@ No sustituye a otros documentos:
 | OBS-061 | Si dos puestos guardan a la vez el mismo número de lote del mismo medicamento, la base rechaza el segundo, pero se muestra un error genérico en lugar de `MensajesLotes.NumeroLoteDuplicado`. `LotesRepositorio` no traducía los errores 2601 y 2627, como sí hacen USR, PRV, PAG y DOC. | Corregido | 24/12/2026 | PR del #120: el registro ya estaba protegido por su bloqueo desde el #314; la corrección de una remesa ahora traduce el error. `DosCorreccionesALaVezAlMismoNumeroAvisanQueLaRemesaYaExiste` lo reproduce contra SQL Server. |
 | OBS-064 | Una lectura de remesas vendibles y una venta que agota una de ellas, a la vez, pueden interbloquearse (1205). La operación cancelada se revierte y no daña datos. Tiene dos partes: `ILotes.MedicamentosVendibles`, que hizo fallar 3 de 5 ejecuciones de las pruebas, e `ILotes.SugerirFefo`, que solo se reprodujo al forzarlo con cuatro remesas en disputa y nunca hizo fallar una prueba. | Descartado | 24/12/2026 | `MedicamentosVendibles` se corrigió en el #315: el índice incluye `precio_unidad` y no se repitió en unas 48 000 lecturas. `SugerirFefo` se descarta por decisión del Arquitecto en el #120, por el mismo motivo que OBS-057 y con la misma condición para reabrirla. |
 | OBS-065 | Las lecturas de `InventarioServicio` (consulta, proveedores, acciones terapéuticas y códigos de barras) no comprobaban la sesión, aunque ESP-0006 y la matriz de permisos la exigen. Era la única operación de los trece módulos sin esa comprobación. En la aplicación no se llega a ellas sin iniciar sesión. | Corregido | 24/12/2026 | PR del #120: las cinco lecturas exigen una sesión con uno de los dos roles, con su prueba. |
+| OBS-066 | Si Lotes, Inventario, Devoluciones o Restricciones se abrían sin base y la base volvía, «Buscar» traía los resultados y borraba el aviso, pero las listas de la ficha y de los filtros seguían vacías hasta salir y volver a entrar. | Corregido | 24/12/2026 | PR del #122: «Buscar» recarga las listas si la última carga falló. Comprobado en la aplicación, desconectando la base. SQL Client repite el último error unos segundos después de que la base vuelve: puede hacer falta pulsar otra vez. |
+| OBS-067 | El nombre accesible de las opciones de `DEV-CMB-MOTIVO-DEVOLUCION` y `USR-CMB-ROL` era el valor guardado («Por Depuracion de Error», «Tecnico») y no el rótulo que se ve. Solo lo notaba un lector de pantalla o una prueba con UI Automation. | Corregido | 24/12/2026 | PR del #122: las opciones se anuncian con su rótulo (DEC-049). |
+| OBS-068 | Cerrar a la vez dos alertas de remesas distintas podía interbloquearse (1205). Con la tabla casi vacía, SQL Server la recorría entera en `ContarRetirosAbiertos` en lugar de usar `IX_TBL_PRODUCTOS_RETIRADOS_Lote`, y cada cierre esperaba el retiro que había reservado el otro. El que se cancelaba se revertía completo. Hacía fallar las pruebas sobre una base recién creada, como la de la CI. | Corregido | 24/12/2026 | PR del #122: la consulta lleva `FORCESEEK`; no cambia el esquema ni el orden de reservas (DEC-125). Antes falló en 2 de 2 corridas sobre una base nueva; después, en ninguna de 6. |
 | OBS-062 | Dos bajas a la vez de remesas distintas, las dos con alertas y sin ninguna otra en medio, pueden interbloquearse (1205). Al dejar sus retiros sin remesa (`ON DELETE SET NULL`), cada baja reserva en `IX_TBL_PRODUCTOS_RETIRADOS_Lote` sus filas y la clave siguiente, e inserta el valor nulo al principio del índice. Solo ocurrió forzándolo, con una baja detenida en la fila de su retiro, y no siempre; en 600 cruces sin forzar no apareció. La operación cancelada se revierte: la remesa quedó con su stock y su estado. | Corregido | 24/12/2026 | PR del #316: ya ninguna baja borra una remesa, así que sus retiros no cambian (DEC-138) |
 
 ## 6. Origen de las observaciones de esta versión
