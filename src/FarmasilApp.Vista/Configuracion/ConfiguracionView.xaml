@@ -39,6 +39,7 @@
 
         <comun:ListaComun ItemsSource="{Binding Estilos}"
                           SelectedItem="{Binding EstiloElegido}"
+                          IsEnabled="{Binding PuedeCambiar}"
                           AutomationProperties.Name="Estilos"
                           Style="{StaticResource EstiloListaComun}"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -48,6 +49,11 @@
                     <Setter Property="AutomationProperties.AutomationId" Value="CFG-CRD-ESTILO"/>
                     <Setter Property="AutomationProperties.Name" Value="{Binding Nombre}"/>
                     <Setter Property="AutomationProperties.HelpText" Value="{Binding Descripcion}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </Style.Triggers>
                 </Style>
             </comun:ListaComun.ItemContainerStyle>
             <comun:ListaComun.ItemsPanel>
@@ -102,6 +108,7 @@
         <CheckBox AutomationProperties.AutomationId="CFG-CHK-MODO-OSCURO"
                   Content="Modo oscuro"
                   IsChecked="{Binding ModoOscuro}"
+                  IsEnabled="{Binding PuedeCambiar}"
                   HorizontalAlignment="Left"
                   Margin="3,9,0,0"/>
 

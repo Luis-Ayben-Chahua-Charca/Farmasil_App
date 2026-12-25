@@ -19,6 +19,7 @@ public sealed class ConfiguracionViewModel : ViewModelBase
     private TarjetaEstilo _estiloElegido;
     private bool _modoOscuro;
     private string _mensaje = string.Empty;
+    private bool _puedeCambiar = true;
 
     public ConfiguracionViewModel(
         ConfiguracionServicio servicio, AspectoDeLaAplicacion aplicacion, IMensajeServicio mensajes)
@@ -40,9 +41,11 @@ public sealed class ConfiguracionViewModel : ViewModelBase
 
         InicializarCommand = new AsyncRelayCommand(LeerAsync);
         GuardarCommand = new AsyncRelayCommand(
-            () => GuardarAsync(new Aspecto(EstiloElegido.Estilo, ModoOscuro), MensajesConfiguracion.Guardada));
+            () => GuardarAsync(new Aspecto(EstiloElegido.Estilo, ModoOscuro), MensajesConfiguracion.Guardada),
+            () => PuedeCambiar);
         RestablecerCommand = new AsyncRelayCommand(
-            () => GuardarAsync(Aspecto.Predeterminado, MensajesConfiguracion.Restablecida));
+            () => GuardarAsync(Aspecto.Predeterminado, MensajesConfiguracion.Restablecida),
+            () => PuedeCambiar);
     }
 
     /// <summary>CFG-CRD-ESTILO: una tarjeta por estilo.</summary>
@@ -86,6 +89,20 @@ public sealed class ConfiguracionViewModel : ViewModelBase
         private set => Establecer(ref _mensaje, value);
     }
 
+    /// <summary>Falso si la base es anterior a la aplicación: no hay dónde guardar (DEC-148).</summary>
+    public bool PuedeCambiar
+    {
+        get => _puedeCambiar;
+        private set
+        {
+            if (Establecer(ref _puedeCambiar, value))
+            {
+                GuardarCommand.NotificarPuedeEjecutar();
+                RestablecerCommand.NotificarPuedeEjecutar();
+            }
+        }
+    }
+
     public AsyncRelayCommand InicializarCommand { get; }
 
     /// <summary>CFG-BTN-GUARDAR.</summary>
@@ -100,11 +117,13 @@ public sealed class ConfiguracionViewModel : ViewModelBase
         {
             Mostrar(await Task.Run(_servicio.LeerAspecto));
             Mensaje = string.Empty;
+            PuedeCambiar = true;
         }
         catch (Exception ex)
         {
             Trace.TraceError("[Configuración] Lectura: {0}", ex);
-            Mensaje = MensajesConfiguracion.ErrorLectura;
+            PuedeCambiar = ex is not ConfiguracionNoDisponibleException;
+            Mensaje = PuedeCambiar ? MensajesConfiguracion.ErrorLectura : MensajesConfiguracion.BaseSinActualizar;
         }
     }
 
@@ -118,6 +137,14 @@ public sealed class ConfiguracionViewModel : ViewModelBase
         {
             Trace.TraceError("[Configuración] Guardado: {0}", ex);
             _mensajes.MostrarError(MensajesConfiguracion.Titulo, MensajesPermisos.OperacionNoPermitida);
+            return;
+        }
+        catch (ConfiguracionNoDisponibleException ex)
+        {
+            // Solo si la lectura falló antes por otro motivo.
+            Trace.TraceError("[Configuración] Guardado: {0}", ex);
+            PuedeCambiar = false;
+            Mensaje = MensajesConfiguracion.BaseSinActualizar;
             return;
         }
         catch (Exception ex)
