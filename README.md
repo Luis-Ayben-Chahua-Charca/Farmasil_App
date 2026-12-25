@@ -10,7 +10,7 @@ Sistema de gestión para farmacia. Universidad Nacional de San Agustín, Ingenie
 | [`catalogo/02-ilaciones.md`](catalogo/02-ilaciones.md) | 57 ilaciones, una retirada (ILA-0011, DEC-139). Cuatro fases CRUD por educción. |
 | [`catalogo/03-especificaciones.md`](catalogo/03-especificaciones.md) | 57 especificaciones en pseudocódigo, una retirada (ESP-0011, DEC-139). |
 | [`catalogo/04-trazabilidad.md`](catalogo/04-trazabilidad.md) | Matriz EDU↔ILA↔ESP↔artefactos, más trazabilidad hacia RNF, modelo de datos y pruebas. |
-| [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 20 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
+| [`modelo/05-diccionario-datos.md`](modelo/05-diccionario-datos.md) | 21 tablas y 2 vistas de `DB_FARMASIL`, correspondencia de tipos, relaciones y convención de nombres. |
 | [`diseno/06-guia-nomenclatura-mockups.md`](diseno/06-guia-nomenclatura-mockups.md) | Prefijos por módulo, tipos de componente, inventario completo e identidad visual. |
 | [`diseno/07-matriz-permisos.md`](diseno/07-matriz-permisos.md) | Actores, roles y permisos por operación. |
 | [`catalogo/08-requisitos-no-funcionales.md`](catalogo/08-requisitos-no-funcionales.md) | 10 requisitos no funcionales. RNF-0006 refundido en seguridad; RNF-0010 documenta los procesos programados. |
@@ -89,7 +89,7 @@ Esta guía deja una base de pruebas lista para usar la aplicación. Usa siempre 
    powershell -NoProfile -File database/recrear.ps1 -Base DB_FARMASIL_PRUEBAS
    ```
 
-   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 20 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
+   El script elimina la base si ya existe, la crea con la intercalación `Modern_Spanish_CI_AS`, ejecuta `database/001_esquema.sql` y `database/002_datos_prueba.sql`, y al final muestra cuántas tablas y vistas creó (deben ser 21 y 2). Sin `-Base`, usa `DB_FARMASIL`; `-Servidor` vale por defecto `lpc:localhost\SQLEXPRESS`. Se conecta con tu cuenta de Windows; con `-Usuario` usa una cuenta de SQL Server, cuya contraseña lee de la variable de entorno `SQLCMDPASSWORD`. Con `-SinDatosPrueba` deja las tablas vacías.
 
 3. Apunta la aplicación a esa base con `src/FarmasilApp.Vista/appsettings.local.json`. Ese archivo no se versiona y prevalece sobre `appsettings.json`:
 

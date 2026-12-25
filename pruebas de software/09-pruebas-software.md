@@ -2,9 +2,11 @@
 
 | Artefacto | Pruebas de software |
 | --- | --- |
-| Versión | 41.00 |
+| Versión | 42.00 |
 | Fecha | 24/12/2026 |
 | Responsable | AUT-0001 |
+
+> **Versión 42.00.** Issue #288 (DEC-147): aspecto configurable. Casos nuevos en RNF-0002 (1), RNF-0006 (1) y RNF-0009 (2). La integridad del esquema se verifica con las veintiuna tablas del Diccionario de Datos v24.00. El número de casos pasa a 376.
 
 > **Versión 41.00.** Issue #122: «Buscar» recarga las listas que fallaron al abrir la pantalla (OBS-066). El PDF de un solo día se genera (HAL-084). Casos nuevos en ESP-0021 (1) y RNF-0009 (1). El número de casos pasa a 372.
 
@@ -545,6 +547,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | --- | --- | --- | --- |
 | RNF-0001 | Funcionamiento sin conexión permanente | Desconectar el equipo de la red y ejecutar el registro de una venta, la consulta de inventario y la generación de un reporte. | T-001 |
 | RNF-0002 | Facilidad de uso sin capacitación | Sesión con una técnica sin entrenamiento previo, midiendo si completa un registro de venta y una consulta de stock sin asistencia. | T-016 |
+| RNF-0002 | Legibilidad de los estilos | Comprobar que las diez combinaciones de estilo y modo definan los mismos colores y que cada par de texto y fondo cumpla un contraste de 4,5:1 (DEC-147). | T-007 |
 | RNF-0003 | Operación de un solo usuario por vez | Registrar una venta mientras se ejecutan los procesos programados de RNF-0010 y verificar que la interfaz no se bloquee y que ningún dato quede inconsistente. | T-006 |
 | RNF-0004 | Tiempo de recuperación del servicio | Restaurar la base desde una copia de respaldo en un equipo nuevo y medir el tiempo total hasta dejar el sistema operativo. | T-019 |
 | RNF-0005 | Velocidad en el registro de ventas | Medir el tiempo desde la confirmación de la venta hasta el fin de la transacción, incluido el descuento de stock, sobre el equipo objetivo. | T-017 |
@@ -554,18 +557,21 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 | RNF-0006 | Condición 2 — Identificación en la trazabilidad | Registrar una venta y una devolución desde dos cuentas distintas y verificar que cada operación quede atribuida a su usuario. | T-012 |
 | RNF-0006 | Condición 3 — Autorización por rol | Recorrer las 56 operaciones con una sesión 'Tecnico' y verificar que las 44 restringidas sean rechazadas y las 12 permitidas se ejecuten, conforme a la Matriz de Permisos. | T-012 |
 | RNF-0006 | Condición 3 — Verificación en el sistema | Invocar directamente una operación restringida sin pasar por la interfaz y verificar que el sistema la rechace igualmente. | T-012 |
+| RNF-0006 | Condición 3 — Configuración | Con sesión 'Tecnico', verificar que Configuración se vea deshabilitada y que el servicio rechace guardar el aspecto; con sesión 'Administrador', guardar y restablecer, y verificar que el cambio se aplique al momento (DEC-147). | T-012 |
 | RNF-0006 | Condición 4 — Operación no autorizada | Con sesión 'Tecnico', verificar que las opciones restringidas se muestren visibles pero deshabilitadas, indicando el motivo al intentar activarlas. | T-016 |
 | RNF-0006 | Condición 5 — Protección de credenciales | Inspeccionar la tabla, los resultados de consulta, los reportes y los archivos de registro, y verificar que la contraseña no aparezca en texto plano en ninguno. | T-012 |
 | RNF-0006 | Condición 6 — Continuidad de la administración | Intentar dejar el sistema sin cuenta administradora activa por las dos vías posibles: degradación y desactivación. | T-012 |
 | RNF-0007 | Funcionamiento en el equipo objetivo | Instalar y ejecutar el sistema en Windows 11 con la especificación declarada, sin instalar software adicional. | T-020 |
 | RNF-0007 | Visualización en el equipo objetivo | Verificar la visualización de los mockups de los trece módulos en la resolución del equipo objetivo. | T-015 |
 | RNF-0008 | Stack tecnológico | Verificar que los importes se manejen con el tipo decimal y no con float o double, comprobando que no aparezcan errores de redondeo en el monto total. | T-004 |
-| RNF-0009 | Integridad del esquema | Verificar que las veinte tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v10.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
+| RNF-0009 | Integridad del esquema | Verificar que las veintiuna tablas existan con sus claves primarias, foráneas, restricciones de unicidad y reglas de borrado según el Diccionario de Datos v24.00, incluidos los `CHECK` de dominios y de fila, `CHECK (estado_lote <> 'Disponible' OR stock_actual > 0)` en `TBL_LOTES`, los UNIQUE de los detalles, los índices únicos filtrados de comprobantes y de alertas y el UNIQUE de `TBL_LISTA_REABASTECIMIENTO.id_producto`. | T-018 |
 | RNF-0009 | Atomicidad de las operaciones | Interrumpir cada una de las operaciones transaccionales del catálogo a mitad de ejecución y verificar que ninguna deje datos parciales. | T-012 |
 | RNF-0009 | Base inaccesible | Abrir los trece módulos con la base inaccesible y ejecutar las acciones disponibles al abrirlos: verificar que cada uno avise y que ninguno cierre la aplicación. | T-006 |
 | RNF-0009 | La base vuelve | Abrir Inventario, Lotes, Devoluciones y Restricciones con la base inaccesible, recuperarla y pulsar «Buscar»: verificar que se carguen los resultados y también las listas de la ficha y de los filtros. | T-002 |
 | RNF-0009 | Errores que ninguna pantalla controló | Provocar un error no controlado y verificar el aviso sin texto técnico y que la aplicación siga abierta; al tercero en un minuto, que avise y se cierre; antes de mostrar la ventana, que avise que no pudo iniciarse (DEC-145). | T-012 |
 | RNF-0009 | Registro en archivo | Verificar que cada error quede en el archivo del mes con fecha y hora, que se conserven los tres últimos meses, que no haya contraseñas ni la cadena de conexión y que la aplicación siga igual si no se puede escribir (DEC-145). | T-018 |
+| RNF-0009 | Aspecto al arrancar | Arrancar con el aspecto guardado, con la base inaccesible y con una lectura que tarda más de un segundo: verificar que la aplicación abra siempre, que use el predeterminado mientras no haya otro, que aplique el que llega tarde salvo que ya se haya guardado uno, y que registre el error (DEC-147). | T-006 |
+| RNF-0009 | Fila única del aspecto | Verificar que la base se cree con una sola fila en `TBL_CONFIGURACION`, que no admita otra ni un estilo fuera de los cinco, y que la carga de datos reales no se rechace por esa fila (DEC-147). | T-018 |
 | RNF-0009 | Respaldo y restauración | Ejecutar una copia de respaldo, modificar datos, restaurar y verificar que el estado coincida con el del momento de la copia. | T-019 |
 | RNF-0009 | Crecimiento del volumen de datos | Cargar el volumen estimado de cinco años de operación y verificar que los tiempos de consulta y de registro se mantengan dentro de los límites, considerando el tamaño máximo de SQL Server Express. | T-010 |
 | RNF-0010 | Condición 1 — Evaluación de vencimientos | Con remesas que vencen dentro y fuera del umbral, iniciar la aplicación y verificar que el aviso cuente solo las primeras, que no se registren filas de alerta y que se actualice `fecha_ultima_verif`. | T-001 |
@@ -580,7 +586,7 @@ ESP-0011 está retirada (DEC-139) y no tiene casos.
 
 | Verificación | Resultado |
 | --- | --- |
-| Pruebas definidas | 372 |
+| Pruebas definidas | 376 |
 | Especificaciones con al menos una prueba | 56 de 56 vigentes |
 | Especificaciones con prueba de camino básico (T-002) | 56 de 56 vigentes |
 | Módulos con verificación de rol | 13 de 13 |

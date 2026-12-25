@@ -1,8 +1,10 @@
 # Matriz de Actores, Roles y Permisos — FARMASIL
 
-**Versión:** 08.00
+**Versión:** 09.00
 **Fecha:** 24/12/2026
 **Autor:** AUT-0001
+
+**Cambios de la versión 09.00** (issue #288; DEC-147): se agrega la pantalla Configuración, transversal y solo del Administrador.
 
 **Cambios de la versión 08.00** (issue #316; DEC-138): el técnico registra y actualiza remesas (ILA-0041 e ILA-0043), con sus precios, su costo y su stock. La baja sigue siendo del Administrador. Se agrega ILA-0057, el historial de la remesa, solo del Administrador. ILA-0016 pasa a cerrar la alerta. Cambian los criterios 1, 4, 5 y 7.
 
@@ -98,6 +100,7 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 | 11 Lotes | ILA-0057 | Consultar el historial de una remesa | Sí | No |
 | 12 Reabastecimiento | ILA-0045 a ILA-0048 | Todas | Sí | No |
 | 13 Comparación de precios | ILA-0049 a ILA-0052 | Todas | Sí | No |
+| Transversal | Sin ilación (DEC-147) | Cambiar el estilo y el modo oscuro en Configuración | Sí | No |
 
 **Resumen del perfil Técnico.** Puede registrar y consultar ventas, generar, consultar y descargar notas de venta, consultar inventario, consultar, registrar y actualizar remesas, consultar y levantar alertas de vencimiento, consultar métodos de pago y consultar restricciones sanitarias. No puede modificar ni eliminar nada más, salvo dentro de la venta que está registrando.
 
@@ -115,6 +118,8 @@ Quedan eliminadas las formulaciones genéricas del tipo "el usuario tiene permis
 8. **Farmacovigilancia.** Definir qué medicamento se bloquea para qué grupo de riesgo corresponde a la dueña, que es quien mantiene el contacto con la química farmacéutica y con DIGEMID. Por eso el actor principal de EDU-0012 pasó de ACT-0002 a ACT-0001, conservando la consulta para ambos roles.
 
 9. **Reabastecimiento y comparación de precios (módulos 12 y 13).** Siguen el mismo patrón que los módulos 9 (Usuarios) y 10 (Proveedores): exclusivos del administrador, sin ninguna operación de consulta cedida al rol Técnico, porque la dueña confirmó explícitamente en la Entrevista 3 que ningún aspecto de estos dos módulos debe ser accesible a la técnica farmacéutica.
+
+10. **Configuración (transversal).** El aspecto vale para todas las cuentas, así que solo lo cambia el administrador (DEC-147). El técnico ve la opción deshabilitada. Leer el aspecto no exige sesión, porque se aplica antes de mostrar el inicio de sesión.
 
 ---
 
