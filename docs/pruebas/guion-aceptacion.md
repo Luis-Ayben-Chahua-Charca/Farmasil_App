@@ -2,8 +2,8 @@
 
 | Artefacto | Guion por módulo para que la dueña acepte FARMASIL (T-005) |
 | --- | --- |
-| Versión | 01.02 |
-| Fecha | 25/12/2026 |
+| Versión | 01.03 |
+| Fecha | 29/12/2026 |
 | Responsable | R8 — Calidad y entrega (Leyni). Preparado por el Codificador alto. |
 
 ## Historial de versiones
@@ -13,6 +13,7 @@
 | 01.00 | 24/12/2026 | Primera versión (issue #132). Los pasos y las cifras se ensayaron en la aplicación con los datos de prueba. |
 | 01.01 | 24/12/2026 | Issue #288: paso de Configuración y nombre «Mi Reumed» (DEC-147). |
 | 01.02 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
+| 01.03 | 29/12/2026 | Issue #338: nombre «:RE umed» (DEC-150). |
 
 ## Cómo se usa
 
@@ -62,7 +63,7 @@
 | 23 | Devoluciones a proveedores | Crear una orden para «Laboratorios del Pacifico SAC» con 2 unidades de AMO-PROX-001. Mirar el stock de Amoxicilina. Después, completar la orden y mirarlo otra vez. | El stock sigue en 12 mientras está pendiente y baja a 10 al completarla. |  |
 | 24 | Reportes de ventas | Elegir el período «Hoy» y exportar el PDF. | Una venta, 10 unidades y S/ 20.00. El PDF dice lo mismo. |  |
 | 25 | Configuración | Pulsar el engranaje, al pie del menú. Elegir «Turquesa», marcar **Modo oscuro** y guardar. Abrir **Ventas** y volver a Configuración. | Los colores cambian al momento y todo se lee. |  |
-| 26 | Todos | Cerrar Mi Reumed, reiniciar el equipo y entrar otra vez. Pulsar **Restablecer** en Configuración. | La venta, la orden y los registros de hoy siguen ahí, con el estilo elegido. Al restablecer, vuelve el violeta claro. |  |
+| 26 | Todos | Cerrar :RE umed, reiniciar el equipo y entrar otra vez. Pulsar **Restablecer** en Configuración. | La venta, la orden y los registros de hoy siguen ahí, con el estilo elegido. Al restablecer, vuelve el violeta claro. |  |
 
 ## 4. Observaciones
 

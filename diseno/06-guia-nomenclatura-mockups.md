@@ -54,6 +54,7 @@
 | 24/12/2026 | 48.00 | Issue #288 (DEC-147): prefijo **CFG** para la pantalla transversal Configuración, con **CFG-MNU-MODULO**, **CFG-FRM-CONFIGURACION**, **CFG-CRD-ESTILO**, **CFG-CHK-MODO-OSCURO**, **CFG-BTN-GUARDAR** y **CFG-BTN-RESTABLECER**. La sección 4.3 pasa de colores fijos a cinco estilos en claro y oscuro. El inicio de sesión lleva el logo y el nombre «Mi Reumed»; sus identificadores no cambian. | AUT-0001 |
 | 25/12/2026 | 49.00 | Issue #336 (DEC-148): **CFG-FRM-CONFIGURACION** avisa y deshabilita sus controles si la base es anterior a la aplicación. Sin identificadores nuevos. | AUT-0001 |
 | 25/12/2026 | 50.00 | Issue #336 (DEC-149): **CFG-MNU-MODULO** deja de ser la última opción del menú y pasa a un botón con el ícono de engranaje, al pie de la barra. El identificador no cambia. | AUT-0001 |
+| 29/12/2026 | 51.00 | Issue #338 (DEC-150): la tarjeta del inicio de sesión se titula «:RE umed», el menú lleva el logo «:RE umed» y la aplicación tiene icono propio, `diseno/Mockups/icono-re-umed.png`. Los identificadores no cambian. | AUT-0001 |
 
 ---
 
@@ -290,7 +291,7 @@ Para que los nombres sean predecibles, la función de los componentes que implem
 | USR-TXT-MSJ | Campo de texto | Mensaje del modal. | ART-MKP-USR-0001 |
 | USR-BTN-CONFIRMAR-SI | Botón | Confirma la baja. | ART-MKP-USR-0001 |
 | USR-BTN-CONFIRMAR-NO | Botón | Cancela la baja. | ART-MKP-USR-0001 |
-| USR-FRM-INICIO-SESION | Formulario | Pantalla de inicio de sesión (RNF-0006, condición 1; DEC-012). Contiene el logo «botica reumed» sobre el fondo del estilo y una tarjeta con el título «Mi Reumed», el usuario, la contraseña, el motivo del rechazo y el botón de ingreso (DEC-147). | Sin mockup (pantalla mínima, DEC-080) |
+| USR-FRM-INICIO-SESION | Formulario | Pantalla de inicio de sesión (RNF-0006, condición 1; DEC-012). Contiene el logo «botica reumed» sobre el fondo del estilo y una tarjeta con el título «:RE umed», el usuario, la contraseña, el motivo del rechazo y el botón de ingreso (DEC-147, DEC-150). | Sin mockup (pantalla mínima, DEC-080) |
 | USR-TXT-USUARIO-SESION | Campo de texto | Nombre de usuario con el que se inicia sesión. Es distinto de **USR-TXT-NOMBRE-USUARIO**, que es el campo de la ficha de cuentas. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-PWD-CONTRASENA-SESION | Campo de contraseña | Contraseña con la que se inicia sesión, con el contenido enmascarado. Es distinta de **USR-PWD-CONTRASENA**, que es la de la ficha. Se borra después de cada intento. | Sin mockup (pantalla mínima, DEC-080) |
 | USR-BTN-INICIAR-SESION | Botón | Verifica el usuario y la contraseña contra el hash con sal y el estado de la cuenta, y abre la sesión con el rol de la cuenta. | Sin mockup (pantalla mínima, DEC-080) |
