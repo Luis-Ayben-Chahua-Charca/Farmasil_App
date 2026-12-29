@@ -1,9 +1,9 @@
-# Manual de usuario de Mi Reumed
+# Manual de usuario de :RE umed
 
 | Artefacto | Manual de usuario |
 | --- | --- |
-| Versión | 04.01 |
-| Fecha | 25/12/2026 |
+| Versión | 05.00 |
+| Fecha | 29/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y documentación de usuario |
 
 ## Historial de versiones
@@ -23,6 +23,7 @@
 | 03.00 | 24/12/2026 | Issue #123: capítulos de Notas de venta, Alertas de vencimiento, Reportes, Devoluciones, Restricciones, Reabastecimiento y Cotizaciones, y el registro, la consulta y la corrección de ventas. Anexos con mensajes, carpetas y glosario. Issue #122: capturas nuevas de todas las pantallas; Métodos de pago, Usuarios y Proveedores dejan de mencionar las tarjetas, que se quitaron (DEC-096). |
 | 04.00 | 24/12/2026 | Issue #288: la aplicación se llama «Mi Reumed», el inicio de sesión y el menú llevan el logo, y se agrega el capítulo de Configuración (DEC-147). Capturas renovadas. |
 | 04.01 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). Capturas renovadas. |
+| 05.00 | 29/12/2026 | Issue #338: la aplicación se llama «:RE umed», con logo nuevo en el menú e icono propio (DEC-150). Capturas renovadas. |
 
 ## Índice
 
@@ -47,7 +48,7 @@
 
 ## Introducción
 
-Mi Reumed es la aplicación de escritorio de la botica para registrar ventas, controlar el inventario y sus remesas, y llevar los datos de apoyo: proveedores, métodos de pago y cuentas de usuario.
+:RE umed es la aplicación de escritorio de la botica para registrar ventas, controlar el inventario y sus remesas, y llevar los datos de apoyo: proveedores, métodos de pago y cuentas de usuario.
 
 Hay dos roles:
 
@@ -237,7 +238,7 @@ El sistema asigna el número (por ejemplo, NV-000003) y la fecha. Puede faltar a
 ### Entregar la nota
 
 1. Selecciona la nota en **Notas generadas** y pulsa **Descargar PDF**. Se guarda en `Documentos/FarmasilApp/PDF`.
-2. Pulsa **Abrir carpeta** para imprimirla o enviarla. Mi Reumed no la envía por ti.
+2. Pulsa **Abrir carpeta** para imprimirla o enviarla. :RE umed no la envía por ti.
 
 Puedes descargar la misma nota las veces que quieras. Si aparece que no se pudo guardar, cierra el PDF y vuelve a intentarlo.
 
@@ -399,7 +400,7 @@ Son los avisos que aparecen al vender un medicamento a ciertos clientes: gestant
 
 ## Usuarios (USR)
 
-Aquí se gestionan las cuentas con las que se entra a Mi Reumed. Solo el Administrador puede abrir este módulo. Las contraseñas nunca se muestran en la lista.
+Aquí se gestionan las cuentas con las que se entra a :RE umed. Solo el Administrador puede abrir este módulo. Las contraseñas nunca se muestran en la lista.
 
 ![Pantalla de Usuarios](img/usuarios-consulta.png)
 
@@ -618,10 +619,10 @@ Los colores que avisan de algo, como el rojo de las bajas o el verde de «Dispon
 | Mensaje | Qué hacer |
 | --- | --- |
 | «Solo disponible para el Administrador.» | Tu cuenta no tiene ese permiso. Pídelo a quien administra el sistema. |
-| «No se pudo … Inténtelo nuevamente.» | Vuelve a intentarlo. Si se repite, cierra Mi Reumed, ábrelo otra vez y comprueba si la última operación quedó registrada. |
+| «No se pudo … Inténtelo nuevamente.» | Vuelve a intentarlo. Si se repite, cierra :RE umed, ábrelo otra vez y comprueba si la última operación quedó registrada. |
 | «Ocurrió un error inesperado…» | Comprueba si la última operación quedó registrada antes de repetirla. Anota la hora y avisa a la persona responsable del sistema. |
-| «El error se repite y Mi Reumed se cerrará…» | Ábrelo otra vez, revisa la última operación y avisa a la persona responsable. |
-| «Mi Reumed no pudo iniciarse. Avise a la persona responsable del sistema.» | No lo reinstales por tu cuenta: avisa. |
+| «El error se repite y :RE umed se cerrará…» | Ábrelo otra vez, revisa la última operación y avisa a la persona responsable. |
+| «:RE umed no pudo iniciarse. Avise a la persona responsable del sistema.» | No lo reinstales por tu cuenta: avisa. |
 
 ### Dónde se guardan los archivos
 
@@ -635,7 +636,7 @@ Todo queda en la carpeta **Documentos** de la cuenta de Windows que lo exportó.
 
 ### Glosario
 
-| Palabra | Qué significa en Mi Reumed |
+| Palabra | Qué significa en :RE umed |
 | --- | --- |
 | Acción terapéutica | Para qué sirve el medicamento: analgésico, antibiótico… |
 | Lote | El número que trae impreso la caja. |

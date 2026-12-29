@@ -2,8 +2,8 @@
 
 | Artefacto | Sesiones, ejercicios y guías rápidas para capacitar a la dueña y a las técnicas |
 | --- | --- |
-| Versión | 01.02 |
-| Fecha | 25/12/2026 |
+| Versión | 01.03 |
+| Fecha | 29/12/2026 |
 | Responsable | R4 — Pruebas exploratorias y manual (Leyni). Preparado por el Codificador alto. |
 
 ## Historial de versiones
@@ -13,6 +13,7 @@
 | 01.00 | 24/12/2026 | Primera versión (issue #123), para la capacitación del #130. |
 | 01.01 | 24/12/2026 | Issue #288: nombre «Mi Reumed» y tema de Configuración (DEC-147). |
 | 01.02 | 25/12/2026 | Issue #336: Configuración se abre con el engranaje, al pie del menú (DEC-149). |
+| 01.03 | 29/12/2026 | Issue #338: nombre «:RE umed» (DEC-150). |
 
 ## Cómo se usa
 
@@ -107,5 +108,5 @@ La hoja con nombres no se sube al repositorio.
 
 1. Lee el mensaje y anota la hora.
 2. Antes de repetir una venta, mira en **Ventas registradas** si ya quedó.
-3. Cierra Mi Reumed y ábrelo otra vez.
+3. Cierra :RE umed y ábrelo otra vez.
 4. Si sigue igual, avisa a la persona responsable del sistema: ______________________.
