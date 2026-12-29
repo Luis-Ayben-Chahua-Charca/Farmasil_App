@@ -26,7 +26,7 @@ public sealed class InstalacionPruebas : IDisposable
         _origen = Path.Combine(_raiz, "paquete", "aplicacion");
         _destino = Path.Combine(_raiz, "Archivos de programa", "FARMASIL");
         _accesos = Path.Combine(_raiz, "escritorio");
-        _acceso = Path.Combine(_accesos, "Mi Reumed.lnk");
+        _acceso = Path.Combine(_accesos, "RE umed.lnk");
 
         Directory.CreateDirectory(Path.Combine(_origen, "es"));
         Directory.CreateDirectory(Path.GetDirectoryName(_destino)!);
@@ -67,13 +67,16 @@ public sealed class InstalacionPruebas : IDisposable
 
     [Theory]
     [Trait("Decision", "DEC-147")]
-    [InlineData("", true)]
-    [InlineData("-Desinstalar", false)]
-    public void ElAccesoConElNombreAnteriorSeRetira(string opcion, bool quedaElNuevo)
+    [Trait("Decision", "DEC-150")]
+    [InlineData("FARMASIL.lnk", "", true)]
+    [InlineData("FARMASIL.lnk", "-Desinstalar", false)]
+    [InlineData("Mi Reumed.lnk", "", true)]
+    [InlineData("Mi Reumed.lnk", "-Desinstalar", false)]
+    public void ElAccesoConElNombreAnteriorSeRetira(string nombreAnterior, string opcion, bool quedaElNuevo)
     {
         ConVersionAnterior();
         Directory.CreateDirectory(_accesos);
-        var anterior = Path.Combine(_accesos, "FARMASIL.lnk");
+        var anterior = Path.Combine(_accesos, nombreAnterior);
         File.WriteAllText(anterior, "acceso");
 
         var (codigo, salida) = Instalar(opcion);

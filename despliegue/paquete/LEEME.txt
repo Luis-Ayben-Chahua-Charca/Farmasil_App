@@ -1,7 +1,7 @@
 ﻿FARMASIL - Instalación en el equipo de la farmacia
 ==================================================
 
-La aplicación se ve con el nombre "Mi Reumed". FARMASIL es el nombre del
+La aplicación se ve con el nombre ":RE umed". FARMASIL es el nombre del
 paquete, de la base y de las carpetas.
 
 Nada de esto necesita internet. Sirve para Windows 11, o Windows 10
@@ -34,10 +34,11 @@ ORDEN
    prueba y pregunta qué cuentas de Windows usarán FARMASIL.
 
 5. Doble clic en "3-Instalar-aplicacion.cmd". Pide permiso de administrador
-   y deja el acceso directo "Mi Reumed" en el escritorio y en el menú Inicio.
-   Si estaba el anterior, "FARMASIL", lo quita.
+   y deja el acceso directo "RE umed" (sin los dos puntos, que Windows no
+   admite) en el escritorio y en el menú Inicio. Quita los anteriores,
+   "FARMASIL" y "Mi Reumed".
 
-6. Abre Mi Reumed e inicia sesión con admin_prueba. La contraseña de prueba
+6. Abre RE umed e inicia sesión con admin_prueba. La contraseña de prueba
    está al inicio de database\002_datos_prueba.sql.
 
 

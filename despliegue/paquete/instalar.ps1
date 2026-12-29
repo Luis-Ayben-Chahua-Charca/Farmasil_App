@@ -40,9 +40,10 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $Ejecutable = "FarmasilApp.exe"
-$NombreAcceso = "Mi Reumed.lnk"
-# El nombre que tenía hasta la versión 0.10.0 (DEC-147). Se retira al instalar y al desinstalar.
-$NombreAccesoAnterior = "FARMASIL.lnk"
+# Sin los dos puntos de «:RE umed»: Windows no los admite en el nombre de un archivo (DEC-150).
+$NombreAcceso = "RE umed.lnk"
+# Los nombres de las versiones anteriores (DEC-147, DEC-150). Se retiran al instalar y al desinstalar.
+$NombresAccesoAnteriores = @("FARMASIL.lnk", "Mi Reumed.lnk")
 $Servicio = 'MSSQL$SQLEXPRESS'
 $SectorMaximo = 4096
 
@@ -222,7 +223,9 @@ function Install-Aplicacion {
         $acceso.Save()
     }
 
-    Remove-Acceso $NombreAccesoAnterior
+    foreach ($nombre in $NombresAccesoAnteriores) {
+        Remove-Acceso $nombre
+    }
 
     Write-Host "Instalado: $(Get-Version $Destino)"
     Write-Host "Carpeta:   $Destino"
@@ -246,8 +249,9 @@ function Uninstall-Aplicacion {
     Assert-CarpetaPropia
     Assert-AplicacionCerrada
 
-    Remove-Acceso $NombreAcceso
-    Remove-Acceso $NombreAccesoAnterior
+    foreach ($nombre in @($NombreAcceso) + $NombresAccesoAnteriores) {
+        Remove-Acceso $nombre
+    }
 
     Remove-Carpeta $Destino
     Remove-Carpeta "$Destino.nueva"

@@ -183,8 +183,8 @@ public class RegistroDependenciasPruebas
         var principal = proveedor.GetRequiredService<MainViewModel>();
 
         var inicio = Assert.IsType<InicioSesionViewModel>(principal.Navegacion.Actual);
-        Assert.Equal("Mi Reumed", principal.Titulo);
-        Assert.Equal("Mi Reumed", inicio.Titulo);
+        Assert.Equal(":RE umed", principal.Titulo);
+        Assert.Equal(":RE umed", inicio.Titulo);
         Assert.False(principal.HaySesion);
     }
 

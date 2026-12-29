@@ -8,6 +8,8 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>FarmasilApp</AssemblyName>
     <RootNamespace>FarmasilApp.Vista</RootNamespace>
+    <!-- DEC-150: Windows toma del ejecutable el icono de la ventana, la barra de tareas y los accesos directos. -->
+    <ApplicationIcon>ReUmed.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

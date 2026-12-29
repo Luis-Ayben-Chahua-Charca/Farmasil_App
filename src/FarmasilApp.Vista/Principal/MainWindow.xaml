@@ -27,9 +27,9 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="10,0,10,14">
-                    <Control Width="150" HorizontalAlignment="Left"
+                    <Control Width="184" HorizontalAlignment="Left"
                              Foreground="{DynamicResource PincelMenuTitulo}"
-                             Style="{StaticResource EstiloLogoMiReumed}" />
+                             Style="{StaticResource EstiloLogoReUmed}" />
                     <TextBlock Text="Botica Reumed" Style="{StaticResource EstiloLemaMenu}" />
                 </StackPanel>
                 <!-- Cada botón se identifica <MOD>-MNU-MODULO con el prefijo del módulo que abre; la barra no lleva
